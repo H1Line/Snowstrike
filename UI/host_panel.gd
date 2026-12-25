@@ -135,9 +135,9 @@ func draw(ui):
 	ui.txt("Управление матчем",230,86,28,ui.snow,ui.heavy)
 	var status="РАЗМИНКА"
 	if g.phase=="play":
-		status="СЕКТОР  "+String.chr(65+g.rules.assault.sector) if g.rules.mode==3 else "МАТЧ  /  %02d:%02d"%[int(g.rules.time)/60,int(g.rules.time)%60]
+		status="СЕКТОР  "+String.chr(65+g.rules.assault.sector) if g.rules.mode==3 else "МАТЧ   %02d:%02d"%[int(g.rules.time)/60,int(g.rules.time)%60]
 	ui.right(status,920,84,17,ui.gold,ui.heavy)
-	ui.txt("ИГРОКИ    %d / %d"%[g.players.size(),g.capacity],234,129,14,ui.soft)
+	ui.txt("ИГРОКИ    %d из %d"%[g.players.size(),g.capacity],234,129,14,ui.soft)
 	ui.txt("КОМАНДА",502,129,14,ui.soft)
 	ui.right("ПИНГ",748,129,14,ui.soft)
 	var y=141
@@ -343,8 +343,8 @@ func draw_profile(ui,profile):
 	ui.panel(230,372,692,106,Color("1d2b40"))
 	ui.txt("Снегомёты",248,412,19,ui.snow)
 	ui.txt("Особые снежки",248,450,19,ui.snow)
-	ui.right("%d / %d"%[profile.weapons.size(),profile.PRICE.size()],546,412,19,ui.blue,ui.heavy)
-	ui.right("%d / %d"%[profile.crafted.size(),profile.SPECIAL.size()],546,450,19,ui.blue,ui.heavy)
+	ui.right("%d из %d"%[profile.weapons.size(),profile.PRICE.size()],546,412,19,ui.blue,ui.heavy)
+	ui.right("%d из %d"%[profile.crafted.size(),profile.SPECIAL.size()],546,450,19,ui.blue,ui.heavy)
 	if profile.all_unlocked():ui.right("Всё открыто",894,432,19,ui.gold,ui.heavy)
 	else:ui.button("unlock","Открыть всё",668,402,238,46,"",true)
 	if profile.save_error:ui.txt("Не удалось сохранить профиль",232,516,17,ui.red)

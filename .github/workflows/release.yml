@@ -1,0 +1,75 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/Build/*
+            /Build/.gdignore
+            !/Tools/out/
+      - uses: chickensoft-games/setup-godot@v2
+        with:
+          version: '4.6.1'
+          use-dotnet: false
+          include-templates: true
+      - name: Import and test
+        run: |
+          godot --headless --import
+          for suite in ttk physics grip deployment; do
+            timeout 90 godot --headless --fixed-fps 60 -s Tests/"$suite".gd
+          done
+      - name: Export and package
+        run: |
+          mkdir -p Build/{Windows,Server,LinuxServer}
+          for preset in Windows Server LinuxServer macOS; do
+            godot --headless --export-release "$preset" 2>&1 | tee "$RUNNER_TEMP/export.log"
+            if grep -Eq '^(SCRIPT )?ERROR:' "$RUNNER_TEMP/export.log"; then exit 1; fi
+          done
+          cd Build
+          test -s Windows/Snowstrike.exe
+          test -s Server/SnowstrikeServer.console.exe
+          test -s LinuxServer/SnowstrikeServer.x86_64
+          unzip -tq Snowstrike-macOS.zip
+          for file in LICENSE COPYRIGHT; do
+            curl -fsSL --retry 3 "https://raw.githubusercontent.com/godotengine/godot/4.6.1-stable/$file.txt" -o "Godot-$file.txt"
+          done
+          zip -q Snowstrike-macOS.zip Godot-*.txt
+          printf '%s\n' '#!/bin/sh' 'cd "$(dirname "$0")" || exit 1' 'chmod +x SnowstrikeServer.x86_64' 'exec ./SnowstrikeServer.x86_64 --headless -- --host-first-client --port "${PORT:-28998}" --mode "${MODE:-3}" --map "${MAP:-0}" --bots "${BOTS:-0}"' > LinuxServer/start-vps.sh
+          chmod +x LinuxServer/start-vps.sh
+          for dir in Windows Server LinuxServer; do
+            cp Godot-*.txt "$dir/"
+            (cd "$dir" && zip -qr "../Snowstrike-$dir.zip" .)
+          done
+          sha256sum *.zip > SHA256SUMS
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Snowstrike
+          path: |
+            Build/*.zip
+            Build/SHA256SUMS
+          if-no-files-found: error
+  release:
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Snowstrike
+      - run: gh release create "$GITHUB_REF_NAME" *.zip SHA256SUMS --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

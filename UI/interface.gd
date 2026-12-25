@@ -259,10 +259,10 @@ func server_browser():
 	button("nick","Имя",304,101,540,40,s.nick+("▌" if editing=="nick" else ""))
 	button("team","Команда",304,147,540,40,Lobby.teams[posmod(s.team,3)])
 	txt("СЕРВЕР ПЛЕЙТЕСТА",307,214,15,gold,heavy)
-	button("vps","Snowstrike · Selectel",304,225,540,40,"%s:%d"%[VPS_IP,VPS_PORT],true)
+	button("vps","Snowstrike    Selectel",304,225,540,40,"%s:%d"%[VPS_IP,VPS_PORT],true)
 	txt("RADMIN VPN",307,292,15,blue,heavy)
 	if pages>1:
-		button("rooms","Ещё",694,270,150,30,"%d / %d"%[room_page+1,pages])
+		button("rooms","Ещё",694,270,150,30,"%d из %d"%[room_page+1,pages])
 	if keys.is_empty():
 		panel(304,304,540,64,Color("1c2a40"))
 		mid(search.status,574,341,15,soft)
@@ -270,7 +270,7 @@ func server_browser():
 		var key=keys[room_page*2+i]
 		var room=search.rooms[key]
 		var title="Микрорайон" if room.map==4 else g.Arena.titles[room.map]
-		var count="%d / %d   ·   "%[room.people,room.capacity]
+		var count="%d из %d    "%[room.people,room.capacity]
 		button("room/"+key,title+"   "+search.code(key),304,304+i*42,540,36,count+("Войти  ›" if room.people<room.capacity else "Мест нет"),true)
 	button("direct","Скрыть адрес" if direct_entry else "Ввести адрес вручную",304,393,540,38,"−" if direct_entry else "+")
 	if direct_entry:
@@ -306,7 +306,7 @@ func options():
 	elif screen=="controls":
 		for i in g.prefs.keys.size():
 			button("key"+str(i),g.prefs.labels[i],304,89+i*31,540,28,"Нажмите…" if binding==i else g.prefs.key(i))
-		txt("1–4 / колесо   Предмет    •    ПКМ   Прицел    •    Esc   Меню",308,547,15,soft)
+		txt("1–4   колесо   Предмет    ПКМ   Прицел    Esc   Меню",308,547,15,soft)
 		button("back","Готово",304,562,540)
 	elif screen=="pause":
 		txt("Матч продолжается" if g.net.online else "Пауза",310,121,18,soft)
@@ -317,18 +317,18 @@ func options():
 	elif screen=="joining":
 		txt(g.net.destination.left(46),306,159,20,blue)
 		var seconds=ceili(maxi(0,g.net.deadline-Time.get_ticks_msec())/1000.)
-		txt("%s   ·   %d с"%[g.net.stage,seconds],306,202,18,soft)
+		txt("%s    %d с"%[g.net.stage,seconds],306,202,18,soft)
 		button("leave","Отмена",304,555,540)
 	elif screen=="lobby":
 		if g.can_start():button("start_match","Играть",644,46,200,43,"",true)
 		else:right("Ждём ведущего",842,74,17,gold)
-		txt((g.arena.level.title if g.arena.level and !g.arena.front else g.Arena.titles[g.arena.index])+"   /   "+g.rules.titles[g.rules.mode],307,118,19,blue)
-		var info="Игроки    %d / %d      •      UDP  %d"%[g.players.size(),g.capacity,g.net.port]
-		if g.net.discovery.local_ip!="":info+="      •      "+g.net.discovery.code(g.net.discovery.local_ip+":"+str(g.net.port))
+		txt((g.arena.level.title if g.arena.level and !g.arena.front else g.Arena.titles[g.arena.index])+"   "+g.rules.titles[g.rules.mode],307,118,19,blue)
+		var info="Игроки    %d из %d    UDP  %d"%[g.players.size(),g.capacity,g.net.port]
+		if g.net.discovery.local_ip!="":info+="    "+g.net.discovery.code(g.net.discovery.local_ip+":"+str(g.net.port))
 		txt(info,307,148,16,soft)
 		var y=178
 		for p in g.players.values():
-			txt(p.nick+("   ·   Ведущий" if p.uid==g.leader else ""),314,y,18,gold if p.uid==g.leader else snow)
+			txt(p.nick+("    Ведущий" if p.uid==g.leader else ""),314,y,18,gold if p.uid==g.leader else snow)
 			right(Lobby.teams[p.team],826,y,18,teams[p.team])
 			y+=24
 		if g.net.server:host_address()
@@ -353,7 +353,7 @@ func host_address():
 		button("cancel_web","Отмена",304,450,151,36)
 		button("allow_web","Открыть UDP в интернет на 1 час",461,450,383,36)
 	else:
-		button("internet",web.error if web.error!="" else "Игра через интернет   ·   UPnP",304,450,540,36)
+		button("internet",web.error if web.error!="" else "Игра через интернет    UPnP",304,450,540,36)
 
 func yn(b):return "Вкл" if b else "Выкл"
 
@@ -378,7 +378,7 @@ func _draw():
 func board(done):
 	card(217,54,718,537,Color("6b8bae"),Color("0d192df9"),18)
 	var head="ТАБЛИЦА"
-	if done:head="ПОБЕДА  /  "+Lobby.teams[g.rules.winner].to_upper() if g.rules.winner<2 else "НИЧЬЯ"
+	if done:head="ПОБЕДА   "+Lobby.teams[g.rules.winner].to_upper() if g.rules.winner<2 else "НИЧЬЯ"
 	mid(head,576,100,29,snow,heavy)
 	if !done and g.rules.mode==3 and g.phase=="play":
 		mid("Резерв наступающих   %d"%g.rules.assault.lives,576,124,15,red)
@@ -392,7 +392,7 @@ func board(done):
 			if p.team!=t:continue
 			plate(242,y-22,668,29,Color("31445d") if p.uid==g.net.local else Color("1a2c46"))
 			plate(242,y-22,11,29,teams[t],5)
-			txt(p.nick+("  /  ВЫ" if p.uid==g.net.local else ""),259,y,18,teams[t])
+			txt(p.nick+("   ВЫ" if p.uid==g.net.local else ""),259,y,18,teams[t])
 			right(p.kills,675,y)
 			right(p.deaths,791,y)
 			right("БОТ" if p.uid<0 else str(p.ping),889,y)
@@ -446,6 +446,12 @@ func quick_slots(p):
 			mid(p.charges,x+44,614,14,ink,heavy)
 		if selected:plate(x-17,624,34,22,accent,5)
 		mid(number,x,641,16,ink if selected else accent,heavy)
+	var hopping=p.motion.prev&p.motion.HOP
+	var left=0 if hopping else p.motion.dash_cooldown
+	var ready=hopping or (left==0 and (p.motion.air_dash or p.motion.grounded))
+	plate(258,584,94,34,shade)
+	mid("Рывок  %.1f"%(ceilf(left/6.)*.1) if left else "Рывок",305,606,14,blue if ready else soft)
+	panel(263,612,84*(1.-float(left)/p.motion.DASH_COOLDOWN_TICKS),3,blue if ready else soft)
 
 func free_key(challenge):
 	# A custom binding must not fire an action when clearing a lock.
@@ -508,7 +514,7 @@ func hud(local):
 	if scoped:scope_overlay(v.scope_index)
 	if g.phase=="lobby":
 		card(404,15,344,34,gold)
-		mid("Разминка   ·   %d/%d   ·   "%[g.players.size(),g.capacity]+("Esc → Играть" if g.can_start() else "Ждём ведущего"),576,38,16,snow)
+		mid("Разминка    %d из %d    "%[g.players.size(),g.capacity]+("Esc → Играть" if g.can_start() else "Ждём ведущего"),576,38,16,snow)
 	elif r.mode!=3:
 		if r.mode==4 and r.prep<=0:
 			world_tag(r.point()+Vector3.UP*2,"ЦЕНТР",gold)
@@ -558,14 +564,14 @@ func hud(local):
 	if p.slot!=7:right(C.SLOT_LABEL[C.slot_for(p.slot)],1117,587,14,soft)
 	txt(C.items[p.slot].title,912,614,14 if p.slot in C.GADGETS else 17,snow,heavy)
 	var reserve="∞" if p.kind==0 else str(p.bag[p.kind])
-	var ammo=reserve if p.slot==7 else "%d / %s"%[p.available(),reserve]
+	var ammo=reserve if p.slot==7 else "%d   %s"%[p.available(),reserve]
 	if p.slot in C.GADGETS:
-		ammo="%d / %d"%[p.charges,C.LIMIT[p.slot]]
+		ammo="%d из %d"%[p.charges,C.LIMIT[p.slot]]
 		if p.slot==C.GUIDED:ammo="%d | %d"%[p.available(),p.charges]
 	right(ammo,1116,612,17,snow,heavy)
 	if g.net.online or g.arena.index==3:
 		plate(24,18,142,24,shade)
-		txt("%.1f м/с   •   %d мс"%[speed,p.ping],35,35,14,soft)
+		txt("%.1f м/с    %d мс"%[speed,p.ping],35,35,14,soft)
 	var statuses={"cold":"МОРОЗ","lemon":"ЖЁЛТЫЙ","shield":"ЗАЩИТА"}
 	i=0
 	for st in p.effects.times:
@@ -578,9 +584,9 @@ func hud(local):
 		if r.mode==3 and local.team==r.assault.attack and r.assault.lives==0:waiting="Резерв исчерпан"
 		if p!=local:
 			plate(366,557,420,58,shade)
-			mid("Наблюдение   ·   "+p.nick,576,579,17,gold)
+			mid("Наблюдение    "+p.nick,576,579,17,gold)
 			var can_switch=g.players.values().any(func(mate):return mate!=p and mate.hp>0 and mate.team==local.team)
-			mid(waiting+("    ·    ЛКМ / ПКМ   сменить" if can_switch else ""),576,602,15,snow)
+			mid(waiting+("    ЛКМ   ПКМ   сменить" if can_switch else ""),576,602,15,snow)
 		else:
 			plate(457,499,238,32,shade)
 			mid(waiting,576,521,16,snow)
@@ -624,7 +630,7 @@ func hud(local):
 			right(k.key(9)+"   Зиплайн",1112,508,16,snow)
 	if r.prep>0 and r.mode!=3:
 		plate(475,65,194,27,shade)
-		mid("Подготовка    ·    %d с"%ceili(r.prep),576,84,15,gold)
+		mid("Подготовка    %d с"%ceili(r.prep),576,84,15,gold)
 
 func reset_radial():
 	reload_time=-1.
@@ -824,7 +830,7 @@ func _input(e):
 		if pressed==4 and !radial:tapped_flags|=1|p.motion.ledge.PRESS
 		if pressed==9 and !radial:tapped_flags|=64
 		if pressed==10 and !radial:use_pressed=true
-		if pressed==7 and !radial:tapped_flags|=8
+		if pressed==7 and !radial:tapped_flags|=p.motion.DASH
 		if pressed==13 and !radial:tapped_flags|=p.HEAL
 		if kb and !e.echo and e.keycode>=KEY_1 and e.keycode<=KEY_4:
 			var id=C.at_slot(p.owned,e.keycode-KEY_1+1)

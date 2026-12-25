@@ -3,9 +3,9 @@
 [resource]
 script = ExtResource("1")
 title = "Frost"
-delay = 0.28
-power = 11
-speed = 57
+delay = 0.23
+power = 16
+speed = 270
 gravity = 8
 count = 1
 scatter = 0

@@ -3,9 +3,9 @@
 [resource]
 script = ExtResource("1")
 title = "Polar"
-delay = 1.65
-power = 50
-speed = 125
+delay = 1.05
+power = 58
+speed = 650
 gravity = 1.8
 count = 1
 scatter = 0

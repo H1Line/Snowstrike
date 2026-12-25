@@ -117,7 +117,8 @@ func run():
 	check(sim.balls.size()==1,"release fires on first tick")
 	p.yaw=0.
 	p.velocity=Vector3.ZERO
-	check(sim.balls[sim.serial][1].is_equal_approx(Vector3(-50,0,1.6)),"release aim and inherited lateral speed stay fixed")
+	var speed=p.C.items[7].speed
+	check(sim.balls[sim.serial][1].is_equal_approx(Vector3(-speed,0,1.6)),"release aim and inherited lateral speed stay fixed")
 	p.cool=0.
 	p.ping=400
 	for i in p.WIND_MAX:p.throw_tick(16,sim)
@@ -125,9 +126,9 @@ func run():
 	check(sim.balls[sim.serial][8]==36 and sim.balls[sim.serial][9]==5,"full charge and capped latency compensation")
 	var full=sim.balls[sim.serial]
 	sim.step(sim.tick_time,space,players)
-	check(is_equal_approx(full[0].z,-5.),"projectile catches up by at most five extra ticks")
+	check(is_equal_approx(full[0].z,-speed*6./60.),"projectile catches up by at most five extra ticks")
 	sim.step(sim.tick_time,space,players)
-	check(is_equal_approx(full[0].z,-5.-50./60.),"catch-up runs once")
+	check(is_equal_approx(full[0].z,-speed*7./60.),"catch-up runs once")
 	other.team=1
 	var origin=Vector3(0,21,0)
 	var end=origin+Vector3.FORWARD

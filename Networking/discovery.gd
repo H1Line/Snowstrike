@@ -32,7 +32,7 @@ func advertise(ip:String,port:int):
 	local_ip=ip
 	socket.set_broadcast_enabled(true)
 	socket.set_dest_address("26.255.255.255",PORT)
-	print("Radmin VPN · Сервер ",code(ip+":"+str(port)))
+	print("Radmin VPN    Сервер ",code(ip+":"+str(port)))
 
 func announce(g):
 	var now=Time.get_ticks_msec()
@@ -59,7 +59,7 @@ func browse(ip:String):
 	socket=PacketPeerUDP.new()
 	if socket.bind(PORT,"0.0.0.0")!=OK:
 		close()
-		status="Поиск недоступен · UDP %d занят"%PORT
+		status="Поиск недоступен    UDP %d занят"%PORT
 		return
 	status="Ищем серверы в вашей сети…"
 

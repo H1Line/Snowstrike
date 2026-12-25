@@ -3,7 +3,7 @@ var bases=[Vector3(-24,0,0),Vector3(24,0,0)]
 var extents=Vector2i(29,20)
 var index=0
 const Kit=preload("res://Assets/kit.gd")
-const titles=["Courtyard","Frost Station","Snow Fortress","Тренировочный парк","Крепость · прототип"]
+const titles=["Courtyard","Frost Station","Snow Fortress","Тренировочный парк","Крепость    прототип"]
 var level
 var front
 var visual=true

@@ -155,4 +155,4 @@ func _draw():
 		s.Phase.ADVANCE:notice("Переход в сектор "+s.letter(),seconds)
 		s.Phase.RETREAT:notice("Отступление в сектор "+s.letter(),seconds)
 		s.Phase.COUNTER:
-			notice("Перелом  ·  "+("Удерживайте позиции" if local.team==s.attack else "Захватывайте позиции"),seconds,ICE)
+			notice("Перелом    "+("Удерживайте позиции" if local.team==s.attack else "Захватывайте позиции"),seconds,ICE)

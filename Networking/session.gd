@@ -304,4 +304,4 @@ static func valid(c,last,n):
 	for i in [0,4,5,6]:
 		if typeof(c[i])!=TYPE_INT:return false
 	if typeof(c[1])!=TYPE_VECTOR2 or typeof(c[2])!=TYPE_FLOAT or typeof(c[3])!=TYPE_FLOAT:return false
-	return c[0]>last and c[0]-last<600 and c[1].is_finite() and c[1].length_squared()<1.01 and is_finite(c[2]) and absf(c[2])<100 and absf(c[3])<=1.55 and c[4]>=0 and c[4]<4096 and c[5]>=0 and c[5]<n and c[6]>=0 and c[6]<=8
+	return c[0]>last and c[0]-last<600 and c[1].is_finite() and c[1].length_squared()<1.01 and is_finite(c[2]) and absf(c[2])<100 and absf(c[3])<=1.55 and c[4]>=0 and c[4]<8192 and c[5]>=0 and c[5]<n and c[6]>=0 and c[6]<=8

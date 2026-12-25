@@ -1,6 +1,6 @@
 extends RefCounted
 const save_path="user://winter.cfg"
-const labels=["Вперёд","Назад","Влево","Вправо","Прыжок","Спринт","Подкат","Рывок","Зарядить / выбор снега","Помощь / стойка зиплайна","Действие / трос","Таблица","Бросить","Лечение"]
+const labels=["Вперёд","Назад","Влево","Вправо","Прыжок","Спринт","Подкат","Рывок","Зарядить, выбор снега","Помощь, стойка зиплайна","Действие, трос","Таблица","Бросить","Лечение"]
 var keys=[KEY_W,KEY_S,KEY_A,KEY_D,KEY_SPACE,KEY_SHIFT,KEY_CTRL,KEY_ALT,KEY_R,KEY_E,KEY_F,KEY_TAB,0,KEY_C]
 var values={"fx":true,"bob":true,"fov":77.0,"sensitivity":2.4,"volume":70,"screen":true,"nick":"Иней","ip":"127.0.0.1","port":"28998","team":-1}
 func read():

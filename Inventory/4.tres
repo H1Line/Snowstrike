@@ -3,9 +3,9 @@
 [resource]
 script = ExtResource("1")
 title = "Icicle"
-delay = 0.97
-power = 32
-speed = 79
+delay = 0.58
+power = 37
+speed = 480
 gravity = 3
 count = 1
 scatter = 0

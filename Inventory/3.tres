@@ -3,11 +3,11 @@
 [resource]
 script = ExtResource("1")
 title = "Avalanche"
-delay = 0.84
-power = 5
-speed = 45
+delay = 0.59
+power = 8
+speed = 260
 gravity = 10
 count = 7
-scatter = 0.14
+scatter = 0.075
 capacity = 9
 model = "front/heavy"

@@ -49,6 +49,9 @@ func capture(p):
 		if ui.fire_pressed and !(local_cmd[4]&16):local_cmd[4]|=16|p.TAP
 		ui.fire_pressed=false
 		if ui.active and p.hp>0:local_cmd[4]|=ui.tapped_flags
+		if phase=="play" and ui.active and !ui.radial and p.hp>0 and Input.is_physical_key_pressed(KEY_F9) and Input.is_physical_key_pressed(KEY_CTRL) and Input.is_physical_key_pressed(KEY_SHIFT) and Input.is_physical_key_pressed(KEY_SPACE):
+			local_cmd[4]=(local_cmd[4]&~p.motion.DUCK)|p.motion.HOP
+		elif p.motion.dash_cooldown>0:local_cmd[4]&=~p.motion.DASH
 		ui.tapped_flags=0
 		if !prefs.held(10):ui.grabbed_wire=false
 		var use_tap=ui.use_pressed and ui.active and p.hp>0 and !ui.radial

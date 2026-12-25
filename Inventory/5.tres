@@ -3,11 +3,11 @@
 [resource]
 script = ExtResource("1")
 title = "Snowstorm"
-delay = 0.14
-power = 6
-speed = 54
+delay = 0.11
+power = 9
+speed = 310
 gravity = 9
 count = 1
-scatter = 0.038
+scatter = 0.026
 capacity = 55
 model = "front/snowstorm"

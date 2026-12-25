@@ -88,6 +88,11 @@ func run():
 		quit(1)
 		return
 	var unit=sim.field.units.values()[0]
+	a.spawn(Vector3.RIGHT*4,0.)
+	a.pitch=-.35
+	sim.launch(a)
+	step(45)
+	check(sim.field.units.size()==1 and a.charges==1,"respawn keeps active turret limit and spare charge")
 	b.spawn(unit.body.position+Vector3.RIGHT*6,PI/2)
 	b.effects.times.clear()
 	await physics_frame
@@ -100,6 +105,20 @@ func run():
 	sim.launch(b)
 	step(15)
 	check(sim.field.units.is_empty(),"enemy can destroy turret")
+	for i in 4:
+		var owner=Body.instantiate()
+		owner.uid=10+i
+		owner.team=0
+		root.add_child(owner)
+		players[owner.uid]=owner
+		setup(owner,C.TURRET)
+		owner.position=Vector3(i*3,0,12)
+		owner.pitch=-.35
+		sim.launch(owner)
+	step(45)
+	check(sim.field.units.size()==3,"team turret limit")
+	step(900)
+	check(sim.field.units.is_empty(),"turrets expire")
 	sim.field.clear()
 	a.position=Vector3.ZERO
 	setup(a,C.FORT)

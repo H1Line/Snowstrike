@@ -66,6 +66,13 @@ func build(parent,id,slot,owner,team,point,yaw):
 	units[id]={"body":body,"head":head,"slot":slot,"uid":owner,"team":team,"yaw":yaw,"hp":HEALTH,"life":LIFE,"cool":.45}
 
 func place(id,slot,owner,r,space)->bool:
+	if slot==C.TURRET:
+		var count=0
+		for u in units.values():
+			if u.slot!=C.TURRET:continue
+			if u.uid==owner.uid:return false
+			if u.team==owner.team:count+=1
+		if count>=3:return false
 	if r.normal.y<.94 or r.collider.has_meta("placed") or !(r.collider is StaticBody3D):return false
 	var fort=slot==C.FORT
 	var radius=2.16 if fort else .48
@@ -101,15 +108,12 @@ func step(dt,space,players,snow):
 	for id in units.keys():
 		var u=units[id]
 		var point=u.body.position
-		if !players.has(u.uid) or players[u.uid].team!=u.team:
+		u.life-=dt
+		if u.life<=0 or !players.has(u.uid) or players[u.uid].team!=u.team:
 			remove(id)
 			continue
 		u.cool-=dt
 		if u.slot==C.FORT:
-			u.life-=dt
-			if u.life<=0:
-				remove(id)
-				continue
 			if u.cool>0:continue
 			u.cool=.5
 			for p in players.values():
@@ -132,11 +136,11 @@ func step(dt,space,players,snow):
 			closest=dist
 			aim=goal-origin
 		if aim.is_zero_approx():continue
-		u.cool=.85
+		u.cool=.25
 		u.yaw=atan2(-aim.x,-aim.z)
 		if u.head:u.head.rotation.y=u.yaw
 		snow.serial+=1
-		snow.balls[snow.serial]=[origin,aim.normalized()*26.,0.,0,u.uid,7,snow.lifetime,[u.body.get_rid()],14,0,0]
+		snow.balls[snow.serial]=[origin,aim.normalized()*300.,0.,0,u.uid,7,snow.lifetime,[u.body.get_rid()],4,0,0]
 
 func pack():
 	var out={}

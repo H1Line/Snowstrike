@@ -1,8 +1,8 @@
 extends Resource
 @export var walk := 4.5
-@export var sprint := 7.4
+@export var sprint := 7.3
 @export var crouch := 2.7
-@export var jump := 8.6
+@export var jump := 8.5
 @export var gravity := 23.0
 @export var cap := 18.5
 @export var ground_accel := 56.0

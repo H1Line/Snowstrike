@@ -173,14 +173,14 @@ func task(i,x,y,w,detail):
 	var done=count>=job[1]
 	var color=GREEN if done else ICE
 	label(job[0],x,y,16 if detail else 14,WHITE,true)
-	u.right("%d / %d"%[count,job[1]],x+w,y,15,color)
+	u.right("%d из %d"%[count,job[1]],x+w,y,15,color)
 	bar(x,y+11,w,float(count)/job[1],color)
 	if detail:
 		label("+%d °F"%job[2],x,y+43,15,SUN,true)
 		crystal(x+83,y+38,9)
 		label("+%d"%job[3],x+97,y+43,15,ICE,true)
 		if job[4]>0:
-			var title="Рецепт  ·  "+C.names[job[4]]
+			var title="Рецепт    "+C.names[job[4]]
 			label(title,x+156,y+43,15,C.color(job[4]))
 		if done:u.right("Готово",x+w,y+43,14,GREEN)
 func home():
@@ -192,7 +192,7 @@ func home():
 	u.draw_polygon([Vector2(0,484),Vector2(1152,484),Vector2(1152,648),Vector2(0,648)],[Color("08173100"),Color("08173100"),Color("081731de"),Color("081731de")])
 	box(34,176,302,240)
 	label("ЕЖЕДНЕВНЫЕ",54,208,16,ICE,true)
-	u.right("%d / 3"%completed(0),314,208,15,DIM)
+	u.right("%d из 3"%completed(0),314,208,15,DIM)
 	for i in 3:task(i,54,242+i*44,260,false)
 	if hit("jobs",36,362,297,53):u.panel(36,362,297,49,TILE)
 	label("Все задания",54,394,16,WHITE,true)
@@ -200,7 +200,7 @@ func home():
 	box(816,176,302,240)
 	label("МОЙ НАБОР",836,208,16,ICE,true)
 	var equipped=profile.kit()[0]
-	u.right("%d / 4"%(1+equipped.size()),1096,208,15,DIM)
+	u.right("%d из 4"%(1+equipped.size()),1096,208,15,DIM)
 	for index in 1+profile.SPECIAL.size():
 		var k=0 if index==0 else profile.SPECIAL[index-1]
 		art("orb"+str(k),865+index*51,335,29,29)
@@ -245,7 +245,7 @@ func jobs():
 		var x=42+n*546
 		box(x,166,520,382)
 		label("ЕЖЕДНЕВНЫЕ" if n==0 else "ЕЖЕНЕДЕЛЬНЫЕ",x+23,204,21,ICE if n==0 else SUN,true)
-		u.right("%d / 3"%completed(3*n),x+495,204,17,DIM)
+		u.right("%d из 3"%completed(3*n),x+495,204,17,DIM)
 		for j in 3:
 			u.panel(x+23,222+j*104,470,1,EDGE)
 			task(3*n+j,x+23,258+j*104,470,true)
@@ -360,7 +360,7 @@ func loadout():
 	for i in choices.size():
 		var id=choices[i]
 		var it=C.items[id]
-		var meta="Экипирован" if current==id else ("Заряды за матч  ·  %d"%C.LIMIT[id] if gadget else TYPE[id])
+		var meta="Экипирован" if current==id else ("Заряды за матч    %d"%C.LIMIT[id] if gadget else TYPE[id])
 		var cols=4 if gadget else 3
 		var cell=268 if gadget else 358
 		item_card("pick/"+str(id),it.title,meta,42+cell*(i%cols),375+127*floori(float(i)/cols),cell-11,116,icon_model(id),current==id,current==id,ICE)
@@ -371,13 +371,13 @@ func gadgets():
 	var descriptions={
 		C.GUIDED:["Наведение", "Заряжается любым снежком из круга.", "Теряет скорость в поворотах. Ближе 7 м", "может уйти в землю. Цель может сбить", "наведение клавишей из предупреждения."],
 		C.ROCKET:["Реактивный снежок", "Прямое попадание устраняет врага.", "Выстрел под ноги подбросит тебя вверх.", "Реактивные снежки идут в комплекте."],
-		C.TURRET:["Автоматическая оборона","Брось капсулу на ровное место.", "Стреляет по видимым врагам до 25 м.", "Прочность турели — 100 ед."],
+		C.TURRET:["Автоматическая оборона","Брось капсулу на ровное место.", "До 25 м, 100 ОЗ, время работы 15 с.", "Одна на игрока, три на команду."],
 		C.FORT:["Укрытие и лечение","Брось капсулу на свободную площадку.", "Вход будет с твоей стороны. Внутри", "союзники восстанавливают 10 ОЗ/с.", "Крепость держится 15 секунд."]}
 	var lines=descriptions[device]
 	for i in C.GADGETS.size():
 		var id=C.GADGETS[i]
 		var item=C.items[id]
-		item_card("device/"+str(id),item.title,"Заряды за матч  ·  %d"%C.LIMIT[id],42+268*i,149,257,115,icon_model(id),id==device,profile.gadget==id,ICE)
+		item_card("device/"+str(id),item.title,"Заряды за матч    %d"%C.LIMIT[id],42+268*i,149,257,115,icon_model(id),id==device,profile.gadget==id,ICE)
 	box(42,280,492,308)
 	art(icon_model(device),288,430,440,247,true)
 	box(547,280,558,308)
@@ -395,7 +395,7 @@ func gear():
 		var text="Слот %d"%(C.slot_for(i)) if equipped else ("Куплено" if i in profile.weapons else "%d °F"%profile.PRICE[i])
 		item_card("gun/"+str(i),C.items[i].title,text,42+(index%3)*223,170+floori(index/3.)*146,210,134,C.items[i].model,gun==i,equipped,ICE if i in profile.weapons else SUN)
 	box(488,462,210,134)
-	label("В МАТЧЕ    %d / 2"%profile.guns.size(),505,490,15,DIM,true)
+	label("В МАТЧЕ    %d из 2"%profile.guns.size(),505,490,15,DIM,true)
 	for j in 2:
 		var x=501
 		var y=504+j*41
@@ -410,16 +410,16 @@ func gear():
 	box(722,108,388,490)
 	label(C.SLOT_LABEL[C.slot_for(gun)].to_upper(),750,146,15,ICE,true)
 	label(it.title,750,186,32,WHITE,true)
-	u.right("СКМ  2× / 4× / 6×" if gun==C.SNIPER else "Коллиматор  1×",1080,181 if gun==C.SNIPER else 144,14,DIM)
+	u.right("СКМ  2×   4×   6×" if gun==C.SNIPER else "Коллиматор  1×",1080,181 if gun==C.SNIPER else 144,14,DIM)
 	art(it.model,916,259,283,136)
 	stat(752,376,"Урон",str(it.power)+(" × "+str(it.count) if it.count>1 else ""),it.power*it.count/50.)
-	stat(752,416,"Скорострельность","%.1f / с"%(1./it.delay),.093/it.delay)
-	stat(752,456,"Скорость","%d м/с"%it.speed,it.speed/125.)
+	stat(752,416,"Скорострельность","%.1f в с"%(1./it.delay),.08/it.delay)
+	stat(752,456,"Скорость","%d м/с"%it.speed,it.speed/650.)
 	stat(752,496,"Магазин",str(it.capacity),it.capacity/55.)
-	var text="Купить   ·   %d °F"%profile.PRICE[gun]
+	var text="Купить    %d °F"%profile.PRICE[gun]
 	if gun in profile.weapons:text="Снять" if gun in profile.guns else "Экипировать"
 	action("use_gun",text,748,528,336,47,true)
-	mid(TYPE[gun]+"    ·    Слот "+str(C.slot_for(gun)),916,347,15,ICE)
+	mid(TYPE[gun]+"    Слот "+str(C.slot_for(gun)),916,347,15,ICE)
 # Two items split along a diagonal. Larger wheels start at twelve o'clock.
 static func wheel_start(count):
 	return -PI*.25 if count==2 else -PI*.5
@@ -467,7 +467,7 @@ func wheel_editor():
 	box(440,165,258,429)
 	mid("КРУГ ВЫБОРА",569,198,16,ICE,true)
 	wheel(Vector2(569,334),112,profile.kinds,kind)
-	mid("%d / %d"%[1+profile.kinds.size(),1+profile.SPECIAL.size()],569,341,19,WHITE,true)
+	mid("%d из %d"%[1+profile.kinds.size(),1+profile.SPECIAL.size()],569,341,19,WHITE,true)
 	if kind in profile.kinds and profile.kinds.size()>1:
 		mid("Позиция %d"%(profile.kinds.find(kind)+2),569,492,16,DIM)
 		action("earlier","Назад",455,518,108,43)
@@ -521,9 +521,9 @@ func snow_cards(crafting):
 	else:
 		label("Рецепт получен",748,495,16,GREEN)
 		crystal(1019,489,10)
-		u.right("%d / %d"%[profile.ice,profile.COST[kind]],1080,496,16,ICE)
+		u.right("%d из %d"%[profile.ice,profile.COST[kind]],1080,496,16,ICE)
 		action("craft_now","Создать",748,528,336,47,true)
-	label("Пополнение в начале матча    ·    Удерживай "+u.g.prefs.key(8)+" для выбора снега в бою",42,628,15,DIM)
+	label("Пополнение в начале матча    Удерживай "+u.g.prefs.key(8)+" для выбора снега в бою",42,628,15,DIM)
 func draw():
 	if reel.active:
 		reel.draw(self)
@@ -582,14 +582,14 @@ func handle(key):
 		elif id not in profile.guns:profile.toggle_weapon(id)
 	elif key=="use_gun":
 		if gun in profile.weapons:profile.toggle_weapon(gun)
-		elif profile.buy(gun):flash("Куплено навсегда  ·  "+C.items[gun].title)
+		elif profile.buy(gun):flash("Куплено навсегда    "+C.items[gun].title)
 		else:flash("Не хватает %d °F"%[profile.PRICE[gun]-profile.fahrenheit])
 	elif key=="use_snow":profile.toggle_snow(kind)
 	elif key in ["earlier","later"]:profile.move_snow(kind,-1 if key=="earlier" else 1)
 	elif key=="open_case":
 		reel.begin(self)
 	elif key=="craft_now":
-		if profile.craft(kind):flash("Открыто навсегда  ·  "+C.names[kind])
+		if profile.craft(kind):flash("Открыто навсегда    "+C.names[kind])
 		else:flash("Нужны льдинки из кейсов или за задания")
 	else:return false
 	return true

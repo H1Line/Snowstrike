@@ -14,7 +14,10 @@
 /android/
 
 # Exported builds
-Build/
+Build/*
+!Build/.gdignore
+Tools/out/
+*.blend1
 
 # Visual Studio user files. Keep the .sln and .csproj files in Git.
 .vs/
@@ -50,3 +53,15 @@ $RECYCLE.BIN/
 # JetBrains Rider per-user project settings
 .idea/
 *.DotSettings.user
+
+# Local tools and export credentials
+*.swp
+*.log
+*.tmp
+*.pck
+export_credentials.cfg
+.env
+.env.local
+*.p12
+*.pfx
+/Tests/results/

@@ -47,6 +47,7 @@ func run():
 			if slot in source.C.SPECIAL_AMMO:continue
 			for hold in ([1,48] if slot==7 else [0]):
 				var ticks=measure(slot,kind,hold)
-				if ticks<96 or ticks>240:failures+=1
+				var limit=156 if slot==source.C.GUIDED else (135 if slot==7 else 90)
+				if ticks<36 or ticks>limit:failures+=1
 	print("FAILURES ",failures)
 	quit(failures)

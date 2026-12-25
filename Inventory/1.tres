@@ -3,11 +3,11 @@
 [resource]
 script = ExtResource("1")
 title = "Blizzard"
-delay = 0.17
-power = 7
-speed = 60
+delay = 0.13
+power = 11
+speed = 360
 gravity = 8
 count = 1
-scatter = 0.021
+scatter = 0.012
 capacity = 28
 model = "front/standard"

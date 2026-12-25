@@ -3,7 +3,7 @@
 [resource]
 script = ExtResource("1")
 title = "Самонаводчик"
-delay = 0.95
+delay = 0.56
 power = 22
 speed = 24
 gravity = 0

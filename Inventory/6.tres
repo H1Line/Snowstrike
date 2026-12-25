@@ -3,9 +3,9 @@
 [resource]
 script = ExtResource("1")
 title = "Snow Lobber"
-delay = 1.14
-power = 36
-speed = 32
+delay = 0.72
+power = 44
+speed = 180
 gravity = 16
 count = 1
 scatter = 0

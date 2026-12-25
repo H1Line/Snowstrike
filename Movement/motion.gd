@@ -7,6 +7,7 @@ const DASH = 8
 const FIRE = 16
 const FILL = 32
 const HELP = 64
+const HOP = 4096
 const dt = 1.0 / 60
 const tuning = preload("res://Movement/tuning.gd")
 var ledge=preload("res://Movement/ledge.gd").new()
@@ -128,16 +129,16 @@ func tick(body:CharacterBody3D, cmd, slow:float):
 		if grounded and !jumped:
 			h=h.move_toward(Vector3.ZERO,dt*(cfg.ice_drag if ice else cfg.slide_drag)*friction*(braking if wish.is_zero_approx() else 1.))
 			h+=Vector3(slope.x,0,slope.z)*dt*cfg.slope_accel
-		elif wall_cd<=0. and dash_ticks==0 and !wish.is_zero_approx() and h.length_squared()>.01:
+		elif wall_cd<=0. and !wish.is_zero_approx() and h.length_squared()>.01:
 			# Redirect momentum during hops. Opposite input still brakes instead of picking a turn side.
 			var angle=h.signed_angle_to(wish,Vector3.UP)
 			if absf(angle)<2.36:
-				var turn=cfg.air_turn*dt
+				var turn=cfg.air_turn*dt*(1.65 if dash_ticks>0 else 1.)
 				h=h.rotated(Vector3.UP,clampf(angle*.19,-turn,turn))
 		var add=speed*slow-h.dot(wish)
 		if add>0:
 			h+=wish*minf(add,cfg.air_accel*dt*(accel if grounded else 1.))
-	if (!grounded or jumped) and edge & DASH and air_dash and dash_cooldown==0:
+	if (!grounded or jumped) and edge & DASH and (flags & HOP or (air_dash and dash_cooldown==0)):
 		transit.flight=0
 		h+=(wish if wish.length()>0 else Vector3.FORWARD.rotated(Vector3.UP,cmd[2]))*cfg.dash
 		v.y=maxf(0,v.y)

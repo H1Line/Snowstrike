@@ -3,9 +3,9 @@
 [resource]
 script = ExtResource("1")
 title = "Ракетница"
-delay = 0.95
+delay = 0.78
 power = 100
-speed = 39
+speed = 225
 gravity = 0
 count = 1
 scatter = 0

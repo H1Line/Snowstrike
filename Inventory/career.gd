@@ -108,7 +108,7 @@ func finish(kills,won):
 			ice+=job[3]
 			if job[4]>0 and job[4] not in recipes:recipes.append(job[4])
 	last_reward="+1 кейс"
-	if fahrenheit>before:last_reward+="    ·    +%d °F за задания"%(fahrenheit-before)
+	if fahrenheit>before:last_reward+="    +%d °F за задания"%(fahrenheit-before)
 	save()
 
 const GRANT_LIMIT=999999

@@ -62,7 +62,8 @@ static func contact(space,origin:Vector3,end:Vector3,ignored,kind,team,targets,r
 			height=target.history[index][1]
 			prev=target.history[maxi(0,index-1)][0]
 		var start=origin-prev
-		if absf(start.x)>1.5+absf(end.x-origin.x) or absf(start.z)>1.5+absf(end.z-origin.z):continue
+		var relative=end-now-start
+		if absf(start.x)>hull.radius+RADIUS+absf(relative.x) or absf(start.z)>hull.radius+RADIUS+absf(relative.z):continue
 		var radius:float=hull.radius
 		var t=player_contact(start,end-now,radius,height-radius)
 		if t>1. or t>=fraction:continue
@@ -122,7 +123,11 @@ func launch(p,strength=0.0):
 		var velocity:Vector3
 		if C.throwable(p.slot):velocity=hand_velocity(p,it.speed)
 		else:
-			var dir=Vector3(randf_range(-1,1)*it.scatter,randf_range(-1,1)*it.scatter,-1)
+			var dir=Vector3.FORWARD
+			if it.count>1:
+				if n>0:dir+=Vector3.RIGHT.rotated(Vector3.BACK,TAU*(n-1)/(it.count-1))*it.scatter
+			elif it.scatter>0:
+				dir+=Vector3(randf_range(-1,1),randf_range(-1,1),0)*it.scatter
 			velocity=basis*dir.normalized()*it.speed
 		serial+=1
 		var rewind=clampi(roundi(p.ping*.0005/tick_time),0,MAX_REWIND)

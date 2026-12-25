@@ -3,9 +3,9 @@
 [resource]
 script = ExtResource("1")
 title = "Руки"
-delay = 0.53
+delay = 0.27
 power = 18
-speed = 50
+speed = 190
 gravity = 8
 count = 1
 scatter = 0
