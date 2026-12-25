@@ -1,0 +1,9 @@
+services:
+  server:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${PORT:-28998}:28998/udp"
+    command: ["--mode", "${MODE:-3}", "--map", "${MAP:-0}", "--bots", "${BOTS:-0}"]
+    logging:
+      driver: local

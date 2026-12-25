@@ -9,7 +9,7 @@ const blue=Color("85dbff")
 const red=Color("ff8563")
 const teams=[red,blue]
 const shade=Color("101c32ed")
-const VPS_IP="161.104.53.159"
+const VPS_IP="31.76.27.247"
 const VPS_PORT=28998
 var admin=preload("res://UI/host_panel.gd").new()
 var front=preload("res://UI/career_menu.gd").new()
@@ -259,7 +259,7 @@ func server_browser():
 	button("nick","Имя",304,101,540,40,s.nick+("▌" if editing=="nick" else ""))
 	button("team","Команда",304,147,540,40,Lobby.teams[posmod(s.team,3)])
 	txt("СЕРВЕР ПЛЕЙТЕСТА",307,214,15,gold,heavy)
-	button("vps","Snowstrike    Selectel",304,225,540,40,"%s:%d"%[VPS_IP,VPS_PORT],true)
+	button("vps","Сервер #1",304,225,540,40,"%s:%d"%[VPS_IP,VPS_PORT],true)
 	txt("RADMIN VPN",307,292,15,blue,heavy)
 	if pages>1:
 		button("rooms","Ещё",694,270,150,30,"%d из %d"%[room_page+1,pages])

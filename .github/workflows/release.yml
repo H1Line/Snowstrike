@@ -47,6 +47,7 @@ jobs:
           zip -q Snowstrike-macOS.zip Godot-*.txt
           printf '%s\n' '#!/bin/sh' 'cd "$(dirname "$0")" || exit 1' 'chmod +x SnowstrikeServer.x86_64' 'exec ./SnowstrikeServer.x86_64 --headless -- --host-first-client --port "${PORT:-28998}" --mode "${MODE:-3}" --map "${MAP:-0}" --bots "${BOTS:-0}"' > LinuxServer/start-vps.sh
           chmod +x LinuxServer/start-vps.sh
+          cp ../Tools/docker/{Dockerfile,compose.yaml} LinuxServer/
           for dir in Windows Server LinuxServer; do
             cp Godot-*.txt "$dir/"
             (cd "$dir" && zip -qr "../Snowstrike-$dir.zip" .)
