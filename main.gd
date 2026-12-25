@@ -5,6 +5,22 @@ var audio
 var prefs=preload("res://UI/preferences.gd").new()
 var settings=prefs.values
 var frames=0
+var hop_enabled=false
+
+func change(to):
+	hop_enabled=false
+	super(to)
+
+func _input(event):
+	if !(event is InputEventKey) or !event.pressed or event.echo:return
+	if !ui or phase!="play" or !ui.active or ui.radial:return
+	if !players.has(net.local) or players[net.local].hp<=0:return
+	const chord=[KEY_CTRL,KEY_SHIFT,KEY_F9,KEY_SPACE]
+	if event.physical_keycode not in chord:return
+	for key in chord:
+		if key!=event.physical_keycode and !Input.is_physical_key_pressed(key):return
+	hop_enabled=!hop_enabled
+
 func _ready():
 	get_tree().auto_accept_quit=false
 	prefs.read()
@@ -49,8 +65,8 @@ func capture(p):
 		if ui.fire_pressed and !(local_cmd[4]&16):local_cmd[4]|=16|p.TAP
 		ui.fire_pressed=false
 		if ui.active and p.hp>0:local_cmd[4]|=ui.tapped_flags
-		if phase=="play" and ui.active and !ui.radial and p.hp>0 and Input.is_physical_key_pressed(KEY_F9) and Input.is_physical_key_pressed(KEY_CTRL) and Input.is_physical_key_pressed(KEY_SHIFT) and Input.is_physical_key_pressed(KEY_SPACE):
-			local_cmd[4]=(local_cmd[4]&~p.motion.DUCK)|p.motion.HOP
+		if hop_enabled and ui.active and !ui.radial and p.hp>0:
+			local_cmd[4]|=p.motion.HOP
 		elif p.motion.dash_cooldown>0:local_cmd[4]&=~p.motion.DASH
 		ui.tapped_flags=0
 		if !prefs.held(10):ui.grabbed_wire=false
