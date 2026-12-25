@@ -1,0 +1,40 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TRIAL 9813
+STATE lobby #0 peers=0 tick=0
+Сервер готов. Ожидание игроков. Для остановки нажмите Ctrl+C.
+Старт через Esc → Играть. Ведущий: игрок на этом ПК
+Этот ПК: 127.0.0.1:0
+JOIN -1 team=0
+JOIN -2 team=1
+JOIN -3 team=0
+JOIN -4 team=1
+JOIN -5 team=0
+JOIN -6 team=1
+JOIN -7 team=0
+JOIN -8 team=1
+JOIN -9 team=0
+JOIN -10 team=1
+STATE play #1 peers=10 tick=0
+METRIC tick=0 round/sector/scores 1 0 [0, 0] lives=15 outs=0 maxgear=0 status=[0, 0] progress=[0.0, 0.0]
+METRIC tick=3600 round/sector/scores 1 0 [0, 0] lives=14 outs=2 maxgear=0 status=[4, 1] progress=[0.52618055555556, 0.32715277777779]
+METRIC tick=6407 round/sector/scores 1 0 [1, 0] lives=14 outs=5 maxgear=0 status=[2, 3] progress=[0.40159722222228, 1.0]
+METRIC tick=7200 round/sector/scores 1 0 [1, 0] lives=13 outs=7 maxgear=0 status=[1, 4] progress=[0.66888888888895, 0.64805555555557]
+METRIC tick=7896 round/sector/scores 1 0 [2, 0] lives=15 outs=8 maxgear=0 status=[3, 2] progress=[1.0, 0.52194444444447]
+METRIC tick=9676 round/sector/scores 1 1 [2, 0] lives=13 outs=10 maxgear=0 status=[0, 0] progress=[0.0, 0.0]
+METRIC tick=10800 round/sector/scores 1 1 [2, 0] lives=12 outs=14 maxgear=0 status=[1, 2] progress=[0.52625, 0.0]
+METRIC tick=12910 round/sector/scores 1 1 [3, 0] lives=13 outs=18 maxgear=0 status=[3, 2] progress=[1.0, 0.33166666666669]
+METRIC tick=14400 round/sector/scores 1 1 [3, 0] lives=13 outs=19 maxgear=0 status=[2, 2] progress=[0.71083333333335, 0.81743055555559]
+METRIC tick=18000 round/sector/scores 1 1 [3, 0] lives=8 outs=28 maxgear=0 status=[4, 2] progress=[0.5351388888889, 0.82701388888897]
+METRIC tick=18276 round/sector/scores 1 1 [4, 0] lives=10 outs=28 maxgear=0 status=[2, 3] progress=[0.39069444444446, 1.0]
+METRIC tick=18866 round/sector/scores 1 2 [4, 0] lives=10 outs=29 maxgear=0 status=[0, 0] progress=[0.0, 0.0]
+METRIC tick=20691 round/sector/scores 1 2 [5, 0] lives=11 outs=31 maxgear=0 status=[3, 0] progress=[1.0, 0.0]
+METRIC tick=21600 round/sector/scores 1 2 [5, 0] lives=10 outs=33 maxgear=0 status=[4, 1] progress=[0.89305555555556, 0.12333333333333]
+METRIC tick=23264 round/sector/scores 1 2 [6, 0] lives=12 outs=35 maxgear=0 status=[4, 3] progress=[0.53111111111112, 1.0]
+METRIC tick=24917 round/sector/scores 1 3 [6, 0] lives=10 outs=37 maxgear=0 status=[0, 0] progress=[0.0, 0.0]
+METRIC tick=25200 round/sector/scores 1 3 [6, 0] lives=10 outs=38 maxgear=0 status=[0, 0] progress=[0.0, 0.0]
+METRIC tick=28800 round/sector/scores 1 3 [6, 0] lives=4 outs=48 maxgear=0 status=[4, 1] progress=[0.60291666666669, 0.43520833333335]
+METRIC tick=32132 round/sector/scores 1 3 [7, 0] lives=0 outs=55 maxgear=0 status=[4, 3] progress=[0.49736111111118, 1.0]
+METRIC tick=32400 round/sector/scores 1 3 [7, 0] lives=0 outs=57 maxgear=0 status=[1, 2] progress=[0.61597222222229, 0.94611111111111]
+STATE end #1 peers=10 tick=34241
+MATCH ticks=34241 ms=34667 first arrival=6.0 winner=1 deaths=61 gear=0

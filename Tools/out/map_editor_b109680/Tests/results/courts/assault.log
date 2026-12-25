@@ -1,0 +1,28 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+STATE lobby #0 peers=0 tick=0
+JOIN 1 team=0
+STATE play #1 peers=1 tick=0
+JOIN 2 team=0
+JOIN 3 team=0
+PASS defaults
+PASS preparation protects match clock
+PASS play after 15 seconds
+PASS split bot squads across both points
+PASS capture edge excludes roof
+PASS contested
+PASS interrupted
+PASS wait for ticket
+PASS last survivor captures B first
+PASS pay on return
+PASS defenders free
+PASS snapshot
+PASS lock point and open sector
+PASS new starts
+PASS larger final courtyard
+PASS fortress finishes match immediately
+PASS roles fixed after final objective
+PASS timeout before capture ends match
+PASS no live attackers ends match
+PASS no second attack
+FAILURES 0

@@ -1,0 +1,9 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060
+
+STATE lobby #0 peers=0 tick=95
+JOIN 1 team=0
+STATE play #1 peers=1 tick=95
+start -1.5707963267949(6.0, 0.04, 0.0)true{ 1: [(6.0, 1.61, 0.0), (-24.0, 0.0, 0.000001), 0.0, 1, 56, 9, 3.8, [RID(7456063225919)], 22, 0, 0, { "target": 1, "key": 0, "distance": 14.0079536437988 }] }
+Incoming { "id": 1, "key": 73, "kind": 1 }
+STATE menu #0 peers=0 tick=95

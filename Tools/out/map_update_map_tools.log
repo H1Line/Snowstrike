@@ -1,0 +1,23 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+PASS empty template rejected
+PASS block shapes are independent
+PASS independent sector bounds
+PASS components only, no map script
+PASS duplicate keys and broken link
+PASS save composed template
+STATE lobby #0 peers=0 tick=0
+JOIN 1 team=0
+STATE play #1 peers=1 tick=0
+PASS reload custom level
+PASS moved and resized boundary survives save
+PASS resized capture volume survives save
+PASS block mesh matches collision after save
+PASS resized block has a solid top
+PASS replace visual without touching gameplay
+PASS linked toggle
+PASS custom pad
+PASS custom zipline
+PASS wall broken
+PASS device replication
+PASS weighted loot

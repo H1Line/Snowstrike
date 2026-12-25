@@ -1,0 +1,21 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+STATE lobby #0 peers=0 tick=0
+JOIN -1 team=0
+JOIN -2 team=1
+JOIN -3 team=0
+JOIN -4 team=1
+JOIN -5 team=0
+JOIN -6 team=1
+JOIN -7 team=0
+JOIN -8 team=1
+JOIN -9 team=0
+JOIN -10 team=1
+STATE play #1 peers=10 tick=0
+STALL -7 (-41.80358, 0.000871, 20.99543) goal (-40.0, 0.0, 13.0) path 12
+STALL -6 (-44.97457, 0.000871, -17.09177) goal (-44.0, 0.0, -14.0) path 3
+STALL -7 (-39.16804, 0.000871, 14.74982) goal (-40.0, 0.0, 17.0) path 2
+STALL -6 (-44.83322, 0.000871, -14.01425) goal (-45.0, 0.0, -19.0) path 5
+STALL -8 (-36.03989, 0.000871, 15.70457) goal (-36.0, 0.0, 19.0) path 3
+STALL -5 (-47.45324, 0.000871, -14.00084) goal (-48.0, 0.0, -18.0) path 4
+ROUTES stalls=6/62 reversals=50 shots=310 sector=0

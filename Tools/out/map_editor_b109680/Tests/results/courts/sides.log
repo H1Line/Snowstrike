@@ -1,0 +1,2 @@
+SOLO attack/defense [19, 21] MULTI attack counts { 2: 17, 4: 16, 5: 12, 6: 14, 8: 21, 1: 13, 9: 16, 3: 14, 10: 15, 7: 12 }
+PASS balanced random teams, stable on respawn and late joins

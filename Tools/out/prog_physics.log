@@ -1,0 +1,27 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+PASS wall contact
+PASS rebound
+PASS step up (8.0, 0.380871, -2.481532)
+PASS crouch
+PASS stand up
+PASS ice coast
+PASS accelerate down slope 11.00 -> 12.23
+PASS preview does not fire
+PASS guide matches impact kind 0
+PASS cover blocks white
+PASS preview does not fire
+PASS guide matches impact kind 1
+PASS ice crosses snow
+PASS powder cloud
+PASS cloud expires
+PASS reload duration
+PASS refill
+PASS preview does not fire
+PASS guide matches impact kind 0
+PASS guide skips ally and reaches floor
+PASS preview does not fire
+PASS guide matches impact kind 2
+PASS healing snow stops on ally
+PASS no false marker in sky
+FAILURES 0

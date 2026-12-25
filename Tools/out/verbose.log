@@ -1,0 +1,407 @@
+WorkerThreadPool: 16 threads, 4 max low-priority.
+Accessibility: AccessKit driver loaded.
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+TextServer: Added interface "Dummy" (dummy)
+TextServer: Added interface "ICU / HarfBuzz / Graphite (Built-in)" (advanced)
+Windows.UI.Notifications.ToastNotificationManager initialized for AppID 'Godot.Snowstrike_98.0'.
+Native OpenGL API detected: 3.3: NVIDIA - NVIDIA GeForce RTX 4060
+NVAPI: Init OK!
+NVAPI: Application not found in profile, creating...
+NVAPI: Error creating application: NVAPI_EXECUTABLE_ALREADY_IN_USE(code -167)
+Accessibility: window 0 adapter created.
+SDL: Init OK!
+Using "winink" pen tablet driver...
+Shader 'CanvasSdfShaderGLES3' SHA256: 1534440630877906894d889f647809c36f172949313f773ed4079d5bc0c1b4b8
+Shader 'SkeletonShaderGLES3' SHA256: b75ccfd17de6abcc52d6d6e7155f7422dc5c147b7807d56c5098804fec4ff2f5
+Shader 'ParticlesShaderGLES3' SHA256: 0c48527fa329927fa527966c2591114a853f1ff9cc2519c29b62a891f64c1cd8
+Shader 'ParticlesCopyShaderGLES3' SHA256: f12ae4ee203accc4ca324ea92214f5e4abbbd07be976c3a397572e00ee3e94f7
+Shader 'CopyShaderGLES3' SHA256: 94dc388fafab2fb1c3460c71a1263ac26a481bc565ce8460733ad6a239e0e6ed
+Shader 'CubemapFilterShaderGLES3' SHA256: d2020fcedca1ded938fc18d4b315a8e5942c1bf360df439426a048c7680b93c2
+Shader 'GlowShaderGLES3' SHA256: e3114e6ae322a04ca7add0173aca0d9edfac7067e52fa89de66eb59bd9b81377
+Shader 'PostShaderGLES3' SHA256: df9a6f36432b3141170db120b39dd6f4f4d0bb9ce1b7a046fe8089982cb54039
+Shader 'FeedShaderGLES3' SHA256: c391cd5aeef2ce88fe416bd68d305d0e1bbb2ea205a8f11f209e76a458d82dc6
+Shader 'CanvasShaderGLES3' SHA256: d2dccc9673fa2452623c9fd73e49d8aa54bb4436b96a692c80b3b8cfa0358ecd
+Shader 'CanvasOcclusionShaderGLES3' SHA256: 0bba5c220126b45cc81f0ad574e9b83a8210f1916723b554a49d692095626d0f
+Shader 'SceneShaderGLES3' SHA256: ea1c0064a710bb701014c121e6546c2dd6ceaeae18b62a5b5f94cf064ee7b842
+Shader 'SkyShaderGLES3' SHA256: 2032c76f6892f1a8952f76abe7980ecb238fa1d1e4b19804330012c9ee37f338
+Shader 'TexBlitShaderGLES3' SHA256: 45e6c7e5b6bbe4b403a17a7104de98ef7e7c42f2776b1b8a65216154b2a76abb
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060
+WASAPI: Activated output_device using IAudioClient3 interface
+WASAPI: wFormatTag = 65534
+WASAPI: nChannels = 2
+WASAPI: nSamplesPerSec = 48000
+WASAPI: nAvgBytesPerSec = 384000
+WASAPI: nBlockAlign = 8
+WASAPI: wBitsPerSample = 32
+WASAPI: cbSize = 22
+WASAPI: mix_rate = 48000
+WASAPI: fundamental_period_frames = 480
+WASAPI: min_period_frames = 480
+WASAPI: max_period_frames = 480
+WASAPI: selected a period frame size of 480
+WASAPI: detected 2 channels
+WASAPI: audio buffer frames: 480 calculated latency: 10ms
+
+TextServer: Primary interface set to: "ICU / HarfBuzz / Graphite (Built-in)" (advanced).
+TextureStreaming settings: enabled=0, budget_mb=512, min_lod=0, max_lod=3
+CORE API HASH: 1042805133
+EDITOR API HASH: 4070343878
+Loading resource: res://Tests/ui.gd remapped: res://Tests/ui.gd
+Loading resource: res://main.tscn remapped: res://main.tscn
+Loading resource: res://main.gd remapped: res://main.gd
+Loading resource: res://Player/player.tscn remapped: res://Player/player.tscn
+Loading resource: res://Player/player.gd remapped: res://Player/player.gd
+Loading resource: res://Inventory/0.tres remapped: res://Inventory/0.tres
+Loading resource: res://Inventory/item.gd remapped: res://Inventory/item.gd
+Completed load for: 'res://Inventory/item.gd' remapped 'res://Inventory/item.gd' at thread -1
+Completed load for: 'res://Inventory/0.tres' remapped 'res://Inventory/0.tres' at thread -1
+Loading resource: res://Inventory/1.tres remapped: res://Inventory/1.tres
+Completed load for: 'res://Inventory/1.tres' remapped 'res://Inventory/1.tres' at thread -1
+Loading resource: res://Inventory/2.tres remapped: res://Inventory/2.tres
+Completed load for: 'res://Inventory/2.tres' remapped 'res://Inventory/2.tres' at thread -1
+Loading resource: res://Inventory/3.tres remapped: res://Inventory/3.tres
+Completed load for: 'res://Inventory/3.tres' remapped 'res://Inventory/3.tres' at thread -1
+Loading resource: res://Inventory/4.tres remapped: res://Inventory/4.tres
+Completed load for: 'res://Inventory/4.tres' remapped 'res://Inventory/4.tres' at thread -1
+Loading resource: res://Inventory/5.tres remapped: res://Inventory/5.tres
+Completed load for: 'res://Inventory/5.tres' remapped 'res://Inventory/5.tres' at thread -1
+Loading resource: res://Inventory/6.tres remapped: res://Inventory/6.tres
+Completed load for: 'res://Inventory/6.tres' remapped 'res://Inventory/6.tres' at thread -1
+Loading resource: res://Inventory/7.tres remapped: res://Inventory/7.tres
+Completed load for: 'res://Inventory/7.tres' remapped 'res://Inventory/7.tres' at thread -1
+Completed load for: 'res://Player/player.gd' remapped 'res://Player/player.gd' at thread -1
+Completed load for: 'res://Player/player.tscn' remapped 'res://Player/player.tscn' at thread -1
+Loading resource: res://Assets/dusk.gdshader remapped: res://Assets/dusk.gdshader
+Completed load for: 'res://Assets/dusk.gdshader' remapped 'res://Assets/dusk.gdshader' at thread -1
+Loading resource: res://Assets/frost.gdshader remapped: res://Assets/frost.gdshader
+Completed load for: 'res://Assets/frost.gdshader' remapped 'res://Assets/frost.gdshader' at thread -1
+Loading resource: res://Assets/polar.png remapped: res://Assets/polar.png
+Loading resource: res://.godot/imported/polar.png-86b8c00135e371ddba0a84ec7b78f714.ctex remapped: res://.godot/imported/polar.png-86b8c00135e371ddba0a84ec7b78f714.ctex
+Completed load for: 'res://Assets/polar.png' remapped 'res://Assets/polar.png' at thread -1
+Loading resource: res://Assets/audio/wind.wav remapped: res://Assets/audio/wind.wav
+Loading resource: res://.godot/imported/wind.wav-2127badda010471efbe8728c27af0d5b.sample remapped: res://.godot/imported/wind.wav-2127badda010471efbe8728c27af0d5b.sample
+Completed load for: 'res://Assets/audio/wind.wav' remapped 'res://Assets/audio/wind.wav' at thread -1
+Completed load for: 'res://main.gd' remapped 'res://main.gd' at thread -1
+Completed load for: 'res://main.tscn' remapped 'res://main.tscn' at thread -1
+Completed load for: 'res://Tests/ui.gd' remapped 'res://Tests/ui.gd' at thread -1
+SceneTreeFTI: traversal method DEFAULT
+Loaded system CA certificates
+Loading resource: res://Assets/models/flats0.glb remapped: res://Assets/models/flats0.glb
+Loading resource: res://.godot/imported/flats0.glb-c0cef45d46cec6aa82b740e13e48ba2f.scn remapped: res://.godot/imported/flats0.glb-c0cef45d46cec6aa82b740e13e48ba2f.scn
+Loading resource: res://Assets/models/flats0_polar.png remapped: res://Assets/models/flats0_polar.png
+Loading resource: res://.godot/imported/flats0_polar.png-837b7b74728766b6c0ea14de2de6557b.ctex remapped: res://.godot/imported/flats0_polar.png-837b7b74728766b6c0ea14de2de6557b.ctex
+Completed load for: 'res://Assets/models/flats0_polar.png' remapped 'res://Assets/models/flats0_polar.png' at thread -1
+Completed load for: 'res://Assets/models/flats0.glb' remapped 'res://Assets/models/flats0.glb' at thread -1
+Loading resource: res://Assets/models/pine.glb remapped: res://Assets/models/pine.glb
+Loading resource: res://.godot/imported/pine.glb-73b2176a0677378c38e91b04fdc4059c.scn remapped: res://.godot/imported/pine.glb-73b2176a0677378c38e91b04fdc4059c.scn
+Loading resource: res://Assets/models/pine_polar.png remapped: res://Assets/models/pine_polar.png
+Loading resource: res://.godot/imported/pine_polar.png-8c384c86ab5c1f3bae1fc46ee2635aef.ctex remapped: res://.godot/imported/pine_polar.png-8c384c86ab5c1f3bae1fc46ee2635aef.ctex
+Completed load for: 'res://Assets/models/pine_polar.png' remapped 'res://Assets/models/pine_polar.png' at thread -1
+Completed load for: 'res://Assets/models/pine.glb' remapped 'res://Assets/models/pine.glb' at thread -1
+Loading resource: res://Assets/models/flats1.glb remapped: res://Assets/models/flats1.glb
+Loading resource: res://.godot/imported/flats1.glb-bde6b3b5112686aedce05e8a350b8981.scn remapped: res://.godot/imported/flats1.glb-bde6b3b5112686aedce05e8a350b8981.scn
+Loading resource: res://Assets/models/flats1_polar.png remapped: res://Assets/models/flats1_polar.png
+Loading resource: res://.godot/imported/flats1_polar.png-dc0cd73415e2e32fb09b1682f02cd2ad.ctex remapped: res://.godot/imported/flats1_polar.png-dc0cd73415e2e32fb09b1682f02cd2ad.ctex
+Completed load for: 'res://Assets/models/flats1_polar.png' remapped 'res://Assets/models/flats1_polar.png' at thread -1
+Completed load for: 'res://Assets/models/flats1.glb' remapped 'res://Assets/models/flats1.glb' at thread -1
+Loading resource: res://Assets/models/lamp.glb remapped: res://Assets/models/lamp.glb
+Loading resource: res://.godot/imported/lamp.glb-ef13c98b1d5ac179f26a0d7a442f3ab2.scn remapped: res://.godot/imported/lamp.glb-ef13c98b1d5ac179f26a0d7a442f3ab2.scn
+Loading resource: res://Assets/models/lamp_polar.png remapped: res://Assets/models/lamp_polar.png
+Loading resource: res://.godot/imported/lamp_polar.png-6d5cb0c81c790769bc12af815256870a.ctex remapped: res://.godot/imported/lamp_polar.png-6d5cb0c81c790769bc12af815256870a.ctex
+Completed load for: 'res://Assets/models/lamp_polar.png' remapped 'res://Assets/models/lamp_polar.png' at thread -1
+Completed load for: 'res://Assets/models/lamp.glb' remapped 'res://Assets/models/lamp.glb' at thread -1
+Loading resource: res://Assets/models/sign0.glb remapped: res://Assets/models/sign0.glb
+Loading resource: res://.godot/imported/sign0.glb-50880bc36a11809a6aad88b0434dbacb.scn remapped: res://.godot/imported/sign0.glb-50880bc36a11809a6aad88b0434dbacb.scn
+Loading resource: res://Assets/models/sign0_polar.png remapped: res://Assets/models/sign0_polar.png
+Loading resource: res://.godot/imported/sign0_polar.png-95311c6802c2c333bb5f9a024b0444e4.ctex remapped: res://.godot/imported/sign0_polar.png-95311c6802c2c333bb5f9a024b0444e4.ctex
+Completed load for: 'res://Assets/models/sign0_polar.png' remapped 'res://Assets/models/sign0_polar.png' at thread -1
+Completed load for: 'res://Assets/models/sign0.glb' remapped 'res://Assets/models/sign0.glb' at thread -1
+Loading resource: res://Assets/models/snowman.glb remapped: res://Assets/models/snowman.glb
+Loading resource: res://.godot/imported/snowman.glb-226f13c22f8f31c9aa224c018b44d69f.scn remapped: res://.godot/imported/snowman.glb-226f13c22f8f31c9aa224c018b44d69f.scn
+Loading resource: res://Assets/models/snowman_polar.png remapped: res://Assets/models/snowman_polar.png
+Loading resource: res://.godot/imported/snowman_polar.png-599903bbee1d462081c28bd24bdba883.ctex remapped: res://.godot/imported/snowman_polar.png-599903bbee1d462081c28bd24bdba883.ctex
+Completed load for: 'res://Assets/models/snowman_polar.png' remapped 'res://Assets/models/snowman_polar.png' at thread -1
+Completed load for: 'res://Assets/models/snowman.glb' remapped 'res://Assets/models/snowman.glb' at thread -1
+Loading resource: res://Assets/models/crate.glb remapped: res://Assets/models/crate.glb
+Loading resource: res://.godot/imported/crate.glb-3c303d9f59cf9344b4da6b54f324d5b5.scn remapped: res://.godot/imported/crate.glb-3c303d9f59cf9344b4da6b54f324d5b5.scn
+Loading resource: res://Assets/models/crate_polar.png remapped: res://Assets/models/crate_polar.png
+Loading resource: res://.godot/imported/crate_polar.png-62b87d2034f045f1be27a0fce4b93e31.ctex remapped: res://.godot/imported/crate_polar.png-62b87d2034f045f1be27a0fce4b93e31.ctex
+Completed load for: 'res://Assets/models/crate_polar.png' remapped 'res://Assets/models/crate_polar.png' at thread -1
+Completed load for: 'res://Assets/models/crate.glb' remapped 'res://Assets/models/crate.glb' at thread -1
+Loading resource: res://Assets/models/cover.glb remapped: res://Assets/models/cover.glb
+Loading resource: res://.godot/imported/cover.glb-6790756d006d90ed7dad5fb75df7bf23.scn remapped: res://.godot/imported/cover.glb-6790756d006d90ed7dad5fb75df7bf23.scn
+Loading resource: res://Assets/models/cover_polar.png remapped: res://Assets/models/cover_polar.png
+Loading resource: res://.godot/imported/cover_polar.png-d2f4d6f844a30dd2bf3806af04207b71.ctex remapped: res://.godot/imported/cover_polar.png-d2f4d6f844a30dd2bf3806af04207b71.ctex
+Completed load for: 'res://Assets/models/cover_polar.png' remapped 'res://Assets/models/cover_polar.png' at thread -1
+Completed load for: 'res://Assets/models/cover.glb' remapped 'res://Assets/models/cover.glb' at thread -1
+Loading resource: res://Assets/models/garage0.glb remapped: res://Assets/models/garage0.glb
+Loading resource: res://.godot/imported/garage0.glb-2785e00b6aa9954dc884e143f168b034.scn remapped: res://.godot/imported/garage0.glb-2785e00b6aa9954dc884e143f168b034.scn
+Loading resource: res://Assets/models/garage0_polar.png remapped: res://Assets/models/garage0_polar.png
+Loading resource: res://.godot/imported/garage0_polar.png-3ff545fee5b64b4f875eb52c32caeb7b.ctex remapped: res://.godot/imported/garage0_polar.png-3ff545fee5b64b4f875eb52c32caeb7b.ctex
+Completed load for: 'res://Assets/models/garage0_polar.png' remapped 'res://Assets/models/garage0_polar.png' at thread -1
+Completed load for: 'res://Assets/models/garage0.glb' remapped 'res://Assets/models/garage0.glb' at thread -1
+Loading resource: res://Assets/models/fence.glb remapped: res://Assets/models/fence.glb
+Loading resource: res://.godot/imported/fence.glb-c9272af786d00d18820a373aadfe3015.scn remapped: res://.godot/imported/fence.glb-c9272af786d00d18820a373aadfe3015.scn
+Loading resource: res://Assets/models/fence_polar.png remapped: res://Assets/models/fence_polar.png
+Loading resource: res://.godot/imported/fence_polar.png-e4206a0df5d7c07f52c79698c48d5a57.ctex remapped: res://.godot/imported/fence_polar.png-e4206a0df5d7c07f52c79698c48d5a57.ctex
+Completed load for: 'res://Assets/models/fence_polar.png' remapped 'res://Assets/models/fence_polar.png' at thread -1
+Completed load for: 'res://Assets/models/fence.glb' remapped 'res://Assets/models/fence.glb' at thread -1
+Loading resource: res://Assets/models/bench.glb remapped: res://Assets/models/bench.glb
+Loading resource: res://.godot/imported/bench.glb-be1c4c3fc981482d0782824c06777fee.scn remapped: res://.godot/imported/bench.glb-be1c4c3fc981482d0782824c06777fee.scn
+Loading resource: res://Assets/models/bench_polar.png remapped: res://Assets/models/bench_polar.png
+Loading resource: res://.godot/imported/bench_polar.png-c2c720e87281994e1523834daaad8558.ctex remapped: res://.godot/imported/bench_polar.png-c2c720e87281994e1523834daaad8558.ctex
+Completed load for: 'res://Assets/models/bench_polar.png' remapped 'res://Assets/models/bench_polar.png' at thread -1
+Completed load for: 'res://Assets/models/bench.glb' remapped 'res://Assets/models/bench.glb' at thread -1
+Loading resource: res://Assets/models/sign1.glb remapped: res://Assets/models/sign1.glb
+Loading resource: res://.godot/imported/sign1.glb-24cd19d6236526057f6e4efa07f155b5.scn remapped: res://.godot/imported/sign1.glb-24cd19d6236526057f6e4efa07f155b5.scn
+Loading resource: res://Assets/models/sign1_polar.png remapped: res://Assets/models/sign1_polar.png
+Loading resource: res://.godot/imported/sign1_polar.png-218d30da451650169e0aeb5b7c24a3bc.ctex remapped: res://.godot/imported/sign1_polar.png-218d30da451650169e0aeb5b7c24a3bc.ctex
+Completed load for: 'res://Assets/models/sign1_polar.png' remapped 'res://Assets/models/sign1_polar.png' at thread -1
+Completed load for: 'res://Assets/models/sign1.glb' remapped 'res://Assets/models/sign1.glb' at thread -1
+Loading resource: res://Assets/models/garage1.glb remapped: res://Assets/models/garage1.glb
+Loading resource: res://.godot/imported/garage1.glb-b43c886ba486b5e94683bf4b8815708a.scn remapped: res://.godot/imported/garage1.glb-b43c886ba486b5e94683bf4b8815708a.scn
+Loading resource: res://Assets/models/garage1_polar.png remapped: res://Assets/models/garage1_polar.png
+Loading resource: res://.godot/imported/garage1_polar.png-d84983ca31e5647958458c8ed896b657.ctex remapped: res://.godot/imported/garage1_polar.png-d84983ca31e5647958458c8ed896b657.ctex
+Completed load for: 'res://Assets/models/garage1_polar.png' remapped 'res://Assets/models/garage1_polar.png' at thread -1
+Completed load for: 'res://Assets/models/garage1.glb' remapped 'res://Assets/models/garage1.glb' at thread -1
+Loading resource: res://Assets/models/supply0.glb remapped: res://Assets/models/supply0.glb
+Loading resource: res://.godot/imported/supply0.glb-30fb4bab843dae13b686b530b4490bfe.scn remapped: res://.godot/imported/supply0.glb-30fb4bab843dae13b686b530b4490bfe.scn
+Loading resource: res://Assets/models/supply0_polar.png remapped: res://Assets/models/supply0_polar.png
+Loading resource: res://.godot/imported/supply0_polar.png-a2f082b19888d1de913ababe74a03bb1.ctex remapped: res://.godot/imported/supply0_polar.png-a2f082b19888d1de913ababe74a03bb1.ctex
+Completed load for: 'res://Assets/models/supply0_polar.png' remapped 'res://Assets/models/supply0_polar.png' at thread -1
+Completed load for: 'res://Assets/models/supply0.glb' remapped 'res://Assets/models/supply0.glb' at thread -1
+Loading resource: res://Assets/models/supply1.glb remapped: res://Assets/models/supply1.glb
+Loading resource: res://.godot/imported/supply1.glb-8a9b7dd97a928fcf0455aaa6eac1d30d.scn remapped: res://.godot/imported/supply1.glb-8a9b7dd97a928fcf0455aaa6eac1d30d.scn
+Loading resource: res://Assets/models/supply1_polar.png remapped: res://Assets/models/supply1_polar.png
+Loading resource: res://.godot/imported/supply1_polar.png-90974fadfe9966066840ce794f061883.ctex remapped: res://.godot/imported/supply1_polar.png-90974fadfe9966066840ce794f061883.ctex
+Completed load for: 'res://Assets/models/supply1_polar.png' remapped 'res://Assets/models/supply1_polar.png' at thread -1
+Completed load for: 'res://Assets/models/supply1.glb' remapped 'res://Assets/models/supply1.glb' at thread -1
+Loading resource: res://Assets/models/playhouse.glb remapped: res://Assets/models/playhouse.glb
+Loading resource: res://.godot/imported/playhouse.glb-7d5cc8a4595f984253e45ff72285ebcb.scn remapped: res://.godot/imported/playhouse.glb-7d5cc8a4595f984253e45ff72285ebcb.scn
+Loading resource: res://Assets/models/playhouse_polar.png remapped: res://Assets/models/playhouse_polar.png
+Loading resource: res://.godot/imported/playhouse_polar.png-fabbe90e2b3cbff5139b68914d9797db.ctex remapped: res://.godot/imported/playhouse_polar.png-fabbe90e2b3cbff5139b68914d9797db.ctex
+Completed load for: 'res://Assets/models/playhouse_polar.png' remapped 'res://Assets/models/playhouse_polar.png' at thread -1
+Completed load for: 'res://Assets/models/playhouse.glb' remapped 'res://Assets/models/playhouse.glb' at thread -1
+Loading resource: res://Assets/models/rider0.glb remapped: res://Assets/models/rider0.glb
+Loading resource: res://.godot/imported/rider0.glb-5ef4f6c410a37edd0ec6571af9e4bb93.scn remapped: res://.godot/imported/rider0.glb-5ef4f6c410a37edd0ec6571af9e4bb93.scn
+Loading resource: res://Assets/models/rider0_polar.png remapped: res://Assets/models/rider0_polar.png
+Loading resource: res://.godot/imported/rider0_polar.png-8d11ee1b3773f1f0981cfeaf4f213bbf.ctex remapped: res://.godot/imported/rider0_polar.png-8d11ee1b3773f1f0981cfeaf4f213bbf.ctex
+Completed load for: 'res://Assets/models/rider0_polar.png' remapped 'res://Assets/models/rider0_polar.png' at thread -1
+Completed load for: 'res://Assets/models/rider0.glb' remapped 'res://Assets/models/rider0.glb' at thread -1
+Loading resource: res://Assets/models/gear5.glb remapped: res://Assets/models/gear5.glb
+Loading resource: res://.godot/imported/gear5.glb-a989c6513ba8a622a083c6f172596dbf.scn remapped: res://.godot/imported/gear5.glb-a989c6513ba8a622a083c6f172596dbf.scn
+Loading resource: res://Assets/models/gear5_polar.png remapped: res://Assets/models/gear5_polar.png
+Loading resource: res://.godot/imported/gear5_polar.png-c474ced6962af38fb67d1d0247a3ee23.ctex remapped: res://.godot/imported/gear5_polar.png-c474ced6962af38fb67d1d0247a3ee23.ctex
+Completed load for: 'res://Assets/models/gear5_polar.png' remapped 'res://Assets/models/gear5_polar.png' at thread -1
+Completed load for: 'res://Assets/models/gear5.glb' remapped 'res://Assets/models/gear5.glb' at thread -1
+Loading resource: res://Assets/audio/click.wav remapped: res://Assets/audio/click.wav
+Loading resource: res://.godot/imported/click.wav-eef1e6a3e41e5b6dfc6d4e74cf06a0cf.sample remapped: res://.godot/imported/click.wav-eef1e6a3e41e5b6dfc6d4e74cf06a0cf.sample
+Completed load for: 'res://Assets/audio/click.wav' remapped 'res://Assets/audio/click.wav' at thread -1
+PASS camera settings
+PASS binding
+STATE lobby #0 peers=0 tick=27
+JOIN 1 team=0
+PASS lobby
+Loading resource: res://Assets/models/gear0.glb remapped: res://Assets/models/gear0.glb
+Loading resource: res://.godot/imported/gear0.glb-102f1b912790eb98d48d3750d17d3063.scn remapped: res://.godot/imported/gear0.glb-102f1b912790eb98d48d3750d17d3063.scn
+Loading resource: res://Assets/models/gear0_polar.png remapped: res://Assets/models/gear0_polar.png
+Loading resource: res://.godot/imported/gear0_polar.png-64e876d4e4e4a2fc34f40c7d145e3349.ctex remapped: res://.godot/imported/gear0_polar.png-64e876d4e4e4a2fc34f40c7d145e3349.ctex
+Completed load for: 'res://Assets/models/gear0_polar.png' remapped 'res://Assets/models/gear0_polar.png' at thread -1
+Completed load for: 'res://Assets/models/gear0.glb' remapped 'res://Assets/models/gear0.glb' at thread -1
+Loading resource: res://Assets/models/orb0.glb remapped: res://Assets/models/orb0.glb
+Loading resource: res://.godot/imported/orb0.glb-f0c4772325d299821c46e3911e94e22c.scn remapped: res://.godot/imported/orb0.glb-f0c4772325d299821c46e3911e94e22c.scn
+Loading resource: res://Assets/models/orb0_polar.png remapped: res://Assets/models/orb0_polar.png
+Loading resource: res://.godot/imported/orb0_polar.png-9b54bcd220dd841c3c34dc491fc85ff4.ctex remapped: res://.godot/imported/orb0_polar.png-9b54bcd220dd841c3c34dc491fc85ff4.ctex
+Completed load for: 'res://Assets/models/orb0_polar.png' remapped 'res://Assets/models/orb0_polar.png' at thread -1
+Completed load for: 'res://Assets/models/orb0.glb' remapped 'res://Assets/models/orb0.glb' at thread -1
+JOIN -1 team=1
+STATE play #1 peers=2 tick=29
+Loading resource: res://Assets/audio/start.wav remapped: res://Assets/audio/start.wav
+Loading resource: res://.godot/imported/start.wav-2b60e07bd898faf25a2cd38fd2f0fe93.sample remapped: res://.godot/imported/start.wav-2b60e07bd898faf25a2cd38fd2f0fe93.sample
+Completed load for: 'res://Assets/audio/start.wav' remapped 'res://Assets/audio/start.wav' at thread -1
+PASS start
+Loading resource: res://Assets/models/mitt0.glb remapped: res://Assets/models/mitt0.glb
+Loading resource: res://.godot/imported/mitt0.glb-d175fdd035e46c558aeb850cfd5545b9.scn remapped: res://.godot/imported/mitt0.glb-d175fdd035e46c558aeb850cfd5545b9.scn
+Loading resource: res://Assets/models/mitt0_polar.png remapped: res://Assets/models/mitt0_polar.png
+Loading resource: res://.godot/imported/mitt0_polar.png-0529039ff07adc1e7f46c3eb11971838.ctex remapped: res://.godot/imported/mitt0_polar.png-0529039ff07adc1e7f46c3eb11971838.ctex
+Completed load for: 'res://Assets/models/mitt0_polar.png' remapped 'res://Assets/models/mitt0_polar.png' at thread -1
+Completed load for: 'res://Assets/models/mitt0.glb' remapped 'res://Assets/models/mitt0.glb' at thread -1
+Loading resource: res://Assets/models/rider1.glb remapped: res://Assets/models/rider1.glb
+Loading resource: res://.godot/imported/rider1.glb-9d748370b1c1ffeda83a3d231efdb384.scn remapped: res://.godot/imported/rider1.glb-9d748370b1c1ffeda83a3d231efdb384.scn
+Loading resource: res://Assets/models/rider1_polar.png remapped: res://Assets/models/rider1_polar.png
+Loading resource: res://.godot/imported/rider1_polar.png-5ba8dae34a23d13d62587e738e864350.ctex remapped: res://.godot/imported/rider1_polar.png-5ba8dae34a23d13d62587e738e864350.ctex
+Completed load for: 'res://Assets/models/rider1_polar.png' remapped 'res://Assets/models/rider1_polar.png' at thread -1
+Completed load for: 'res://Assets/models/rider1.glb' remapped 'res://Assets/models/rider1.glb' at thread -1
+Loading resource: res://Assets/models/gear1.glb remapped: res://Assets/models/gear1.glb
+Loading resource: res://.godot/imported/gear1.glb-7d7f35d4b6b736740b6477165178a2a6.scn remapped: res://.godot/imported/gear1.glb-7d7f35d4b6b736740b6477165178a2a6.scn
+Loading resource: res://Assets/models/gear1_polar.png remapped: res://Assets/models/gear1_polar.png
+Loading resource: res://.godot/imported/gear1_polar.png-99d28266a6b2f070dba94e9199234b6c.ctex remapped: res://.godot/imported/gear1_polar.png-99d28266a6b2f070dba94e9199234b6c.ctex
+Completed load for: 'res://Assets/models/gear1_polar.png' remapped 'res://Assets/models/gear1_polar.png' at thread -1
+Completed load for: 'res://Assets/models/gear1.glb' remapped 'res://Assets/models/gear1.glb' at thread -1
+Loading resource: res://Assets/models/orb1.glb remapped: res://Assets/models/orb1.glb
+Loading resource: res://.godot/imported/orb1.glb-6c0d32899691c4ef18e076c9d3a526cf.scn remapped: res://.godot/imported/orb1.glb-6c0d32899691c4ef18e076c9d3a526cf.scn
+Loading resource: res://Assets/models/orb1_polar.png remapped: res://Assets/models/orb1_polar.png
+Loading resource: res://.godot/imported/orb1_polar.png-1d7a69fec81547394a695cd6a5068d50.ctex remapped: res://.godot/imported/orb1_polar.png-1d7a69fec81547394a695cd6a5068d50.ctex
+Completed load for: 'res://Assets/models/orb1_polar.png' remapped 'res://Assets/models/orb1_polar.png' at thread -1
+Completed load for: 'res://Assets/models/orb1.glb' remapped 'res://Assets/models/orb1.glb' at thread -1
+Loading resource: res://Assets/audio/kind1.wav remapped: res://Assets/audio/kind1.wav
+Loading resource: res://.godot/imported/kind1.wav-da30e46c564b93c564a4a7b2e11e1916.sample remapped: res://.godot/imported/kind1.wav-da30e46c564b93c564a4a7b2e11e1916.sample
+Completed load for: 'res://Assets/audio/kind1.wav' remapped 'res://Assets/audio/kind1.wav' at thread -1
+Loading resource: res://Assets/models/gear2.glb remapped: res://Assets/models/gear2.glb
+Loading resource: res://.godot/imported/gear2.glb-8278389e09e86a758e534cd839cb24f1.scn remapped: res://.godot/imported/gear2.glb-8278389e09e86a758e534cd839cb24f1.scn
+Loading resource: res://Assets/models/gear2_polar.png remapped: res://Assets/models/gear2_polar.png
+Loading resource: res://.godot/imported/gear2_polar.png-b0f09589abc09ecd7aecd70927c7d178.ctex remapped: res://.godot/imported/gear2_polar.png-b0f09589abc09ecd7aecd70927c7d178.ctex
+Completed load for: 'res://Assets/models/gear2_polar.png' remapped 'res://Assets/models/gear2_polar.png' at thread -1
+Completed load for: 'res://Assets/models/gear2.glb' remapped 'res://Assets/models/gear2.glb' at thread -1
+Loading resource: res://Assets/audio/land.wav remapped: res://Assets/audio/land.wav
+Loading resource: res://.godot/imported/land.wav-d71cc2b08f1d5480cd58170032172ff3.sample remapped: res://.godot/imported/land.wav-d71cc2b08f1d5480cd58170032172ff3.sample
+Completed load for: 'res://Assets/audio/land.wav' remapped 'res://Assets/audio/land.wav' at thread -1
+PASS inventory hotkeys
+PASS slot 0
+PASS slot 1
+PASS slot 2
+Loading resource: res://Assets/models/gear3.glb remapped: res://Assets/models/gear3.glb
+Loading resource: res://.godot/imported/gear3.glb-42b3926173b1126bfea3102eb3106c04.scn remapped: res://.godot/imported/gear3.glb-42b3926173b1126bfea3102eb3106c04.scn
+Loading resource: res://Assets/models/gear3_polar.png remapped: res://Assets/models/gear3_polar.png
+Loading resource: res://.godot/imported/gear3_polar.png-015dc033ef8c2b78e9871873278920cb.ctex remapped: res://.godot/imported/gear3_polar.png-015dc033ef8c2b78e9871873278920cb.ctex
+Completed load for: 'res://Assets/models/gear3_polar.png' remapped 'res://Assets/models/gear3_polar.png' at thread -1
+Completed load for: 'res://Assets/models/gear3.glb' remapped 'res://Assets/models/gear3.glb' at thread -1
+Loading resource: res://Assets/audio/step.wav remapped: res://Assets/audio/step.wav
+Loading resource: res://.godot/imported/step.wav-f241f14c66402c710f4ef559f4b048fe.sample remapped: res://.godot/imported/step.wav-f241f14c66402c710f4ef559f4b048fe.sample
+Completed load for: 'res://Assets/audio/step.wav' remapped 'res://Assets/audio/step.wav' at thread -1
+PASS slot 3
+Loading resource: res://Assets/models/gear4.glb remapped: res://Assets/models/gear4.glb
+Loading resource: res://.godot/imported/gear4.glb-1a627b8bc64e2b904aa3283d8cc6eb39.scn remapped: res://.godot/imported/gear4.glb-1a627b8bc64e2b904aa3283d8cc6eb39.scn
+Loading resource: res://Assets/models/gear4_polar.png remapped: res://Assets/models/gear4_polar.png
+Loading resource: res://.godot/imported/gear4_polar.png-f53c95d28f6075a861c84ee1070f8d79.ctex remapped: res://.godot/imported/gear4_polar.png-f53c95d28f6075a861c84ee1070f8d79.ctex
+Completed load for: 'res://Assets/models/gear4_polar.png' remapped 'res://Assets/models/gear4_polar.png' at thread -1
+Completed load for: 'res://Assets/models/gear4.glb' remapped 'res://Assets/models/gear4.glb' at thread -1
+PASS slot 4
+PASS slot 5
+Loading resource: res://Assets/models/gear6.glb remapped: res://Assets/models/gear6.glb
+Loading resource: res://.godot/imported/gear6.glb-92a3d897ade76daae374d149ef3a3ba9.scn remapped: res://.godot/imported/gear6.glb-92a3d897ade76daae374d149ef3a3ba9.scn
+Loading resource: res://Assets/models/gear6_polar.png remapped: res://Assets/models/gear6_polar.png
+Loading resource: res://.godot/imported/gear6_polar.png-fe822afc412d909d6b7d9f08c9289458.ctex remapped: res://.godot/imported/gear6_polar.png-fe822afc412d909d6b7d9f08c9289458.ctex
+Completed load for: 'res://Assets/models/gear6_polar.png' remapped 'res://Assets/models/gear6_polar.png' at thread -1
+Completed load for: 'res://Assets/models/gear6.glb' remapped 'res://Assets/models/gear6.glb' at thread -1
+PASS slot 6
+PASS slot 7
+JOIN -1 team=1
+STATE play #2 peers=2 tick=74
+PASS manual restart
+STATE menu #0 peers=0 tick=77
+PASS return from LAN
+STATE lobby #0 peers=0 tick=81
+JOIN 1 team=0
+JOIN -1 team=1
+JOIN -2 team=0
+JOIN -3 team=1
+STATE play #1 peers=4 tick=81
+PASS practice
+Loading resource: res://Assets/models/orb3.glb remapped: res://Assets/models/orb3.glb
+Loading resource: res://.godot/imported/orb3.glb-a6f9f5274a0430a1c322bf4ea215ccd7.scn remapped: res://.godot/imported/orb3.glb-a6f9f5274a0430a1c322bf4ea215ccd7.scn
+Loading resource: res://Assets/models/orb3_polar.png remapped: res://Assets/models/orb3_polar.png
+Loading resource: res://.godot/imported/orb3_polar.png-297a2fa10820e057ab8303e5191ffd7e.ctex remapped: res://.godot/imported/orb3_polar.png-297a2fa10820e057ab8303e5191ffd7e.ctex
+Completed load for: 'res://Assets/models/orb3_polar.png' remapped 'res://Assets/models/orb3_polar.png' at thread -1
+Completed load for: 'res://Assets/models/orb3.glb' remapped 'res://Assets/models/orb3.glb' at thread -1
+Loading resource: res://Assets/models/orb4.glb remapped: res://Assets/models/orb4.glb
+Loading resource: res://.godot/imported/orb4.glb-bdb91da89af56447b7f30c3ec44f6215.scn remapped: res://.godot/imported/orb4.glb-bdb91da89af56447b7f30c3ec44f6215.scn
+Loading resource: res://Assets/models/orb4_polar.png remapped: res://Assets/models/orb4_polar.png
+Loading resource: res://.godot/imported/orb4_polar.png-10ab0f47cec8f6c0bcb084bd0d0b1f08.ctex remapped: res://.godot/imported/orb4_polar.png-10ab0f47cec8f6c0bcb084bd0d0b1f08.ctex
+Completed load for: 'res://Assets/models/orb4_polar.png' remapped 'res://Assets/models/orb4_polar.png' at thread -1
+Completed load for: 'res://Assets/models/orb4.glb' remapped 'res://Assets/models/orb4.glb' at thread -1
+STATE end #1 peers=4 tick=87
+Loading resource: res://Assets/audio/end.wav remapped: res://Assets/audio/end.wav
+Loading resource: res://.godot/imported/end.wav-38fa9c28d207bfb110e9bd6876a5e630.sample remapped: res://.godot/imported/end.wav-38fa9c28d207bfb110e9bd6876a5e630.sample
+Completed load for: 'res://Assets/audio/end.wav' remapped 'res://Assets/audio/end.wav' at thread -1
+PASS results
+STATE menu #0 peers=0 tick=101
+STATE lobby #0 peers=0 tick=104
+JOIN 1 team=0
+JOIN -1 team=1
+JOIN -2 team=0
+JOIN -3 team=1
+JOIN -4 team=0
+JOIN -5 team=1
+JOIN -6 team=0
+JOIN -7 team=1
+STATE play #1 peers=8 tick=104
+PASS quick start
+Loading resource: res://Assets/models/orb5.glb remapped: res://Assets/models/orb5.glb
+Loading resource: res://.godot/imported/orb5.glb-73408bfcef2ac914a618615ef4d2aaa2.scn remapped: res://.godot/imported/orb5.glb-73408bfcef2ac914a618615ef4d2aaa2.scn
+Loading resource: res://Assets/models/orb5_polar.png remapped: res://Assets/models/orb5_polar.png
+Loading resource: res://.godot/imported/orb5_polar.png-a69483db7a0e3135530913546aac48e8.ctex remapped: res://.godot/imported/orb5_polar.png-a69483db7a0e3135530913546aac48e8.ctex
+Completed load for: 'res://Assets/models/orb5_polar.png' remapped 'res://Assets/models/orb5_polar.png' at thread -1
+Completed load for: 'res://Assets/models/orb5.glb' remapped 'res://Assets/models/orb5.glb' at thread -1
+Loading resource: res://Assets/audio/jump.wav remapped: res://Assets/audio/jump.wav
+Loading resource: res://.godot/imported/jump.wav-e8bb92b430d95f4d7ef7347a13eec0c1.sample remapped: res://.godot/imported/jump.wav-e8bb92b430d95f4d7ef7347a13eec0c1.sample
+Completed load for: 'res://Assets/audio/jump.wav' remapped 'res://Assets/audio/jump.wav' at thread -1
+Loading resource: res://Assets/audio/gear3.wav remapped: res://Assets/audio/gear3.wav
+Loading resource: res://.godot/imported/gear3.wav-cbbdde389f64e29b97081ff51a35b800.sample remapped: res://.godot/imported/gear3.wav-cbbdde389f64e29b97081ff51a35b800.sample
+Completed load for: 'res://Assets/audio/gear3.wav' remapped 'res://Assets/audio/gear3.wav' at thread -1
+Loading resource: res://Assets/audio/gear4.wav remapped: res://Assets/audio/gear4.wav
+Loading resource: res://.godot/imported/gear4.wav-a3f5d0db2ab0473f55607e75b464a313.sample remapped: res://.godot/imported/gear4.wav-a3f5d0db2ab0473f55607e75b464a313.sample
+Completed load for: 'res://Assets/audio/gear4.wav' remapped 'res://Assets/audio/gear4.wav' at thread -1
+Loading resource: res://Assets/audio/gear2.wav remapped: res://Assets/audio/gear2.wav
+Loading resource: res://.godot/imported/gear2.wav-068e71e3a39f61d281b8b5ac3eb8cf19.sample remapped: res://.godot/imported/gear2.wav-068e71e3a39f61d281b8b5ac3eb8cf19.sample
+Completed load for: 'res://Assets/audio/gear2.wav' remapped 'res://Assets/audio/gear2.wav' at thread -1
+Loading resource: res://Assets/audio/gear5.wav remapped: res://Assets/audio/gear5.wav
+Loading resource: res://.godot/imported/gear5.wav-a00a8300b7e1cb4d7089e685c8513381.sample remapped: res://.godot/imported/gear5.wav-a00a8300b7e1cb4d7089e685c8513381.sample
+Completed load for: 'res://Assets/audio/gear5.wav' remapped 'res://Assets/audio/gear5.wav' at thread -1
+Loading resource: res://Assets/audio/snow.wav remapped: res://Assets/audio/snow.wav
+Loading resource: res://.godot/imported/snow.wav-608e1fe9a57b38c164d145a01df9b92d.sample remapped: res://.godot/imported/snow.wav-608e1fe9a57b38c164d145a01df9b92d.sample
+Completed load for: 'res://Assets/audio/snow.wav' remapped 'res://Assets/audio/snow.wav' at thread -1
+Loading resource: res://Assets/audio/kind5.wav remapped: res://Assets/audio/kind5.wav
+Loading resource: res://.godot/imported/kind5.wav-e79bcecdfeb4f3a76a04948c0504e71f.sample remapped: res://.godot/imported/kind5.wav-e79bcecdfeb4f3a76a04948c0504e71f.sample
+Completed load for: 'res://Assets/audio/kind5.wav' remapped 'res://Assets/audio/kind5.wav' at thread -1
+Loading resource: res://Assets/audio/gear6.wav remapped: res://Assets/audio/gear6.wav
+Loading resource: res://.godot/imported/gear6.wav-a07bebf331c8d50d978387daf309eeda.sample remapped: res://.godot/imported/gear6.wav-a07bebf331c8d50d978387daf309eeda.sample
+Completed load for: 'res://Assets/audio/gear6.wav' remapped 'res://Assets/audio/gear6.wav' at thread -1
+Loading resource: res://Assets/audio/gear0.wav remapped: res://Assets/audio/gear0.wav
+Loading resource: res://.godot/imported/gear0.wav-3e2a9fd15b6962ac0c6f6c28657b1ca7.sample remapped: res://.godot/imported/gear0.wav-3e2a9fd15b6962ac0c6f6c28657b1ca7.sample
+Completed load for: 'res://Assets/audio/gear0.wav' remapped 'res://Assets/audio/gear0.wav' at thread -1
+Loading resource: res://Assets/audio/gear1.wav remapped: res://Assets/audio/gear1.wav
+Loading resource: res://.godot/imported/gear1.wav-941d89b815654fbf2f28204baec127c2.sample remapped: res://.godot/imported/gear1.wav-941d89b815654fbf2f28204baec127c2.sample
+Completed load for: 'res://Assets/audio/gear1.wav' remapped 'res://Assets/audio/gear1.wav' at thread -1
+Loading resource: res://Assets/audio/kind4.wav remapped: res://Assets/audio/kind4.wav
+Loading resource: res://.godot/imported/kind4.wav-00ab41b23efcbb6e05c8b988acfc9294.sample remapped: res://.godot/imported/kind4.wav-00ab41b23efcbb6e05c8b988acfc9294.sample
+Completed load for: 'res://Assets/audio/kind4.wav' remapped 'res://Assets/audio/kind4.wav' at thread -1
+Loading resource: res://Assets/audio/ice.wav remapped: res://Assets/audio/ice.wav
+Loading resource: res://.godot/imported/ice.wav-5e22e6006fb7412565e10d77e16bdaa3.sample remapped: res://.godot/imported/ice.wav-5e22e6006fb7412565e10d77e16bdaa3.sample
+Completed load for: 'res://Assets/audio/ice.wav' remapped 'res://Assets/audio/ice.wav' at thread -1
+Loading resource: res://Assets/audio/hit.wav remapped: res://Assets/audio/hit.wav
+Loading resource: res://.godot/imported/hit.wav-7410b3c6457968afe67caa5e0ebda769.sample remapped: res://.godot/imported/hit.wav-7410b3c6457968afe67caa5e0ebda769.sample
+Completed load for: 'res://Assets/audio/hit.wav' remapped 'res://Assets/audio/hit.wav' at thread -1
+Loading resource: res://Assets/audio/kind0.wav remapped: res://Assets/audio/kind0.wav
+Loading resource: res://.godot/imported/kind0.wav-ba0c178b53cb91b5fbe199e837f2743c.sample remapped: res://.godot/imported/kind0.wav-ba0c178b53cb91b5fbe199e837f2743c.sample
+Completed load for: 'res://Assets/audio/kind0.wav' remapped 'res://Assets/audio/kind0.wav' at thread -1
+Loading resource: res://Assets/audio/cold.wav remapped: res://Assets/audio/cold.wav
+Loading resource: res://.godot/imported/cold.wav-5099d697903efc6cc0659daa1ab0758b.sample remapped: res://.godot/imported/cold.wav-5099d697903efc6cc0659daa1ab0758b.sample
+Completed load for: 'res://Assets/audio/cold.wav' remapped 'res://Assets/audio/cold.wav' at thread -1
+Loading resource: res://Assets/models/orb2.glb remapped: res://Assets/models/orb2.glb
+Loading resource: res://.godot/imported/orb2.glb-b24decf78f3caf892a6dade248606257.scn remapped: res://.godot/imported/orb2.glb-b24decf78f3caf892a6dade248606257.scn
+Loading resource: res://Assets/models/orb2_polar.png remapped: res://Assets/models/orb2_polar.png
+Loading resource: res://.godot/imported/orb2_polar.png-e3595a0f415510c68853d9cd5d345a1d.ctex remapped: res://.godot/imported/orb2_polar.png-e3595a0f415510c68853d9cd5d345a1d.ctex
+Completed load for: 'res://Assets/models/orb2_polar.png' remapped 'res://Assets/models/orb2_polar.png' at thread -1
+Completed load for: 'res://Assets/models/orb2.glb' remapped 'res://Assets/models/orb2.glb' at thread -1
+Loading resource: res://Assets/audio/kind3.wav remapped: res://Assets/audio/kind3.wav
+Loading resource: res://.godot/imported/kind3.wav-5b3ba4a9af647fc6b0b4374bcc1640df.sample remapped: res://.godot/imported/kind3.wav-5b3ba4a9af647fc6b0b4374bcc1640df.sample
+Completed load for: 'res://Assets/audio/kind3.wav' remapped 'res://Assets/audio/kind3.wav' at thread -1
+Loading resource: res://Assets/audio/kind2.wav remapped: res://Assets/audio/kind2.wav
+Loading resource: res://.godot/imported/kind2.wav-fd25460aebb6ed1878b87b124ae64003.sample remapped: res://.godot/imported/kind2.wav-fd25460aebb6ed1878b87b124ae64003.sample
+Completed load for: 'res://Assets/audio/kind2.wav' remapped 'res://Assets/audio/kind2.wav' at thread -1
+Loading resource: res://Assets/audio/glass.wav remapped: res://Assets/audio/glass.wav
+Loading resource: res://.godot/imported/glass.wav-dda295d78919b1d43f503bab9354876a.sample remapped: res://.godot/imported/glass.wav-dda295d78919b1d43f503bab9354876a.sample
+Completed load for: 'res://Assets/audio/glass.wav' remapped 'res://Assets/audio/glass.wav' at thread -1
+Loading resource: res://Assets/audio/lemon.wav remapped: res://Assets/audio/lemon.wav
+Loading resource: res://.godot/imported/lemon.wav-10e196602c72abd7937d3913b52b4baa.sample remapped: res://.godot/imported/lemon.wav-10e196602c72abd7937d3913b52b4baa.sample
+Completed load for: 'res://Assets/audio/lemon.wav' remapped 'res://Assets/audio/lemon.wav' at thread -1
+PASS projectile palette
+PASS projectile palette
+PASS projectile palette
+PASS projectile palette
+FAILURES 0
+XR: Clearing primary interface
+XR: Removed interface "Native mobile"
+XR: Removed interface "OpenXR"
+Accessibility: window 0 adapter destroyed.

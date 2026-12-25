@@ -1,0 +1,11 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+NET listening UDP 39803 Radmin only=true
+STATE lobby #0 peers=0 tick=0
+Radmin VPN · Сервер #6327
+Сервер готов. Ожидание игроков. Для остановки нажмите Ctrl+C.
+Старт через Esc → Играть. Ведущий: игрок на этом ПК
+Radmin VPN: 26.214.169.251:39803
+JOIN 1412748976 team=0
+Ведущий: Север
+STATE lobby #0 peers=0 tick=345

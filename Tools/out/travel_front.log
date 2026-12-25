@@ -1,0 +1,135 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+STATE lobby #0 peers=0 tick=0
+JOIN 1 team=0
+JOIN -1 team=1
+JOIN -2 team=0
+JOIN -3 team=1
+JOIN -4 team=0
+JOIN -5 team=1
+JOIN -6 team=0
+JOIN -7 team=1
+JOIN -8 team=0
+JOIN -9 team=1
+STATE play #1 peers=10 tick=0
+PASS expanded front
+PASS five gates per border
+PASS outer path respects sector 0
+PASS outer path respects sector 0
+PASS gate (-13.0, 1.0, -36.0)
+PASS grid gate
+PASS gate (-13.0, 1.0, -14.75)
+PASS grid gate
+PASS gate (-22.0, 1.0, 36.0)
+PASS grid gate
+PASS gate (-22.0, 1.0, 14.75)
+PASS grid gate
+PASS gate (-19.0, 1.0, 0.0)
+PASS grid gate
+PASS five gates per border
+PASS outer path respects sector 0
+PASS outer path respects sector 0
+PASS gate (21.0, 1.0, -36.0)
+PASS grid gate
+PASS gate (21.0, 1.0, -14.75)
+PASS grid gate
+PASS gate (30.0, 1.0, 36.0)
+PASS grid gate
+PASS gate (30.0, 1.0, 14.75)
+PASS grid gate
+PASS gate (26.0, 1.0, 0.0)
+PASS grid gate
+PASS routes and cover (-46.0, 0.0, -16.0) open=5 protected=4
+PASS all starts reach (-46.0, 0.0, -16.0)
+PASS routes and cover (-38.0, 0.0, 16.0) open=4 protected=4
+PASS all starts reach (-38.0, 0.0, 16.0)
+PASS separate spawn sightlines 0 []
+PASS five gates per border
+PASS outer path respects sector 1
+PASS outer path respects sector 1
+PASS gate (-13.0, 1.0, -36.0)
+PASS grid gate
+PASS gate (-13.0, 1.0, -14.75)
+PASS grid gate
+PASS gate (-22.0, 1.0, 36.0)
+PASS grid gate
+PASS gate (-22.0, 1.0, 14.75)
+PASS grid gate
+PASS gate (-19.0, 1.0, 0.0)
+PASS grid gate
+PASS five gates per border
+PASS outer path respects sector 1
+PASS outer path respects sector 1
+PASS gate (21.0, 1.0, -36.0)
+PASS grid gate
+PASS gate (21.0, 1.0, -14.75)
+PASS grid gate
+PASS gate (30.0, 1.0, 36.0)
+PASS grid gate
+PASS gate (30.0, 1.0, 14.75)
+PASS grid gate
+PASS gate (26.0, 1.0, 0.0)
+PASS grid gate
+PASS routes and cover (-4.0, 0.0, 17.0) open=3 protected=4
+PASS all starts reach (-4.0, 0.0, 17.0)
+PASS routes and cover (10.0, 0.0, -16.0) open=2 protected=6
+PASS all starts reach (10.0, 0.0, -16.0)
+PASS separate spawn sightlines 1 []
+PASS five gates per border
+PASS outer path respects sector 2
+PASS outer path respects sector 2
+PASS gate (-13.0, 1.0, -36.0)
+PASS grid gate
+PASS gate (-13.0, 1.0, -14.75)
+PASS grid gate
+PASS gate (-22.0, 1.0, 36.0)
+PASS grid gate
+PASS gate (-22.0, 1.0, 14.75)
+PASS grid gate
+PASS gate (-19.0, 1.0, 0.0)
+PASS grid gate
+PASS five gates per border
+PASS outer path respects sector 2
+PASS outer path respects sector 2
+PASS gate (21.0, 1.0, -36.0)
+PASS grid gate
+PASS gate (21.0, 1.0, -14.75)
+PASS grid gate
+PASS gate (30.0, 1.0, 36.0)
+PASS grid gate
+PASS gate (30.0, 1.0, 14.75)
+PASS grid gate
+PASS gate (26.0, 1.0, 0.0)
+PASS grid gate
+PASS routes and cover (50.0, 0.0, 2.0) open=2 protected=6
+PASS all starts reach (50.0, 0.0, 2.0)
+PASS separate spawn sightlines 2 []
+PASS pile 0
+PASS pile 1
+PASS pile 2
+PASS pile 3
+PASS pile 4
+PASS pile 5
+PASS pile 6
+PASS pile 7
+PASS pile 8
+PASS pile 9
+PASS pile 10
+PASS pile 11
+PASS pile 12
+PASS pile 13
+PASS pile 14
+PASS pile 15
+PASS pile 16
+PASS pile 17
+PASS pile 18
+PASS pile 19
+PASS pile 20
+PASS pile 21
+PASS pile 22
+PASS pile 23
+PASS pile 24
+PASS pile 25
+PASS legacy event disabled
+PASS both teams reach both opening points [true, true, true, true]
+FAILURES 0

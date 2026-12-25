@@ -1,0 +1,15 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://Level/boundary.gd" id="1"]
+[sub_resource type="BoxShape3D" id="Box"]
+resource_local_to_scene = true
+size = Vector3(20,20,20)
+[node name="SectorBoundary" type="Node3D"]
+script = ExtResource("1")
+kind = "boundary"
+[node name="Area" type="Area3D" parent="."]
+position = Vector3(0,5,0)
+collision_layer = 512
+collision_mask = 0
+monitoring = false
+[node name="Collision" type="CollisionShape3D" parent="Area"]
+shape = SubResource("Box")

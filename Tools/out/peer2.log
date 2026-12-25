@@ -1,0 +1,33 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+NET connecting UDP 39833 Radmin bind=false
+STATE joining #0 peers=0 tick=0
+NET connected, registering
+STATE play #1 peers=2 tick=11
+ROUND 1 attack=0 phase=2 lives=30
+TRACK 1510852214 (-62.47991, 0.000871, -7.760031) hp=100 status={  } ack=65 wind=0 shots=1 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 183224161 (-26.9014, 0.000871, -2.782285) hp=100 status={  } ack=49 wind=0 shots=1 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+ROUND 1 attack=0 phase=2 lives=30
+TRACK 1510852214 (-55.8611, 0.000871, -11.06943) hp=100 status={  } ack=125 wind=0 shots=2 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 183224161 (-30.77156, 0.236795, 3.316067) hp=100 status={  } ack=109 wind=0 shots=2 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+ROUND 1 attack=0 phase=2 lives=30
+TRACK 1510852214 (-49.2423, 0.000871, -14.37883) hp=100 status={  } ack=184 wind=0 shots=3 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 183224161 (-34.51397, 0.000871, 9.848893) hp=100 status={  } ack=168 wind=0 shots=3 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+ROUND 1 attack=0 phase=2 lives=30
+TRACK 1510852214 (-46.0058, 0.000871, -15.99633) hp=100 status={  } ack=245 wind=8 shots=4 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 183224161 (-37.45574, 0.000941, 11.959) hp=100 status={  } ack=228 wind=0 shots=4 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+ROUND 1 attack=0 phase=2 lives=30
+TRACK 1510852214 (-46.00042, 0.000944, -15.99973) hp=100 status={  } ack=304 wind=13 shots=5 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 183224161 (-37.91216, 0.000549, 11.959) hp=100 status={  } ack=288 wind=0 shots=5 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+ROUND 1 attack=0 phase=2 lives=30
+TRACK 1510852214 (-46.00042, 0.000944, -15.99973) hp=100 status={  } ack=363 wind=17 shots=6 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 183224161 (-37.91216, 0.000549, 11.959) hp=100 status={  } ack=347 wind=5 shots=6 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+ROUND 1 attack=0 phase=2 lives=30
+TRACK 1510852214 (-46.00042, 0.000944, -15.99973) hp=100 status={  } ack=424 wind=0 shots=8 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 183224161 (-37.91216, 0.000549, 11.959) hp=100 status={  } ack=408 wind=11 shots=7 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+STATE end #1 peers=2 tick=430
+STATE play #2 peers=2 tick=536
+ROUND 1 attack=0 phase=1 lives=30
+TRACK 1510852214 (-66.0, 0.12, -6.0) hp=100 status={ "shield": 1.45 } ack=438 wind=0 shots=8 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 183224161 (-25.0, 0.12, -6.0) hp=100 status={ "shield": 1.45 } ack=422 wind=0 shots=7 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+PROBE DONE 2

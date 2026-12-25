@@ -1,0 +1,29 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060
+
+NET connecting UDP 39822 Radmin bind=false
+STATE joining #0 peers=0 tick=0
+NET connected, registering
+STATE play #1 peers=10 tick=27
+METRIC tick=15 shot=1 delay=13
+client tick=60 ping=91.0 unacked=7
+METRIC tick=70 shot=2 delay=13
+client tick=120 ping=94.0 unacked=8
+METRIC tick=125 shot=3 delay=13
+METRIC tick=180 shot=4 delay=27
+client tick=180 ping=94.0 unacked=8
+METRIC tick=235 shot=5 delay=14
+client tick=240 ping=96.0 unacked=9
+METRIC tick=290 shot=6 delay=13
+client tick=300 ping=95.0 unacked=9
+METRIC tick=345 shot=7 delay=13
+client tick=360 ping=96.0 unacked=8
+METRIC tick=400 shot=8 delay=26
+client tick=420 ping=95.0 unacked=8
+METRIC tick=455 shot=9 delay=13
+client tick=480 ping=96.0 unacked=9
+METRIC n=187 median=120 p95=134 max=147
+METRIC n=9 median=13 p95=27 max=27
+METRIC n=9 median=133 p95=146 max=146
+METRIC confirmed mesh IDs=9 unique=9 backwards=0
+STATE menu #0 peers=0 tick=507

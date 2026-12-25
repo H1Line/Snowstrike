@@ -1,0 +1,11 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060
+
+NET connecting UDP 39803 Radmin bind=true
+STATE joining #0 peers=0 tick=0
+NET connected, registering
+STATE lobby #0 peers=2 tick=21
+ROLE true local=1822492828 leader=1822492828 phase=lobby
+STATE play #1 peers=4 tick=181
+MANUAL START true leader=1822492828 local=1822492828 prep=4.98333333333333 peers=4
+STATE menu #0 peers=0 tick=216

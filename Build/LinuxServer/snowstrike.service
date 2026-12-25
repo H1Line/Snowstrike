@@ -1,0 +1,21 @@
+[Unit]
+Description=Snowstrike private match server
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=snowstrike
+WorkingDirectory=/opt/snowstrike
+Environment=PORT=28998
+Environment=MODE=3
+Environment=MAP=0
+Environment=BOTS=0
+ExecStart=/bin/bash /opt/snowstrike/start-vps.sh
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

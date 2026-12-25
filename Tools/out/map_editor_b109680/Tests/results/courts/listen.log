@@ -1,0 +1,18 @@
+STATE lobby #0 peers=0 tick=0
+STATE play #1 peers=2 tick=20
+ROUND 1 attack=0 plow=false lives=40
+ROUND 1 attack=0 plow=false lives=40
+ROUND 1 attack=0 plow=false lives=40
+ROUND 1 attack=0 plow=false lives=40
+ROUND 1 attack=0 plow=true lives=40
+ROUND 1 attack=0 plow=true lives=40
+ROUND 1 attack=0 plow=true lives=40
+ROUND 1 attack=0 plow=true lives=40
+ROUND 1 attack=0 plow=true lives=40
+STATE end #1 peers=3 tick=597
+STATE play #2 peers=3 tick=703
+ROUND 1 attack=0 plow=false lives=40
+ROUND 1 attack=0 plow=false lives=40
+ROUND 1 attack=0 plow=true lives=40
+ROUND 1 attack=0 plow=true lives=40
+PROBE DONE 1

@@ -1,0 +1,90 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+STATE lobby #0 peers=0 tick=0
+JOIN 1 team=0
+STATE play #1 peers=1 tick=0
+JOIN 2 team=1
+JOIN 3 team=0
+PASS retain release aim and latest movement
+PASS single tap with missing next packet
+PASS reject malformed clients
+PASS start with ordinary snow
+PASS no equip without ownership
+PASS unused action leaves basic snow equipped
+PASS team score
+PASS steal
+PASS capture
+PASS thaw
+PASS freeze win
+PASS league elimination
+PASS new round with five second preparation
+JOIN -1 team=1
+JOIN -2 team=0
+JOIN -3 team=1
+JOIN -4 team=0
+JOIN -5 team=1
+JOIN -6 team=0
+JOIN -7 team=1
+JOIN -8 team=0
+JOIN -9 team=1
+STATE play #2 peers=10 tick=0
+PASS restart inventory map 0
+PASS two gear slots
+PASS map 0, 9 bots, 42 uses, score [1, 2]
+JOIN -1 team=1
+JOIN -2 team=0
+JOIN -3 team=1
+JOIN -4 team=0
+JOIN -5 team=1
+JOIN -6 team=0
+JOIN -7 team=1
+JOIN -8 team=0
+JOIN -9 team=1
+STATE play #3 peers=10 tick=615
+PASS restart inventory map 1
+PASS two gear slots
+PASS map 1, 9 bots, 42 uses, score [1, 0]
+JOIN -1 team=1
+JOIN -2 team=0
+JOIN -3 team=1
+JOIN -4 team=0
+JOIN -5 team=1
+JOIN -6 team=0
+JOIN -7 team=1
+JOIN -8 team=0
+JOIN -9 team=1
+STATE play #4 peers=10 tick=1231
+PASS restart inventory map 2
+PASS two gear slots
+PASS map 2, 9 bots, 38 uses, score [0, 2]
+JOIN -1 team=1
+JOIN -2 team=0
+JOIN -3 team=1
+JOIN -4 team=0
+JOIN -5 team=1
+JOIN -6 team=0
+JOIN -7 team=1
+JOIN -8 team=0
+JOIN -9 team=1
+STATE play #5 peers=10 tick=1847
+PASS restart inventory map 3
+PASS two gear slots
+PASS map 3, 9 bots, 42 uses, score [0, 1]
+STATE menu #0 peers=0 tick=2463
+PASS return
+STATE lobby #0 peers=0 tick=2463
+JOIN 5 team=0
+PASS no start on first join
+JOIN 6 team=1
+PASS only host can start the current match
+PASS warmup respawn without scoring
+PASS no capture or countdown
+JOIN -1 team=0
+JOIN -2 team=1
+JOIN -3 team=0
+STATE play #1 peers=5 tick=2778
+PASS one host start with bots
+PASS fresh kit and supplies
+STATE lobby #1 peers=0 tick=2778
+PASS empty dedicated waits
+FAILURES 0

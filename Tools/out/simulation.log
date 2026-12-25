@@ -1,0 +1,58 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+STATE lobby #0 peers=0 tick=0
+JOIN -1 team=0
+JOIN -2 team=1
+JOIN -3 team=0
+JOIN -4 team=1
+JOIN -5 team=0
+JOIN -6 team=1
+JOIN -7 team=0
+JOIN -8 team=1
+JOIN -9 team=0
+JOIN -10 team=1
+STATE play #1 peers=10 tick=0
+MATCH 0 0 1 [0.0, 0.0] [[0, 0], [0, 0]] lives 30 outside -1
+MATCH 10 0 2 [0.27361111111111, 0.0] [[5, 3], [0, 2]] lives 30 outside -1
+MATCH 20 0 2 [1.0, 0.0] [[3, 2], [2, 3]] lives 35 outside -1
+MATCH 30 0 2 [1.0, 0.0] [[0, 0], [4, 4]] lives 35 outside -1
+MATCH 40 0 2 [1.0, 0.0] [[0, 0], [3, 4]] lives 35 outside -1
+MATCH 50 0 2 [1.0, 0.0] [[1, 1], [2, 3]] lives 34 outside -1
+MATCH 60 0 2 [1.0, 0.0] [[1, 0], [1, 5]] lives 33 outside -1
+MATCH 70 0 2 [1.0, 0.0] [[0, 0], [1, 5]] lives 33 outside -1
+MATCH 80 0 2 [1.0, 0.0] [[1, 1], [2, 3]] lives 33 outside -1
+STUCK -7(-151.9714, 0.000943, 42.5225) -> (-152.0, 0.0, 43.0)
+STUCK -7(-151.9714, 0.000943, 42.5225) -> (-152.0, 0.0, 43.0)
+STUCK -9(-152.0015, 0.000943, 42.52337) -> (-152.0, 0.0, 43.0)
+STUCK -7(-151.9714, 0.000943, 42.5225) -> (-152.0, 0.0, 43.0)
+STUCK -9(-152.0015, 0.000943, 42.52337) -> (-152.0, 0.0, 43.0)
+STUCK -7(-151.9714, 0.000943, 42.5225) -> (-152.0, 0.0, 43.0)
+STUCK -9(-152.0015, 0.000943, 42.52337) -> (-152.0, 0.0, 43.0)
+MATCH 90 0 2 [1.0, 0.0] [[2, 0], [0, 4]] lives 32 outside -1
+MATCH 100 0 2 [1.0, 0.0] [[2, 0], [2, 4]] lives 31 outside -1
+MATCH 110 0 2 [1.0, 0.0] [[1, 0], [1, 4]] lives 30 outside -1
+MATCH 120 0 2 [1.0, 0.0] [[0, 1], [1, 3]] lives 29 outside -1
+MATCH 130 0 2 [1.0, 0.03333333333333] [[0, 1], [2, 1]] lives 29 outside -1
+MATCH 140 0 2 [1.0, 0.04727777777778] [[2, 0], [2, 3]] lives 28 outside -1
+MATCH 150 0 2 [1.0, 0.0] [[1, 0], [2, 3]] lives 26 outside -1
+MATCH 160 0 2 [1.0, 0.55694444444444] [[2, 0], [2, 2]] lives 26 outside -1
+MATCH 170 0 2 [1.0, 0.03661111111111] [[3, 3], [0, 2]] lives 26 outside -1
+MATCH 180 0 2 [1.0, 0.0] [[0, 0], [1, 2]] lives 26 outside -1
+MATCH 190 0 2 [1.0, 0.0] [[1, 0], [0, 2]] lives 26 outside -1
+MATCH 200 0 2 [1.0, 0.0] [[1, 0], [0, 2]] lives 25 outside -1
+MATCH 210 0 2 [1.0, 0.0] [[0, 0], [2, 2]] lives 24 outside -1
+MATCH 220 0 2 [1.0, 0.24188888888889] [[2, 1], [1, 1]] lives 24 outside -1
+MATCH 230 0 2 [1.0, 0.22072222222222] [[2, 0], [1, 2]] lives 24 outside -1
+MATCH 240 0 2 [1.0, 0.0] [[3, 1], [1, 3]] lives 24 outside -1
+MATCH 250 0 2 [1.0, 0.0] [[1, 1], [0, 2]] lives 23 outside -1
+MATCH 260 0 2 [1.0, 0.0] [[0, 0], [0, 1]] lives 23 outside -1
+MATCH 270 0 2 [1.0, 0.0] [[1, 2], [1, 1]] lives 23 outside -1
+MATCH 280 0 2 [1.0, 0.16666666666667] [[0, 0], [1, 1]] lives 23 outside -1
+MATCH 290 0 2 [1.0, 0.70416666666666] [[0, 0], [2, 1]] lives 22 outside -1
+MATCH 300 0 2 [1.0, 0.71111111111111] [[4, 4], [1, 1]] lives 22 outside -1
+MATCH 310 0 2 [1.0, 0.792] [[4, 3], [1, 2]] lives 22 outside -1
+MATCH 320 1 3 [0.0, 0.0] [[0, 0], [0, 0]] lives 27 outside -1
+MATCH 330 1 2 [0.0, 0.0] [[1, 2], [1, 1]] lives 25 outside -1
+MATCH 340 1 2 [0.44027777777778, 0.14261111111111] [[4, 2], [0, 1]] lives 23 outside -1
+MATCH 350 1 2 [1.0, 0.26666666666667] [[0, 2], [3, 1]] lives 28 outside -1
+RESULT play -1 sector 2 stuck 96

@@ -1,0 +1,19 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+Teredo Tunneling Pseudo-Interface {93123211-9629-4E04-82F0-EA2E4F221468} 1
+Loopback Pseudo-Interface 1 {811E8EB9-48CC-11ED-99D0-806E6F6E6963} 2
+Беспроводная сеть {7A3588E7-80E7-4286-9201-776639E401EF} 2
+Подключение по локальной сети* 10 {AE55D972-4EF7-476D-9CF7-0539AC7AADBC} 2
+Подключение по локальной сети* 8 {2B9C38A2-A837-4CD8-95E9-BEB39B55A27E} 2
+OpenVPN Connect DCO Adapter {DC5ADEAF-D3CF-43FB-82BE-D35886AA2A6A} 2
+Подключение по локальной сети {C856606D-0CDA-4474-AFA2-4259E1D820D4} 2
+Ethernet {01102297-78E0-44AC-AB8E-265E5E6DB556} 2
+Подключение по локальной сети 2 {6B9D52AF-A5A2-4BD0-8807-E5E782E0837D} 2
+Radmin VPN {02F5B146-357F-413E-A6E8-3900D80AC5CF} 3
+ERROR: Unable to get socket address
+   at: get_local_port (modules/enet/enet_connection.cpp:258)
+   GDScript backtrace (most recent call first):
+       [0] _initialize (res://Tools/out/iface.gd:9)
+0 0
+happ-xray {96393862-E9FD-E153-2267-F16A3E0139B8} 2
+0 51939

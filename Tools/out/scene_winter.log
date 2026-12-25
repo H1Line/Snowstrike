@@ -1,0 +1,12 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060
+
+POSE 0 Idle head (-0.002975, 1.053108, -0.037491) hand (0.425841, 0.894763, -0.333198)
+POSE 1 Run head (0.004454, 1.025917, -0.113215) hand (0.397723, 0.691549, -0.130544)
+POSE 2 Idle head (-0.006789, 1.052711, 0.03231) hand (0.386522, 1.180764, 0.274424)
+POSE 3 Idle head (-0.002975, 1.053108, -0.037491) hand (0.110723, 0.783084, -0.216908)
+POSE 4 CrouchIdle head (-0.007646, 0.614856, -0.085332) hand (0.368329, 0.280937, 0.09867)
+POSE 5 Slide head (-0.01898, 0.703645, 0.112137) hand (0.552468, 0.541343, -0.043743)
+POSE 6 Idle head (-0.002975, 1.053108, -0.037491) hand (0.110723, 0.783084, -0.216908)
+POSE 7 Zipline head (-0.033939, 1.02357, 0.036163) hand (0.406929, 1.270858, 0.020326)
+PASS winter rig

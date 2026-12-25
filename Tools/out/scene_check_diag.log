@@ -1,0 +1,234 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TRIAL 9813
+STATE lobby #0 peers=0 tick=0
+Сервер готов. Ожидание игроков. Для остановки нажмите Ctrl+C.
+Старт через Esc → Играть. Ведущий: игрок на этом ПК
+Этот ПК: 127.0.0.1:0
+JOIN -1 team=0
+JOIN -2 team=1
+JOIN -3 team=0
+JOIN -4 team=1
+JOIN -5 team=0
+JOIN -6 team=1
+JOIN -7 team=0
+JOIN -8 team=1
+JOIN -9 team=0
+JOIN -10 team=1
+STATE play #1 peers=10 tick=0
+METRIC tick=0 round/sector/scores 1 0 [0, 0] lives=15 outs=0 maxgear=0 status=[0, 0] progress=[0.0, 0.0]
+TRACE [0, 0] [0.0, 0.0]
+-1 (-154.0, 0.0, 21.0) hp=100 gear=7 ammo=inf
+-2 (-86.0, 0.0, 21.0) hp=100 gear=7 ammo=inf
+-3 (-154.0, 0.0, 28.0) hp=100 gear=7 ammo=inf
+-4 (-86.0, 0.0, 28.0) hp=100 gear=7 ammo=inf
+-5 (-154.0, 0.0, 34.0) hp=100 gear=7 ammo=inf
+-6 (-86.0, 0.0, 34.0) hp=100 gear=7 ammo=inf
+-7 (-154.0, 0.0, 40.0) hp=100 gear=7 ammo=inf
+-8 (-86.0, 0.0, 40.0) hp=100 gear=7 ammo=inf
+-9 (-154.0, 0.0, 47.0) hp=100 gear=7 ammo=inf
+-10 (-86.0, 0.0, 47.0) hp=100 gear=7 ammo=inf
+TRACE [2, 2] [0.0475, 0.0]
+-1 (-137.0, 0.0, 50.0) hp=100 gear=7 ammo=inf
+-2 (-127.0, 6.0, 1.0) hp=100 gear=7 ammo=inf
+-3 (-135.0, 1.0, 3.0) hp=100 gear=7 ammo=inf
+-4 (-106.0, 7.0, 43.0) hp=100 gear=7 ammo=inf
+-5 (-133.0, 4.0, 39.0) hp=100 gear=7 ammo=inf
+-6 (-97.0, 0.0, 9.0) hp=100 gear=7 ammo=inf
+-7 (-131.0, 0.0, 9.0) hp=100 gear=7 ammo=inf
+-8 (-106.0, 1.0, 26.0) hp=100 gear=7 ammo=inf
+-9 (-133.0, 7.0, 27.0) hp=100 gear=7 ammo=inf
+-10 (-95.0, 0.0, 18.0) hp=100 gear=7 ammo=inf
+TRACE [2, 2] [0.430625, 0.0]
+-1 (-116.0, 0.0, 30.0) hp=74 gear=7 ammo=inf
+-2 (-113.0, 2.0, 12.0) hp=74 gear=7 ammo=inf
+-3 (-117.0, 0.0, -2.0) hp=100 gear=7 ammo=inf
+-4 (-101.0, 0.0, 60.0) hp=100 gear=7 ammo=inf
+-5 (-108.0, 0.0, 39.0) hp=100 gear=7 ammo=inf
+-6 (-120.0, 1.0, -5.0) hp=100 gear=7 ammo=inf
+-7 (-135.0, 0.0, -7.0) hp=100 gear=7 ammo=inf
+-8 (-105.0, 5.0, 51.0) hp=100 gear=7 ammo=inf
+-9 (-116.0, 0.0, 26.0) hp=100 gear=7 ammo=inf
+-10 (-131.0, 1.0, 4.0) hp=100 gear=7 ammo=inf
+TRACE [2, 0] [0.83312500000001, 0.0]
+-1 (-121.0, 2.0, 59.0) hp=0 gear=7 ammo=inf
+-2 (-127.0, 0.0, 3.0) hp=48 gear=7 ammo=inf
+-3 (-108.0, 1.0, -13.0) hp=100 gear=7 ammo=inf
+-4 (-141.0, 0.0, 51.0) hp=100 gear=7 ammo=inf
+-5 (-145.0, 0.0, 24.0) hp=100 gear=7 ammo=inf
+-6 (-127.0, 0.0, -2.0) hp=100 gear=7 ammo=inf
+-7 (-113.0, 1.0, -14.0) hp=100 gear=7 ammo=inf
+-8 (-105.0, 0.0, 19.0) hp=100 gear=7 ammo=inf
+-9 (-109.0, 7.0, 44.0) hp=74 gear=7 ammo=inf
+-10 (-133.0, 7.0, 0.0) hp=100 gear=7 ammo=inf
+METRIC tick=2287 round/sector/scores 1 0 [1, 0] lives=16 outs=1 maxgear=0 status=[3, 2] progress=[1.0, 0.0]
+TRACE [2, 2] [1.0, 0.0]
+-1 (-125.0, 2.0, -7.0) hp=100 gear=7 ammo=inf
+-2 (-129.0, 0.0, -10.0) hp=48 gear=7 ammo=inf
+-3 (-105.0, 7.0, -10.0) hp=48 gear=7 ammo=inf
+-4 (-108.0, 1.0, 37.0) hp=100 gear=7 ammo=inf
+-5 (-122.0, 0.0, 39.0) hp=100 gear=7 ammo=inf
+-6 (-135.0, 4.0, -6.0) hp=100 gear=7 ammo=inf
+-7 (-138.0, 1.0, 2.0) hp=100 gear=7 ammo=inf
+-8 (-118.0, 0.0, 30.0) hp=100 gear=7 ammo=inf
+-9 (-130.0, 2.0, 34.0) hp=74 gear=7 ammo=inf
+-10 (-132.0, 6.0, -1.0) hp=100 gear=7 ammo=inf
+TRACE [2, 2] [1.0, 0.0]
+-1 (-130.0, 0.0, 6.0) hp=74 gear=7 ammo=inf
+-2 (-105.0, 7.0, -10.0) hp=22 gear=7 ammo=inf
+-3 (-130.0, 1.0, -10.0) hp=48 gear=7 ammo=inf
+-4 (-125.0, 0.0, 53.0) hp=74 gear=7 ammo=inf
+-5 (-113.0, 0.0, 59.0) hp=74 gear=7 ammo=inf
+-6 (-121.0, 0.0, -13.0) hp=22 gear=7 ammo=inf
+-7 (-141.0, 0.0, -6.0) hp=100 gear=7 ammo=inf
+-8 (-109.0, 1.0, 59.0) hp=100 gear=7 ammo=inf
+-9 (-145.0, 0.0, 25.0) hp=74 gear=7 ammo=inf
+-10 (-107.0, 7.0, -10.0) hp=100 gear=7 ammo=inf
+METRIC tick=3600 round/sector/scores 1 0 [1, 0] lives=16 outs=2 maxgear=0 status=[4, 1] progress=[0.87145833333333, 0.38083333333333]
+TRACE [4, 1] [0.87145833333333, 0.38083333333333]
+-1 (-104.0, 0.0, -6.0) hp=48 gear=7 ammo=inf
+-2 (-110.0, 1.0, -10.0) hp=22 gear=7 ammo=inf
+-3 (-137.0, 3.0, -3.0) hp=48 gear=7 ammo=inf
+-4 (-112.0, 0.0, 71.0) hp=74 gear=7 ammo=inf
+-5 (-114.0, 7.0, 39.0) hp=74 gear=7 ammo=inf
+-6 (-104.0, 0.0, 21.0) hp=100 gear=7 ammo=inf
+-7 (-126.0, 0.0, -13.0) hp=100 gear=7 ammo=inf
+-8 (-129.0, 0.0, 52.0) hp=74 gear=7 ammo=inf
+-9 (-144.0, 0.0, 49.0) hp=48 gear=7 ammo=inf
+-10 (-110.0, 0.0, 20.0) hp=74 gear=7 ammo=inf
+TRACE [4, 1] [0.32624999999998, 0.98208333333335]
+-1 (-117.0, 0.0, 3.0) hp=48 gear=7 ammo=inf
+-2 (-108.0, 0.0, 23.0) hp=100 gear=7 ammo=inf
+-3 (-140.0, 1.0, -2.0) hp=22 gear=7 ammo=inf
+-4 (-128.0, 0.0, 54.0) hp=74 gear=7 ammo=inf
+-5 (-121.0, 0.0, 40.0) hp=74 gear=7 ammo=inf
+-6 (-144.0, 0.0, 49.0) hp=100 gear=7 ammo=inf
+-7 (-133.0, 0.0, -1.0) hp=100 gear=7 ammo=inf
+-8 (-104.0, 1.0, 27.0) hp=74 gear=7 ammo=inf
+-9 (-114.0, 7.0, 39.0) hp=48 gear=7 ammo=inf
+-10 (-123.0, 0.0, -4.0) hp=0 gear=7 ammo=inf
+METRIC tick=4215 round/sector/scores 1 0 [2, 0] lives=18 outs=4 maxgear=0 status=[4, 3] progress=[0.31062499999999, 1.0]
+TRACE [0, 3] [0.0, 1.0]
+-1 (-132.0, 4.0, -3.0) hp=48 gear=7 ammo=inf
+-2 (-136.0, 0.0, 50.0) hp=100 gear=7 ammo=inf
+-3 (-134.0, 0.0, -6.0) hp=22 gear=7 ammo=inf
+-4 (-120.0, 0.0, 29.0) hp=74 gear=7 ammo=inf
+-5 (-122.0, 1.0, 55.0) hp=22 gear=7 ammo=inf
+-6 (-130.0, 0.0, 47.0) hp=74 gear=7 ammo=inf
+-7 (-108.0, 2.0, -13.0) hp=100 gear=7 ammo=inf
+-8 (-140.0, 0.0, 18.0) hp=74 gear=7 ammo=inf
+-9 (-110.0, 2.0, 65.0) hp=22 gear=7 ammo=inf
+-10 (-113.0, 7.0, 40.0) hp=100 gear=7 ammo=inf
+TRACE [0, 3] [0.0, 1.0]
+-1 (-106.0, 3.0, -7.0) hp=48 gear=7 ammo=inf
+-2 (-116.0, 0.0, 62.0) hp=100 gear=7 ammo=inf
+-3 (-122.0, 0.0, 0.0) hp=22 gear=7 ammo=inf
+-4 (-138.0, 0.0, 52.0) hp=74 gear=7 ammo=inf
+-5 (-119.0, 1.0, 58.0) hp=22 gear=7 ammo=inf
+-6 (-129.0, 0.0, 47.0) hp=74 gear=7 ammo=inf
+-7 (-118.0, 0.0, -13.0) hp=100 gear=7 ammo=inf
+-8 (-132.0, 1.0, 41.0) hp=74 gear=7 ammo=inf
+-9 (-116.0, 0.0, 34.0) hp=22 gear=7 ammo=inf
+-10 (-126.0, 1.0, 41.0) hp=100 gear=7 ammo=inf
+TRACE [0, 3] [0.0, 1.0]
+-1 (-130.0, 0.0, 3.0) hp=48 gear=7 ammo=inf
+-2 (-113.0, 1.0, 33.0) hp=100 gear=7 ammo=inf
+-3 (-116.0, 1.0, 12.0) hp=22 gear=7 ammo=inf
+-4 (-119.0, 0.0, 32.0) hp=74 gear=7 ammo=inf
+-5 (-134.0, 0.0, 13.0) hp=100 gear=7 ammo=inf
+-6 (-119.0, 0.0, 30.0) hp=74 gear=7 ammo=inf
+-7 (-107.0, 0.0, -8.0) hp=100 gear=7 ammo=inf
+-8 (-104.0, 0.0, 25.0) hp=74 gear=7 ammo=inf
+-9 (-149.0, 0.0, 39.0) hp=100 gear=7 ammo=inf
+-10 (-128.0, 0.0, 36.0) hp=100 gear=7 ammo=inf
+TRACE [0, 3] [0.0, 1.0]
+-1 (-115.0, 1.0, -10.0) hp=48 gear=7 ammo=inf
+-2 (-130.0, 7.0, 23.0) hp=100 gear=7 ammo=inf
+-3 (-140.0, 0.0, -6.0) hp=22 gear=7 ammo=inf
+-4 (-143.0, 1.0, 20.0) hp=74 gear=7 ammo=inf
+-5 (-120.0, 0.0, -3.0) hp=100 gear=7 ammo=inf
+-6 (-122.0, 7.0, 31.0) hp=74 gear=7 ammo=inf
+-7 (-142.0, 3.0, -1.0) hp=100 gear=7 ammo=inf
+-8 (-129.0, 1.0, 41.0) hp=74 gear=7 ammo=inf
+-9 (-133.0, 5.0, 0.0) hp=100 gear=7 ammo=inf
+-10 (-125.0, 7.0, 28.0) hp=100 gear=7 ammo=inf
+METRIC tick=7200 round/sector/scores 1 0 [2, 0] lives=16 outs=6 maxgear=0 status=[0, 3] progress=[0.0, 1.0]
+TRACE [0, 3] [0.0, 1.0]
+-1 (-107.0, 7.0, -11.0) hp=48 gear=7 ammo=inf
+-2 (-127.0, 0.0, 51.0) hp=100 gear=7 ammo=inf
+-3 (-129.0, 0.0, 5.0) hp=22 gear=7 ammo=inf
+-4 (-106.0, 7.0, 47.0) hp=74 gear=7 ammo=inf
+-5 (-109.0, 1.0, -7.0) hp=100 gear=7 ammo=inf
+-6 (-134.0, 0.0, 56.0) hp=74 gear=7 ammo=inf
+-7 (-134.0, 0.0, -4.0) hp=100 gear=7 ammo=inf
+-8 (-115.0, 7.0, 38.0) hp=74 gear=7 ammo=inf
+-9 (-109.0, 0.0, -7.0) hp=100 gear=7 ammo=inf
+-10 (-116.0, 0.0, 61.0) hp=100 gear=7 ammo=inf
+TRACE [0, 3] [0.0, 1.0]
+-1 (-107.0, 0.0, -12.0) hp=48 gear=7 ammo=inf
+-2 (-107.0, 7.0, 46.0) hp=100 gear=7 ammo=inf
+-3 (-113.0, 0.0, -11.0) hp=22 gear=7 ammo=inf
+-4 (-114.0, 0.0, 26.0) hp=74 gear=7 ammo=inf
+-5 (-127.0, 0.0, 4.0) hp=100 gear=7 ammo=inf
+-6 (-136.0, 0.0, 34.0) hp=74 gear=7 ammo=inf
+-7 (-131.0, 0.0, 1.0) hp=100 gear=7 ammo=inf
+-8 (-133.0, 4.0, 20.0) hp=74 gear=7 ammo=inf
+-9 (-114.0, 0.0, -15.0) hp=100 gear=7 ammo=inf
+-10 (-128.0, 0.0, 43.0) hp=100 gear=7 ammo=inf
+TRACE [0, 3] [0.0, 1.0]
+-1 (-98.0, 3.0, -8.0) hp=48 gear=7 ammo=inf
+-2 (-133.0, 0.0, 48.0) hp=100 gear=7 ammo=inf
+-3 (-126.0, 3.0, -3.0) hp=22 gear=7 ammo=inf
+-4 (-145.0, 0.0, 27.0) hp=74 gear=7 ammo=inf
+-5 (-125.0, 3.0, -5.0) hp=100 gear=7 ammo=inf
+-6 (-120.0, 0.0, 23.0) hp=74 gear=7 ammo=inf
+-7 (-133.0, 7.0, 0.0) hp=100 gear=7 ammo=inf
+-8 (-127.0, 0.0, 43.0) hp=74 gear=7 ammo=inf
+-9 (-101.0, 5.0, -5.0) hp=100 gear=7 ammo=inf
+-10 (-129.0, 0.0, 57.0) hp=100 gear=7 ammo=inf
+TRACE [0, 3] [0.0, 1.0]
+-1 (-110.0, 0.0, -9.0) hp=48 gear=7 ammo=inf
+-2 (-123.0, 0.0, 42.0) hp=100 gear=7 ammo=inf
+-3 (-125.0, 0.0, -4.0) hp=22 gear=7 ammo=inf
+-4 (-118.0, 3.0, 45.0) hp=74 gear=7 ammo=inf
+-5 (-120.0, 0.0, -5.0) hp=100 gear=7 ammo=inf
+-6 (-122.0, 0.0, 33.0) hp=74 gear=7 ammo=inf
+-7 (-107.0, 5.0, -8.0) hp=100 gear=7 ammo=inf
+-8 (-119.0, 0.0, 38.0) hp=74 gear=7 ammo=inf
+-9 (-124.0, 0.0, -13.0) hp=100 gear=7 ammo=inf
+-10 (-104.0, 0.0, 34.0) hp=100 gear=7 ammo=inf
+TRACE [0, 3] [0.0, 1.0]
+-1 (-130.0, 0.0, 3.0) hp=48 gear=7 ammo=inf
+-2 (-128.0, 0.0, 51.0) hp=100 gear=7 ammo=inf
+-3 (-121.0, 0.0, -12.0) hp=22 gear=7 ammo=inf
+-4 (-107.0, 7.0, 46.0) hp=74 gear=7 ammo=inf
+-5 (-130.0, 0.0, 6.0) hp=100 gear=7 ammo=inf
+-6 (-146.0, 2.0, 26.0) hp=74 gear=7 ammo=inf
+-7 (-114.0, 0.0, -12.0) hp=100 gear=7 ammo=inf
+-8 (-112.0, 0.0, 63.0) hp=74 gear=7 ammo=inf
+-9 (-133.0, 0.0, -10.0) hp=100 gear=7 ammo=inf
+-10 (-126.0, 0.0, 15.0) hp=100 gear=7 ammo=inf
+TRACE [0, 3] [0.0, 1.0]
+-1 (-115.0, 0.0, -13.0) hp=48 gear=7 ammo=inf
+-2 (-131.0, 0.0, 54.0) hp=100 gear=7 ammo=inf
+-3 (-133.0, 3.0, -3.0) hp=22 gear=7 ammo=inf
+-4 (-128.0, 0.0, 35.0) hp=74 gear=7 ammo=inf
+-5 (-119.0, 0.0, 0.0) hp=100 gear=7 ammo=inf
+-6 (-123.0, 0.0, 41.0) hp=74 gear=7 ammo=inf
+-7 (-128.0, 0.0, -4.0) hp=100 gear=7 ammo=inf
+-8 (-124.0, 1.0, 55.0) hp=74 gear=7 ammo=inf
+-9 (-117.0, 0.0, -4.0) hp=100 gear=7 ammo=inf
+-10 (-125.0, 1.0, 41.0) hp=100 gear=7 ammo=inf
+METRIC tick=10800 round/sector/scores 1 0 [2, 0] lives=16 outs=6 maxgear=0 status=[0, 3] progress=[0.0, 1.0]
+TRACE [0, 3] [0.0, 1.0]
+-1 (-113.0, 1.0, -2.0) hp=48 gear=7 ammo=inf
+-2 (-129.0, 0.0, 47.0) hp=100 gear=7 ammo=inf
+-3 (-126.0, 0.0, 3.0) hp=22 gear=7 ammo=inf
+-4 (-117.0, 0.0, 29.0) hp=74 gear=7 ammo=inf
+-5 (-117.0, 0.0, 3.0) hp=100 gear=7 ammo=inf
+-6 (-133.0, 0.0, 37.0) hp=74 gear=7 ammo=inf
+-7 (-125.0, 0.0, 3.0) hp=100 gear=7 ammo=inf
+-8 (-112.0, 3.0, 49.0) hp=74 gear=7 ammo=inf
+-9 (-141.0, 0.0, -7.0) hp=100 gear=7 ammo=inf
+-10 (-104.0, 3.0, 49.0) hp=100 gear=7 ammo=inf
+diagnostic complete

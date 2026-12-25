@@ -1,0 +1,44 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+NET listening UDP 39833 Radmin only=false
+STATE lobby #0 peers=0 tick=0
+Radmin VPN · Сервер #6426
+Сервер готов. Ожидание игроков. Для остановки нажмите Ctrl+C.
+Старт через Esc → Играть. Ведущий: игрок на этом ПК
+Этот ПК: 127.0.0.1:39833
+Radmin VPN: 26.214.169.251:39833
+Локальная сеть: 192.168.0.104:39833
+Локальная сеть: 172.19.0.1:39833
+JOIN 1510852214 team=0
+Ведущий: Север
+JOIN 183224161 team=1
+STATE play #1 peers=2 tick=37
+ROUND 1 attack=0 phase=2 lives=30
+TRACK 1510852214 (-65.56869, 0.000871, -6.215656) hp=100 status={ "shield": 1.31666666666667 } ack=37 wind=8 shots=0 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 183224161 (-25.12167, 0.000871, -5.794096) hp=100 status={ "shield": 1.31666666666667 } ack=20 wind=8 shots=0 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+ROUND 1 attack=0 phase=2 lives=30
+TRACK 1510852214 (-58.94988, 0.000871, -9.525043) hp=100 status={  } ack=97 wind=22 shots=1 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 183224161 (-28.80787, 0.559923, 0.46445) hp=100 status={  } ack=81 wind=5 shots=1 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+ROUND 1 attack=0 phase=2 lives=30
+TRACK 1510852214 (-52.33107, 0.000871, -12.83445) hp=100 status={  } ack=157 wind=0 shots=3 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 183224161 (-32.68969, 0.000871, 6.629901) hp=100 status={  } ack=141 wind=11 shots=2 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+ROUND 1 attack=0 phase=2 lives=30
+TRACK 1510852214 (-46.21852, 0.000871, -15.86165) hp=100 status={  } ack=216 wind=0 shots=4 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 183224161 (-36.31604, 0.000941, 11.959) hp=100 status={  } ack=200 wind=17 shots=3 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+ROUND 1 attack=0 phase=2 lives=30
+TRACK 1510852214 (-46.00042, 0.000944, -15.99973) hp=100 status={  } ack=276 wind=0 shots=5 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 183224161 (-37.8544, 0.000941, 11.959) hp=100 status={  } ack=260 wind=0 shots=5 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+ROUND 1 attack=0 phase=2 lives=30
+TRACK 1510852214 (-46.00042, 0.000944, -15.99973) hp=100 status={  } ack=336 wind=0 shots=6 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 183224161 (-37.91216, 0.000549, 11.959) hp=100 status={  } ack=320 wind=0 shots=6 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+ROUND 1 attack=0 phase=2 lives=30
+TRACK 1510852214 (-46.00042, 0.000944, -15.99973) hp=100 status={  } ack=397 wind=0 shots=7 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 183224161 (-37.91216, 0.000549, 11.959) hp=100 status={  } ack=380 wind=0 shots=7 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+STATE end #1 peers=2 tick=458
+STATE play #2 peers=2 tick=564
+ROUND 1 attack=0 phase=2 lives=30
+TRACK 1510852214 (-64.13461, 0.000871, -6.932687) hp=100 status={ "shield": 1.1 } ack=470 wind=21 shots=8 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 183224161 (-26.061, 0.000871, -4.204487) hp=100 status={ "shield": 1.1 } ack=454 wind=21 shots=7 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+ROUND 1 attack=0 phase=2 lives=30
+ROUND 1 attack=0 phase=2 lives=30
+PROBE DONE 0

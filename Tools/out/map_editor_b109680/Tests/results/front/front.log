@@ -1,0 +1,81 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+STATE lobby #0 peers=0 tick=0
+JOIN 1 team=0
+JOIN -1 team=1
+JOIN -2 team=0
+JOIN -3 team=1
+JOIN -4 team=0
+JOIN -5 team=1
+JOIN -6 team=0
+JOIN -7 team=1
+JOIN -8 team=0
+JOIN -9 team=1
+STATE play #1 peers=10 tick=0
+PASS gate (-13.0, 1.0, -14.75)
+PASS grid gate
+PASS gate (-22.0, 1.0, 14.75)
+PASS grid gate
+PASS gate (-19.0, 1.0, 0.0)
+PASS grid gate
+PASS gate (21.0, 1.0, -14.75)
+PASS grid gate
+PASS gate (30.0, 1.0, 14.75)
+PASS grid gate
+PASS gate (26.0, 1.0, 0.0)
+PASS grid gate
+PASS all starts reach (-46.0, 0.0, -14.0)
+PASS all starts reach (-34.0, 0.0, 13.0)
+PASS gate (-13.0, 1.0, -14.75)
+PASS grid gate
+PASS gate (-22.0, 1.0, 14.75)
+PASS grid gate
+PASS gate (-19.0, 1.0, 0.0)
+PASS grid gate
+PASS gate (21.0, 1.0, -14.75)
+PASS grid gate
+PASS gate (30.0, 1.0, 14.75)
+PASS grid gate
+PASS gate (26.0, 1.0, 0.0)
+PASS grid gate
+PASS all starts reach (-4.0, 0.0, 14.0)
+PASS all starts reach (12.0, 0.0, -11.0)
+PASS gate (-13.0, 1.0, -14.75)
+PASS grid gate
+PASS gate (-22.0, 1.0, 14.75)
+PASS grid gate
+PASS gate (-19.0, 1.0, 0.0)
+PASS grid gate
+PASS gate (21.0, 1.0, -14.75)
+PASS grid gate
+PASS gate (30.0, 1.0, 14.75)
+PASS grid gate
+PASS gate (26.0, 1.0, 0.0)
+PASS grid gate
+PASS all starts reach (51.0, 0.0, 1.0)
+PASS pile 0
+PASS pile 1
+PASS pile 2
+PASS pile 3
+PASS pile 4
+PASS pile 5
+PASS pile 6
+PASS pile 7
+PASS pile 8
+PASS pile 9
+PASS pile 10
+PASS pile 11
+PASS pile 12
+PASS pile 13
+PASS pile 14
+PASS pile 15
+PASS pile 16
+PASS pile 17
+PASS pile 18
+PASS pile 19
+PASS bank blocks shortcut
+PASS cleared route 15 to 11
+PASS event sync despite different timing
+PASS event reset
+PASS bots reach goals on both teams
+FAILURES 0

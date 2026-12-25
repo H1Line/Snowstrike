@@ -1,0 +1,21 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+Frost Снег hold=0 hits=5 ticks=68 seconds=1.13
+Blizzard Снег hold=0 hits=7 ticks=66 seconds=1.10
+Flurry Снег hold=0 hits=10 ticks=54 seconds=0.90
+Avalanche Снег hold=0 hits=2 ticks=51 seconds=0.85
+Icicle Снег hold=0 hits=2 ticks=59 seconds=0.98
+Snowstorm Снег hold=0 hits=5 ticks=36 seconds=0.60
+Snow Lobber Снег hold=0 hits=2 ticks=69 seconds=1.15
+Руки Снег hold=1 hits=3 ticks=76 seconds=1.27
+Руки Снег hold=48 hits=2 ticks=80 seconds=1.33
+Frost Лёд hold=0 hits=4 ticks=51 seconds=0.85
+Blizzard Лёд hold=0 hits=5 ticks=44 seconds=0.73
+Flurry Лёд hold=0 hits=9 ticks=48 seconds=0.80
+Avalanche Лёд hold=0 hits=1 ticks=0 seconds=0.00
+Icicle Лёд hold=0 hits=2 ticks=59 seconds=0.98
+Snowstorm Лёд hold=0 hits=5 ticks=36 seconds=0.60
+Snow Lobber Лёд hold=0 hits=2 ticks=69 seconds=1.15
+Руки Лёд hold=1 hits=3 ticks=76 seconds=1.27
+Руки Лёд hold=48 hits=2 ticks=80 seconds=1.33
+FAILURES 18

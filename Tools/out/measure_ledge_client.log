@@ -1,0 +1,10 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+NET connecting UDP 39873 Radmin bind=false
+STATE joining #0 peers=0 tick=0
+NET connected, registering
+STATE lobby #0 peers=2 tick=12
+PASS replicated climb (0.0, 32.80011, -0.44)
+NET Вход в матч Связь с сервером потеряна
+STATE menu #0 peers=0 tick=85
+STATE menu #0 peers=0 tick=105

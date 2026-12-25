@@ -1,0 +1,35 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+METRIC snow sprint 7.40 coast 0.107 speed -0.000
+PASS sprint
+PASS brake snow
+METRIC packed sprint 7.40 coast 0.107 speed -0.000
+PASS sprint
+PASS brake packed
+METRIC asphalt sprint 7.40 coast 0.107 speed -0.000
+PASS sprint
+PASS brake asphalt
+METRIC ice sprint 7.40 coast 1.432 speed 6.960
+PASS sprint
+PASS ice retains speed
+PASS sprint release to slide at tick 1
+PASS slide retains sprint speed
+PASS sprint release to slide at tick 45
+PASS slide retains sprint speed
+PASS sprint release to slide at tick 90
+PASS slide retains sprint speed
+PASS sprint release to slide at tick 91
+PASS stationary crouch after sprint
+PASS ice edge to snow
+PASS walk
+PASS no slide at walk
+PASS turn slide hop without lateral drift or speed loss
+PASS next hop follows forward input
+PASS no steering without input
+PASS land in slide while holding jump, dash=false
+PASS jump out of slide respects dash cooldown
+PASS land in slide while holding jump, dash=true
+PASS jump out of slide respects dash cooldown
+PASS dash blocked at tick 74
+PASS dash ready after 1.25s
+FAILURES 0

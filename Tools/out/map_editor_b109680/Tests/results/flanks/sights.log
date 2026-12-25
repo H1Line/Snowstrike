@@ -1,0 +1,31 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060
+
+STATE lobby #0 peers=0 tick=0
+JOIN 1 team=0
+STATE play #1 peers=1 tick=0
+PASS RMB inactive with hands
+PASS quick taps do not flash guide
+PASS guide while winding up
+PASS guide removed on release
+PASS centred slot 1
+PASS initial aim Frost offset px (0.0, 0.0)
+PASS centred slot 2
+PASS initial aim Blizzard offset px (-0.1484, -0.13949)
+PASS centred slot 3
+PASS initial aim Flurry offset px (0.136092, -0.107646)
+PASS centred slot 4
+PASS initial aim Avalanche offset px (-1.105383, -1.175086)
+PASS centred slot 5
+PASS initial aim Icicle offset px (0.0, 0.0)
+PASS centred slot 6
+PASS initial aim Snowstorm offset px (0.4513, -0.068698)
+PASS centred slot 7
+PASS initial aim Snow Lobber offset px (0.0, 0.0)
+PASS zoomed sensitivity reduced
+PASS refill lowers item
+PASS resume while RMB held
+PASS FOV restored
+PASS switch to hands cancels aim
+PASS pause clears zoom
+FAILURES 0

@@ -1,0 +1,28 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+PASS rocket direct hit, dedicated ammunition
+PASS no repeated rocket on held trigger
+PASS rocket jump
+PASS charge 9/0
+PASS charge 9/1
+PASS charge 9/2
+PASS charge 9/3
+PASS charge 9/4
+PASS charge 9/5
+PASS no recharge after respawn or R
+PASS charge 10/0
+PASS charge 10/1
+PASS charge 10/2
+PASS no recharge after respawn or R
+PASS no charge in flight
+PASS wall preserves charge
+PASS no charge in flight
+PASS wall preserves charge
+PASS ground deploys turret and costs one charge
+PASS automatic fire against enemy
+PASS enemy can destroy turret
+PASS igloo placement costs one charge
+PASS overlap preserves charge
+PASS replicated cover blocks shots
+PASS fort heals allies
+PASS fort expires

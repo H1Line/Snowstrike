@@ -1,0 +1,24 @@
+00:05.000  blend            | Read blend: "D:\.blenderModels\SnowStrike\Player_Winter\Player_Winter.blend"
+INFO: Ucupaint 2.4.9 is registered!
+Reloading external rigs...
+Reloading external metarigs...
+BlenderMCP addon registered
+INFO: Ucupaint update routine is done in 0.50 ms!
+INFO: Ucupaint update routine is done in 0.40 ms!
+RIG D:\.blenderModels\SnowStrike\Player_Winter\Player_Winter.blend addon ['bl_ext.blender_org.ucupaint']
+GEO PlayerHead Player_Rig 96 ['UVMap'] 1 ['ARMATURE'] [] (1.913, 1.677, 1.726)
+RIG Player_Rig 39 ['Root', 'Hips', 'Spine', 'Chest', 'Neck', 'Head', 'Clavicle.L', 'UpperArm.L', 'Forearm.L', 'Hand.L', 'Fingers.L', 'FingersTip.L', 'Thumb.L', 'ThumbTip.L', 'Clavicle.R', 'UpperArm.R', 'Forearm.R', 'Hand.R', 'Fingers.R', 'FingersTip.R', 'Thumb.R', 'ThumbTip.R', 'Thigh.L', 'Shin.L', 'Foot.L', 'Toes.L', 'KneeVolume.L', 'Thigh.R', 'Shin.R', 'Foot.R', 'Toes.R', 'KneeVolume.R', 'HipVolume.L', 'HipVolume.R', 'Foot_IK.L', 'Knee_IK.L', 'Foot_IK.R', 'Knee_IK.R', 'Snowball_CTRL']
+GEO Hat Player_Rig 402 [] 1 ['ARMATURE'] [] (2.154, 1.926, 1.301)
+GEO Jacket Player_Rig 850 [] 10 ['ARMATURE'] [] (2.554, 1.49, 1.732)
+GEO Pants Player_Rig 1572 [] 11 ['ARMATURE'] [] (1.619, 1.028, 1.615)
+GEO Boots Player_Rig 476 [] 6 ['ARMATURE'] [] (1.638, 0.972, 0.525)
+GEO Mittens Player_Rig 456 [] 12 ['ARMATURE'] [] (2.821, 0.823, 0.798)
+GEO Snowball Player_Rig 98 [] 1 ['ARMATURE'] [] (0.0, 0.0, 0.0)
+GEO Body_Source Player_Rig 660 ['UVMap'] 28 ['ARMATURE'] [] (4.315, 1.068, 3.248)
+RIG Actions ['AirDash', 'Crouch', 'CrouchIdle', 'CrouchWalk', 'Fall', 'Idle', 'Jump', 'Jump_InPlace', 'Land', 'Run', 'Slide', 'StandUp', 'StrafeLeft', 'StrafeRight', 'ThrowSnowball', 'Walk', 'Zipline']
+RIG Images [('Render Result', [0, 0]), ('Viewer Node', [256, 256])]
+INFO: Ucupaint 2.4.9 is unregistered!
+BlenderMCP addon unregistered
+Blender 5.2.6 LTS (hash 7ff2de0bb2c1 built 2026-12-15 01:37:47)
+
+Blender quit

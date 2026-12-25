@@ -1,0 +1,13 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+PASS double jump begins a gradual climb at (0.0, 1.905438, 0.4)
+PASS land and do not auto-hop on held second press at (0.0, 2.800104, -0.44)
+PASS mid-climb network restore at (0.0, 2.800104, -0.44)
+PASS reject high, blocked, narrow or missing top 7 at (7.0, 0.000933, 0.4)
+PASS reject high, blocked, narrow or missing top -7 at (-7.0, 0.000933, 0.4)
+PASS reject high, blocked, narrow or missing top 14 at (14.0, 0.000933, 0.4)
+PASS reject high, blocked, narrow or missing top 21 at (21.0, 0.000933, 0.4)
+PASS out of horizontal reach at (0.0, 1.282911, 1.25)
+PASS late second press at (0.0, 1.378479, 0.4)
+PASS holding jump keeps bunny hops at (0.0, 1.525993, 0.4)
+PASS running against a wall at full speed at (0.0, 2.800871, -1.985555)

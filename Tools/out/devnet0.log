@@ -1,0 +1,7 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+NET listening UDP 45629 Radmin only=false
+STATE lobby #0 peers=0 tick=0
+JOIN 1 team=0
+JOIN 401984648 team=1
+PASS host built turret

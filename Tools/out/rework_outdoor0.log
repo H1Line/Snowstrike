@@ -1,0 +1,177 @@
+00:00.422  blend            | Read blend: "D:\SNOWSTRIKE\Tools\source\Front.blend"
+00:00.438  reports          | WARNING Library file, loading empty scene
+Blender 5.2.6 LTS (hash 7ff2de0bb2c1 built 2026-12-15 01:37:47)
+INFO Draco is available, use library at D:\steam2\steamapps\common\Blender\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at D:\steam2\steamapps\common\Blender\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_meshopt_bridge.dll
+21:43:31 | INFO: Starting glTF 2.0 export
+21:43:31 | INFO: Extracting primitive: Study_orb0
+21:43:31 | INFO: Primitives created: 1
+21:43:31 | INFO: Finished glTF 2.0 export in 0.010962247848510742 s
+
+21:43:31 | INFO: Starting glTF 2.0 export
+21:43:31 | INFO: Extracting primitive: Study_orb1
+21:43:31 | INFO: Primitives created: 1
+21:43:31 | INFO: Finished glTF 2.0 export in 0.005272388458251953 s
+
+21:43:31 | INFO: Starting glTF 2.0 export
+21:43:31 | INFO: Extracting primitive: Study_orb2
+21:43:31 | INFO: Primitives created: 1
+21:43:31 | INFO: Finished glTF 2.0 export in 0.0045719146728515625 s
+
+21:43:31 | INFO: Starting glTF 2.0 export
+21:43:31 | INFO: Extracting primitive: Study_orb3
+21:43:31 | INFO: Primitives created: 1
+21:43:31 | INFO: Finished glTF 2.0 export in 0.005013704299926758 s
+
+21:43:31 | INFO: Starting glTF 2.0 export
+21:43:31 | INFO: Extracting primitive: Study_orb4
+21:43:31 | INFO: Primitives created: 1
+21:43:31 | INFO: Finished glTF 2.0 export in 0.004892587661743164 s
+
+21:43:31 | INFO: Starting glTF 2.0 export
+21:43:31 | INFO: Extracting primitive: Study_orb5
+21:43:31 | INFO: Primitives created: 1
+21:43:31 | INFO: Finished glTF 2.0 export in 0.004998445510864258 s
+
+21:43:31 | INFO: Starting glTF 2.0 export
+21:43:31 | INFO: Extracting primitive: Study_drift
+21:43:31 | INFO: Primitives created: 1
+21:43:31 | INFO: Finished glTF 2.0 export in 0.0113677978515625 s
+
+21:43:31 | INFO: Starting glTF 2.0 export
+21:43:31 | INFO: Extracting primitive: Study_crate
+21:43:31 | INFO: Primitives created: 1
+21:43:31 | INFO: Finished glTF 2.0 export in 0.00905919075012207 s
+
+21:43:31 | INFO: Starting glTF 2.0 export
+21:43:31 | INFO: Extracting primitive: Study_tree
+21:43:31 | INFO: Primitives created: 1
+21:43:31 | INFO: Finished glTF 2.0 export in 0.011850833892822266 s
+
+21:43:31 | INFO: Starting glTF 2.0 export
+21:43:31 | INFO: Extracting primitive: Study_fir
+21:43:31 | INFO: Primitives created: 1
+21:43:31 | INFO: Finished glTF 2.0 export in 0.014008283615112305 s
+
+21:43:31 | INFO: Starting glTF 2.0 export
+21:43:31 | INFO: Extracting primitive: Study_pad
+21:43:31 | INFO: Primitives created: 1
+21:43:31 | INFO: Finished glTF 2.0 export in 0.012660980224609375 s
+
+21:43:31 | INFO: Starting glTF 2.0 export
+21:43:31 | INFO: Extracting primitive: Study_post
+21:43:31 | INFO: Primitives created: 1
+21:43:31 | INFO: Finished glTF 2.0 export in 0.00912928581237793 s
+
+21:43:31 | INFO: Starting glTF 2.0 export
+21:43:31 | INFO: Extracting primitive: Study_plow
+21:43:31 | INFO: Primitives created: 1
+21:43:31 | INFO: Finished glTF 2.0 export in 0.014127731323242188 s
+
+21:43:31 | INFO: Starting glTF 2.0 export
+21:43:31 | INFO: Extracting primitive: Study_mini
+21:43:31 | INFO: Primitives created: 1
+21:43:31 | INFO: Finished glTF 2.0 export in 0.014548301696777344 s
+
+21:43:31 | INFO: Starting glTF 2.0 export
+21:43:31 | INFO: Extracting primitive: Study_standard
+21:43:31 | INFO: Primitives created: 1
+21:43:31 | INFO: Finished glTF 2.0 export in 0.01656937599182129 s
+
+21:43:31 | INFO: Starting glTF 2.0 export
+21:43:31 | INFO: Extracting primitive: Study_heavy
+21:43:31 | INFO: Primitives created: 1
+21:43:31 | INFO: Finished glTF 2.0 export in 0.017032861709594727 s
+
+21:43:31 | INFO: Starting glTF 2.0 export
+21:43:31 | INFO: Extracting primitive: Study_flurry
+21:43:31 | INFO: Primitives created: 1
+21:43:31 | INFO: Finished glTF 2.0 export in 0.014957427978515625 s
+
+21:43:31 | INFO: Starting glTF 2.0 export
+21:43:31 | INFO: Extracting primitive: Study_icicle
+21:43:31 | INFO: Primitives created: 1
+21:43:31 | INFO: Finished glTF 2.0 export in 0.018332481384277344 s
+
+21:43:31 | INFO: Starting glTF 2.0 export
+21:43:31 | INFO: Extracting primitive: Study_snowstorm
+21:43:31 | INFO: Primitives created: 1
+21:43:31 | INFO: Finished glTF 2.0 export in 0.019352436065673828 s
+
+21:43:31 | INFO: Starting glTF 2.0 export
+21:43:31 | INFO: Extracting primitive: Study_lobber
+21:43:31 | INFO: Primitives created: 1
+21:43:31 | INFO: Finished glTF 2.0 export in 0.02085280418395996 s
+
+21:43:31 | INFO: Starting glTF 2.0 export
+21:43:31 | INFO: Extracting primitive: Study_polar
+21:43:31 | INFO: Primitives created: 1
+21:43:31 | INFO: Finished glTF 2.0 export in 0.020589828491210938 s
+
+21:43:31 | INFO: Starting glTF 2.0 export
+21:43:31 | INFO: Extracting primitive: Study_lamp
+21:43:31 | INFO: Primitives created: 1
+21:43:31 | INFO: Finished glTF 2.0 export in 0.0057451725006103516 s
+
+21:43:31 | INFO: Starting glTF 2.0 export
+21:43:31 | INFO: Extracting primitive: Study_bench
+21:43:31 | INFO: Primitives created: 1
+21:43:31 | INFO: Finished glTF 2.0 export in 0.009165287017822266 s
+
+21:43:31 | INFO: Starting glTF 2.0 export
+21:43:31 | INFO: Extracting primitive: Study_barrier
+21:43:31 | INFO: Primitives created: 1
+21:43:31 | INFO: Finished glTF 2.0 export in 0.006811380386352539 s
+
+21:43:31 | INFO: Starting glTF 2.0 export
+21:43:31 | INFO: Extracting primitive: Study_flag
+21:43:31 | INFO: Primitives created: 1
+21:43:31 | INFO: Finished glTF 2.0 export in 0.006362438201904297 s
+
+21:43:31 | INFO: Starting glTF 2.0 export
+21:43:31 | INFO: Extracting primitive: Study_beacon
+21:43:31 | INFO: Primitives created: 1
+21:43:31 | INFO: Finished glTF 2.0 export in 0.005949735641479492 s
+
+21:43:31 | INFO: Starting glTF 2.0 export
+21:43:31 | INFO: Extracting primitive: Study_garage
+21:43:31 | INFO: Primitives created: 1
+21:43:31 | INFO: Finished glTF 2.0 export in 0.00895237922668457 s
+
+21:43:31 | INFO: Starting glTF 2.0 export
+21:43:31 | INFO: Extracting primitive: Study_slide
+21:43:31 | INFO: Primitives created: 1
+21:43:31 | INFO: Finished glTF 2.0 export in 0.010402441024780273 s
+
+21:43:32 | INFO: Starting glTF 2.0 export
+21:43:32 | INFO: Extracting primitive: Study_snowman
+21:43:32 | INFO: Primitives created: 1
+21:43:32 | INFO: Finished glTF 2.0 export in 0.010106563568115234 s
+
+21:43:32 | INFO: Starting glTF 2.0 export
+21:43:32 | INFO: Extracting primitive: Study_elite
+21:43:32 | INFO: Primitives created: 1
+21:43:32 | INFO: Finished glTF 2.0 export in 0.011116981506347656 s
+
+21:43:32 | INFO: Starting glTF 2.0 export
+21:43:32 | INFO: Extracting primitive: Study_gate
+21:43:32 | INFO: Primitives created: 1
+21:43:32 | INFO: Finished glTF 2.0 export in 0.013678789138793945 s
+
+21:43:32 | INFO: Starting glTF 2.0 export
+21:43:32 | INFO: Extracting primitive: Study_tower
+21:43:32 | INFO: Primitives created: 1
+21:43:32 | INFO: Finished glTF 2.0 export in 0.016863107681274414 s
+
+21:43:32 | INFO: Starting glTF 2.0 export
+21:43:32 | INFO: Extracting primitive: Study_booth
+21:43:32 | INFO: Primitives created: 1
+21:43:32 | INFO: Finished glTF 2.0 export in 0.008570671081542969 s
+
+21:43:32 | INFO: Starting glTF 2.0 export
+21:43:32 | INFO: Extracting primitive: Study_chest
+21:43:32 | INFO: Primitives created: 1
+21:43:32 | INFO: Finished glTF 2.0 export in 0.008108139038085938 s
+
+
+Blender quit

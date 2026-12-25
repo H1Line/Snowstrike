@@ -1,0 +1,7 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+NET connecting UDP 32787 Radmin bind=false
+STATE joining #0 peers=0 tick=0
+NET connected, registering
+STATE play #1 peers=2 tick=12
+PASS wire sync host=false arrival (-104.0, 3.410884, 49.0)

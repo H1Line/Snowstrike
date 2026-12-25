@@ -1,0 +1,25 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+PASS only one item per class
+PASS empty primary does not shift other keys
+PASS guided ammo 0
+PASS guided ammo 1
+PASS guided ammo 3
+PASS guided ammo 4
+PASS guided ammo 5
+PASS no early or friendly warning
+PASS tracks strafing target, preserves frost
+PASS targeted snapshot
+PASS wrong player or key
+PASS one-shot response
+PASS deflected shot cannot reacquire
+PASS muzzle velocity
+METRIC warning 1.3 s
+PASS straight shot and extended reaction window
+PASS inertia limits first correction
+METRIC after turn 14.3932428359985 m/s
+PASS sharp dodge bleeds speed and breaks lock
+METRIC dives at two metres 67/200
+PASS close launch risk fades with range
+PASS cover blocks lock
+PASS cover stops shot

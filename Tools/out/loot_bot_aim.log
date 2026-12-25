@@ -1,0 +1,16 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+STATE lobby #0 peers=0 tick=0
+JOIN 1 team=0
+STATE play #1 peers=1 tick=0
+JOIN -1 team=1
+AIM level=0 distance=4 hits=38 throws=120 first_wind=29
+AIM level=0 distance=10 hits=14 throws=120 first_wind=25
+AIM level=0 distance=20 hits=6 throws=120 first_wind=26
+AIM level=1 distance=4 hits=66 throws=120 first_wind=20
+AIM level=1 distance=10 hits=35 throws=120 first_wind=16
+AIM level=1 distance=20 hits=20 throws=120 first_wind=17
+AIM level=2 distance=4 hits=93 throws=120 first_wind=14
+AIM level=2 distance=10 hits=54 throws=120 first_wind=10
+AIM level=2 distance=20 hits=39 throws=120 first_wind=11
+FAILURES 0

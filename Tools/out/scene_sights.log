@@ -1,0 +1,50 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060
+
+STATE lobby #0 peers=0 tick=0
+JOIN 1 team=0
+STATE play #1 peers=1 tick=0
+PASS RMB inactive with hands
+PASS quick taps do not flash guide
+PASS guide while winding up
+PASS guide removed on release
+PASS centred slot 10
+PASS initial aim Самонаводчик offset px (0.0, 0.0)
+PASS fixed 1x reflex
+PASS centred slot 1
+PASS initial aim Frost offset px (0.0, 0.0)
+PASS fixed 1x reflex
+PASS centred slot 2
+PASS initial aim Blizzard offset px (-0.10027, -0.094251)
+PASS fixed 1x reflex
+PASS centred slot 3
+PASS initial aim Flurry offset px (0.091952, -0.072734)
+PASS fixed 1x reflex
+PASS centred slot 4
+PASS initial aim Avalanche offset px (-0.746882, -0.793977)
+PASS fixed 1x reflex
+PASS centred slot 5
+PASS initial aim Icicle offset px (0.0, 0.0)
+PASS fixed 1x reflex
+PASS centred slot 6
+PASS initial aim Snowstorm offset px (0.304931, -0.046419)
+PASS fixed 1x reflex
+PASS centred slot 7
+PASS initial aim Snow Lobber offset px (0.0, 0.0)
+PASS fixed 1x reflex
+PASS centred slot 9
+PASS initial aim Polar offset px (0.0, 0.0)
+PASS scope magnification 4
+PASS scope magnification 6
+PASS scope magnification 2
+PASS zoomed sensitivity reduced
+PASS refill lowers item
+PASS resume while RMB held
+PASS dash leaves ADS magnification intact
+PASS small dash FOV pulse
+PASS slide FOV
+PASS disable movement FOV
+PASS FOV restored
+PASS switch to hands cancels aim
+PASS pause clears zoom
+FAILURES 0

@@ -1,0 +1,25 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+STATE lobby #0 peers=0 tick=0
+Сервер готов. Ожидание игроков. Для остановки нажмите Ctrl+C.
+Старт через Esc → Играть. Ведущий: игрок на этом ПК
+Этот ПК: 127.0.0.1:0
+JOIN -1 team=0
+JOIN -2 team=1
+JOIN -3 team=0
+JOIN -4 team=1
+JOIN -5 team=0
+JOIN -6 team=1
+JOIN -7 team=0
+JOIN -8 team=1
+JOIN -9 team=0
+JOIN -10 team=1
+STATE play #1 peers=10 tick=0
+METRICS [{ 0: true, 1: true }, { 0: true, 1: true }] moving 99% { "dash": 540, "slide": 356, "jump": 60, "pad": 1091, "zip": 1062 }
+PASS sector 0 reached 5/5 shots 42
+METRICS [{ 1: true, 0: true }, { 1: true, 0: true }] moving 98% { "dash": 1230, "slide": 748, "jump": 129, "pad": 1959, "zip": 1500 }
+PASS sector 1 reached 5/5 shots 57
+METRICS [{ 0: true, 1: true }, { 0: true, 1: true }] moving 99% { "dash": 1752, "slide": 1088, "jump": 185, "pad": 3066, "zip": 2962 }
+PASS sector 2 reached 5/5 shots 53
+METRICS [{ 1: true, 0: true }, { 1: true, 0: true }] moving 99% { "dash": 2478, "slide": 1326, "jump": 259, "pad": 3695, "zip": 3466 }
+PASS sector 3 reached 5/5 shots 71

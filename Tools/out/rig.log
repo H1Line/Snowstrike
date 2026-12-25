@@ -1,0 +1,21 @@
+00:00.797  blend            | Read blend: "D:\.blenderModels\SnowStrike\Player_Winter\Player_Winter.blend"
+D:\SNOWSTRIKE\Tools\winter_rig.py:46: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat.use_nodes=True
+INFO: Ucupaint 2.4.9 is registered!
+Reloading external rigs...
+Reloading external metarigs...
+BlenderMCP addon registered
+INFO: Ucupaint update routine is done in 0.22 ms!
+INFO: Ucupaint update routine is done in 0.26 ms!
+LOG PlayerHead PlayerHead.png 98
+LOG Hat Hat.png 456
+LOG Jacket Jacket.png 1004
+LOG Pants Pants.png 1574
+LOG Boots Boots.png 608
+LOG Mittens Mittens.png 520
+Info: Saved copy as "WinterPaint.blend"
+INFO: Ucupaint 2.4.9 is unregistered!
+BlenderMCP addon unregistered
+Blender 5.2.6 LTS (hash 7ff2de0bb2c1 built 2026-12-15 01:37:47)
+
+Blender quit

@@ -1,0 +1,733 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TRIAL 9813
+STATE lobby #0 peers=0 tick=0
+JOIN -1 team=0
+JOIN -2 team=1
+JOIN -3 team=0
+JOIN -4 team=1
+JOIN -5 team=0
+JOIN -6 team=1
+JOIN -7 team=0
+JOIN -8 team=1
+JOIN -9 team=0
+JOIN -10 team=1
+STATE play #1 peers=10 tick=0
+METRIC tick=0 round/sector/scores 1 0 [0, 0] lives=40 outs=0 maxgear=0 status=[0, 0] progress=[0.0, 0.0]
+TRACE [0, 0] [0.0, 0.0]
+-1 (-66.0, 0.0, -6.0) hp=100 gear=7 ammo=12
+-2 (-25.0, 0.0, -6.0) hp=100 gear=7 ammo=12
+-3 (-66.0, 0.0, 6.0) hp=100 gear=7 ammo=12
+-4 (-25.0, 0.0, 6.0) hp=100 gear=7 ammo=12
+-5 (-66.0, 0.0, 0.0) hp=100 gear=7 ammo=12
+-6 (-25.0, 0.0, 0.0) hp=100 gear=7 ammo=12
+-7 (-66.0, 0.0, 3.0) hp=100 gear=7 ammo=12
+-8 (-25.0, 0.0, 3.0) hp=100 gear=7 ammo=12
+-9 (-66.0, 0.0, -3.0) hp=100 gear=7 ammo=12
+-10 (-25.0, 0.0, -3.0) hp=100 gear=7 ammo=12
+TRACE [0, 0] [0.0, 0.0]
+-1 (-66.0, 0.0, -6.0) hp=100 gear=7 ammo=12
+-2 (-25.0, 0.0, -6.0) hp=100 gear=7 ammo=12
+-3 (-66.0, 0.0, 6.0) hp=100 gear=7 ammo=12
+-4 (-25.0, 0.0, 6.0) hp=100 gear=7 ammo=12
+-5 (-66.0, 0.0, 0.0) hp=100 gear=7 ammo=12
+-6 (-25.0, 0.0, 0.0) hp=100 gear=7 ammo=12
+-7 (-66.0, 0.0, 3.0) hp=100 gear=7 ammo=12
+-8 (-25.0, 0.0, 3.0) hp=100 gear=7 ammo=12
+-9 (-66.0, 0.0, -3.0) hp=100 gear=7 ammo=12
+-10 (-25.0, 0.0, -3.0) hp=100 gear=7 ammo=12
+TRACE [2, 2] [0.0, 0.0]
+-1 (-45.0, 0.0, -17.0) hp=0 gear=3 ammo=7
+-2 (-47.0, 2.0, -17.0) hp=39 gear=7 ammo=8
+-3 (-40.0, 0.0, 16.0) hp=48 gear=7 ammo=8
+-4 (-39.0, 0.0, 17.0) hp=48 gear=7 ammo=9
+-5 (-46.0, 0.0, -14.0) hp=74 gear=7 ammo=9
+-6 (-44.0, 0.0, -16.0) hp=74 gear=7 ammo=8
+-7 (-37.0, 1.0, 15.0) hp=48 gear=7 ammo=8
+-8 (-38.0, 1.0, 14.0) hp=22 gear=7 ammo=8
+-9 (-47.0, 0.0, -17.0) hp=74 gear=7 ammo=8
+-10 (-47.0, 1.0, -15.0) hp=43 gear=7 ammo=8
+TRACE [1, 0] [0.24523809523809, 0.57261904761905]
+-1 (-51.0, 0.0, -14.0) hp=100 gear=3 ammo=3
+-2 (-47.0, 0.0, -17.0) hp=0 gear=7 ammo=1
+-3 (-40.0, 0.0, 16.0) hp=0 gear=7 ammo=1
+-4 (-39.0, 0.0, 17.0) hp=74 gear=7 ammo=2
+-5 (-46.0, 1.0, -14.0) hp=74 gear=7 ammo=2
+-6 (-44.0, 0.0, -16.0) hp=0 gear=7 ammo=0
+-7 (-37.0, 1.0, 15.0) hp=0 gear=7 ammo=3
+-8 (-38.0, 0.0, 14.0) hp=22 gear=7 ammo=2
+-9 (-47.0, 0.0, -16.0) hp=74 gear=7 ammo=0
+-10 (-25.0, 0.0, -3.0) hp=100 gear=7 ammo=1
+TRACE [1, 2] [0.9, 0.625]
+-1 (-45.0, 0.0, -17.0) hp=0 gear=3 ammo=5
+-2 (-33.0, 1.0, -10.0) hp=100 gear=7 ammo=7
+-3 (-40.0, 1.0, 16.0) hp=74 gear=7 ammo=6
+-4 (-25.0, 0.0, 6.0) hp=100 gear=7 ammo=11
+-5 (-50.0, 0.0, -8.0) hp=100 gear=7 ammo=8
+-6 (-44.0, 0.0, -16.0) hp=0 gear=7 ammo=6
+-7 (-37.0, 0.0, 15.0) hp=0 gear=7 ammo=8
+-8 (-38.0, 0.0, 14.0) hp=22 gear=7 ammo=8
+-9 (-47.0, 0.0, -17.0) hp=22 gear=7 ammo=2
+-10 (-28.0, 0.0, -2.0) hp=100 gear=7 ammo=6
+METRIC tick=2442 round/sector/scores 1 0 [1, 0] lives=37 outs=20 maxgear=1 status=[3, 2] progress=[1.0, 0.625]
+METRIC tick=2443 round/sector/scores 1 0 [1, 0] lives=37 outs=20 maxgear=1 status=[3, 2] progress=[1.0, 0.625]
+METRIC tick=2444 round/sector/scores 1 0 [1, 0] lives=37 outs=20 maxgear=1 status=[3, 2] progress=[1.0, 0.625]
+METRIC tick=2445 round/sector/scores 1 0 [1, 0] lives=36 outs=20 maxgear=1 status=[3, 2] progress=[1.0, 0.625]
+METRIC tick=2446 round/sector/scores 1 0 [1, 0] lives=36 outs=20 maxgear=1 status=[3, 2] progress=[1.0, 0.625]
+METRIC tick=2447 round/sector/scores 1 0 [1, 0] lives=36 outs=20 maxgear=1 status=[3, 1] progress=[1.0, 0.62738095238095]
+METRIC tick=2448 round/sector/scores 1 0 [1, 0] lives=36 outs=20 maxgear=1 status=[3, 1] progress=[1.0, 0.6297619047619]
+METRIC tick=2449 round/sector/scores 1 0 [1, 0] lives=36 outs=20 maxgear=1 status=[3, 1] progress=[1.0, 0.63214285714286]
+METRIC tick=2450 round/sector/scores 1 0 [1, 0] lives=36 outs=20 maxgear=1 status=[3, 1] progress=[1.0, 0.63452380952381]
+METRIC tick=2451 round/sector/scores 1 0 [1, 0] lives=36 outs=20 maxgear=1 status=[3, 1] progress=[1.0, 0.63690476190476]
+METRIC tick=2452 round/sector/scores 1 0 [1, 0] lives=36 outs=20 maxgear=1 status=[3, 1] progress=[1.0, 0.63928571428571]
+METRIC tick=2453 round/sector/scores 1 0 [1, 0] lives=36 outs=20 maxgear=1 status=[3, 1] progress=[1.0, 0.64166666666666]
+METRIC tick=2454 round/sector/scores 1 0 [1, 0] lives=36 outs=20 maxgear=1 status=[3, 1] progress=[1.0, 0.64404761904762]
+METRIC tick=2455 round/sector/scores 1 0 [1, 0] lives=36 outs=20 maxgear=1 status=[3, 1] progress=[1.0, 0.64642857142857]
+METRIC tick=2456 round/sector/scores 1 0 [1, 0] lives=36 outs=20 maxgear=1 status=[3, 1] progress=[1.0, 0.64880952380952]
+METRIC tick=2457 round/sector/scores 1 0 [1, 0] lives=36 outs=20 maxgear=1 status=[3, 1] progress=[1.0, 0.65119047619047]
+METRIC tick=2458 round/sector/scores 1 0 [1, 0] lives=36 outs=20 maxgear=1 status=[3, 1] progress=[1.0, 0.65357142857143]
+METRIC tick=2459 round/sector/scores 1 0 [1, 0] lives=36 outs=20 maxgear=1 status=[3, 1] progress=[1.0, 0.65595238095238]
+METRIC tick=2460 round/sector/scores 1 0 [1, 0] lives=36 outs=21 maxgear=1 status=[3, 1] progress=[1.0, 0.65833333333333]
+METRIC tick=2461 round/sector/scores 1 0 [1, 0] lives=36 outs=21 maxgear=1 status=[3, 1] progress=[1.0, 0.66071428571428]
+METRIC tick=2462 round/sector/scores 1 0 [1, 0] lives=36 outs=21 maxgear=1 status=[3, 1] progress=[1.0, 0.66309523809524]
+METRIC tick=2463 round/sector/scores 1 0 [1, 0] lives=36 outs=21 maxgear=1 status=[3, 1] progress=[1.0, 0.66547619047619]
+METRIC tick=2464 round/sector/scores 1 0 [1, 0] lives=36 outs=21 maxgear=1 status=[3, 1] progress=[1.0, 0.66785714285714]
+METRIC tick=2465 round/sector/scores 1 0 [1, 0] lives=36 outs=21 maxgear=1 status=[3, 1] progress=[1.0, 0.67023809523809]
+METRIC tick=2466 round/sector/scores 1 0 [1, 0] lives=36 outs=21 maxgear=1 status=[3, 1] progress=[1.0, 0.67261904761905]
+METRIC tick=2467 round/sector/scores 1 0 [1, 0] lives=36 outs=21 maxgear=1 status=[3, 1] progress=[1.0, 0.675]
+METRIC tick=2468 round/sector/scores 1 0 [1, 0] lives=36 outs=21 maxgear=1 status=[3, 1] progress=[1.0, 0.67738095238095]
+METRIC tick=2469 round/sector/scores 1 0 [1, 0] lives=36 outs=21 maxgear=1 status=[3, 1] progress=[1.0, 0.6797619047619]
+METRIC tick=2470 round/sector/scores 1 0 [1, 0] lives=36 outs=21 maxgear=1 status=[3, 1] progress=[1.0, 0.68214285714286]
+METRIC tick=2471 round/sector/scores 1 0 [1, 0] lives=36 outs=21 maxgear=1 status=[3, 1] progress=[1.0, 0.68452380952381]
+METRIC tick=2472 round/sector/scores 1 0 [1, 0] lives=36 outs=21 maxgear=1 status=[3, 1] progress=[1.0, 0.68690476190476]
+METRIC tick=2473 round/sector/scores 1 0 [1, 0] lives=36 outs=21 maxgear=1 status=[3, 1] progress=[1.0, 0.68928571428571]
+METRIC tick=2474 round/sector/scores 1 0 [1, 0] lives=36 outs=21 maxgear=1 status=[3, 1] progress=[1.0, 0.69166666666666]
+METRIC tick=2475 round/sector/scores 1 0 [1, 0] lives=35 outs=21 maxgear=1 status=[3, 1] progress=[1.0, 0.69404761904762]
+METRIC tick=2476 round/sector/scores 1 0 [1, 0] lives=35 outs=21 maxgear=1 status=[3, 1] progress=[1.0, 0.69642857142857]
+METRIC tick=2477 round/sector/scores 1 0 [1, 0] lives=35 outs=21 maxgear=1 status=[3, 1] progress=[1.0, 0.69880952380952]
+METRIC tick=2478 round/sector/scores 1 0 [1, 0] lives=35 outs=21 maxgear=1 status=[3, 1] progress=[1.0, 0.70119047619047]
+METRIC tick=2479 round/sector/scores 1 0 [1, 0] lives=35 outs=21 maxgear=1 status=[3, 1] progress=[1.0, 0.70357142857143]
+METRIC tick=2480 round/sector/scores 1 0 [1, 0] lives=35 outs=21 maxgear=1 status=[3, 1] progress=[1.0, 0.70595238095238]
+METRIC tick=2481 round/sector/scores 1 0 [1, 0] lives=35 outs=21 maxgear=1 status=[3, 1] progress=[1.0, 0.70833333333333]
+METRIC tick=2482 round/sector/scores 1 0 [1, 0] lives=35 outs=21 maxgear=1 status=[3, 1] progress=[1.0, 0.71071428571428]
+METRIC tick=2483 round/sector/scores 1 0 [1, 0] lives=35 outs=21 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2484 round/sector/scores 1 0 [1, 0] lives=35 outs=21 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2485 round/sector/scores 1 0 [1, 0] lives=35 outs=21 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2486 round/sector/scores 1 0 [1, 0] lives=35 outs=21 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2487 round/sector/scores 1 0 [1, 0] lives=35 outs=21 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2488 round/sector/scores 1 0 [1, 0] lives=35 outs=21 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2489 round/sector/scores 1 0 [1, 0] lives=35 outs=21 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2490 round/sector/scores 1 0 [1, 0] lives=35 outs=21 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2491 round/sector/scores 1 0 [1, 0] lives=35 outs=21 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2492 round/sector/scores 1 0 [1, 0] lives=35 outs=21 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2493 round/sector/scores 1 0 [1, 0] lives=35 outs=21 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2494 round/sector/scores 1 0 [1, 0] lives=35 outs=21 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2495 round/sector/scores 1 0 [1, 0] lives=35 outs=21 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2496 round/sector/scores 1 0 [1, 0] lives=35 outs=21 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2497 round/sector/scores 1 0 [1, 0] lives=35 outs=21 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2498 round/sector/scores 1 0 [1, 0] lives=35 outs=21 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2499 round/sector/scores 1 0 [1, 0] lives=35 outs=21 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2500 round/sector/scores 1 0 [1, 0] lives=35 outs=21 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2501 round/sector/scores 1 0 [1, 0] lives=35 outs=21 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2502 round/sector/scores 1 0 [1, 0] lives=35 outs=21 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2503 round/sector/scores 1 0 [1, 0] lives=35 outs=21 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2504 round/sector/scores 1 0 [1, 0] lives=35 outs=21 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2505 round/sector/scores 1 0 [1, 0] lives=35 outs=21 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2506 round/sector/scores 1 0 [1, 0] lives=35 outs=21 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2507 round/sector/scores 1 0 [1, 0] lives=35 outs=21 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2508 round/sector/scores 1 0 [1, 0] lives=35 outs=21 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2509 round/sector/scores 1 0 [1, 0] lives=35 outs=21 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2510 round/sector/scores 1 0 [1, 0] lives=35 outs=21 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2511 round/sector/scores 1 0 [1, 0] lives=35 outs=21 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2512 round/sector/scores 1 0 [1, 0] lives=35 outs=21 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2513 round/sector/scores 1 0 [1, 0] lives=35 outs=21 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2514 round/sector/scores 1 0 [1, 0] lives=35 outs=21 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2515 round/sector/scores 1 0 [1, 0] lives=35 outs=21 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2516 round/sector/scores 1 0 [1, 0] lives=35 outs=21 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2517 round/sector/scores 1 0 [1, 0] lives=35 outs=21 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2518 round/sector/scores 1 0 [1, 0] lives=35 outs=21 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2519 round/sector/scores 1 0 [1, 0] lives=35 outs=21 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2520 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2521 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2522 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2523 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2524 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2525 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2526 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2527 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2528 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2529 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2530 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2531 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2532 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2533 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2534 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2535 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2536 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2537 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2538 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2539 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2540 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2541 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2542 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2543 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2544 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2545 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2546 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2547 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2548 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2549 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2550 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2551 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2552 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2553 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2554 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2555 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2556 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2557 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2558 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2559 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2560 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2561 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2562 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2563 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2564 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2565 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2566 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2567 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2568 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2569 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2570 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2571 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2572 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2573 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2574 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2575 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2576 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2577 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2578 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2579 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2580 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2581 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2582 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2583 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2584 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2585 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2586 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2587 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2588 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2589 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2590 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2591 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2592 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2593 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2594 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2595 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2596 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2597 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2598 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2599 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2600 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2601 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2602 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2603 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2604 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2605 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2606 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2607 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2608 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2609 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2610 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2611 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2612 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2613 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2614 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2615 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2616 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 2] progress=[1.0, 0.71071428571428]
+METRIC tick=2617 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 0] progress=[1.0, 0.70952380952381]
+METRIC tick=2618 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 0] progress=[1.0, 0.70833333333333]
+METRIC tick=2619 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 0] progress=[1.0, 0.70714285714286]
+METRIC tick=2620 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 0] progress=[1.0, 0.70595238095238]
+METRIC tick=2621 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 0] progress=[1.0, 0.7047619047619]
+METRIC tick=2622 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 0] progress=[1.0, 0.70357142857143]
+METRIC tick=2623 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 0] progress=[1.0, 0.70238095238095]
+METRIC tick=2624 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 0] progress=[1.0, 0.70119047619047]
+METRIC tick=2625 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 0] progress=[1.0, 0.7]
+METRIC tick=2626 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 0] progress=[1.0, 0.69880952380952]
+METRIC tick=2627 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 0] progress=[1.0, 0.69761904761905]
+METRIC tick=2628 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 0] progress=[1.0, 0.69642857142857]
+METRIC tick=2629 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 0] progress=[1.0, 0.69523809523809]
+METRIC tick=2630 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 0] progress=[1.0, 0.69404761904762]
+METRIC tick=2631 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 0] progress=[1.0, 0.69285714285714]
+METRIC tick=2632 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 0] progress=[1.0, 0.69166666666666]
+METRIC tick=2633 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 0] progress=[1.0, 0.69047619047619]
+METRIC tick=2634 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 0] progress=[1.0, 0.68928571428571]
+METRIC tick=2635 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 0] progress=[1.0, 0.68809523809524]
+METRIC tick=2636 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 0] progress=[1.0, 0.68690476190476]
+METRIC tick=2637 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 0] progress=[1.0, 0.68571428571428]
+METRIC tick=2638 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 0] progress=[1.0, 0.68452380952381]
+METRIC tick=2639 round/sector/scores 1 0 [1, 0] lives=35 outs=22 maxgear=1 status=[3, 0] progress=[1.0, 0.68333333333333]
+METRIC tick=2640 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 0] progress=[1.0, 0.68214285714286]
+METRIC tick=2641 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 0] progress=[1.0, 0.68095238095238]
+METRIC tick=2642 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 0] progress=[1.0, 0.6797619047619]
+METRIC tick=2643 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 0] progress=[1.0, 0.67857142857143]
+METRIC tick=2644 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 0] progress=[1.0, 0.67738095238095]
+METRIC tick=2645 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 0] progress=[1.0, 0.67619047619047]
+METRIC tick=2646 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 0] progress=[1.0, 0.675]
+METRIC tick=2647 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 0] progress=[1.0, 0.67380952380952]
+METRIC tick=2648 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 0] progress=[1.0, 0.67261904761905]
+METRIC tick=2649 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 0] progress=[1.0, 0.67142857142857]
+METRIC tick=2650 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 0] progress=[1.0, 0.67023809523809]
+METRIC tick=2651 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 0] progress=[1.0, 0.66904761904762]
+METRIC tick=2652 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 0] progress=[1.0, 0.66785714285714]
+METRIC tick=2653 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 0] progress=[1.0, 0.66666666666666]
+METRIC tick=2654 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 0] progress=[1.0, 0.66547619047619]
+METRIC tick=2655 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 0] progress=[1.0, 0.66428571428571]
+METRIC tick=2656 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 0] progress=[1.0, 0.66309523809524]
+METRIC tick=2657 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 0] progress=[1.0, 0.66190476190476]
+METRIC tick=2658 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 0] progress=[1.0, 0.66071428571428]
+METRIC tick=2659 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 0] progress=[1.0, 0.65952380952381]
+METRIC tick=2660 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 0] progress=[1.0, 0.65833333333333]
+METRIC tick=2661 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 0] progress=[1.0, 0.65714285714286]
+METRIC tick=2662 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 0] progress=[1.0, 0.65595238095238]
+METRIC tick=2663 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 0] progress=[1.0, 0.6547619047619]
+METRIC tick=2664 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 0] progress=[1.0, 0.65357142857143]
+METRIC tick=2665 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 0] progress=[1.0, 0.65238095238095]
+METRIC tick=2666 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 0] progress=[1.0, 0.65119047619047]
+METRIC tick=2667 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 0] progress=[1.0, 0.65]
+METRIC tick=2668 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 0] progress=[1.0, 0.64880952380952]
+METRIC tick=2669 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 0] progress=[1.0, 0.64761904761905]
+METRIC tick=2670 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 0] progress=[1.0, 0.64642857142857]
+METRIC tick=2671 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 0] progress=[1.0, 0.64523809523809]
+METRIC tick=2672 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 0] progress=[1.0, 0.64404761904762]
+METRIC tick=2673 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 0] progress=[1.0, 0.64285714285714]
+METRIC tick=2674 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 0] progress=[1.0, 0.64166666666666]
+METRIC tick=2675 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 0] progress=[1.0, 0.64047619047619]
+METRIC tick=2676 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 0] progress=[1.0, 0.63928571428571]
+METRIC tick=2677 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 0] progress=[1.0, 0.63809523809524]
+METRIC tick=2678 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 0] progress=[1.0, 0.63690476190476]
+METRIC tick=2679 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 0] progress=[1.0, 0.63571428571428]
+METRIC tick=2680 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 0] progress=[1.0, 0.63452380952381]
+METRIC tick=2681 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 0] progress=[1.0, 0.63333333333333]
+METRIC tick=2682 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 0] progress=[1.0, 0.63214285714286]
+METRIC tick=2683 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 0] progress=[1.0, 0.63095238095238]
+METRIC tick=2684 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 0] progress=[1.0, 0.6297619047619]
+METRIC tick=2685 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2686 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2687 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2688 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2689 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2690 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2691 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2692 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2693 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2694 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2695 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2696 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2697 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2698 round/sector/scores 1 0 [1, 0] lives=35 outs=23 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2699 round/sector/scores 1 0 [1, 0] lives=34 outs=23 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2700 round/sector/scores 1 0 [1, 0] lives=34 outs=24 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2701 round/sector/scores 1 0 [1, 0] lives=34 outs=24 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2702 round/sector/scores 1 0 [1, 0] lives=34 outs=24 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2703 round/sector/scores 1 0 [1, 0] lives=34 outs=24 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2704 round/sector/scores 1 0 [1, 0] lives=34 outs=24 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2705 round/sector/scores 1 0 [1, 0] lives=34 outs=24 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2706 round/sector/scores 1 0 [1, 0] lives=34 outs=24 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2707 round/sector/scores 1 0 [1, 0] lives=34 outs=24 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2708 round/sector/scores 1 0 [1, 0] lives=34 outs=24 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2709 round/sector/scores 1 0 [1, 0] lives=34 outs=24 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2710 round/sector/scores 1 0 [1, 0] lives=34 outs=24 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2711 round/sector/scores 1 0 [1, 0] lives=34 outs=24 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2712 round/sector/scores 1 0 [1, 0] lives=34 outs=24 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2713 round/sector/scores 1 0 [1, 0] lives=34 outs=24 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2714 round/sector/scores 1 0 [1, 0] lives=34 outs=24 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2715 round/sector/scores 1 0 [1, 0] lives=34 outs=24 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2716 round/sector/scores 1 0 [1, 0] lives=34 outs=24 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2717 round/sector/scores 1 0 [1, 0] lives=34 outs=24 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2718 round/sector/scores 1 0 [1, 0] lives=34 outs=24 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2719 round/sector/scores 1 0 [1, 0] lives=34 outs=24 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2720 round/sector/scores 1 0 [1, 0] lives=34 outs=24 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2721 round/sector/scores 1 0 [1, 0] lives=34 outs=24 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2722 round/sector/scores 1 0 [1, 0] lives=34 outs=24 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2723 round/sector/scores 1 0 [1, 0] lives=34 outs=24 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2724 round/sector/scores 1 0 [1, 0] lives=34 outs=24 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2725 round/sector/scores 1 0 [1, 0] lives=34 outs=24 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2726 round/sector/scores 1 0 [1, 0] lives=34 outs=24 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2727 round/sector/scores 1 0 [1, 0] lives=34 outs=24 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2728 round/sector/scores 1 0 [1, 0] lives=34 outs=24 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2729 round/sector/scores 1 0 [1, 0] lives=34 outs=24 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2730 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2731 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2732 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2733 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2734 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2735 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2736 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2737 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2738 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2739 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2740 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2741 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2742 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2743 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2744 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2745 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2746 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2747 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2748 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2749 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2750 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2751 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2752 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2753 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2754 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2755 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2756 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2757 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2758 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2759 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2760 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2761 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2762 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2763 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2764 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2765 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2766 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2767 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2768 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2769 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2770 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2771 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2772 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2773 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2774 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2775 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2776 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2777 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2778 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2779 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2780 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2781 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2782 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2783 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2784 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2785 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2786 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2787 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2788 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2789 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2790 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2791 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2792 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2793 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2794 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2795 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2796 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2797 round/sector/scores 1 0 [1, 0] lives=34 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2798 round/sector/scores 1 0 [1, 0] lives=33 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2799 round/sector/scores 1 0 [1, 0] lives=33 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2800 round/sector/scores 1 0 [1, 0] lives=33 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2801 round/sector/scores 1 0 [1, 0] lives=33 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2802 round/sector/scores 1 0 [1, 0] lives=33 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2803 round/sector/scores 1 0 [1, 0] lives=33 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2804 round/sector/scores 1 0 [1, 0] lives=33 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2805 round/sector/scores 1 0 [1, 0] lives=33 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2806 round/sector/scores 1 0 [1, 0] lives=33 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2807 round/sector/scores 1 0 [1, 0] lives=33 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2808 round/sector/scores 1 0 [1, 0] lives=33 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2809 round/sector/scores 1 0 [1, 0] lives=33 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2810 round/sector/scores 1 0 [1, 0] lives=33 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2811 round/sector/scores 1 0 [1, 0] lives=33 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2812 round/sector/scores 1 0 [1, 0] lives=33 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2813 round/sector/scores 1 0 [1, 0] lives=33 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2814 round/sector/scores 1 0 [1, 0] lives=33 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2815 round/sector/scores 1 0 [1, 0] lives=33 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2816 round/sector/scores 1 0 [1, 0] lives=33 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2817 round/sector/scores 1 0 [1, 0] lives=33 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2818 round/sector/scores 1 0 [1, 0] lives=33 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2819 round/sector/scores 1 0 [1, 0] lives=33 outs=25 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2820 round/sector/scores 1 0 [1, 0] lives=33 outs=26 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2821 round/sector/scores 1 0 [1, 0] lives=33 outs=26 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2822 round/sector/scores 1 0 [1, 0] lives=33 outs=26 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2823 round/sector/scores 1 0 [1, 0] lives=33 outs=26 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2824 round/sector/scores 1 0 [1, 0] lives=33 outs=26 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2825 round/sector/scores 1 0 [1, 0] lives=33 outs=26 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2826 round/sector/scores 1 0 [1, 0] lives=33 outs=26 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2827 round/sector/scores 1 0 [1, 0] lives=33 outs=26 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2828 round/sector/scores 1 0 [1, 0] lives=33 outs=26 maxgear=1 status=[3, 2] progress=[1.0, 0.6297619047619]
+METRIC tick=2829 round/sector/scores 1 0 [1, 0] lives=33 outs=26 maxgear=1 status=[3, 0] progress=[1.0, 0.62857142857143]
+METRIC tick=2830 round/sector/scores 1 0 [1, 0] lives=33 outs=26 maxgear=1 status=[3, 0] progress=[1.0, 0.62738095238095]
+METRIC tick=2831 round/sector/scores 1 0 [1, 0] lives=33 outs=26 maxgear=1 status=[3, 0] progress=[1.0, 0.62619047619047]
+METRIC tick=2832 round/sector/scores 1 0 [1, 0] lives=33 outs=26 maxgear=1 status=[3, 0] progress=[1.0, 0.625]
+METRIC tick=2833 round/sector/scores 1 0 [1, 0] lives=33 outs=26 maxgear=1 status=[3, 0] progress=[1.0, 0.62380952380952]
+METRIC tick=2834 round/sector/scores 1 0 [1, 0] lives=33 outs=26 maxgear=1 status=[3, 0] progress=[1.0, 0.62261904761905]
+METRIC tick=2835 round/sector/scores 1 0 [1, 0] lives=33 outs=26 maxgear=1 status=[3, 0] progress=[1.0, 0.62142857142857]
+METRIC tick=2836 round/sector/scores 1 0 [1, 0] lives=33 outs=26 maxgear=1 status=[3, 0] progress=[1.0, 0.62023809523809]
+METRIC tick=2837 round/sector/scores 1 0 [1, 0] lives=33 outs=26 maxgear=1 status=[3, 0] progress=[1.0, 0.61904761904762]
+METRIC tick=2838 round/sector/scores 1 0 [1, 0] lives=33 outs=26 maxgear=1 status=[3, 0] progress=[1.0, 0.61785714285714]
+METRIC tick=2839 round/sector/scores 1 0 [1, 0] lives=33 outs=26 maxgear=1 status=[3, 0] progress=[1.0, 0.61666666666667]
+METRIC tick=2840 round/sector/scores 1 0 [1, 0] lives=33 outs=26 maxgear=1 status=[3, 0] progress=[1.0, 0.61547619047619]
+METRIC tick=2841 round/sector/scores 1 0 [1, 0] lives=33 outs=26 maxgear=1 status=[3, 0] progress=[1.0, 0.61428571428571]
+METRIC tick=2842 round/sector/scores 1 0 [1, 0] lives=33 outs=26 maxgear=1 status=[3, 0] progress=[1.0, 0.61309523809524]
+METRIC tick=2843 round/sector/scores 1 0 [1, 0] lives=33 outs=26 maxgear=1 status=[3, 0] progress=[1.0, 0.61190476190476]
+METRIC tick=2844 round/sector/scores 1 0 [1, 0] lives=33 outs=26 maxgear=1 status=[3, 0] progress=[1.0, 0.61071428571428]
+METRIC tick=2845 round/sector/scores 1 0 [1, 0] lives=33 outs=26 maxgear=1 status=[3, 0] progress=[1.0, 0.60952380952381]
+METRIC tick=2846 round/sector/scores 1 0 [1, 0] lives=33 outs=26 maxgear=1 status=[3, 0] progress=[1.0, 0.60833333333333]
+METRIC tick=2847 round/sector/scores 1 0 [1, 0] lives=33 outs=26 maxgear=1 status=[3, 0] progress=[1.0, 0.60714285714286]
+METRIC tick=2848 round/sector/scores 1 0 [1, 0] lives=33 outs=26 maxgear=1 status=[3, 0] progress=[1.0, 0.60595238095238]
+METRIC tick=2849 round/sector/scores 1 0 [1, 0] lives=33 outs=26 maxgear=1 status=[3, 0] progress=[1.0, 0.6047619047619]
+METRIC tick=2850 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.60357142857143]
+METRIC tick=2851 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.60238095238095]
+METRIC tick=2852 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.60119047619047]
+METRIC tick=2853 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.6]
+METRIC tick=2854 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.59880952380952]
+METRIC tick=2855 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.59761904761905]
+METRIC tick=2856 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.59642857142857]
+METRIC tick=2857 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.59523809523809]
+METRIC tick=2858 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.59404761904762]
+METRIC tick=2859 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.59285714285714]
+METRIC tick=2860 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.59166666666667]
+METRIC tick=2861 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.59047619047619]
+METRIC tick=2862 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.58928571428571]
+METRIC tick=2863 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.58809523809524]
+METRIC tick=2864 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.58690476190476]
+METRIC tick=2865 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.58571428571428]
+METRIC tick=2866 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.58452380952381]
+METRIC tick=2867 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.58333333333333]
+METRIC tick=2868 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.58214285714286]
+METRIC tick=2869 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.58095238095238]
+METRIC tick=2870 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.5797619047619]
+METRIC tick=2871 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.57857142857143]
+METRIC tick=2872 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.57738095238095]
+METRIC tick=2873 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.57619047619047]
+METRIC tick=2874 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.575]
+METRIC tick=2875 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.57380952380952]
+METRIC tick=2876 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.57261904761905]
+METRIC tick=2877 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.57142857142857]
+METRIC tick=2878 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.57023809523809]
+METRIC tick=2879 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.56904761904762]
+METRIC tick=2880 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.56785714285714]
+METRIC tick=2881 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.56666666666667]
+METRIC tick=2882 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.56547619047619]
+METRIC tick=2883 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.56428571428571]
+METRIC tick=2884 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.56309523809524]
+METRIC tick=2885 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.56190476190476]
+METRIC tick=2886 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.56071428571428]
+METRIC tick=2887 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.55952380952381]
+METRIC tick=2888 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.55833333333333]
+METRIC tick=2889 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.55714285714286]
+METRIC tick=2890 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.55595238095238]
+METRIC tick=2891 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.5547619047619]
+METRIC tick=2892 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.55357142857143]
+METRIC tick=2893 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.55238095238095]
+METRIC tick=2894 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.55119047619047]
+METRIC tick=2895 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.55]
+METRIC tick=2896 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.54880952380952]
+METRIC tick=2897 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.54761904761905]
+METRIC tick=2898 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.54642857142857]
+METRIC tick=2899 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.54523809523809]
+METRIC tick=2900 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.54404761904762]
+METRIC tick=2901 round/sector/scores 1 0 [1, 0] lives=33 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.54285714285714]
+METRIC tick=2902 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.54166666666667]
+METRIC tick=2903 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.54047619047619]
+METRIC tick=2904 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.53928571428571]
+METRIC tick=2905 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.53809523809524]
+METRIC tick=2906 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.53690476190476]
+METRIC tick=2907 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.53571428571428]
+METRIC tick=2908 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.53452380952381]
+METRIC tick=2909 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.53333333333333]
+METRIC tick=2910 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.53214285714286]
+METRIC tick=2911 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.53095238095238]
+METRIC tick=2912 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.5297619047619]
+METRIC tick=2913 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2914 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2915 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2916 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2917 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2918 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2919 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2920 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2921 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2922 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2923 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2924 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2925 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2926 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2927 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2928 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2929 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2930 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2931 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2932 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2933 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2934 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2935 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2936 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2937 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2938 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2939 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2940 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2941 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2942 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2943 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2944 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2945 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2946 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2947 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2948 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2949 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2950 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2951 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2952 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2953 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2954 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2955 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2956 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2957 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2958 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2959 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2960 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2961 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2962 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2963 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2964 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2965 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2966 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 2] progress=[1.0, 0.5297619047619]
+METRIC tick=2967 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.52857142857143]
+METRIC tick=2968 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.52738095238095]
+METRIC tick=2969 round/sector/scores 1 0 [1, 0] lives=32 outs=27 maxgear=1 status=[3, 0] progress=[1.0, 0.52619047619047]
+METRIC tick=2970 round/sector/scores 1 0 [1, 0] lives=32 outs=28 maxgear=1 status=[3, 0] progress=[1.0, 0.525]
+METRIC tick=2971 round/sector/scores 1 0 [1, 0] lives=32 outs=28 maxgear=1 status=[3, 0] progress=[1.0, 0.52380952380952]
+METRIC tick=2972 round/sector/scores 1 0 [1, 0] lives=32 outs=28 maxgear=1 status=[3, 0] progress=[1.0, 0.52261904761905]
+METRIC tick=2973 round/sector/scores 1 0 [1, 0] lives=32 outs=28 maxgear=1 status=[3, 0] progress=[1.0, 0.52142857142857]
+METRIC tick=2974 round/sector/scores 1 0 [1, 0] lives=32 outs=28 maxgear=1 status=[3, 0] progress=[1.0, 0.52023809523809]
+METRIC tick=2975 round/sector/scores 1 0 [1, 0] lives=32 outs=28 maxgear=1 status=[3, 0] progress=[1.0, 0.51904761904762]
+METRIC tick=2976 round/sector/scores 1 0 [1, 0] lives=32 outs=28 maxgear=1 status=[3, 0] progress=[1.0, 0.51785714285714]
+METRIC tick=2977 round/sector/scores 1 0 [1, 0] lives=32 outs=28 maxgear=1 status=[3, 0] progress=[1.0, 0.51666666666667]
+METRIC tick=2978 round/sector/scores 1 0 [1, 0] lives=32 outs=28 maxgear=1 status=[3, 0] progress=[1.0, 0.51547619047619]
+METRIC tick=2979 round/sector/scores 1 0 [1, 0] lives=32 outs=28 maxgear=1 status=[3, 0] progress=[1.0, 0.51428571428571]
+METRIC tick=2980 round/sector/scores 1 0 [1, 0] lives=32 outs=28 maxgear=1 status=[3, 0] progress=[1.0, 0.51309523809524]
+METRIC tick=2981 round/sector/scores 1 0 [1, 0] lives=32 outs=28 maxgear=1 status=[3, 0] progress=[1.0, 0.51190476190476]
+METRIC tick=2982 round/sector/scores 1 0 [1, 0] lives=32 outs=28 maxgear=1 status=[3, 0] progress=[1.0, 0.51071428571428]
+METRIC tick=2983 round/sector/scores 1 0 [1, 0] lives=32 outs=28 maxgear=1 status=[3, 0] progress=[1.0, 0.50952380952381]
+METRIC tick=2984 round/sector/scores 1 0 [1, 0] lives=32 outs=28 maxgear=1 status=[3, 0] progress=[1.0, 0.50833333333333]
+METRIC tick=2985 round/sector/scores 1 0 [1, 0] lives=32 outs=28 maxgear=1 status=[3, 0] progress=[1.0, 0.50714285714286]
+METRIC tick=2986 round/sector/scores 1 0 [1, 0] lives=32 outs=28 maxgear=1 status=[3, 0] progress=[1.0, 0.50595238095238]
+METRIC tick=2987 round/sector/scores 1 0 [1, 0] lives=32 outs=28 maxgear=1 status=[3, 0] progress=[1.0, 0.5047619047619]
+METRIC tick=2988 round/sector/scores 1 0 [1, 0] lives=32 outs=28 maxgear=1 status=[3, 0] progress=[1.0, 0.50357142857143]
+METRIC tick=2989 round/sector/scores 1 0 [1, 0] lives=32 outs=28 maxgear=1 status=[3, 0] progress=[1.0, 0.50238095238095]
+METRIC tick=2990 round/sector/scores 1 0 [1, 0] lives=32 outs=28 maxgear=1 status=[3, 0] progress=[1.0, 0.50119047619047]
+METRIC tick=2991 round/sector/scores 1 0 [1, 0] lives=31 outs=28 maxgear=1 status=[3, 0] progress=[1.0, 0.5]
+METRIC tick=2992 round/sector/scores 1 0 [1, 0] lives=31 outs=28 maxgear=1 status=[3, 0] progress=[1.0, 0.49880952380952]
+METRIC tick=2993 round/sector/scores 1 0 [1, 0] lives=31 outs=28 maxgear=1 status=[3, 0] progress=[1.0, 0.49761904761905]
+METRIC tick=2994 round/sector/scores 1 0 [1, 0] lives=31 outs=28 maxgear=1 status=[3, 2] progress=[1.0, 0.49761904761905]
+METRIC tick=2995 round/sector/scores 1 0 [1, 0] lives=31 outs=28 maxgear=1 status=[3, 2] progress=[1.0, 0.49761904761905]
+METRIC tick=2996 round/sector/scores 1 0 [1, 0] lives=31 outs=28 maxgear=1 status=[3, 2] progress=[1.0, 0.49761904761905]
+METRIC tick=2997 round/sector/scores 1 0 [1, 0] lives=31 outs=28 maxgear=1 status=[3, 2] progress=[1.0, 0.49761904761905]
+METRIC tick=2998 round/sector/scores 1 0 [1, 0] lives=31 outs=28 maxgear=1 status=[3, 2] progress=[1.0, 0.49761904761905]
+METRIC tick=2999 round/sector/scores 1 0 [1, 0] lives=31 outs=28 maxgear=1 status=[3, 2] progress=[1.0, 0.49761904761905]
+METRIC tick=3000 round/sector/scores 1 0 [1, 0] lives=31 outs=28 maxgear=1 status=[3, 2] progress=[1.0, 0.49761904761905]
+TRACE [3, 2] [1.0, 0.49761904761905]
+-1 (-66.0, 0.0, -6.0) hp=100 gear=3 ammo=7
+-2 (-35.0, 0.0, 6.0) hp=100 gear=7 ammo=12
+-3 (-43.0, 0.0, 13.0) hp=100 gear=7 ammo=0
+-4 (-39.0, 0.0, 17.0) hp=33 gear=7 ammo=1
+-5 (-56.0, 0.0, 3.0) hp=100 gear=7 ammo=2
+-6 (-36.0, 0.0, 16.0) hp=34 gear=7 ammo=9
+-7 (-37.0, 1.0, 15.0) hp=0 gear=7 ammo=2
+-8 (-38.0, 2.0, 14.0) hp=74 gear=7 ammo=1
+-9 (-39.0, 1.0, 15.0) hp=0 gear=7 ammo=9
+-10 (-39.0, 0.0, 17.0) hp=69 gear=7 ammo=8
+METRIC tick=3600 round/sector/scores 1 0 [1, 0] lives=25 outs=38 maxgear=1 status=[3, 2] progress=[1.0, 0.28571428571429]
+TRACE [3, 2] [1.0, 0.28571428571429]
+-1 (-54.0, 0.0, 5.0) hp=100 gear=3 ammo=7
+-2 (-26.0, 0.0, -5.0) hp=100 gear=7 ammo=6
+-3 (-40.0, 2.0, 16.0) hp=22 gear=7 ammo=6
+-4 (-39.0, 1.0, 17.0) hp=0 gear=7 ammo=5
+-5 (-36.0, 0.0, 17.0) hp=100 gear=7 ammo=8
+-6 (-41.0, 1.0, 12.0) hp=0 gear=7 ammo=0
+-7 (-47.0, 0.0, 10.0) hp=100 gear=7 ammo=11
+-8 (-38.0, 0.0, 10.0) hp=74 gear=7 ammo=6
+-9 (-39.0, 0.0, 15.0) hp=0 gear=7 ammo=4
+-10 (-39.0, 1.0, 17.0) hp=0 gear=7 ammo=1
+TRACE [3, 2] [1.0, 0.53333333333333]
+-1 (-37.0, 1.0, 15.0) hp=0 gear=3 ammo=8
+-2 (-39.0, 0.0, 15.0) hp=74 gear=7 ammo=2
+-3 (-40.0, 0.0, 16.0) hp=30 gear=7 ammo=12
+-4 (-39.0, 0.0, 17.0) hp=48 gear=7 ammo=11
+-5 (-61.0, 1.0, 3.0) hp=100 gear=7 ammo=1
+-6 (-38.0, 0.0, 14.0) hp=0 gear=7 ammo=0
+-7 (-46.0, 0.0, 11.0) hp=100 gear=7 ammo=4
+-8 (-49.0, 1.0, 6.0) hp=39 gear=7 ammo=0
+-9 (-40.0, 1.0, 16.0) hp=22 gear=7 ammo=11
+-10 (-36.0, 1.0, 6.0) hp=100 gear=7 ammo=4
+TRACE [3, 2] [1.0, 0.57142857142857]
+-1 (-37.0, 0.0, 15.0) hp=0 gear=3 ammo=1
+-2 (-39.0, 1.0, 15.0) hp=0 gear=7 ammo=0
+-3 (-40.0, 1.0, 16.0) hp=48 gear=7 ammo=4
+-4 (-40.0, 2.0, 17.0) hp=48 gear=7 ammo=4
+-5 (-38.0, 0.0, 18.0) hp=30 gear=7 ammo=3
+-6 (-27.0, 0.0, 9.0) hp=100 gear=7 ammo=5
+-7 (-45.0, 0.0, 11.0) hp=100 gear=7 ammo=10
+-8 (-38.0, 0.0, 14.0) hp=0 gear=7 ammo=1
+-9 (-39.0, 0.0, 15.0) hp=100 gear=7 ammo=3
+-10 (-33.0, 1.0, 3.0) hp=100 gear=7 ammo=4
+TRACE [3, 2] [1.0, 0.80714285714285]
+-1 (-37.0, 0.0, 15.0) hp=47 gear=3 ammo=4
+-2 (-29.0, 1.0, -1.0) hp=100 gear=7 ammo=5
+-3 (-40.0, 1.0, 16.0) hp=18 gear=7 ammo=6
+-4 (-39.0, 0.0, 17.0) hp=0 gear=7 ammo=6
+-5 (-38.0, 0.0, 17.0) hp=74 gear=7 ammo=10
+-6 (-36.0, 0.0, 16.0) hp=44 gear=7 ammo=2
+-7 (-37.0, 2.0, 15.0) hp=0 gear=7 ammo=0
+-8 (-38.0, 0.0, 10.0) hp=100 gear=7 ammo=4
+-9 (-39.0, 1.0, 15.0) hp=48 gear=7 ammo=4
+-10 (-39.0, 0.0, 16.0) hp=0 gear=7 ammo=2
+TRACE [3, 0] [1.0, 0.67023809523809]
+-1 (-50.0, 0.0, 9.0) hp=100 gear=3 ammo=2
+-2 (-39.0, 0.0, 15.0) hp=100 gear=7 ammo=2
+-3 (-40.0, 0.0, 16.0) hp=0 gear=7 ammo=11
+-4 (-37.0, 1.0, 18.0) hp=0 gear=7 ammo=11
+-5 (-52.0, 1.0, 8.0) hp=100 gear=7 ammo=3
+-6 (-36.0, 1.0, 16.0) hp=100 gear=7 ammo=0
+-7 (-37.0, 0.0, 15.0) hp=0 gear=7 ammo=8
+-8 (-42.0, 0.0, 13.0) hp=100 gear=7 ammo=0
+-9 (-47.0, 0.0, 11.0) hp=100 gear=7 ammo=10
+-10 (-41.0, 0.0, 12.0) hp=85 gear=7 ammo=12
+TRACE [3, 2] [1.0, 0.63095238095238]
+-1 (-62.0, 0.0, -2.0) hp=100 gear=3 ammo=3
+-2 (-39.0, 0.0, 15.0) hp=48 gear=7 ammo=1
+-3 (-40.0, 0.0, 16.0) hp=0 gear=7 ammo=5
+-4 (-39.0, 0.0, 17.0) hp=7 gear=7 ammo=6
+-5 (-60.0, 0.0, 9.0) hp=22 gear=7 ammo=12
+-6 (-34.0, 0.0, 18.0) hp=100 gear=7 ammo=5
+-7 (-44.0, 0.0, 5.0) hp=48 gear=7 ammo=0
+-8 (-44.0, 0.0, 7.0) hp=74 gear=7 ammo=0
+-9 (-39.0, 2.0, 15.0) hp=22 gear=7 ammo=3
+-10 (-39.0, 2.0, 17.0) hp=35 gear=7 ammo=1
+METRIC tick=7200 round/sector/scores 1 0 [1, 0] lives=3 outs=91 maxgear=1 status=[3, 0] progress=[1.0, 0.44047619047619]
+TRACE [3, 0] [1.0, 0.44047619047619]
+-1 (-37.0, 0.0, 15.0) hp=0 gear=3 ammo=3
+-2 (-32.0, 1.0, 3.0) hp=100 gear=7 ammo=5
+-3 (-40.0, 0.0, 16.0) hp=0 gear=7 ammo=12
+-4 (-39.0, 0.0, 17.0) hp=51 gear=7 ammo=1
+-5 (-46.0, 2.0, 10.0) hp=100 gear=7 ammo=6
+-6 (-36.0, 0.0, 16.0) hp=0 gear=7 ammo=4
+-7 (-37.0, 1.0, 15.0) hp=0 gear=7 ammo=9
+-8 (-39.0, 0.0, 13.0) hp=74 gear=7 ammo=3
+-9 (-39.0, 0.0, 17.0) hp=0 gear=7 ammo=9
+-10 (-39.0, 1.0, 17.0) hp=22 gear=7 ammo=3
+TRACE [3, 2] [1.0, 0.57142857142857]
+-1 (-37.0, 1.0, 15.0) hp=48 gear=3 ammo=7
+-2 (-34.0, 0.0, 6.0) hp=100 gear=7 ammo=5
+-3 (-40.0, 2.0, 16.0) hp=48 gear=7 ammo=2
+-4 (-37.0, 0.0, 18.0) hp=100 gear=7 ammo=2
+-5 (-39.0, 0.0, 16.0) hp=0 gear=7 ammo=5
+-6 (-27.0, 0.0, 3.0) hp=100 gear=7 ammo=5
+-7 (-37.0, 0.0, 15.0) hp=100 gear=7 ammo=1
+-8 (-40.0, 0.0, 13.0) hp=57 gear=7 ammo=9
+-9 (-39.0, 0.0, 17.0) hp=0 gear=7 ammo=9
+-10 (-39.0, 0.0, 16.0) hp=0 gear=7 ammo=2
+STATE end #1 peers=10 tick=8190
+MATCH ticks=8190 ms=5080 first arrival=2.99999999999999 winner=1 deaths=100 gear=1

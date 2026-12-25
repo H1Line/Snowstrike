@@ -1,0 +1,11 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+NET connecting UDP 39883 Radmin bind=false
+STATE joining #0 peers=0 tick=0
+NET connected, registering
+STATE lobby #0 peers=2 tick=12
+STATE play #1 peers=2 tick=13
+NET Вход в матч Ведущий исключил вас из матча
+STATE menu #0 peers=0 tick=26
+PASS guest removed
+STATE menu #0 peers=0 tick=26

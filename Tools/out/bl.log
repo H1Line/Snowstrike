@@ -1,0 +1,258 @@
+D:\SNOWSTRIKE\Tools\models.py:30: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat.use_nodes=True
+INFO Draco is available, use library at D:\steam2\steamapps\common\Blender\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at D:\steam2\steamapps\common\Blender\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_meshopt_bridge.dll
+23:13:27 | INFO: Starting glTF 2.0 export
+23:13:27 | INFO: Extracting primitive: ArmL
+23:13:27 | INFO: Primitives created: 1
+23:13:27 | INFO: Extracting primitive: ArmR
+23:13:27 | INFO: Primitives created: 1
+23:13:27 | INFO: Extracting primitive: BootL
+23:13:27 | INFO: Primitives created: 1
+23:13:27 | INFO: Extracting primitive: BootR
+23:13:27 | INFO: Primitives created: 1
+23:13:27 | INFO: Extracting primitive: Coat
+23:13:27 | INFO: Primitives created: 1
+23:13:27 | INFO: Extracting primitive: CuffL
+23:13:27 | INFO: Primitives created: 1
+23:13:27 | INFO: Extracting primitive: CuffR
+23:13:27 | INFO: Primitives created: 1
+23:13:27 | INFO: Extracting primitive: Face
+23:13:27 | INFO: Primitives created: 1
+23:13:27 | INFO: Extracting primitive: Hair
+23:13:27 | INFO: Primitives created: 1
+23:13:27 | INFO: Extracting primitive: Hat
+23:13:27 | INFO: Primitives created: 1
+23:13:27 | INFO: Extracting primitive: PalmL
+23:13:27 | INFO: Primitives created: 1
+23:13:27 | INFO: Extracting primitive: PalmR
+23:13:27 | INFO: Primitives created: 1
+23:13:27 | INFO: Extracting primitive: Scarf
+23:13:27 | INFO: Primitives created: 1
+23:13:27 | INFO: Extracting primitive: ShinL
+23:13:27 | INFO: Primitives created: 1
+23:13:27 | INFO: Extracting primitive: ShinR
+23:13:27 | INFO: Primitives created: 1
+23:13:27 | INFO: Extracting primitive: ThighL
+23:13:27 | INFO: Primitives created: 1
+23:13:27 | INFO: Extracting primitive: ThighR
+23:13:27 | INFO: Primitives created: 1
+23:13:27 | INFO: Finished glTF 2.0 export in 0.06081748008728027 s
+
+23:13:27 | INFO: Starting glTF 2.0 export
+23:13:27 | INFO: Extracting primitive: orb0
+23:13:27 | INFO: Primitives created: 1
+23:13:27 | INFO: Finished glTF 2.0 export in 0.0050199031829833984 s
+
+23:13:27 | INFO: Starting glTF 2.0 export
+23:13:27 | INFO: Extracting primitive: orb1
+23:13:27 | INFO: Primitives created: 1
+23:13:27 | INFO: Finished glTF 2.0 export in 0.0053255558013916016 s
+
+23:13:27 | INFO: Starting glTF 2.0 export
+23:13:27 | INFO: Extracting primitive: orb2
+23:13:27 | INFO: Primitives created: 1
+23:13:27 | INFO: Finished glTF 2.0 export in 0.0051839351654052734 s
+
+23:13:27 | INFO: Starting glTF 2.0 export
+23:13:27 | INFO: Extracting primitive: orb3
+23:13:27 | INFO: Primitives created: 1
+23:13:27 | INFO: Finished glTF 2.0 export in 0.00514674186706543 s
+
+23:13:27 | INFO: Starting glTF 2.0 export
+23:13:27 | INFO: Extracting primitive: orb4
+23:13:27 | INFO: Primitives created: 1
+23:13:27 | INFO: Finished glTF 2.0 export in 0.004900932312011719 s
+
+23:13:27 | INFO: Starting glTF 2.0 export
+23:13:27 | INFO: Extracting primitive: orb5
+23:13:27 | INFO: Primitives created: 1
+23:13:27 | INFO: Finished glTF 2.0 export in 0.005331277847290039 s
+
+23:13:27 | INFO: Starting glTF 2.0 export
+23:13:27 | INFO: Extracting primitive: drift
+23:13:27 | INFO: Primitives created: 1
+23:13:27 | INFO: Finished glTF 2.0 export in 0.006285905838012695 s
+
+23:13:27 | INFO: Starting glTF 2.0 export
+23:13:27 | INFO: Extracting primitive: Scoop
+23:13:27 | INFO: Primitives created: 1
+23:13:27 | INFO: Finished glTF 2.0 export in 0.00974130630493164 s
+
+23:13:27 | INFO: Starting glTF 2.0 export
+23:13:27 | INFO: Extracting primitive: Scoop.001
+23:13:27 | INFO: Primitives created: 1
+23:13:27 | INFO: Finished glTF 2.0 export in 0.011526823043823242 s
+
+23:13:27 | INFO: Starting glTF 2.0 export
+23:13:27 | INFO: Extracting primitive: Scoop.002
+23:13:27 | INFO: Primitives created: 1
+23:13:27 | INFO: Finished glTF 2.0 export in 0.010531187057495117 s
+
+23:13:27 | INFO: Starting glTF 2.0 export
+23:13:27 | INFO: Extracting primitive: Scoop.003
+23:13:27 | INFO: Primitives created: 1
+23:13:27 | INFO: Finished glTF 2.0 export in 0.010904073715209961 s
+
+23:13:27 | INFO: Starting glTF 2.0 export
+23:13:27 | INFO: Extracting primitive: Scoop.004
+23:13:27 | INFO: Primitives created: 1
+23:13:27 | INFO: Finished glTF 2.0 export in 0.011404752731323242 s
+
+23:13:27 | INFO: Starting glTF 2.0 export
+23:13:27 | INFO: Extracting primitive: Scoop.005
+23:13:27 | INFO: Primitives created: 1
+23:13:27 | INFO: Finished glTF 2.0 export in 0.012109756469726562 s
+
+23:13:27 | INFO: Starting glTF 2.0 export
+23:13:27 | INFO: Extracting primitive: Scoop.006
+23:13:27 | INFO: Primitives created: 1
+23:13:27 | INFO: Finished glTF 2.0 export in 0.01103067398071289 s
+
+23:13:27 | INFO: Starting glTF 2.0 export
+23:13:27 | INFO: Extracting primitive: snowman
+23:13:27 | INFO: Primitives created: 1
+23:13:27 | INFO: Finished glTF 2.0 export in 0.00641179084777832 s
+
+23:13:27 | INFO: Starting glTF 2.0 export
+23:13:27 | INFO: Extracting primitive: frozen
+23:13:27 | INFO: Primitives created: 1
+23:13:27 | INFO: Finished glTF 2.0 export in 0.006248950958251953 s
+
+23:13:27 | INFO: Starting glTF 2.0 export
+23:13:27 | INFO: Extracting primitive: pine
+23:13:27 | INFO: Primitives created: 1
+23:13:27 | INFO: Finished glTF 2.0 export in 0.004954338073730469 s
+
+23:13:27 | INFO: Starting glTF 2.0 export
+23:13:27 | INFO: Extracting primitive: garage0
+23:13:27 | INFO: Primitives created: 1
+23:13:27 | INFO: Finished glTF 2.0 export in 0.005555868148803711 s
+
+23:13:27 | INFO: Starting glTF 2.0 export
+23:13:27 | INFO: Extracting primitive: flats0
+23:13:27 | INFO: Primitives created: 1
+23:13:27 | INFO: Finished glTF 2.0 export in 0.009060859680175781 s
+
+23:13:27 | INFO: Starting glTF 2.0 export
+23:13:27 | INFO: Extracting primitive: supply0
+23:13:27 | INFO: Primitives created: 1
+23:13:27 | INFO: Finished glTF 2.0 export in 0.005638599395751953 s
+
+23:13:27 | INFO: Starting glTF 2.0 export
+23:13:27 | INFO: Extracting primitive: sign0
+23:13:27 | INFO: Primitives created: 1
+23:13:27 | INFO: Finished glTF 2.0 export in 0.005044221878051758 s
+
+23:13:27 | INFO: Starting glTF 2.0 export
+23:13:27 | INFO: Extracting primitive: garage1
+23:13:27 | INFO: Primitives created: 1
+23:13:27 | INFO: Finished glTF 2.0 export in 0.008742570877075195 s
+
+23:13:27 | INFO: Starting glTF 2.0 export
+23:13:27 | INFO: Extracting primitive: flats1
+23:13:27 | INFO: Primitives created: 1
+23:13:27 | INFO: Finished glTF 2.0 export in 0.008926153182983398 s
+
+23:13:27 | INFO: Starting glTF 2.0 export
+23:13:27 | INFO: Extracting primitive: supply1
+23:13:28 | INFO: Primitives created: 1
+23:13:28 | INFO: Finished glTF 2.0 export in 0.00532221794128418 s
+
+23:13:28 | INFO: Starting glTF 2.0 export
+23:13:28 | INFO: Extracting primitive: sign1
+23:13:28 | INFO: Primitives created: 1
+23:13:28 | INFO: Finished glTF 2.0 export in 0.006167173385620117 s
+
+23:13:28 | INFO: Starting glTF 2.0 export
+23:13:28 | INFO: Extracting primitive: bench
+23:13:28 | INFO: Primitives created: 1
+23:13:28 | INFO: Finished glTF 2.0 export in 0.005566596984863281 s
+
+23:13:28 | INFO: Starting glTF 2.0 export
+23:13:28 | INFO: Extracting primitive: fence
+23:13:28 | INFO: Primitives created: 1
+23:13:28 | INFO: Finished glTF 2.0 export in 0.005078554153442383 s
+
+23:13:28 | INFO: Starting glTF 2.0 export
+23:13:28 | INFO: Extracting primitive: crate
+23:13:28 | INFO: Primitives created: 1
+23:13:28 | INFO: Finished glTF 2.0 export in 0.00514531135559082 s
+
+23:13:28 | INFO: Starting glTF 2.0 export
+23:13:28 | INFO: Extracting primitive: cover
+23:13:28 | INFO: Primitives created: 1
+23:13:28 | INFO: Finished glTF 2.0 export in 0.005811452865600586 s
+
+23:13:28 | INFO: Starting glTF 2.0 export
+23:13:28 | INFO: Extracting primitive: lamp
+23:13:28 | INFO: Primitives created: 1
+23:13:28 | INFO: Finished glTF 2.0 export in 0.0051174163818359375 s
+
+23:13:28 | INFO: Starting glTF 2.0 export
+23:13:28 | INFO: Extracting primitive: playhouse
+23:13:28 | INFO: Primitives created: 1
+23:13:28 | INFO: Finished glTF 2.0 export in 0.005098819732666016 s
+
+23:13:28 | INFO: Starting glTF 2.0 export
+23:13:28 | INFO: Extracting primitive: lab
+23:13:28 | INFO: Primitives created: 1
+23:13:28 | INFO: Finished glTF 2.0 export in 0.006278276443481445 s
+
+23:13:28 | INFO: Starting glTF 2.0 export
+23:13:28 | INFO: Extracting primitive: tower
+23:13:28 | INFO: Primitives created: 1
+23:13:28 | INFO: Finished glTF 2.0 export in 0.005564451217651367 s
+
+23:13:28 | INFO: Starting glTF 2.0 export
+23:13:28 | INFO: Extracting primitive: van0
+23:13:28 | INFO: Primitives created: 1
+23:13:28 | INFO: Finished glTF 2.0 export in 0.009029388427734375 s
+
+23:13:28 | INFO: Starting glTF 2.0 export
+23:13:28 | INFO: Extracting primitive: van1
+23:13:28 | INFO: Primitives created: 1
+23:13:28 | INFO: Finished glTF 2.0 export in 0.006516933441162109 s
+
+23:13:28 | INFO: Starting glTF 2.0 export
+23:13:28 | INFO: Extracting primitive: birch0
+23:13:28 | INFO: Primitives created: 1
+23:13:28 | INFO: Finished glTF 2.0 export in 0.0063626766204833984 s
+
+23:13:28 | INFO: Starting glTF 2.0 export
+23:13:28 | INFO: Extracting primitive: birch1
+23:13:28 | INFO: Primitives created: 1
+23:13:28 | INFO: Finished glTF 2.0 export in 0.006353139877319336 s
+
+23:13:28 | INFO: Starting glTF 2.0 export
+23:13:28 | INFO: Extracting primitive: arch
+23:13:28 | INFO: Primitives created: 1
+23:13:28 | INFO: Finished glTF 2.0 export in 0.007609367370605469 s
+
+23:13:28 | INFO: Starting glTF 2.0 export
+23:13:28 | INFO: Extracting primitive: slidebase
+23:13:28 | INFO: Primitives created: 1
+23:13:28 | INFO: Finished glTF 2.0 export in 0.005716562271118164 s
+
+23:13:28 | INFO: Starting glTF 2.0 export
+23:13:28 | INFO: Extracting primitive: swings
+23:13:28 | INFO: Primitives created: 1
+23:13:28 | INFO: Finished glTF 2.0 export in 0.005209207534790039 s
+
+23:13:28 | INFO: Starting glTF 2.0 export
+23:13:28 | INFO: Extracting primitive: board0
+23:13:28 | INFO: Primitives created: 1
+23:13:28 | INFO: Finished glTF 2.0 export in 0.005247354507446289 s
+
+23:13:28 | INFO: Starting glTF 2.0 export
+23:13:28 | INFO: Extracting primitive: board1
+23:13:28 | INFO: Primitives created: 1
+23:13:28 | INFO: Finished glTF 2.0 export in 0.005441188812255859 s
+D:\SNOWSTRIKE\Tools\models.py:303: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  sc.world.use_nodes=True;sc.world.node_tree.nodes.get('Background').inputs[0].default_value=(.23,.34,.54,1)
+00:03.672  render           | Saved: 'D:\SNOWSTRIKE\Tools\source\preview.png'
+
+Info: Saved as "WinterKit.blend"
+Blender 5.2.5 LTS (hash 5f2fd03c4701 built 2026-11-24 01:34:44)
+
+Blender quit

@@ -1,0 +1,37 @@
+00:00.641  blend            | Read blend: "D:\.blenderModels\SnowStrike\Player_Winter\Player_Winter.blend"
+D:\SNOWSTRIKE\Build\up_test.py:7: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes=True
+Traceback (most recent call last):
+  File "C:\Users\Ardor\AppData\Roaming\Blender Foundation\Blender\5.2\extensions\blender_org\ucupaint\Layer.py", line 6631, in update_layer_name
+    change_layer_name(yp, context.object, src, self, yp.layers)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Ardor\AppData\Roaming\Blender Foundation\Blender\5.2\extensions\blender_org\ucupaint\common.py", line 2642, in change_layer_name
+    src.image.name = '___TEMP___'
+    ^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'image'
+File "C:\Users\Ardor\AppData\Roaming\Blender Foundation\Blender\5.2\extensions\blender_org\ucupaint\Layer.py", line 6625, in update_layer_name
+INFO: Ucupaint 2.4.9 is registered!
+Reloading external rigs...
+Reloading external metarigs...
+BlenderMCP addon registered
+INFO: Ucupaint update routine is done in 0.31 ms!
+INFO: Ucupaint update routine is done in 0.23 ms!
+LOG {'FINISHED'}
+LOG <bpy_struct, YLayer("Head") at 0x000001E0372C0908>
+LOG 0 <Vector (-1.4732, -0.6230, 2.6442)> <Vector (-0.0605, 0.0000, 0.0000)>
+LOG 3 <Vector (-1.5057, -0.7627, 2.6632)> <Vector (-0.0605, 0.0000, 0.0000)>
+LOG 6 <Vector (-1.5608, -0.8524, 2.7889)> <Vector (-0.0605, 0.0000, 0.0000)>
+LOG 9 <Vector (-1.7515, -0.1471, 3.1023)> <Vector (-0.0605, 0.0000, 0.0000)>
+LOG 12 <Vector (-1.5203, 0.8244, 3.3159)> <Vector (-0.0605, 0.0000, 0.0000)>
+LOG 15 <Vector (-1.2961, 0.9143, 3.5646)> <Vector (-0.0605, 0.0000, 0.0000)>
+LOG 18 <Vector (-1.3322, -0.6465, 3.6348)> <Vector (-0.0605, 0.0000, 0.0000)>
+LOG 21 <Vector (-0.5364, -1.8583, 2.9912)> <Vector (-0.0605, 0.0000, 0.0000)>
+LOG 24 <Vector (-0.4375, -1.5154, 2.0839)> <Vector (-0.0605, 0.0000, 0.0000)>
+LOG 27 <Vector (-0.9691, -0.7441, 1.9096)> <Vector (-0.0605, 0.0000, 0.0000)>
+LOG 30 <Vector (-1.1684, -0.3210, 1.9659)> <Vector (-0.0605, 0.0000, 0.0000)>
+LOG 33 <Vector (-1.2080, -0.2400, 2.0269)> <Vector (-0.0605, 0.0000, 0.0000)>
+INFO: Ucupaint 2.4.9 is unregistered!
+BlenderMCP addon unregistered
+Blender 5.2.6 LTS (hash 7ff2de0bb2c1 built 2026-12-15 01:37:47)
+
+Blender quit

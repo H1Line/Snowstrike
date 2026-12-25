@@ -1,0 +1,142 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+STATE lobby #0 peers=0 tick=0
+JOIN -1 team=0
+JOIN -2 team=1
+JOIN -3 team=0
+JOIN -4 team=1
+JOIN -5 team=0
+JOIN -6 team=1
+JOIN -7 team=0
+JOIN -8 team=1
+JOIN -9 team=0
+JOIN -10 team=1
+STATE play #1 peers=10 tick=0
+MATCH 0 0 1 [0.0, 0.0] [[0, 0], [0, 0]] lives 30 outside -1
+MATCH 10 0 2 [0.27361111111111, 0.0] [[5, 3], [0, 2]] lives 30 outside -1
+MATCH 20 0 2 [1.0, 0.0] [[3, 2], [2, 3]] lives 35 outside -1
+MATCH 30 0 2 [1.0, 0.0] [[0, 0], [4, 4]] lives 35 outside -1
+MATCH 40 0 2 [1.0, 0.321] [[0, 0], [4, 4]] lives 35 outside -1
+MATCH 50 0 2 [1.0, 0.0] [[2, 0], [3, 4]] lives 34 outside -1
+MATCH 60 0 2 [1.0, 0.0] [[3, 0], [2, 5]] lives 33 outside -1
+MATCH 70 0 2 [1.0, 0.0] [[2, 0], [3, 4]] lives 31 outside -1
+MATCH 80 0 2 [1.0, 0.0] [[2, 0], [3, 5]] lives 30 outside -1
+MATCH 90 0 2 [1.0, 0.0] [[2, 0], [3, 5]] lives 30 outside -1
+MATCH 100 0 2 [1.0, 0.0] [[1, 0], [2, 5]] lives 28 outside -1
+MATCH 110 0 2 [1.0, 0.00833333333333] [[2, 0], [3, 3]] lives 28 outside -1
+MATCH 120 0 2 [1.0, 0.23877777777778] [[3, 1], [2, 3]] lives 27 outside -1
+MATCH 130 0 2 [1.0, 0.0] [[1, 1], [3, 4]] lives 27 outside -1
+MATCH 140 0 2 [1.0, 0.10383333333333] [[3, 0], [1, 4]] lives 26 outside -1
+MATCH 150 0 2 [1.0, 0.0] [[1, 0], [4, 5]] lives 24 outside -1
+MATCH 160 0 2 [1.0, 0.41388888888889] [[0, 0], [3, 3]] lives 24 outside -1
+MATCH 170 0 2 [1.0, 0.59155555555556] [[3, 2], [1, 3]] lives 23 outside -1
+MATCH 180 0 2 [1.0, 0.0] [[1, 1], [2, 4]] lives 21 outside -1
+MATCH 190 0 2 [1.0, 0.13194444444444] [[0, 0], [5, 5]] lives 21 outside -1
+MATCH 200 0 2 [1.0, 0.23333333333333] [[2, 1], [2, 1]] lives 20 outside -1
+MATCH 210 0 2 [1.0, 0.041] [[2, 0], [1, 4]] lives 18 outside -1
+MATCH 220 0 2 [1.0, 0.0] [[1, 0], [3, 4]] lives 17 outside -1
+MATCH 230 0 2 [1.0, 0.32916666666667] [[0, 0], [5, 3]] lives 17 outside -1
+MATCH 240 1 3 [0.0, 0.0] [[0, 0], [0, 0]] lives 22 outside -1
+MATCH 250 1 2 [0.0, 0.0] [[2, 3], [0, 0]] lives 21 outside -1
+STUCK -7(-80.01964, 0.000871, 29.25892) -> (-34.0, 0.0, -5.0)
+STUCK -7(-80.01964, 0.000871, 29.25892) -> (-34.0, 0.0, -5.0)
+MATCH 260 1 2 [0.0, 0.0] [[2, 2], [2, 3]] lives 20 outside -1
+STUCK -7(-80.01964, 0.000871, 29.25892) -> (-34.0, 0.0, -5.0)
+STUCK -7(-80.01964, 0.000871, 29.25892) -> (-34.0, 0.0, -5.0)
+STUCK -7(-80.01964, 0.000871, 29.25892) -> (-34.0, 0.0, -5.0)
+STUCK -7(-80.01964, 0.000871, 29.25892) -> (-34.0, 0.0, -5.0)
+STUCK -7(-80.01964, 0.000871, 29.25892) -> (-34.0, 0.0, -5.0)
+MATCH 270 1 2 [0.50416666666667, 0.0] [[1, 1], [1, 3]] lives 19 outside -1
+MATCH 280 1 2 [0.0, 0.0] [[2, 3], [1, 2]] lives 19 outside -1
+MATCH 290 1 2 [0.74705555555555, 0.0] [[2, 1], [1, 3]] lives 19 outside -1
+MATCH 300 1 2 [0.283, 0.01111111111111] [[1, 3], [1, 0]] lives 19 outside -1
+MATCH 310 1 2 [0.11111111111111, 0.0] [[3, 3], [1, 2]] lives 17 outside -1
+MATCH 320 1 2 [0.0, 0.0] [[1, 2], [0, 1]] lives 17 outside -1
+MATCH 330 1 2 [0.0, 0.49861111111111] [[2, 2], [1, 1]] lives 17 outside -1
+MATCH 340 1 2 [0.0, 0.16138888888889] [[1, 2], [2, 2]] lives 17 outside -1
+MATCH 350 1 2 [0.01944444444444, 0.57766666666667] [[3, 3], [1, 1]] lives 17 outside -1
+MATCH 360 1 2 [0.0, 0.63583333333334] [[1, 3], [0, 1]] lives 17 outside -1
+MATCH 370 1 2 [0.00694444444444, 0.42177777777779] [[2, 1], [0, 1]] lives 17 outside -1
+MATCH 380 1 2 [0.22222222222222, 0.15294444444445] [[0, 0], [4, 5]] lives 17 outside -1
+MATCH 390 1 2 [0.0, 0.675] [[2, 4], [2, 0]] lives 17 outside -1
+MATCH 400 1 2 [0.0, 1.0] [[3, 4], [0, 0]] lives 22 outside -1
+MATCH 410 1 2 [0.0, 1.0] [[4, 5], [0, 0]] lives 21 outside -1
+MATCH 420 1 2 [0.0, 1.0] [[0, 2], [3, 3]] lives 21 outside -1
+MATCH 430 1 2 [0.0, 1.0] [[2, 2], [0, 0]] lives 21 outside -1
+MATCH 440 1 2 [0.0, 1.0] [[1, 1], [0, 0]] lives 21 outside -1
+MATCH 450 1 2 [0.0, 1.0] [[3, 4], [1, 0]] lives 20 outside -1
+MATCH 460 1 2 [0.0, 1.0] [[1, 5], [2, 0]] lives 20 outside -1
+MATCH 470 1 2 [0.07188888888889, 1.0] [[4, 4], [0, 0]] lives 20 outside -1
+MATCH 480 1 2 [0.22511111111111, 1.0] [[4, 4], [0, 1]] lives 20 outside -1
+MATCH 490 1 2 [0.0, 1.0] [[4, 4], [0, 1]] lives 20 outside -1
+MATCH 500 1 2 [0.06805555555556, 1.0] [[2, 1], [0, 0]] lives 20 outside -1
+MATCH 510 1 2 [0.13222222222222, 1.0] [[3, 1], [0, 0]] lives 20 outside -1
+MATCH 520 1 2 [0.32222222222223, 1.0] [[4, 5], [0, 0]] lives 20 outside -1
+MATCH 530 1 2 [0.02777777777778, 1.0] [[3, 2], [1, 1]] lives 20 outside -1
+MATCH 540 1 2 [0.56205555555555, 1.0] [[4, 4], [0, 0]] lives 20 outside -1
+MATCH 550 1 2 [0.43138888888889, 1.0] [[4, 4], [0, 0]] lives 20 outside -1
+MATCH 560 1 2 [0.0, 1.0] [[4, 5], [0, 0]] lives 19 outside -1
+MATCH 570 1 2 [0.04544444444444, 1.0] [[4, 4], [0, 0]] lives 19 outside -1
+MATCH 580 1 2 [0.15277777777778, 1.0] [[2, 2], [0, 0]] lives 19 outside -1
+MATCH 590 1 2 [0.0, 1.0] [[4, 5], [0, 0]] lives 16 outside -1
+MATCH 600 1 2 [0.18888888888889, 1.0] [[2, 2], [0, 0]] lives 16 outside -1
+MATCH 610 1 2 [0.0, 1.0] [[4, 5], [0, 0]] lives 16 outside -1
+MATCH 620 1 2 [0.0, 1.0] [[4, 4], [0, 0]] lives 15 outside -1
+MATCH 630 1 2 [0.0, 1.0] [[4, 5], [0, 0]] lives 15 outside -1
+MATCH 640 1 2 [0.07794444444444, 1.0] [[4, 5], [0, 0]] lives 15 outside -1
+MATCH 650 1 2 [0.0, 1.0] [[3, 4], [0, 0]] lives 15 outside -1
+MATCH 660 1 2 [0.49138888888889, 1.0] [[4, 4], [0, 0]] lives 15 outside -1
+MATCH 670 1 2 [0.0, 1.0] [[1, 2], [0, 0]] lives 14 outside -1
+MATCH 680 1 2 [0.0, 1.0] [[4, 5], [0, 0]] lives 13 outside -1
+MATCH 690 1 2 [0.04844444444444, 1.0] [[4, 4], [0, 0]] lives 13 outside -1
+MATCH 700 1 2 [0.0, 1.0] [[4, 4], [0, 1]] lives 12 outside -1
+MATCH 710 1 2 [0.0, 1.0] [[2, 5], [0, 0]] lives 11 outside -1
+MATCH 720 1 2 [0.03194444444444, 1.0] [[3, 3], [0, 0]] lives 11 outside -1
+MATCH 730 1 2 [0.0, 1.0] [[1, 5], [0, 0]] lives 11 outside -1
+MATCH 740 1 2 [0.09722222222222, 1.0] [[3, 2], [0, 1]] lives 7 outside -1
+MATCH 750 1 2 [0.0, 1.0] [[3, 5], [1, 0]] lives 7 outside -1
+MATCH 760 1 2 [0.28611111111111, 1.0] [[4, 4], [0, 0]] lives 7 outside -1
+MATCH 770 1 2 [0.131, 1.0] [[3, 5], [0, 0]] lives 7 outside -1
+MATCH 780 1 2 [0.0, 1.0] [[3, 5], [0, 0]] lives 6 outside -1
+MATCH 790 1 2 [0.20416666666667, 1.0] [[2, 1], [0, 0]] lives 6 outside -1
+MATCH 800 1 2 [0.0, 1.0] [[3, 5], [0, 0]] lives 4 outside -1
+MATCH 810 1 2 [0.0, 1.0] [[1, 2], [0, 0]] lives 3 outside -1
+MATCH 820 1 2 [0.0, 1.0] [[3, 5], [0, 0]] lives 3 outside -1
+MATCH 830 1 2 [0.0, 1.0] [[3, 5], [0, 0]] lives 3 outside -1
+MATCH 840 1 2 [0.14166666666667, 1.0] [[4, 4], [0, 1]] lives 3 outside -1
+MATCH 850 1 2 [0.0, 1.0] [[4, 5], [0, 0]] lives 3 outside -1
+MATCH 860 1 2 [0.00416666666667, 1.0] [[2, 1], [0, 0]] lives 3 outside -1
+MATCH 870 1 2 [0.0, 1.0] [[4, 5], [0, 0]] lives 3 outside -1
+MATCH 880 1 2 [0.0, 1.0] [[2, 3], [0, 0]] lives 3 outside -1
+MATCH 890 1 2 [0.14133333333333, 1.0] [[2, 4], [0, 1]] lives 3 outside -1
+MATCH 900 1 2 [0.0, 1.0] [[4, 5], [0, 0]] lives 1 outside -1
+MATCH 910 1 2 [0.0, 1.0] [[3, 3], [0, 1]] lives 1 outside -1
+MATCH 920 1 2 [0.0, 1.0] [[3, 4], [0, 1]] lives 0 outside -1
+MATCH 930 1 2 [0.05972222222222, 1.0] [[1, 1], [0, 0]] lives 0 outside -1
+MATCH 940 1 2 [0.0, 1.0] [[3, 4], [0, 0]] lives 0 outside -1
+MATCH 950 1 2 [0.0, 1.0] [[1, 2], [0, 0]] lives 0 outside -1
+MATCH 960 1 2 [0.0, 1.0] [[2, 3], [0, 0]] lives 0 outside -1
+MATCH 970 1 2 [0.0, 1.0] [[2, 4], [0, 1]] lives 0 outside -1
+MATCH 980 1 2 [0.0, 1.0] [[2, 5], [0, 0]] lives 0 outside -1
+MATCH 990 1 2 [0.0, 1.0] [[2, 5], [0, 0]] lives 0 outside -1
+MATCH 1000 1 2 [0.0, 1.0] [[1, 2], [0, 0]] lives 0 outside -1
+MATCH 1010 1 2 [0.0, 1.0] [[1, 5], [0, 0]] lives 0 outside -1
+MATCH 1020 1 2 [0.0, 1.0] [[0, 1], [0, 0]] lives 0 outside -1
+MATCH 1030 1 2 [0.0, 1.0] [[0, 4], [0, 0]] lives 0 outside -1
+MATCH 1040 1 2 [0.0, 1.0] [[0, 4], [0, 1]] lives 0 outside -1
+MATCH 1050 1 2 [0.0, 1.0] [[0, 5], [0, 0]] lives 0 outside -1
+MATCH 1060 1 2 [0.0, 1.0] [[0, 4], [0, 0]] lives 0 outside -1
+MATCH 1070 1 2 [0.0, 1.0] [[0, 5], [0, 0]] lives 0 outside -1
+MATCH 1080 1 2 [0.0, 1.0] [[0, 4], [0, 0]] lives 0 outside -1
+MATCH 1090 1 2 [0.0, 1.0] [[0, 5], [0, 0]] lives 0 outside -1
+MATCH 1100 1 2 [0.0, 1.0] [[0, 4], [0, 1]] lives 0 outside -1
+MATCH 1110 1 2 [0.0, 1.0] [[0, 4], [0, 0]] lives 0 outside -1
+MATCH 1120 1 2 [0.0, 1.0] [[0, 5], [0, 0]] lives 0 outside -1
+MATCH 1130 1 2 [0.0, 1.0] [[0, 4], [0, 1]] lives 0 outside -1
+MATCH 1140 1 2 [0.0, 1.0] [[0, 4], [0, 1]] lives 0 outside -1
+MATCH 1150 1 2 [0.0, 1.0] [[0, 5], [0, 0]] lives 0 outside -1
+MATCH 1160 1 2 [0.0, 1.0] [[0, 4], [0, 1]] lives 0 outside -1
+MATCH 1170 1 2 [0.0, 1.0] [[0, 4], [0, 1]] lives 0 outside -1
+MATCH 1180 1 2 [0.0, 1.0] [[0, 5], [0, 0]] lives 0 outside -1
+MATCH 1190 1 2 [0.0, 1.0] [[0, 4], [0, 1]] lives 0 outside -1
+RESULT play -1 sector 1 stuck 472

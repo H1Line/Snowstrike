@@ -1,0 +1,68 @@
+00:00.703  blend            | Read blend: "D:\.blenderModels\SnowStrike\Player_Winter\Player_Winter.blend"
+INFO: Ucupaint 2.4.9 is registered!
+Reloading external rigs...
+Reloading external metarigs...
+BlenderMCP addon registered
+INFO: Ucupaint update routine is done in 0.20 ms!
+INFO: Ucupaint update routine is done in 0.23 ms!
+LOG <Vector (1.0000, 1.0000, 1.0000)> <Vector (-0.0605, 0.0000, 0.0000)>
+LOG Root <Vector (0.0000, 0.0000, -0.0192)> <Vector (0.0000, 0.4800, -0.0192)>
+LOG Hips <Vector (0.0000, -0.0700, 1.5850)> <Vector (0.0000, -0.0760, 1.9650)>
+LOG Spine <Vector (0.0000, -0.0760, 1.9650)> <Vector (0.0000, -0.0900, 2.5050)>
+LOG Chest <Vector (0.0000, -0.0900, 2.5050)> <Vector (0.0000, -0.0900, 3.0420)>
+LOG Neck <Vector (0.0000, -0.0900, 3.0420)> <Vector (0.0000, -0.1080, 3.2130)>
+LOG Head <Vector (0.0000, -0.1080, 3.2130)> <Vector (0.0000, -0.1300, 4.7000)>
+LOG Clavicle.R <Vector (-0.1700, -0.0900, 3.0080)> <Vector (-0.7560, -0.0920, 2.9750)>
+LOG UpperArm.R <Vector (-0.7560, -0.0920, 2.9750)> <Vector (-1.1740, -0.0870, 2.9530)>
+LOG Forearm.R <Vector (-1.1740, -0.0870, 2.9530)> <Vector (-1.6270, -0.1140, 2.9180)>
+LOG Hand.R <Vector (-1.6270, -0.1140, 2.9180)> <Vector (-1.8940, -0.1240, 2.9310)>
+LOG Fingers.R <Vector (-1.8940, -0.1240, 2.9310)> <Vector (-2.0210, -0.1310, 2.9270)>
+LOG FingersTip.R <Vector (-2.0210, -0.1310, 2.9270)> <Vector (-2.1550, -0.1290, 2.8900)>
+LOG Thumb.R <Vector (-1.7860, -0.2780, 2.9270)> <Vector (-1.7850, -0.4090, 2.9260)>
+LOG ThumbTip.R <Vector (-1.7850, -0.4090, 2.9260)> <Vector (-1.7820, -0.4940, 2.9170)>
+LOG Thigh.R <Vector (-0.4130, -0.0620, 1.5900)> <Vector (-0.4130, -0.0980, 0.9140)>
+LOG Shin.R <Vector (-0.4130, -0.0980, 0.9140)> <Vector (-0.4130, -0.0580, 0.1850)>
+LOG Foot.R <Vector (-0.4130, -0.0580, 0.1850)> <Vector (-0.4130, -0.3250, 0.0660)>
+LOG Toes.R <Vector (-0.4130, -0.3250, 0.0660)> <Vector (-0.4130, -0.4890, 0.0430)>
+LOG KneeVolume.R <Vector (-0.4130, -0.0980, 0.9140)> <Vector (-0.4130, -0.0816, 0.6151)>
+LOG HipVolume.R <Vector (-0.4130, -0.0620, 1.5900)> <Vector (-0.4130, -0.0768, 1.3128)>
+LOG Foot_IK.R <Vector (-0.4130, -0.0580, 0.1850)> <Vector (-0.4130, -0.3250, 0.0660)>
+LOG Knee_IK.R <Vector (-0.4130, -1.0620, 0.8960)> <Vector (-0.4130, -1.0620, 1.1070)>
+LOG Snowball_CTRL <Vector (0.0000, 0.0000, 0.0000)> <Vector (0.0000, 0.0000, 0.1650)>
+LOG Body_Source [-2.16 -0.62 -0.02] [2.16 0.45 3.23] [-0.   -0.15  2.29]
+LOG Boots [-0.8  -0.7  -0.06] [0.8  0.27 0.47] [ 0.   -0.24  0.22]
+LOG Hat [-1.08 -1.07  4.28] [1.08 0.86 5.57] [ 0.05 -0.05  4.82]
+LOG Jacket [-1.58 -0.81  1.66] [1.58 0.61 3.37] [-0.   -0.25  2.75]
+LOG Mittens [-2.21 -0.58  2.66] [2.21 0.19 3.18] [ 0.   -0.17  2.91]
+LOG Pants [-0.8  -0.57  0.24] [0.8  0.46 1.86] [-0.   -0.07  0.92]
+LOG PlayerHead [-0.96 -0.97  3.2 ] [0.96 0.71 4.93] [-0.   -0.08  4.06]
+LOG Snowball [-0.2  -0.2  -0.21] [0.2  0.2  0.21] [-0.  0.  0.]
+LOG WGT-Foot_IK.L [-0.26 -0.22 -0.28] [0.38 0.58 0.05] [ 0.06  0.09 -0.14]
+LOG WGT-Foot_IK.R [-0.26 -0.22 -0.28] [0.38 0.58 0.05] [ 0.06  0.09 -0.14]
+LOG WGT-Hips [-0.75 -0.08 -0.56] [0.87 0.23 0.56] [0.06 0.07 0.03]
+LOG WGT-Knee_IK.L [-0.05 -0.13 -0.11] [0.17 0.13 0.11] [0.06 0.   0.  ]
+LOG WGT-Knee_IK.R [-0.05 -0.13 -0.11] [0.17 0.13 0.11] [0.06 0.   0.  ]
+LOG WGT-Root [-1.  -1.2  0. ] [1.12 0.77 0.  ] [ 0.06 -0.13  0.  ]
+LOG AirDash [0.0, 14.0]
+LOG Crouch [0.0, 12.0]
+LOG CrouchIdle [0.0, 60.0]
+LOG CrouchWalk [0.0, 34.0]
+LOG Fall [0.0, 36.0]
+LOG Idle [0.0, 90.0]
+LOG Jump [0.0, 36.0]
+LOG Jump_InPlace [0.0, 22.0]
+LOG Land [0.0, 12.0]
+LOG Run [0.0, 14.0]
+LOG Slide [0.0, 25.0]
+LOG StandUp [0.0, 12.0]
+LOG StrafeLeft [0.0, 24.0]
+LOG StrafeRight [0.0, 24.0]
+LOG ThrowSnowball [0.0, 34.0]
+LOG Walk [0.0, 20.0]
+LOG Zipline [0.0, 48.0]
+LOG 30 ['pose_library', 'bl_pkg', 'bl_ext.blender_org.looptools', 'bl_ext.blender_org.ucupaint', 'rigify', 'blender_mcp']
+INFO: Ucupaint 2.4.9 is unregistered!
+BlenderMCP addon unregistered
+Blender 5.2.6 LTS (hash 7ff2de0bb2c1 built 2026-12-15 01:37:47)
+
+Blender quit

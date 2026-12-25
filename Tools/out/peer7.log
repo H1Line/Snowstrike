@@ -1,0 +1,75 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+NET connecting UDP 39833 Radmin bind=false
+STATE joining #0 peers=0 tick=0
+NET connected, registering
+STATE play #1 peers=8 tick=10
+ROUND 1 attack=0 phase=2 lives=30
+TRACK 1 (-55.57226, 0.275758, 2.197077) hp=100 status={  } ack=154 wind=0 shots=3 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 231508705 (-31.71634, 0.000871, 4.913625) hp=100 status={  } ack=125 wind=0 shots=2 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 1411628860 (-57.59938, 0.000871, -2.857225) hp=100 status={  } ack=107 wind=0 shots=2 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 1427380461 (-33.409, 0.000941, 13.19168) hp=100 status={  } ack=103 wind=0 shots=2 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 598735688 (-60.341, 0.000941, -6.423326) hp=100 status={  } ack=90 wind=15 shots=1 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 52587486 (-31.88904, 0.000871, -4.08578) hp=100 status={  } ack=77 wind=2 shots=1 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 1028591026 (-60.83381, 0.000871, -1.907912) hp=100 status={  } ack=63 wind=0 shots=1 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 546684516 (-29.06363, 0.662248, -0.683911) hp=100 status={  } ack=50 wind=0 shots=1 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 1915389377 (-27.24652, 0.000871, 0.283348) hp=100 status={ "shield": 0.78333333333333 } ack=38 wind=38 shots=0 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 1863497718 (-64.42231, 0.000871, -4.025486) hp=100 status={ "shield": 1.06666666666667 } ack=21 wind=21 shots=0 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+ROUND 1 attack=0 phase=2 lives=30
+TRACK 1 (-49.94691, 0.000871, 6.615793) hp=100 status={  } ack=212 wind=0 shots=4 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 231508705 (-35.24359, 0.000871, 11.13685) hp=100 status={  } ack=183 wind=0 shots=3 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 1411628860 (-52.86702, 0.000871, -8.21544) hp=100 status={  } ack=165 wind=0 shots=3 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 1427380461 (-33.409, 0.000941, 15.5449) hp=100 status={  } ack=160 wind=0 shots=3 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 598735688 (-57.0228, 0.000871, -10.04101) hp=100 status={  } ack=147 wind=19 shots=2 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 52587486 (-37.35464, 0.000871, -8.700576) hp=100 status={  } ack=135 wind=6 shots=2 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 1028591026 (-55.9895, 0.000871, -4.677945) hp=100 status={  } ack=121 wind=0 shots=2 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 546684516 (-34.48849, 0.000871, -5.595214) hp=100 status={  } ack=108 wind=0 shots=2 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 1915389377 (-31.22316, 0.000871, 4.370374) hp=100 status={  } ack=96 wind=21 shots=1 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 1863497718 (-60.341, 0.000941, -7.891727) hp=100 status={  } ack=79 wind=4 shots=1 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+ROUND 1 attack=0 phase=2 lives=30
+TRACK 1 (-44.12759, 0.000871, 11.18686) hp=100 status={  } ack=272 wind=0 shots=5 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 231508705 (-37.66924, 0.000941, 11.959) hp=100 status={  } ack=243 wind=6 shots=4 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 1411628860 (-48.17014, 0.000871, -13.74183) hp=100 status={  } ack=225 wind=0 shots=4 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 1427380461 (-33.409, 0.000549, 15.88729) hp=100 status={  } ack=220 wind=0 shots=4 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 598735688 (-50.51318, 0.000871, -13.56016) hp=100 status={  } ack=207 wind=0 shots=4 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 52587486 (-42.96437, 0.000941, -12.409) hp=50 status={  } ack=195 wind=11 shots=3 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 1028591026 (-51.09365, 0.000871, -10.22688) hp=100 status={  } ack=181 wind=0 shots=3 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 546684516 (-39.97822, 0.000871, -10.55724) hp=100 status={  } ack=168 wind=0 shots=3 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 1915389377 (-34.9489, 0.000871, 10.76405) hp=75 status={  } ack=156 wind=0 shots=3 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 1863497718 (-54.41759, 0.000871, -11.44713) hp=75 status={  } ack=139 wind=10 shots=2 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+ROUND 1 attack=0 phase=2 lives=30
+TRACK 1 (-38.41119, 0.000871, 15.67701) hp=100 status={  } ack=332 wind=0 shots=6 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 231508705 (-37.90442, 0.000549, 11.959) hp=100 status={  } ack=304 wind=12 shots=5 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 1411628860 (-46.00236, 0.000871, -15.99754) hp=100 status={  } ack=285 wind=0 shots=5 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 1427380461 (-33.409, 0.000549, 15.88729) hp=100 status={  } ack=280 wind=0 shots=5 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 598735688 (-46.02713, 0.000943, -15.98266) hp=100 status={  } ack=268 wind=0 shots=5 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 52587486 (-45.98203, 0.000871, -15.9738) hp=25 status={  } ack=256 wind=18 shots=4 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 1028591026 (-46.37337, 0.000871, -15.60525) hp=100 status={  } ack=241 wind=5 shots=4 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 546684516 (-44.87686, 0.000871, -14.36147) hp=51 status={  } ack=229 wind=0 shots=4 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 1915389377 (-37.61376, 0.000941, 11.959) hp=75 status={  } ack=216 wind=0 shots=4 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 1863497718 (-47.93452, 0.000871, -14.76361) hp=51 status={  } ack=200 wind=15 shots=3 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+ROUND 1 attack=0 phase=2 lives=30
+TRACK 1 (-38.00038, 0.000944, 15.9997) hp=100 status={  } ack=392 wind=0 shots=7 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 231508705 (-37.90442, 0.000549, 11.959) hp=100 status={  } ack=363 wind=17 shots=6 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 1411628860 (-46.00036, 0.000944, -15.99963) hp=50 status={  } ack=346 wind=0 shots=6 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 1427380461 (-33.409, 0.000549, 15.88729) hp=100 status={  } ack=341 wind=0 shots=6 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 598735688 (-46.00038, 0.000871, -15.99976) hp=100 status={  } ack=329 wind=0 shots=6 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 52587486 (-45.99873, 0.000944, -15.99815) hp=0 status={  } ack=316 wind=0 shots=5 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 1028591026 (-46.00023, 0.000871, -15.99974) hp=100 status={  } ack=303 wind=10 shots=5 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 546684516 (-45.99577, 0.000871, -15.99383) hp=0 status={  } ack=289 wind=0 shots=5 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 1915389377 (-37.90844, 0.000549, 11.959) hp=75 status={  } ack=277 wind=0 shots=5 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 1863497718 (-46.00142, 0.000944, -15.99909) hp=51 status={  } ack=259 wind=21 shots=4 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+STATE end #1 peers=10 tick=355
+STATE play #2 peers=10 tick=461
+ROUND 1 attack=0 phase=2 lives=30
+TRACK 1 (-25.03264, 0.000872, -5.944757) hp=100 status={ "shield": 1.4 } ack=466 wind=3 shots=8 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 231508705 (-25.05086, 0.000872, 6.039124) hp=100 status={ "shield": 1.4 } ack=436 wind=3 shots=7 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 1411628860 (-65.9426, 0.000872, -6.028696) hp=100 status={ "shield": 1.4 } ack=417 wind=3 shots=7 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 1427380461 (-25.04046, 0.000872, 0.049801) hp=100 status={ "shield": 1.4 } ack=414 wind=3 shots=7 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 598735688 (-65.95685, 0.000872, 5.95252) hp=100 status={ "shield": 1.4 } ack=401 wind=3 shots=7 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 52587486 (-25.04758, 0.000872, 2.95695) hp=100 status={ "shield": 1.4 } ack=389 wind=3 shots=5 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 1028591026 (-65.9499, 0.000872, -0.040085) hp=100 status={ "shield": 1.4 } ack=376 wind=0 shots=6 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 546684516 (-65.80547, 0.000871, 2.815186) hp=100 status={ "shield": 1.4 } ack=362 wind=6 shots=5 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 1915389377 (-25.03624, 0.000872, -2.947043) hp=100 status={ "shield": 1.4 } ack=350 wind=3 shots=6 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+TRACK 1863497718 (-65.9462, 0.000872, -3.03497) hp=100 status={ "shield": 1.4 } ack=333 wind=3 shots=6 kind=0 bag=[0, 0, 0, 0, 0, 0] owned=[7]
+PROBE DONE 10

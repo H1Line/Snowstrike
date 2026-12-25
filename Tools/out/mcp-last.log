@@ -1,0 +1,10 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060
+
+[Godot MCP] Initializing Godot MCP plugin...
+[Godot MCP] Plugin activated successfully
+[Godot MCP] Also listening on the legacy port 9333 while no other editor holds it
+[Godot MCP] Bridge server listening on 127.0.0.1:14725 (derived from the project path d:/snowstrike)
+[Godot MCP] Closing the editor as the MCP server asked
+[Godot MCP] Bridge server stopped
+[Godot MCP] Plugin deactivated

@@ -1,0 +1,13 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+PASS independent pose 0
+PASS independent pose 1
+PASS independent pose 2
+PASS independent pose 3
+PASS independent pose 4
+PASS independent pose 5
+PASS idle blinks and glances
+PASS release
+PASS hit interrupts cast
+PASS recover to weapon
+PASS ride

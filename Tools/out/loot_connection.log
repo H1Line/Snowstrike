@@ -1,0 +1,50 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+PASS ignore unrelated broadcasts
+PASS refresh one server and distinguish ports
+PASS clear discovered servers on exit
+PASS paste IPv4 and port
+PASS IPv6 invitation
+PASS hostnames
+PASS bad endpoint 
+PASS bad endpoint 0.0.0.0
+PASS bad endpoint 999.1.1.1
+PASS bad endpoint 127.0.0.1:0
+PASS bad endpoint 127.0.0.1:65536
+PASS bad endpoint 1.2.3.4:
+PASS bad endpoint http://localhost
+PASS bad endpoint foo bar
+PASS temporary endpoint
+PASS bounded UDP lease
+PASS revoke on exit
+PASS cancel in flight
+PASS CGNAT blocked
+PASS no permanent fallback or delete on refusal
+PASS fixture socket
+STATE joining #0 peers=0 tick=0
+STATE menu #0 peers=0 tick=0
+PASS cancel resolver
+NET connecting UDP 19137 Radmin bind=false
+STATE joining #0 peers=0 tick=1
+PASS connecting
+NET Ожидание ответа хоста Нет ответа за 10 с. Проверьте сеть и UDP-порт хоста
+STATE menu #0 peers=0 tick=2
+PASS timeout and release
+PASS silent ENet server
+NET connecting UDP 19139 Radmin bind=false
+STATE joining #0 peers=0 tick=4
+NET connected, registering
+PASS transport connected, registration pending
+PASS ignore snapshot without self
+NET Вход в матч Хост не прислал состав матча. Сверьте версии игры
+STATE menu #0 peers=0 tick=6
+PASS registration timeout
+NET connecting UDP 19137 Radmin bind=false
+STATE joining #0 peers=0 tick=8
+NET Ожидание ответа хоста old failure
+STATE menu #0 peers=0 tick=8
+NET listening UDP 19137 Radmin only=false
+STATE lobby #0 peers=0 tick=8
+JOIN 1 team=0
+PASS late failure cannot close restarted host
+STATE menu #0 peers=0 tick=9

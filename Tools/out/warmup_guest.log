@@ -1,0 +1,11 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+NET connecting UDP 39803 Radmin bind=false
+STATE joining #0 peers=0 tick=0
+NET connected, registering
+STATE lobby #0 peers=1 tick=119
+ROLE false local=2029398959 leader=0 phase=lobby
+GUEST warmup: position delta 5.25612592697144 shots 1
+STATE play #1 peers=4 tick=312
+MANUAL START true leader=1822492828 local=2029398959 prep=4.98333333333333 peers=4
+STATE menu #0 peers=0 tick=347

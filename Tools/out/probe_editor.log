@@ -1,0 +1,23 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060
+
+PROBE root Test:<Node3D#1497265936311>
+PROBE count 22
+PROBE selected Bounds:<Node3D#1497299490751> (20.0, 20.0, 20.0) gizmos [<EditorNode3DGizmo#-9223370537156143011>]
+PROBE cam (1.682942, 1.917702, 3.080605) size (1346, 700) /root/@EditorNode@20509/@Panel@14/@VBoxContainer@16/DockVSplitMain/DockHSplitMain/@VBoxContainer@38/DockVSplitCenter/@VSplitContainer@102/@VBoxContainer@103/@EditorMainScreen@166/3D/@VBoxContainer@10225/@HSplitContainer@10327/@HSplitContainer@10329/@VSplitContainer@10331/@Node3DEditorViewportContainer@10338/@SplitContainer@10337/@SplitContainer@10335/@Node3DEditorViewport@10407/@SubViewportContainer@10339
+PROBE zoom (19.75184, 22.5071, 36.15549) (287.0, 114.0)
+PROBE hit at (794.8113, 433.8226)
+PROBE picked Bounds:<Node3D#1497299490751>
+PROBE handle at (894.9757, 461.5511)
+PROBE final cam (19.75184, 22.5071, 36.15549) selected Bounds:<Node3D#1497299490751>
+PROBE dragged (20.0, 20.0, 24.0) (0.0, 0.0, 2.0)
+PROBE after undo (20.0, 20.0, 20.0) (0.0, 0.0, 0.0)
+PROBE after redo (20.0, 20.0, 24.0) (0.0, 0.0, 2.0)
+PROBE moved (3.140589, 0.0, 2.0) Bounds:<Node3D#1497299490751>
+PROBE spawn Секторов 3   ·   Сугробов и предметов 3 / Ошибок связей нет / За границей сектора — Stage0/Red
+PROBE placed Block:<StaticBody3D#1615931186459> (-3.0, 1.0, 0.999996)
+PROBE undo block false
+PROBE redo block true
+PROBE snap (-1.0, 0.0, 2.0) (22.0, 20.0, 24.0)
+PROBE cancelled true
+PROBE saved res://Maps/EditorExample2.tscn

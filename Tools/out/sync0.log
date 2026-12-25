@@ -1,0 +1,10 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+NET listening UDP 32796 Radmin only=false
+STATE lobby #0 peers=0 tick=0
+JOIN 1 team=0
+JOIN 1993801203 team=1
+STATE play #1 peers=2 tick=35
+JOIN 781533587 team=1
+STATE end #1 peers=3 tick=609
+PASS host

@@ -1,0 +1,28 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://UI/assault_hud.gd" id="1"]
+[node name="AssaultHUD" type="VBoxContainer"]
+offset_left = 315.0
+offset_top = 9.0
+offset_right = 837.0
+offset_bottom = 44.0
+mouse_filter = 2
+script = ExtResource("1")
+[node name="State" type="Label" parent="."]
+horizontal_alignment = 1
+theme_override_colors/font_outline_color = Color(0,0,0,1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 17
+[node name="Zones" type="Label" parent="."]
+horizontal_alignment = 1
+autowrap_mode = 2
+theme_override_constants/outline_size = 4
+[node name="Event" type="Label" parent="."]
+horizontal_alignment = 1
+autowrap_mode = 2
+theme_override_colors/font_color = Color(1,0.84,0.55,1)
+theme_override_constants/outline_size = 5
+[node name="Icon" type="TextureRect" parent="."]
+custom_minimum_size = Vector2(32,32)
+expand_mode = 1
+stretch_mode = 5
+visible = false

@@ -1,0 +1,29 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+STATE lobby #0 peers=0 tick=0
+JOIN -1 team=0
+JOIN -2 team=1
+JOIN -3 team=0
+JOIN -4 team=1
+JOIN -5 team=0
+JOIN -6 team=1
+JOIN -7 team=0
+JOIN -8 team=1
+JOIN -9 team=0
+JOIN -10 team=1
+STATE play #1 peers=10 tick=0
+METRIC tick=0 round/sector/scores 1 0 [0, 0] lives=40 outs=0 maxgear=0
+METRIC tick=2431 round/sector/scores 1 0 [1, 0] lives=45 outs=0 maxgear=0
+METRIC tick=3600 round/sector/scores 1 0 [1, 0] lives=36 outs=14 maxgear=0
+METRIC tick=5963 round/sector/scores 1 1 [2, 0] lives=27 outs=43 maxgear=0
+METRIC tick=6895 round/sector/scores 1 1 [3, 0] lives=29 outs=49 maxgear=1
+METRIC tick=7200 round/sector/scores 1 1 [3, 0] lives=28 outs=53 maxgear=1
+METRIC tick=8495 round/sector/scores 1 2 [4, 0] lives=25 outs=68 maxgear=1
+METRIC tick=10800 round/sector/scores 1 2 [4, 0] lives=13 outs=94 maxgear=1
+METRIC tick=11772 round/sector/scores 1 2 [5, 0] lives=14 outs=107 maxgear=1
+METRIC tick=11953 round/sector/scores 2 0 [5, 0] lives=40 outs=107 maxgear=1
+METRIC tick=14315 round/sector/scores 2 0 [5, 1] lives=45 outs=107 maxgear=1
+METRIC tick=14400 round/sector/scores 2 0 [5, 1] lives=45 outs=107 maxgear=1
+METRIC tick=18000 round/sector/scores 2 0 [5, 1] lives=15 outs=164 maxgear=1
+STATE end #1 peers=10 tick=19846
+MATCH ticks=19846 ms=12636 first arrival=[3.98333333333332, 2.76666666666666] results=[0, 0] winner=0 deaths=188 gear=1

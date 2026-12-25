@@ -1,0 +1,11 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+NET connecting UDP 51035 Radmin bind=false
+STATE joining #0 peers=0 tick=0
+NET connected, registering
+STATE lobby #0 peers=1 tick=9
+PASS immediate throw and authoritative handoff
+PASS received loadout and fired special snow in warmup
+STATE play #1 peers=1 tick=67
+PASS match kit restored
+STATE menu #0 peers=0 tick=67

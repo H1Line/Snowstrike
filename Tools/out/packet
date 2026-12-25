@@ -1,0 +1,20 @@
+var chunks={}
+func publish(packet):
+	var data=var_to_bytes(packet).compress(FileAccess.COMPRESSION_ZSTD)
+	var n=ceili(data.size()/1120.0)
+	for i in n:
+		state.rpc(packet.t,i,n,data.slice(1120*i,1120*(i+1)))
+
+@rpc("authority","call_remote","unreliable",2)
+func state(stamp:int,i:int,n:int,data:PackedByteArray):
+	for k in chunks.keys():
+		if k<stamp-9:chunks.erase(k)
+	if !chunks.has(stamp):chunks[stamp]={}
+	chunks[stamp][i]=data
+	if chunks[stamp].size()!=n:return
+	var all_bytes=PackedByteArray()
+	for j in n:all_bytes.append_array(chunks[stamp][j])
+	chunks.erase(stamp)
+	var packet=bytes_to_var(all_bytes.decompress_dynamic(262144,FileAccess.COMPRESSION_ZSTD))
+	joining=false
+	synced.emit(packet)

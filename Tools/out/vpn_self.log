@@ -1,0 +1,8 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+NET listening UDP 28998 Radmin only=true
+STATE lobby #0 peers=0 tick=0
+Radmin VPN · Сервер #5860
+Сервер готов. Ожидание игроков. Для остановки нажмите Ctrl+C.
+Radmin VPN: 26.214.169.251:28998
+BROADCAST { "26.214.169.251:28998": { "ip": "26.214.169.251", "port": 28998, "map": 4, "people": 0, "capacity": 10, "expires": 8699 } }

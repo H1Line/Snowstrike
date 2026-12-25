@@ -1,0 +1,38 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+STATE lobby #0 peers=0 tick=0
+JOIN 1 team=0
+STATE play #1 peers=1 tick=0
+JOIN 2 team=1
+JOIN 3 team=0
+PASS valid scene
+PASS five second preparation
+PASS preparation lasts 299 ticks
+PASS play on tick 300
+PASS no ordinary clock or passive loss
+PASS 3D union, majority, no duplicate
+PASS tie and dead ignored
+PASS defense reverses
+PASS vacant held
+PASS second before first
+PASS forward gate
+PASS stragglers retain exit
+PASS outside damage without teleport
+PASS safe arrival closes gate
+PASS equipment preserved
+PASS locked sectors
+PASS actual respawn spends one
+PASS half is not a majority
+PASS one chance per wave
+PASS majority event and roles
+PASS failed counter restored, once
+PASS successful counter
+PASS reset returned sector
+PASS no repeat reward
+PASS survive at zero
+PASS reinforcement resumes
+PASS final victory without bonus
+STATE play #2 peers=3 tick=0
+PASS reset
+PASS exhaustion victory
+FAILURES 0

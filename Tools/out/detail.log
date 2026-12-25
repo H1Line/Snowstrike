@@ -1,0 +1,46 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+STATE lobby #0 peers=0 tick=0
+JOIN -1 team=0
+JOIN -2 team=1
+JOIN -3 team=0
+JOIN -4 team=1
+JOIN -5 team=0
+JOIN -6 team=1
+JOIN -7 team=0
+JOIN -8 team=1
+JOIN -9 team=0
+JOIN -10 team=1
+STATE play #1 peers=10 tick=0
+340 -4 (-36.9, 0.0, 18.5) goal=(-38.0, 0.0, 15.0) path=[(-37, 18), (-37, 17)] hold=false stuck=0 avoid=false speed=0.9
+393 -3 (-40.0, 0.0, 16.5) goal=(-41.0, 0.0, 13.0) path=[(-40, 16), (-40, 15)] hold=false stuck=0 avoid=false speed=0.9
+445 -7 (-41.5, 0.0, 21.0) goal=(-40.0, 0.0, 13.0) path=[(-42, 21), (-43, 21)] hold=false stuck=0 avoid=false speed=0.9
+STALL -7 (-41.80358, 0.000871, 20.99543) goal (-40.0, 0.0, 13.0) path 12
+478 -10 (-44.0, 0.0, -17.5) goal=(-45.0, 0.0, -15.0) path=[(-44, -17), (-45, -16)] hold=false stuck=0 avoid=false speed=0.9
+530 -2 (-43.3, 0.0, -18.6) goal=(-44.0, 0.0, -15.0) path=[(-44, -18), (-44, -17)] hold=false stuck=0 avoid=false speed=0.9
+534 -6 (-45.0, 0.0, -17.5) goal=(-44.0, 0.0, -14.0) path=[(-45, -17), (-45, -16)] hold=false stuck=0 avoid=false speed=0.9
+STALL -6 (-44.97457, 0.000871, -17.09177) goal (-44.0, 0.0, -14.0) path 3
+664 -4 (-35.5, 0.0, 18.0) goal=(-36.0, 0.0, 15.0) path=[(-36, 18), (-36, 17)] hold=false stuck=0 avoid=false speed=0.9
+678 -6 (-44.0, 0.0, -14.5) goal=(-43.0, 0.0, -19.0) path=[(-44, -15), (-44, -16)] hold=false stuck=0 avoid=false speed=0.9
+722 -2 (-44.0, 0.0, -15.5) goal=(-44.0, 0.0, -18.0) path=[(-44, -16), (-44, -17)] hold=false stuck=0 avoid=false speed=0.9
+793 -7 (-40.0, 0.0, 16.5) goal=(-42.0, 0.0, 13.0) path=[(-40, 16), (-40, 15)] hold=false stuck=0 avoid=false speed=0.9
+834 -6 (-43.3, 0.0, -18.6) goal=(-45.0, 0.0, -13.0) path=[(-44, -18), (-44, -17)] hold=false stuck=0 avoid=false speed=0.9
+926 -2 (-44.0, 0.0, -17.5) goal=(-44.0, 0.0, -15.0) path=[(-44, -17), (-44, -16)] hold=false stuck=0 avoid=false speed=0.9
+973 -7 (-41.5, 0.0, 12.9) goal=(-40.0, 0.0, 17.0) path=[(-41, 13), (-40, 13)] hold=false stuck=0 avoid=false speed=0.9
+1077 -3 (-40.0, 0.0, 16.5) goal=(-41.0, 0.0, 13.0) path=[(-40, 16), (-40, 15)] hold=false stuck=0 avoid=false speed=0.9
+STALL -3 (-39.99683, 0.000871, 16.36641) goal (-41.0, 0.0, 13.0) path 4
+1221 -3 (-40.5, 0.0, 13.0) goal=(-40.0, 0.0, 17.0) path=[(-40, 13), (-40, 14)] hold=false stuck=0 avoid=false speed=0.9
+1376 -8 (-37.5, 0.0, 10.9) goal=(-35.0, 0.0, 18.0) path=[(-38, 11), (-39, 11)] hold=false stuck=0 avoid=false speed=0.9
+1377 -3 (-40.0, 0.0, 16.5) goal=(-43.0, 0.0, 14.0) path=[(-40, 16), (-40, 15)] hold=false stuck=0 avoid=false speed=0.9
+1480 -4 (-38.5, 0.0, 11.0) goal=(-37.0, 0.0, 18.0) path=[(-39, 11), (-39, 12)] hold=false stuck=0 avoid=false speed=0.9
+1568 -8 (-35.5, 0.0, 18.0) goal=(-37.0, 0.0, 15.0) path=[(-36, 18), (-36, 17)] hold=false stuck=0 avoid=false speed=0.9
+1570 -9 (-55.0, 0.0, -29.0) goal=(-40.0, 0.0, 15.0) path=[(-54, -28), (-53, -27)] hold=false stuck=0 avoid=false speed=0.9
+1578 -2 (-32.8, 0.0, -1.9) goal=(-37.0, 0.0, 18.0) path=[(-31, -1), (-31, 0)] hold=false stuck=1 avoid=true speed=2.9
+1690 -10 (-35.5, 0.0, 18.0) goal=(-36.0, 0.0, 15.0) path=[(-36, 18), (-36, 17)] hold=false stuck=0 avoid=false speed=0.9
+1696 -4 (-37.0, 0.0, 17.5) goal=(-37.0, 0.0, 11.0) path=[(-37, 17), (-38, 16)] hold=false stuck=0 avoid=false speed=0.9
+1748 -8 (-37.0, 0.0, 15.5) goal=(-36.0, 0.0, 18.0) path=[(-37, 16), (-36, 17)] hold=false stuck=0 avoid=false speed=0.9
+1934 -7 (-39.0, 0.0, 13.5) goal=(-42.0, 0.0, 21.0) path=[(-39, 15), (-38, 16)] hold=false stuck=0 avoid=false speed=1.3
+1938 -6 (-37.0, 0.0, 18.5) goal=(-38.0, 0.0, 15.0) path=[(-37, 18), (-37, 17)] hold=false stuck=0 avoid=false speed=0.9
+1952 -4 (-26.4, 0.0, 7.3) goal=(-36.0, 0.0, 16.0) path=[(-27, 8), (-27, 9)] hold=false stuck=0 avoid=false speed=1.0
+2349 -3 (-40.0, 0.0, 16.5) goal=(-41.0, 0.0, 13.0) path=[(-40, 16), (-40, 15)] hold=false stuck=0 avoid=false speed=0.9
+ROUTES stalls=3/91 reversals=37 shots=262 sector=0

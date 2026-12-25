@@ -1,0 +1,71 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+STATE lobby #0 peers=0 tick=0
+JOIN 1 team=0
+STATE play #1 peers=1 tick=0
+PASS district layout
+PASS objective 0
+PASS free spawns with routes 0
+PASS objective 1
+PASS free spawns with routes 1
+PASS transition (-80, -12)
+PASS transition (-80, 9)
+PASS transition (-80, 30)
+PASS objective 2
+PASS free spawns with routes 2
+PASS transition (0, -34)
+PASS transition (0, -4)
+PASS transition (0, 26)
+PASS objective 3
+PASS free spawns with routes 3
+PASS transition (80, -35)
+PASS transition (80, -4)
+PASS transition (80, 27)
+PASS zip Zip007 0 (139.9977, 7.22141, -6.0)
+PASS zip Zip007 1 (100.0023, 7.22141, -6.0)
+PASS zip Zip008 0 (139.9977, 7.22141, -46.0)
+PASS zip Zip008 1 (100.0023, 7.22141, -46.0)
+PASS hold E from pad to park zipline
+PASS landing Pad015 (0.0, 0.0, 0.0) at (99.92369, 7.220999, -46.05446)
+PASS landing Pad015 (-0.834386, 0.0, 0.834386) at (99.93287, 7.221, -46.06355)
+PASS landing Pad015 (0.0, 0.0, 1.18) at (99.92374, 7.220999, -46.06732)
+PASS landing Pad015 (0.834386, 0.0, 0.834386) at (99.91461, 7.221, -46.06355)
+PASS landing Pad015 (1.18, 0.0, -0.0) at (99.91084, 7.221, -46.05443)
+PASS landing Pad015 (0.834386, 0.0, -0.834386) at (99.9146, 7.221002, -46.0453)
+PASS landing Pad015 (-0.0, 0.0, -1.18) at (99.92373, 7.220998, -46.04153)
+PASS landing Pad015 (-0.834386, 0.0, -0.834386) at (99.93285, 7.220999, -46.0453)
+PASS landing Pad015 (-1.18, 0.0, 0.0) at (99.93663, 7.221, -46.05443)
+PASS landing Pad016 (0.0, 0.0, 0.0) at (100.0874, 7.221, -5.945574)
+PASS landing Pad016 (-0.834386, 0.0, 0.834386) at (100.0958, 7.221, -5.954613)
+PASS landing Pad016 (0.0, 0.0, 1.18) at (100.0874, 7.221, -5.958383)
+PASS landing Pad016 (0.834386, 0.0, 0.834386) at (100.0782, 7.220998, -5.95461)
+PASS landing Pad016 (1.18, 0.0, -0.0) at (100.0745, 7.220999, -5.945573)
+PASS landing Pad016 (0.834386, 0.0, -0.834386) at (100.0782, 7.220998, -5.936535)
+PASS landing Pad016 (-0.0, 0.0, -1.18) at (100.0874, 7.221001, -5.932839)
+PASS landing Pad016 (-0.834386, 0.0, -0.834386) at (100.0958, 7.221, -5.936536)
+PASS landing Pad016 (-1.18, 0.0, 0.0) at (100.0996, 7.220998, -5.945575)
+PASS landing Pad017 (0.0, 0.0, 0.0) at (140.0756, 7.220999, -5.945573)
+PASS landing Pad017 (-0.834386, 0.0, 0.834386) at (140.0854, 7.220998, -5.954612)
+PASS landing Pad017 (0.0, 0.0, 1.18) at (140.0756, 7.221, -5.958381)
+PASS landing Pad017 (0.834386, 0.0, 0.834386) at (140.0671, 7.221, -5.95461)
+PASS landing Pad017 (1.18, 0.0, -0.0) at (140.0634, 7.220999, -5.945572)
+PASS landing Pad017 (0.834386, 0.0, -0.834386) at (140.0671, 7.221, -5.936534)
+PASS landing Pad017 (-0.0, 0.0, -1.18) at (140.0756, 7.220999, -5.932837)
+PASS landing Pad017 (-0.834386, 0.0, -0.834386) at (140.0854, 7.221, -5.936535)
+PASS landing Pad017 (-1.18, 0.0, 0.0) at (140.0892, 7.221, -5.945574)
+PASS landing Pad018 (0.0, 0.0, 0.0) at (139.9127, 7.220998, -46.05443)
+PASS landing Pad018 (-0.834386, 0.0, 0.834386) at (139.9225, 7.220998, -46.06355)
+PASS landing Pad018 (0.0, 0.0, 1.18) at (139.9127, 7.221, -46.06732)
+PASS landing Pad018 (0.834386, 0.0, 0.834386) at (139.9042, 7.220998, -46.06355)
+PASS landing Pad018 (1.18, 0.0, -0.0) at (139.9004, 7.220999, -46.05442)
+PASS landing Pad018 (0.834386, 0.0, -0.834386) at (139.9042, 7.220999, -46.0453)
+PASS landing Pad018 (-0.0, 0.0, -1.18) at (139.9126, 7.221001, -46.04153)
+PASS landing Pad018 (-0.834386, 0.0, -0.834386) at (139.9225, 7.220998, -46.0453)
+PASS landing Pad018 (-1.18, 0.0, 0.0) at (139.9262, 7.220998, -46.05443)
+PASS climb Pallets340001 (-140.0, 3.410871, 31.67249)
+PASS climb Pallets340002 (-100.0, 3.410871, 36.32748)
+PASS climb Pallets340003 (-134.0, 3.410871, 64.22256)
+PASS climb Pallets716001 (-60.0, 7.160872, -36.55553)
+PASS climb Pallets515001 (-25.76485, 5.165871, -19.00002)
+PASS climb Pallets515002 (-52.99998, 5.165871, -8.764909)
+FAILURES 0

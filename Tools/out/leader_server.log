@@ -1,0 +1,19 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+NET listening UDP 39882 Radmin only=false
+STATE lobby #0 peers=0 tick=0
+Radmin VPN · Сервер #6590
+Сервер готов. Ожидание игроков. Для остановки нажмите Ctrl+C.
+Старт через Esc → Играть. Ведущий: игрок на этом ПК
+Этот ПК: 127.0.0.1:39882
+Radmin VPN: 26.214.169.251:39882
+Локальная сеть: 192.168.0.104:39882
+Локальная сеть: 172.19.0.1:39882
+JOIN 1869855837 team=0
+Ведущий: Север
+JOIN 2029391983 team=1
+STATE play #1 peers=2 tick=118
+STATE lobby #1 peers=1 tick=122
+PASS server roster and warmup
+STATE lobby #1 peers=0 tick=148
+STATE menu #0 peers=0 tick=171

@@ -1,0 +1,18 @@
+00:00.656  blend            | Read blend: "D:\.blenderModels\SnowStrike\Player.blend"
+INFO: Ucupaint 2.4.9 is registered!
+Reloading external rigs...
+Reloading external metarigs...
+BlenderMCP addon registered
+INFO: Ucupaint update routine is done in 0.20 ms!
+INFO: Ucupaint update routine is done in 0.26 ms!
+RIG D:\.blenderModels\SnowStrike\Player.blend addon ['bl_ext.blender_org.ucupaint']
+GEO Cube Player_Rig 96 ['UVMap'] 1 ['ARMATURE'] [] (1.913, 1.676, 1.724)
+GEO Cube.001 Player_Rig 660 ['UVMap'] 28 ['ARMATURE'] [] (1.916, 1.865, 2.952)
+RIG Player_Rig 34 ['Root', 'Hips', 'Spine', 'Chest', 'Neck', 'Head', 'Clavicle.L', 'UpperArm.L', 'Forearm.L', 'Hand.L', 'Fingers.L', 'FingersTip.L', 'Thumb.L', 'ThumbTip.L', 'Clavicle.R', 'UpperArm.R', 'Forearm.R', 'Hand.R', 'Fingers.R', 'FingersTip.R', 'Thumb.R', 'ThumbTip.R', 'Thigh.L', 'Shin.L', 'Foot.L', 'Toes.L', 'Thigh.R', 'Shin.R', 'Foot.R', 'Toes.R', 'Foot_IK.L', 'Knee_IK.L', 'Foot_IK.R', 'Knee_IK.R']
+RIG Actions []
+RIG Images [('Render Result', [0, 0]), ('Viewer Node', [256, 256])]
+INFO: Ucupaint 2.4.9 is unregistered!
+BlenderMCP addon unregistered
+Blender 5.2.6 LTS (hash 7ff2de0bb2c1 built 2026-12-15 01:37:47)
+
+Blender quit

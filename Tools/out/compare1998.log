@@ -1,0 +1,31 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+TRIAL 1998
+STATE lobby #0 peers=0 tick=0
+Сервер готов. Ожидание игроков. Для остановки нажмите Ctrl+C.
+Старт через Esc → Играть. Ведущий: игрок на этом ПК
+Этот ПК: 127.0.0.1:0
+JOIN -1 team=0
+JOIN -2 team=1
+JOIN -3 team=0
+JOIN -4 team=1
+JOIN -5 team=0
+JOIN -6 team=1
+JOIN -7 team=0
+JOIN -8 team=1
+JOIN -9 team=0
+JOIN -10 team=1
+STATE play #1 peers=10 tick=0
+METRIC tick=0 round/sector/scores 1 0 [0, 0] lives=15 outs=0 maxgear=0 status=[0, 0] progress=[0.0, 0.0]
+METRIC tick=3600 round/sector/scores 1 0 [0, 0] lives=14 outs=1 maxgear=0 status=[2, 2] progress=[0.47750000000001, 0.54614583333335]
+METRIC tick=5427 round/sector/scores 1 0 [1, 0] lives=14 outs=4 maxgear=0 status=[3, 4] progress=[1.0, 0.41145833333337]
+METRIC tick=6593 round/sector/scores 1 0 [2, 0] lives=15 outs=6 maxgear=0 status=[4, 3] progress=[0.69427083333337, 1.0]
+METRIC tick=7200 round/sector/scores 1 0 [2, 0] lives=15 outs=7 maxgear=0 status=[1, 4] progress=[0.99177083333338, 0.83468750000002]
+METRIC tick=10800 round/sector/scores 1 0 [2, 0] lives=9 outs=16 maxgear=0 status=[2, 2] progress=[0.88104166666674, 0.51010416666671]
+METRIC tick=14400 round/sector/scores 1 0 [2, 0] lives=8 outs=22 maxgear=0 status=[4, 1] progress=[0.88791666666668, 0.71062500000004]
+METRIC tick=18000 round/sector/scores 1 0 [2, 0] lives=5 outs=28 maxgear=0 status=[2, 2] progress=[1.0, 0.84000000000005]
+METRIC tick=21600 round/sector/scores 1 0 [2, 0] lives=0 outs=36 maxgear=0 status=[4, 1] progress=[0.87072916666668, 0.61572916666671]
+METRIC tick=25200 round/sector/scores 1 0 [2, 0] lives=0 outs=43 maxgear=0 status=[4, 4] progress=[0.69312500000002, 0.55166666666671]
+METRIC tick=28800 round/sector/scores 1 0 [2, 0] lives=0 outs=44 maxgear=0 status=[0, 0] progress=[0.0, 0.0]
+STATE end #1 peers=10 tick=29899
+MATCH ticks=29899 ms=30123 first arrival=6.0 winner=1 deaths=44 gear=0

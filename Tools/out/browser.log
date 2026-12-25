@@ -1,0 +1,10 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060
+
+BROWSER { "26.214.169.251:39183": { "ip": "26.214.169.251", "port": 39183, "map": 4, "people": 0, "capacity": 10, "expires": 6454 } }
+NET connecting UDP 39183 Radmin bind=true
+STATE joining #0 peers=0 tick=29
+NET connected, registering
+STATE play #1 peers=1 tick=39
+AUTO JOIN true
+STATE menu #0 peers=0 tick=44

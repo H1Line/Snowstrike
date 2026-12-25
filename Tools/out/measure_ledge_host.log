@@ -1,0 +1,8 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+NET listening UDP 39873 Radmin only=false
+STATE lobby #0 peers=0 tick=0
+JOIN 1 team=0
+JOIN 741186499 team=1
+PASS replicated climb (0.0, 32.80011, -0.44)
+STATE menu #0 peers=0 tick=135

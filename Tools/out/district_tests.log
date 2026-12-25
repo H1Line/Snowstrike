@@ -1,0 +1,60 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+STATE lobby #0 peers=0 tick=0
+JOIN 1 team=0
+STATE play #1 peers=1 tick=0
+PASS district layout
+PASS objective 0
+PASS free spawns with routes 0
+PASS objective 1
+PASS free spawns with routes 1
+PASS transition (-80, -12)
+PASS transition (-80, 9)
+PASS transition (-80, 30)
+PASS objective 2
+PASS free spawns with routes 2
+PASS transition (0, -34)
+PASS transition (0, -4)
+PASS transition (0, 26)
+PASS objective 3
+PASS free spawns with routes 3
+PASS transition (80, -35)
+PASS transition (80, -4)
+PASS transition (80, 27)
+PASS zip Zip001 0 (-102.7677, 3.410943, 50.23245)
+PASS zip Zip001 1 (-135.2323, 3.410943, 17.7676)
+PASS zip Zip002 0 (-97.39956, 3.41087, 55.53675)
+PASS zip Zip002 1 (-138.6002, 3.410871, 67.46336)
+PASS zip Zip003 0 (-23.23158, 3.41087, 10.38906)
+PASS zip Zip003 1 (-50.69149, 7.160923, -39.25004)
+PASS zip Zip004 0 (-24.55137, 7.16087, -43.01867)
+PASS zip Zip004 1 (-58.42537, 3.410943, -65.96561)
+PASS zip Zip005 0 (13.92453, 2.96587, 46.69805)
+PASS zip Zip005 1 (16.07547, 2.96587, -1.697998)
+PASS zip Zip006 0 (66.07541, 2.96587, 46.69805)
+PASS zip Zip006 1 (63.92448, 2.96587, -1.697993)
+PASS zip Zip007 0 (141.5959, 7.220999, -6.0)
+PASS zip Zip007 1 (98.40382, 7.220999, -6.0)
+PASS zip Zip008 0 (141.5959, 7.220999, -46.0)
+PASS zip Zip008 1 (98.40382, 7.220999, -46.0)
+PASS pad Pad001 (-132.0, 5.605695, 38.62344)
+PASS pad Pad002 (-107.0, 5.358332, 29.73942)
+WARNING: Jolt Physics job system exceeded the maximum number of jobs. This should not happen. Please report this. Waiting for jobs to become available...
+   at: CreateJob (modules/jolt_physics/spaces/jolt_job_system.cpp:124)
+PASS pad Pad003 (-126.0, 8.265467, 60.65173)
+PASS pad Pad004 (-102.4591, 4.991263, 7.998664)
+PASS pad Pad005 (-50.0, 7.357789, -35.65904)
+PASS pad Pad006 (-26.26034, 6.948678, -37.1591)
+PASS pad Pad007 (-59.0, 5.170667, 0.077689)
+PASS pad Pad008 (-20.0, 5.170667, 6.077689)
+PASS pad Pad009 (17.01306, 4.898886, 42.81731)
+PASS pad Pad010 (19.56374, 4.947275, 3.843439)
+PASS pad Pad011 (63.10746, 4.964183, 42.93275)
+PASS pad Pad012 (60.4362, 4.947275, 3.843439)
+PASS pad Pad013 (40.0, 4.94031, 62.54454)
+PASS pad Pad014 (52.0, 4.90157, 54.51559)
+PASS pad Pad015 (103.7646, 5.006423, -43.1185)
+PASS pad Pad016 (95.99179, 7.08034, -8.394269)
+PASS pad Pad017 (136.2353, 5.006498, -8.88154)
+PASS pad Pad018 (144.0082, 7.08034, -43.60574)
+FAILURES 0

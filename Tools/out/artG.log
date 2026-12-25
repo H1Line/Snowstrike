@@ -1,0 +1,41 @@
+INFO Draco is available, use library at D:\steam2\steamapps\common\Blender\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at D:\steam2\steamapps\common\Blender\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_meshopt_bridge.dll
+19:26:33 | INFO: Starting glTF 2.0 export
+19:26:33 | INFO: Extracting primitive: rocket
+19:26:34 | INFO: Primitives created: 1
+19:26:34 | INFO: Finished glTF 2.0 export in 0.7147505283355713 s
+
+19:26:34 | INFO: Starting glTF 2.0 export
+19:26:34 | INFO: Extracting primitive: jet
+19:26:34 | INFO: Primitives created: 1
+19:26:34 | INFO: Finished glTF 2.0 export in 0.019815444946289062 s
+
+19:26:34 | INFO: Starting glTF 2.0 export
+19:26:34 | INFO: Extracting primitive: sentry_pod
+19:26:34 | INFO: Primitives created: 1
+19:26:34 | INFO: Finished glTF 2.0 export in 0.016627788543701172 s
+
+19:26:34 | INFO: Starting glTF 2.0 export
+19:26:34 | INFO: Extracting primitive: fort_pod
+19:26:34 | INFO: Primitives created: 1
+19:26:34 | INFO: Finished glTF 2.0 export in 0.03587198257446289 s
+
+19:26:34 | INFO: Starting glTF 2.0 export
+19:26:34 | INFO: Extracting primitive: sentry_base
+19:26:34 | INFO: Primitives created: 1
+19:26:34 | INFO: Finished glTF 2.0 export in 0.015300750732421875 s
+
+19:26:35 | INFO: Starting glTF 2.0 export
+19:26:35 | INFO: Extracting primitive: sentry_head
+19:26:35 | INFO: Primitives created: 1
+19:26:35 | INFO: Finished glTF 2.0 export in 0.03362774848937988 s
+
+19:26:36 | INFO: Starting glTF 2.0 export
+19:26:36 | INFO: Extracting primitive: igloo
+19:26:36 | INFO: Primitives created: 1
+19:26:36 | INFO: Finished glTF 2.0 export in 0.13647031784057617 s
+
+Info: Saved as "Gadgets.blend"
+Blender 5.2.6 LTS (hash 7ff2de0bb2c1 built 2026-12-15 01:37:47)
+
+Blender quit

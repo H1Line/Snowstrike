@@ -1,0 +1,29 @@
+00:07.672  blend            | Read blend: "D:\.blenderModels\SnowStrike\Player_Winter\Player_Winter.blend"
+INFO: Ucupaint 2.4.9 is registered!
+Reloading external rigs...
+Reloading external metarigs...
+BlenderMCP addon registered
+INFO: Ucupaint update routine is done in 0.20 ms!
+INFO: Ucupaint update routine is done in 0.71 ms!
+LOG AirDash [(0.04, 1.89), (0.03, 1.79), (0.04, 1.89)]
+LOG Crouch [(0.02, 1.91), (0.02, 1.87), (0.02, 1.77)]
+LOG CrouchIdle [(0.02, 1.77), (0.02, 1.77), (0.02, 1.77)]
+LOG CrouchWalk [(0.02, 1.78), (0.02, 1.78), (0.02, 1.78)]
+LOG Fall [(0.04, 1.89), (0.04, 1.89), (0.04, 1.89)]
+LOG Idle [(0.02, 1.91), (0.02, 1.91), (0.02, 1.91)]
+LOG Jump [(0.02, 1.91), (0.48, 2.33), (0.02, 1.91)]
+LOG Jump_InPlace [(0.02, 1.93), (0.04, 1.89), (0.02, 1.91)]
+LOG Land [(0.02, 1.91), (0.02, 1.81), (0.02, 1.91)]
+LOG Run [(0.02, 1.88), (0.06, 1.91), (0.02, 1.88)]
+LOG Slide [(0.02, 1.91), (0.02, 1.55), (0.02, 1.91)]
+LOG StandUp [(0.02, 1.77), (0.02, 1.83), (0.02, 1.91)]
+LOG StrafeLeft [(0.02, 1.86), (0.02, 1.87), (0.02, 1.86)]
+LOG StrafeRight [(0.02, 1.87), (0.02, 1.87), (0.02, 1.87)]
+LOG ThrowSnowball [(0.02, 1.91), (0.02, 1.87), (0.02, 1.91)]
+LOG Walk [(0.02, 1.89), (0.02, 1.89), (0.02, 1.89)]
+LOG Zipline [(0.03, 1.87), (0.02, 1.87), (0.03, 1.87)]
+INFO: Ucupaint 2.4.9 is unregistered!
+BlenderMCP addon unregistered
+Blender 5.2.6 LTS (hash 7ff2de0bb2c1 built 2026-12-15 01:37:47)
+
+Blender quit

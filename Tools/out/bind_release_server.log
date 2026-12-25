@@ -1,0 +1,13 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+NET UDP 28998 занят или недоступен. Возможно, сервер уже запущен.
+NET listening UDP 28999 Radmin only=false
+STATE lobby #0 peers=0 tick=0
+Сервер готов. Ожидание игроков. Для остановки нажмите Ctrl+C.
+Этот ПК: 127.0.0.1:28999
+Radmin VPN: 26.214.169.251:28999
+Локальная сеть: 192.168.0.103:28999
+Локальная сеть: 172.19.0.1:28999
+JOIN 874399076 team=0
+STATE play #1 peers=1 tick=265
+STATE lobby #1 peers=0 tick=492

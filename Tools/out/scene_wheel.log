@@ -1,0 +1,19 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060
+
+PASS order persists
+STATE lobby #0 peers=0 tick=12
+JOIN 1 team=0
+STATE play #1 peers=1 tick=12
+PASS equal sectors 1
+PASS position maps to item 1
+PASS equal sectors 2
+PASS position maps to item 2
+PASS equal sectors 3
+PASS position maps to item 3
+PASS equal sectors 4
+PASS position maps to item 4
+PASS equal sectors 5
+PASS position maps to item 5
+PASS exhausted item stays in place and cannot be selected
+STATE menu #0 peers=0 tick=12

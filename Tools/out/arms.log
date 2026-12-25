@@ -1,0 +1,60 @@
+00:02.063  blend            | Read blend: "D:\SNOWSTRIKE\Tools\source\Front.blend"
+00:02.094  reports          | WARNING Library file, loading empty scene
+Blender 5.2.6 LTS (hash 7ff2de0bb2c1 built 2026-12-15 01:37:47)
+INFO: Ucupaint 2.4.9 is registered!
+Reloading external rigs...
+Reloading external metarigs...
+BlenderMCP addon registered
+INFO: Ucupaint update routine is done in 0.25 ms!
+INFO: Ucupaint update routine is done in 0.35 ms!
+INFO Draco is available, use library at D:\steam2\steamapps\common\Blender\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at D:\steam2\steamapps\common\Blender\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_meshopt_bridge.dll
+19:33:30 | INFO: Starting glTF 2.0 export
+19:33:30 | INFO: Extracting primitive: Study_mini
+19:33:30 | INFO: Primitives created: 1
+19:33:30 | INFO: Finished glTF 2.0 export in 0.08148002624511719 s
+
+19:33:31 | INFO: Starting glTF 2.0 export
+19:33:31 | INFO: Extracting primitive: Study_standard
+19:33:31 | INFO: Primitives created: 1
+19:33:31 | INFO: Finished glTF 2.0 export in 0.09792733192443848 s
+
+19:33:32 | INFO: Starting glTF 2.0 export
+19:33:32 | INFO: Extracting primitive: Study_heavy
+19:33:32 | INFO: Primitives created: 1
+19:33:32 | INFO: Finished glTF 2.0 export in 0.1285703182220459 s
+
+19:33:33 | INFO: Starting glTF 2.0 export
+19:33:33 | INFO: Extracting primitive: Study_flurry
+19:33:33 | INFO: Primitives created: 1
+19:33:33 | INFO: Finished glTF 2.0 export in 0.10571455955505371 s
+
+19:33:34 | INFO: Starting glTF 2.0 export
+19:33:34 | INFO: Extracting primitive: Study_icicle
+19:33:34 | INFO: Primitives created: 1
+19:33:34 | INFO: Finished glTF 2.0 export in 0.07149362564086914 s
+
+19:33:35 | INFO: Starting glTF 2.0 export
+19:33:35 | INFO: Extracting primitive: Study_snowstorm
+19:33:35 | INFO: Primitives created: 1
+19:33:35 | INFO: Finished glTF 2.0 export in 0.12551069259643555 s
+
+19:33:36 | INFO: Starting glTF 2.0 export
+19:33:36 | INFO: Extracting primitive: Study_lobber
+19:33:36 | INFO: Primitives created: 1
+19:33:36 | INFO: Finished glTF 2.0 export in 0.1141517162322998 s
+
+19:33:37 | INFO: Starting glTF 2.0 export
+19:33:37 | INFO: Extracting primitive: Study_seeker
+19:33:37 | INFO: Primitives created: 1
+19:33:37 | INFO: Finished glTF 2.0 export in 0.08681511878967285 s
+
+19:33:39 | INFO: Starting glTF 2.0 export
+19:33:39 | INFO: Extracting primitive: Study_polar
+19:33:39 | INFO: Primitives created: 1
+19:33:39 | INFO: Finished glTF 2.0 export in 0.1917743682861328 s
+
+INFO: Ucupaint 2.4.9 is unregistered!
+BlenderMCP addon unregistered
+
+Blender quit

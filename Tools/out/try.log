@@ -1,0 +1,51 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+NET listening UDP 28998 Radmin only=false
+SCRIPT ERROR: Invalid access to property or key 'sections' on a base object of type 'Nil'.
+   at: current (res://GameModes/assault.gd:65)
+   GDScript backtrace (most recent call first):
+       [0] current (res://GameModes/assault.gd:65)
+       [1] clear_progress (res://GameModes/assault.gd:59)
+       [2] open_sector (res://GameModes/assault.gd:72)
+       [3] begin (res://GameModes/assault.gd:52)
+       [4] reset (res://GameModes/rules.gd:29)
+       [5] host (res://MatchManager/match.gd:88)
+       [6] _ready (res://MatchManager/match.gd:56)
+       [7] _ready (res://main.gd:11)
+SCRIPT ERROR: Invalid access to property or key 'zones' on a base object of type 'Nil'.
+   at: clear_progress (res://GameModes/assault.gd:59)
+   GDScript backtrace (most recent call first):
+       [0] clear_progress (res://GameModes/assault.gd:59)
+       [1] open_sector (res://GameModes/assault.gd:72)
+       [2] begin (res://GameModes/assault.gd:52)
+       [3] reset (res://GameModes/rules.gd:29)
+       [4] host (res://MatchManager/match.gd:88)
+       [5] _ready (res://MatchManager/match.gd:56)
+       [6] _ready (res://main.gd:11)
+SCRIPT ERROR: Invalid call. Nonexistent function 'activate' in base 'Nil'.
+   at: open_sector (res://GameModes/assault.gd:73)
+   GDScript backtrace (most recent call first):
+       [0] open_sector (res://GameModes/assault.gd:73)
+       [1] begin (res://GameModes/assault.gd:52)
+       [2] reset (res://GameModes/rules.gd:29)
+       [3] host (res://MatchManager/match.gd:88)
+       [4] _ready (res://MatchManager/match.gd:56)
+       [5] _ready (res://main.gd:11)
+SCRIPT ERROR: Invalid call. Nonexistent function 'reset' in base 'Nil'.
+   at: begin (res://GameModes/assault.gd:53)
+   GDScript backtrace (most recent call first):
+       [0] begin (res://GameModes/assault.gd:53)
+       [1] reset (res://GameModes/rules.gd:29)
+       [2] host (res://MatchManager/match.gd:88)
+       [3] _ready (res://MatchManager/match.gd:56)
+       [4] _ready (res://main.gd:11)
+STATE lobby #0 peers=0 tick=0
+SCRIPT ERROR: Invalid call. Nonexistent function 'start' in base 'RefCounted (assault.gd)'.
+   at: spawn (res://MatchManager/match.gd:175)
+   GDScript backtrace (most recent call first):
+       [0] spawn (res://MatchManager/match.gd:175)
+       [1] joined (res://MatchManager/match.gd:149)
+       [2] host (res://MatchManager/match.gd:90)
+       [3] _ready (res://MatchManager/match.gd:56)
+       [4] _ready (res://main.gd:11)
+JOIN 1 team=0

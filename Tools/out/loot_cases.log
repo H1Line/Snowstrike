@@ -1,0 +1,14 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060
+
+PASS buy and equip Polar
+PASS no double spend
+PASS natural finish
+PASS escape skips
+PASS escape exits result
+PASS last case
+STATE lobby #0 peers=0 tick=317
+JOIN 1 team=0
+STATE play #1 peers=1 tick=317
+PASS equipped rifle in play
+STATE menu #0 peers=0 tick=347

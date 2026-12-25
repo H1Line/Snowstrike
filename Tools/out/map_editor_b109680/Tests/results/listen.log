@@ -1,0 +1,45 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060
+
+STATE lobby #0 peers=0 tick=0
+JOIN 1 team=0
+JOIN 1241037571 team=1
+STATE play #1 peers=2 tick=24
+JOIN 1654019564 team=1
+TRACK 1 (-25.54296, 1.534257, -4.681637) hp=100 status={ "shield": 0.85 } ack=36 wind=36 shots=0 kind=0 owned=[7]
+TRACK 1241037571 (25.82807, 1.510364, -4.702001) hp=100 status={ "shield": 0.85 } ack=32 wind=32 shots=0 kind=0 owned=[7]
+TRACK 1654019564 (28.55453, 0.392586, 4.070768) hp=100 status={ "shield": 1.1 } ack=16 wind=16 shots=0 kind=0 owned=[7]
+TRACK 1 (-16.64746, 0.000872, -2.886798) hp=100 status={  } ack=96 wind=3 shots=1 kind=4 owned=[7]
+TRACK 1241037571 (16.43649, 0.000872, -3.748244) hp=100 status={  } ack=92 wind=0 shots=1 kind=5 owned=[7]
+TRACK 1654019564 (24.541, 0.000941, -1.292201) hp=100 status={  } ack=75 wind=0 shots=1 kind=0 owned=[7]
+TRACK 1 (-8.48354, 0.035872, -0.082519) hp=100 status={  } ack=156 wind=0 shots=3 kind=4 owned=[7]
+TRACK 1241037571 (9.373469, 0.035872, -0.051281) hp=100 status={  } ack=152 wind=0 shots=3 kind=5 owned=[7]
+TRACK 1654019564 (24.52876, 0.000941, -3.363005) hp=100 status={  } ack=135 wind=6 shots=2 kind=0 owned=[7]
+TRACK 1 (-5.494765, 0.035871, 0.083726) hp=87 status={  } ack=216 wind=0 shots=4 kind=4 owned=[7]
+TRACK 1241037571 (5.000787, 0.035871, 0.043195) hp=80 status={ "cold": 1.65 } ack=212 wind=0 shots=4 kind=5 owned=[7]
+TRACK 1654019564 (16.31036, 0.000872, -3.796029) hp=100 status={  } ack=195 wind=0 shots=3 kind=1 owned=[7]
+TRACK 1 (-7.881077, 0.035871, -0.049008) hp=73 status={  } ack=276 wind=0 shots=5 kind=4 owned=[7]
+TRACK 1241037571 (7.597501, 0.035871, -0.01291) hp=59 status={ "cold": 3.01666666666667 } ack=272 wind=0 shots=5 kind=5 owned=[7]
+TRACK 1654019564 (9.55901, 0.035872, -0.031141) hp=100 status={  } ack=254 wind=17 shots=4 kind=1 owned=[7]
+TRACK 1 (-7.267725, 0.035871, -0.014892) hp=14 status={  } ack=336 wind=0 shots=8 kind=4 owned=[7, 0]
+TRACK 1241037571 (7.725053, 0.035871, -0.015665) hp=38 status={ "cold": 3.05 } ack=332 wind=0 shots=6 kind=5 owned=[7]
+TRACK 1654019564 (4.729076, 0.035871, 0.027635) hp=82 status={ "cold": 3.73333333333333 } ack=314 wind=0 shots=6 kind=1 owned=[7]
+TRACK 1 (-8.389796, 0.035871, -0.077305) hp=0 status={  } ack=396 wind=0 shots=9 kind=4 owned=[7, 0]
+TRACK 1241037571 (6.494855, 0.035872, 0.010914) hp=38 status={ "cold": 2.05000000000001 } ack=392 wind=0 shots=8 kind=5 owned=[7, 0]
+TRACK 1654019564 (7.848843, 0.035871, -0.01033) hp=64 status={ "cold": 3.4 } ack=374 wind=0 shots=8 kind=1 owned=[7, 0]
+TRACK 1 (-8.389796, 0.035871, -0.077305) hp=0 status={  } ack=456 wind=0 shots=9 kind=4 owned=[7, 0]
+TRACK 1241037571 (6.845112, 0.035871, 0.003347) hp=38 status={ "cold": 1.05000000000001 } ack=452 wind=0 shots=11 kind=5 owned=[7, 0]
+TRACK 1654019564 (7.567775, 0.035871, -0.006909) hp=64 status={ "cold": 2.40000000000001 } ack=434 wind=0 shots=12 kind=1 owned=[7, 0]
+TRACK 1 (-8.389796, 0.035871, -0.077305) hp=0 status={  } ack=516 wind=0 shots=9 kind=4 owned=[7, 0]
+TRACK 1241037571 (7.072955, 0.035871, -0.001576) hp=38 status={ "cold": 0.05000000000001 } ack=512 wind=0 shots=15 kind=5 owned=[7, 0]
+TRACK 1654019564 (6.409137, 0.035943, 0.00719) hp=64 status={ "cold": 1.40000000000001 } ack=494 wind=0 shots=15 kind=1 owned=[7, 0]
+TRACK 1 (-24.54099, 0.000946, -2.946967) hp=100 status={  } ack=576 wind=0 shots=12 kind=4 owned=[7, 0]
+TRACK 1241037571 (7.051357, 0.035871, -0.00111) hp=38 status={  } ack=572 wind=0 shots=18 kind=5 owned=[7, 0]
+TRACK 1654019564 (6.918046, 0.035943, 0.000997) hp=64 status={ "cold": 0.40000000000001 } ack=554 wind=0 shots=19 kind=1 owned=[7, 0]
+STATE end #1 peers=3 tick=648
+STATE play #2 peers=3 tick=754
+TRACK 1 (-26.6901, 0.000872, -4.763574) hp=100 status={  } ack=650 wind=0 shots=16 kind=0 owned=[7]
+TRACK 1241037571 (27.07191, 0.000872, -4.790846) hp=100 status={  } ack=646 wind=0 shots=22 kind=0 owned=[7]
+TRACK 1654019564 (27.53068, 0.000872, 3.412575) hp=100 status={ "shield": 1.01666666666667 } ack=630 wind=23 shots=21 kind=0 owned=[7]
+TRACK 1 (-17.27762, 0.000872, -3.796655) hp=100 status={  } ack=710 wind=0 shots=17 kind=5 owned=[7]
+PROBE DONE 1

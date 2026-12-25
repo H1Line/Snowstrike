@@ -1,0 +1,245 @@
+00:00.422  blend            | Read blend: "D:\SNOWSTRIKE\Tools\source\Front.blend"
+00:00.453  reports          | WARNING Library file, loading empty scene
+Blender 5.2.6 LTS (hash 7ff2de0bb2c1 built 2026-12-15 01:37:47)
+INFO Draco is available, use library at D:\steam2\steamapps\common\Blender\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at D:\steam2\steamapps\common\Blender\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_meshopt_bridge.dll
+21:42:51 | INFO: Starting glTF 2.0 export
+21:42:51 | INFO: Extracting primitive: Study_orb0
+21:42:51 | WARNING: Study_orb0: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Primitives created: 1
+21:42:51 | INFO: Finished glTF 2.0 export in 0.30267882347106934 s
+
+Warning: Study_orb0: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Starting glTF 2.0 export
+21:42:51 | INFO: Extracting primitive: Study_orb1
+21:42:51 | WARNING: Study_orb1: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Primitives created: 1
+21:42:51 | INFO: Finished glTF 2.0 export in 0.005089282989501953 s
+
+Warning: Study_orb1: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Starting glTF 2.0 export
+21:42:51 | INFO: Extracting primitive: Study_orb2
+21:42:51 | WARNING: Study_orb2: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Primitives created: 1
+21:42:51 | INFO: Finished glTF 2.0 export in 0.03751635551452637 s
+
+Warning: Study_orb2: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Starting glTF 2.0 export
+21:42:51 | INFO: Extracting primitive: Study_orb3
+21:42:51 | WARNING: Study_orb3: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Primitives created: 1
+21:42:51 | INFO: Finished glTF 2.0 export in 0.005312442779541016 s
+
+Warning: Study_orb3: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Starting glTF 2.0 export
+21:42:51 | INFO: Extracting primitive: Study_orb4
+21:42:51 | WARNING: Study_orb4: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Primitives created: 1
+21:42:51 | INFO: Finished glTF 2.0 export in 0.0048828125 s
+
+Warning: Study_orb4: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Starting glTF 2.0 export
+21:42:51 | INFO: Extracting primitive: Study_orb5
+21:42:51 | WARNING: Study_orb5: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Primitives created: 1
+21:42:51 | INFO: Finished glTF 2.0 export in 0.00532078742980957 s
+
+Warning: Study_orb5: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Starting glTF 2.0 export
+21:42:51 | INFO: Extracting primitive: Study_drift
+21:42:51 | WARNING: Study_drift: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Primitives created: 1
+21:42:51 | INFO: Finished glTF 2.0 export in 0.02855372428894043 s
+
+Warning: Study_drift: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Starting glTF 2.0 export
+21:42:51 | INFO: Extracting primitive: Study_crate
+21:42:51 | WARNING: Study_crate: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Primitives created: 1
+21:42:51 | INFO: Finished glTF 2.0 export in 0.007251262664794922 s
+
+Warning: Study_crate: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Starting glTF 2.0 export
+21:42:51 | INFO: Extracting primitive: Study_tree
+21:42:51 | WARNING: Study_tree: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Primitives created: 1
+21:42:51 | INFO: Finished glTF 2.0 export in 0.008608102798461914 s
+
+Warning: Study_tree: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Starting glTF 2.0 export
+21:42:51 | INFO: Extracting primitive: Study_fir
+21:42:51 | WARNING: Study_fir: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Primitives created: 1
+21:42:51 | INFO: Finished glTF 2.0 export in 0.009579896926879883 s
+
+Warning: Study_fir: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Starting glTF 2.0 export
+21:42:51 | INFO: Extracting primitive: Study_pad
+21:42:51 | WARNING: Study_pad: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Primitives created: 1
+21:42:51 | INFO: Finished glTF 2.0 export in 0.024797439575195312 s
+
+Warning: Study_pad: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Starting glTF 2.0 export
+21:42:51 | INFO: Extracting primitive: Study_post
+21:42:51 | WARNING: Study_post: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Primitives created: 1
+21:42:51 | INFO: Finished glTF 2.0 export in 0.007556915283203125 s
+
+Warning: Study_post: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Starting glTF 2.0 export
+21:42:51 | INFO: Extracting primitive: Study_plow
+21:42:51 | WARNING: Study_plow: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Primitives created: 1
+21:42:51 | INFO: Finished glTF 2.0 export in 0.010329246520996094 s
+
+Warning: Study_plow: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Starting glTF 2.0 export
+21:42:51 | INFO: Extracting primitive: Study_mini
+21:42:51 | WARNING: Study_mini: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Primitives created: 1
+21:42:51 | INFO: Finished glTF 2.0 export in 0.01034402847290039 s
+
+Warning: Study_mini: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Starting glTF 2.0 export
+21:42:51 | INFO: Extracting primitive: Study_standard
+21:42:51 | WARNING: Study_standard: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Primitives created: 1
+21:42:51 | INFO: Finished glTF 2.0 export in 0.02940988540649414 s
+
+Warning: Study_standard: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Starting glTF 2.0 export
+21:42:51 | INFO: Extracting primitive: Study_heavy
+21:42:51 | WARNING: Study_heavy: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Primitives created: 1
+21:42:51 | INFO: Finished glTF 2.0 export in 0.011794328689575195 s
+
+Warning: Study_heavy: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Starting glTF 2.0 export
+21:42:51 | INFO: Extracting primitive: Study_flurry
+21:42:51 | WARNING: Study_flurry: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Primitives created: 1
+21:42:51 | INFO: Finished glTF 2.0 export in 0.010693788528442383 s
+
+Warning: Study_flurry: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Starting glTF 2.0 export
+21:42:51 | INFO: Extracting primitive: Study_icicle
+21:42:51 | WARNING: Study_icicle: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Primitives created: 1
+21:42:51 | INFO: Finished glTF 2.0 export in 0.012426137924194336 s
+
+Warning: Study_icicle: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Starting glTF 2.0 export
+21:42:51 | INFO: Extracting primitive: Study_snowstorm
+21:42:51 | WARNING: Study_snowstorm: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Primitives created: 1
+21:42:51 | INFO: Finished glTF 2.0 export in 0.019591331481933594 s
+
+Warning: Study_snowstorm: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Starting glTF 2.0 export
+21:42:51 | INFO: Extracting primitive: Study_lobber
+21:42:51 | WARNING: Study_lobber: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Primitives created: 1
+21:42:51 | INFO: Finished glTF 2.0 export in 0.013138532638549805 s
+
+Warning: Study_lobber: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Starting glTF 2.0 export
+21:42:51 | INFO: Extracting primitive: Study_polar
+21:42:51 | WARNING: Study_polar: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Primitives created: 1
+21:42:51 | INFO: Finished glTF 2.0 export in 0.026042461395263672 s
+
+Warning: Study_polar: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Starting glTF 2.0 export
+21:42:51 | INFO: Extracting primitive: Study_lamp
+21:42:51 | WARNING: Study_lamp: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Primitives created: 1
+21:42:51 | INFO: Finished glTF 2.0 export in 0.0051920413970947266 s
+
+Warning: Study_lamp: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Starting glTF 2.0 export
+21:42:51 | INFO: Extracting primitive: Study_bench
+21:42:51 | WARNING: Study_bench: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Primitives created: 1
+21:42:51 | INFO: Finished glTF 2.0 export in 0.017513513565063477 s
+
+Warning: Study_bench: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Starting glTF 2.0 export
+21:42:51 | INFO: Extracting primitive: Study_barrier
+21:42:51 | WARNING: Study_barrier: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Primitives created: 1
+21:42:51 | INFO: Finished glTF 2.0 export in 0.0767357349395752 s
+
+Warning: Study_barrier: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Starting glTF 2.0 export
+21:42:51 | INFO: Extracting primitive: Study_flag
+21:42:51 | WARNING: Study_flag: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Primitives created: 1
+21:42:51 | INFO: Finished glTF 2.0 export in 0.005824089050292969 s
+
+Warning: Study_flag: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Starting glTF 2.0 export
+21:42:51 | INFO: Extracting primitive: Study_beacon
+21:42:51 | WARNING: Study_beacon: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Primitives created: 1
+21:42:51 | INFO: Finished glTF 2.0 export in 0.026510000228881836 s
+
+Warning: Study_beacon: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Starting glTF 2.0 export
+21:42:51 | INFO: Extracting primitive: Study_garage
+21:42:51 | WARNING: Study_garage: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Primitives created: 1
+21:42:51 | INFO: Finished glTF 2.0 export in 0.020817995071411133 s
+
+Warning: Study_garage: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Starting glTF 2.0 export
+21:42:51 | INFO: Extracting primitive: Study_slide
+21:42:51 | WARNING: Study_slide: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:51 | INFO: Primitives created: 1
+21:42:52 | INFO: Finished glTF 2.0 export in 0.06912946701049805 s
+
+Warning: Study_slide: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:52 | INFO: Starting glTF 2.0 export
+21:42:52 | INFO: Extracting primitive: Study_snowman
+21:42:52 | WARNING: Study_snowman: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:52 | INFO: Primitives created: 1
+21:42:52 | INFO: Finished glTF 2.0 export in 0.016420364379882812 s
+
+Warning: Study_snowman: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:52 | INFO: Starting glTF 2.0 export
+21:42:52 | INFO: Extracting primitive: Study_elite
+21:42:52 | WARNING: Study_elite: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:52 | INFO: Primitives created: 1
+21:42:52 | INFO: Finished glTF 2.0 export in 0.009636640548706055 s
+
+Warning: Study_elite: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:52 | INFO: Starting glTF 2.0 export
+21:42:52 | INFO: Extracting primitive: Study_gate
+21:42:52 | WARNING: Study_gate: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:52 | INFO: Primitives created: 1
+21:42:52 | INFO: Finished glTF 2.0 export in 0.02130603790283203 s
+
+Warning: Study_gate: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:52 | INFO: Starting glTF 2.0 export
+21:42:52 | INFO: Extracting primitive: Study_tower
+21:42:52 | WARNING: Study_tower: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:52 | INFO: Primitives created: 1
+21:42:52 | INFO: Finished glTF 2.0 export in 0.010278701782226562 s
+
+Warning: Study_tower: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:52 | INFO: Starting glTF 2.0 export
+21:42:52 | INFO: Extracting primitive: Study_booth
+21:42:52 | WARNING: Study_booth: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:52 | INFO: Primitives created: 1
+21:42:52 | INFO: Finished glTF 2.0 export in 0.008177757263183594 s
+
+Warning: Study_booth: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:52 | INFO: Starting glTF 2.0 export
+21:42:52 | INFO: Extracting primitive: Study_chest
+21:42:52 | WARNING: Study_chest: Could not calculate tangents. Please try to triangulate the mesh first.
+21:42:52 | INFO: Primitives created: 1
+21:42:52 | INFO: Finished glTF 2.0 export in 0.006037473678588867 s
+
+Warning: Study_chest: Could not calculate tangents. Please try to triangulate the mesh first.
+
+Blender quit

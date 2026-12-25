@@ -1,0 +1,18 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+NET connecting UDP 39821 Radmin bind=false
+STATE joining #0 peers=0 tick=0
+NET connected, registering
+STATE lobby #0 peers=2 tick=11
+STATE play #1 peers=10 tick=12
+client tick=60 ping=34.0 unacked=2
+client tick=120 ping=31.0 unacked=1
+client tick=180 ping=30.0 unacked=1
+client tick=240 ping=28.0 unacked=1
+client tick=300 ping=24.0 unacked=2
+client tick=360 ping=24.0 unacked=2
+client tick=420 ping=21.0 unacked=1
+client tick=480 ping=23.0 unacked=1
+METRIC n=228 median=34 p95=54 max=63
+METRIC n=9 median=33 p95=40 max=40
+STATE menu #0 peers=0 tick=492

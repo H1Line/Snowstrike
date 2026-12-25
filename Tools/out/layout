@@ -1,0 +1,181 @@
+const Kit=preload("res://Assets/kit.gd")
+const titles=["Courtyard","Frost Station","Snow Fortress","Тренировочный парк"]
+var visual=true
+var grid=AStarGrid2D.new()
+var blockers=[]
+var sky
+var flakes
+var lamps=[]
+
+func prop(id,x,z,sz=Vector3.ZERO,angle=0.0,y=0.0,scale_factor=1.0):
+	if sz.length()>0:
+		var b=box(Vector3(x,y+sz.y/2,z),sz)
+		b.rotation.y=angle
+		if id=="cover":b.add_to_group("soft")
+		if y<1.6 and sz.y>.45:
+			var size=Vector2(sz.x,sz.z)
+			if absf(sin(angle))>0.6:size=Vector2(sz.z,sz.x)
+			blockers.append(Rect2(Vector2(x,z)-size/2,size).grow(.48))
+	if visual:return Kit.model(id,self,Vector3(x,y,z),angle,scale_factor)
+	return null
+
+func block(at,sz,tile=40,rot=Vector3.ZERO,icy=false):
+	var b=box(at,sz)
+	b.rotation=rot
+	if icy:b.add_to_group("ice")
+	if visual:Kit.block(b,sz,tile)
+	if at.y-sz.y/2<1.65 and at.y+sz.y/2>.42 and rot==Vector3.ZERO:
+		blockers.append(Rect2(Vector2(at.x-sz.x/2,at.z-sz.z/2),Vector2(sz.x,sz.z)).grow(.5))
+
+func ramp(x,z,w,h,d,sign_dir,ice=false):
+	var angle=atan2(h,d)*sign_dir
+	block(Vector3(x,h*.5-.115,z),Vector3(w,.23,sqrt(h*h+d*d)),34 if ice else 4,Vector3(angle,0,0),ice)
+	if visual:
+		for j in [-1,1]:
+			var rail=Kit.block(self,Vector3(.1,.06,sqrt(h*h+d*d)),11)
+			rail.rotation.x=angle
+			rail.position=Vector3(x+j*(w/2-.06),h*.5+.013,z)
+
+func scenery():
+	var world=WorldEnvironment.new()
+	var env=Environment.new()
+	world.environment=env
+	add_child(world)
+	env.background_mode=Environment.BG_SKY
+	env.sky=Sky.new()
+	sky=ShaderMaterial.new()
+	sky.shader=preload("res://Assets/dusk.gdshader")
+	env.sky.sky_material=sky
+	env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color=Color("c0cffd")
+	env.ambient_light_energy=.79
+	env.fog_enabled=true
+	env.fog_density=.011
+	env.fog_light_color=Color("92a5dc")
+	env.fog_sky_affect=.07
+	var sun=DirectionalLight3D.new()
+	sun.rotation_degrees=Vector3(-39,-28,0)
+	sun.light_color=Color("ffdfc5")
+	sun.light_energy=1.04
+	sun.shadow_enabled=true
+	sun.directional_shadow_max_distance=68
+	add_child(sun)
+	flakes=CPUParticles3D.new()
+	flakes.amount=1450
+	flakes.lifetime=7
+	flakes.preprocess=6
+	flakes.emission_shape=CPUParticles3D.EMISSION_SHAPE_BOX
+	flakes.emission_box_extents=Vector3(32,3,23)
+	flakes.position.y=10
+	flakes.gravity=Vector3(.18,-.58,.025)
+	flakes.direction=Vector3(.6,-1,.1)
+	flakes.initial_velocity_min=.45
+	flakes.initial_velocity_max=1.05
+	flakes.mesh=QuadMesh.new()
+	flakes.mesh.size=Vector2(.046,.046)
+	var mat=StandardMaterial3D.new()
+	mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.billboard_mode=BaseMaterial3D.BILLBOARD_ENABLED
+	flakes.mesh.material=mat
+	add_child(flakes)
+
+func build(i):
+	index=i
+	visual=DisplayServer.get_name()!="headless"
+	if visual:scenery()
+	block(Vector3(0,-1,0),Vector3(66,2,47),40)
+	for side in [-1,1]:
+		block(Vector3(0,1.14,side*20.8),Vector3(60,2.4,1.6),45 if i==1 else 18)
+		block(Vector3(side*29.8,1.14,0),Vector3(1.6,2.4,42),18)
+		box(Vector3(0,8,side*21),Vector3(64,20,1))
+		box(Vector3(side*30,8,0),Vector3(1,20,44))
+		for j in 5:
+			if i==0:prop("flats"+str(j%2),j*12-24,side*24,Vector3.ZERO,0,0,1.0+(.12 if j%2 else 0.0))
+			for k in 3:
+				var x=j*12-29+k*4
+				prop("pine",x,side*(21.1 if i==0 else 23),Vector3.ZERO,0,0,1.0+absf(sin(x))*1.36)
+		for j in range(-4,5):
+			prop("pine",side*30.6,j*4.8,Vector3.ZERO,0,0,1.3+absf(cos(j))*.76)
+		for z in [-9,9]:
+			prop("pine",side*25,z,Vector3(.7,4,.7),0,0,1.19)
+			prop("lamp",side*17,z,Vector3(.36,4.9,.36))
+			if visual:
+				var light=OmniLight3D.new()
+				add_child(light)
+				light.position=Vector3(side*17,4.75,z)
+				light.light_color=Color("ffb563")
+				light.light_energy=3.45
+				light.omni_range=8.4
+				lamps.append(light)
+		var t=0 if side==-1 else 1
+		prop("sign"+str(t),side*27,0,Vector3(1.1,1.65,.18),PI/2)
+		prop("snowman",side*26,side*6,Vector3(.79,1.61,.79),-side*PI/2)
+		for k in [-1,1]:
+			prop("crate",side*19,k*2.7,Vector3(1.21,1.26,1.21))
+			prop("cover",side*13,k*8,Vector3(3.8,1.59,1.18),PI/2)
+		if i==0:courtyard(side,t)
+		if i==1:station(side)
+		if i==2:fortress(side)
+		if i==3:training(side)
+	for j in supplies.size():
+		var at=supplies[j]
+		prop("supply"+str(j%2),at.x,at.z,Vector3(1.57,1.13,1.32))
+	block(Vector3(0,.012,0),Vector3(14,.05,7),34,Vector3.ZERO,true)
+	if i==0:
+		prop("playhouse",0,6.8,Vector3(1.84,1.8,1.84))
+		ramp(0,10.6,1.56,1.79,5.9,1,true)
+		prop("snowman",2.4,6.3,Vector3(.75,1.59,.75),-.8)
+		for s in [-1,1]:
+			prop("bench",s*5,9,Vector3(2.12,1.06,.59),PI/2)
+			prop("pine",s*6,15,Vector3(.69,4,.69))
+			prop("fence",s*3,-9,Vector3(4,1.52,.23))
+			prop("crate",s*3,-8,Vector3(1.21,1.26,1.21))
+		prop("lamp",0,-9,Vector3(.4,4.9,.4))
+	grid.region=Rect2i(-28,-19,57,39)
+	grid.cell_size=Vector2.ONE
+	grid.diagonal_mode=AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	grid.update()
+	for rect in blockers:
+		for x in range(floori(rect.position.x),ceili(rect.end.x)+1):
+			for z in range(floori(rect.position.y),ceili(rect.end.y)+1):
+				if grid.is_in_bounds(x,z) and rect.has_point(Vector2(x,z)):grid.set_point_solid(Vector2i(x,z))
+
+func courtyard(s,t):
+	for k in [-1,1]:
+		prop("garage"+str(t),s*13,k*15,Vector3(5.96,2.8,5.5))
+		ramp(s*9.1,k*13,1.95,2.8,9,-k)
+		block(Vector3(s*10.34,2.66,k*17),Vector3(2.74,.277,1.38))
+		prop("fence",s*21,k*12,Vector3(4,1.52,.23))
+		prop("crate",s*16.8,k*14,Vector3(1.21,1.26,1.21))
+	prop("cover",s*9,0,Vector3(3.8,1.59,1.18),PI/2)
+	prop("crate",s*5,s*4,Vector3(1.21,1.26,1.21))
+	prop("bench",s*22,-s*16,Vector3(2.12,1.06,.59),PI)
+
+func station(s):
+	for k in [-1,1]:
+		for x in [9,16]:prop("lab",s*x,k*14,Vector3(6,3.8,5.1))
+		block(Vector3(s*12,3.28,k*9.25),Vector3(15,.42,5),23)
+		block(Vector3(s*7,1.52,k*7),Vector3(5,3.1,.35),38)
+		ramp(s*5,k*12,2.8,3.49,9,k,true)
+	prop("lab",s*9,0,Vector3(6,3.8,5.1))
+	for j in 3:prop("crate",s*(j*2+1),s*15,Vector3(1.21,1.26,1.21))
+
+func fortress(s):
+	for k in [-1,1]:
+		prop("tower",s*17,k*14,Vector3(4.98,5.4,4.98))
+		block(Vector3(s*15,2.23,k*8),Vector3(3,4.46,7),44)
+		block(Vector3(s*15,2.23,k*2.9),Vector3(3,4.46,2.2),44)
+		ramp(s*12,k*12,3.1,4.46,11,-k,true)
+		block(Vector3(s*13.8,4.31,k*17),Vector3(5,.3,1.72))
+		prop("cover",s*5,k*9,Vector3(3.8,1.59,1.18))
+	block(Vector3(s*15,3.6,0),Vector3(3,1.72,10),4)
+	prop("tower",s*3.5,s*14,Vector3(4.98,5.4,4.98))
+
+func training(s):
+	for j in range(6):
+		block(Vector3(s*(4+j*2),.2+j*.2,s*14),Vector3(2,.4+j*.4,3),4)
+	block(Vector3(s*10,2.25,0),Vector3(.65,4.5,9),23)
+	ramp(s*17,s*13,3,4,11,-s,s>0)
+	for j in 3:
+		prop("snowman",s*(4+j*2.4),-s*9,Vector3(.8,1.7,.8))
+	prop("cover",s*5,5*s,Vector3(3.8,1.59,1.18))

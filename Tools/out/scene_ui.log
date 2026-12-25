@@ -1,0 +1,141 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060
+
+PASS fullscreen default
+PASS ignore motion over old menu
+PASS fov click
+PASS fov drag across rows
+PASS fov clamp left
+PASS fov release
+PASS sensitivity click
+PASS sensitivity drag across rows
+PASS sensitivity clamp left
+PASS sensitivity release
+PASS volume click
+PASS volume drag across rows
+PASS volume clamp left
+PASS live mute
+PASS volume release
+PASS live volume
+PASS stop dragging on loss of focus
+PASS click without dragging after focus change
+PASS windowed
+PASS restore fullscreen
+PASS camera settings
+PASS native resolution without filter
+PASS Alt is default dash
+PASS binding
+PASS settings done
+NET connecting UDP 32789 Radmin bind=false
+STATE joining #0 peers=0 tick=28
+PASS paste address and port
+NET Ожидание ответа хоста Нет ответа за 10 с. Проверьте сеть и UDP-порт хоста
+STATE menu #0 peers=0 tick=29
+PASS retry page on timeout
+NET connecting UDP 32789 Radmin bind=false
+STATE joining #0 peers=0 tick=32
+STATE menu #0 peers=0 tick=34
+PASS cancel retry
+PASS private assault side selector
+NET listening UDP 32789 Radmin only=false
+STATE lobby #0 peers=0 tick=40
+JOIN 1 team=0
+PASS interactive warmup
+PASS Esc opens host menu
+PASS return to warmup menu
+PASS Esc resumes warmup
+PASS no UPnP without confirmation
+JOIN -1 team=1
+STATE play #1 peers=2 tick=53
+PASS start
+PASS same mitten pigment in both views
+PASS single outfit rig
+PASS locked slots and no remote snow cycling
+PASS wait for key release
+PASS tap ignored for hands
+PASS live radial
+PASS no choice in dead zone
+PASS top right half selects basic
+PASS bottom left half selects equipped ice
+PASS select on release without reloading
+PASS finite ice
+PASS slot 0
+PASS slot 1
+PASS slot 2
+PASS slot 3
+PASS tap reloads snow launcher
+PASS zipline with E tapped between ticks
+PASS wire not targeted
+PASS white outline away from post
+PASS F boards targeted wire
+PASS early F buffered off target
+PASS early F grabs on crossing
+PASS sprint before wire comes into aim
+PASS held F catches cable during sprint
+PASS continue sprint at exit
+PASS Alt tap between ticks
+JOIN -1 team=1
+STATE play #2 peers=2 tick=356
+PASS manual restart
+STATE end #2 peers=2 tick=358
+PASS network results
+PASS one case after a completed match
+STATE lobby #2 peers=1 tick=364
+PASS next match also requires host
+PASS return to host menu
+STATE menu #0 peers=0 tick=378
+PASS return from LAN
+STATE lobby #0 peers=0 tick=382
+JOIN 1 team=0
+JOIN -1 team=1
+JOIN -2 team=0
+JOIN -3 team=1
+STATE play #1 peers=4 tick=382
+PASS practice
+PASS offline pause
+STATE end #1 peers=4 tick=388
+PASS results
+PASS practice awards no cases
+STATE menu #0 peers=0 tick=403
+PASS single play button
+PASS private match side selector
+PASS private match bots disabled at zero
+PASS private match client side selector
+STATE lobby #0 peers=0 tick=405
+JOIN 1 team=0
+JOIN -1 team=1
+JOIN -2 team=0
+JOIN -3 team=1
+JOIN -4 team=0
+JOIN -5 team=1
+JOIN -6 team=0
+JOIN -7 team=1
+JOIN -8 team=0
+JOIN -9 team=1
+STATE play #1 peers=10 tick=405
+PASS quick start
+PASS paused settings keyboard
+PASS return to pause
+PASS quick ignores saved blue team
+PASS balanced quick start
+STATE menu #0 peers=0 tick=587
+PASS home mitten opens wheel editor
+PASS remove gadget
+PASS fixed picker and hand editor
+PASS wheel order via gear
+PASS wheel contracts when unequipping
+STATE lobby #0 peers=0 tick=647
+JOIN 1 team=0
+JOIN -1 team=1
+JOIN -2 team=0
+JOIN -3 team=1
+JOIN -4 team=0
+JOIN -5 team=1
+JOIN -6 team=0
+JOIN -7 team=1
+JOIN -8 team=0
+JOIN -9 team=1
+STATE play #1 peers=10 tick=647
+PASS selected launcher and crafted ice in next match
+STATE menu #0 peers=0 tick=648
+FAILURES 0

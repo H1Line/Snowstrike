@@ -1,0 +1,568 @@
+WorkerThreadPool: 16 threads, 4 max low-priority.
+Accessibility: AccessKit driver loaded.
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+TextServer: Added interface "Dummy" (dummy)
+TextServer: Added interface "ICU / HarfBuzz / Graphite (Built-in)" (advanced)
+Windows.UI.Notifications.ToastNotificationManager initialized for AppID 'Godot.Snowstrike.0'.
+Native OpenGL API detected: 3.3: NVIDIA - NVIDIA GeForce RTX 4060
+NVAPI: Init OK!
+NVAPI: Disabled OpenGL threaded optimization successfully
+NVAPI: Disabled G-SYNC for windowed mode successfully
+Accessibility: window 0 adapter created.
+SDL: Init OK!
+Using "winink" pen tablet driver...
+Shader 'CanvasSdfShaderGLES3' SHA256: 1534440630877906894d889f647809c36f172949313f773ed4079d5bc0c1b4b8
+Shader 'SkeletonShaderGLES3' SHA256: b75ccfd17de6abcc52d6d6e7155f7422dc5c147b7807d56c5098804fec4ff2f5
+Shader 'ParticlesShaderGLES3' SHA256: 0c48527fa329927fa527966c2591114a853f1ff9cc2519c29b62a891f64c1cd8
+Shader 'ParticlesCopyShaderGLES3' SHA256: f12ae4ee203accc4ca324ea92214f5e4abbbd07be976c3a397572e00ee3e94f7
+Shader 'CopyShaderGLES3' SHA256: 94dc388fafab2fb1c3460c71a1263ac26a481bc565ce8460733ad6a239e0e6ed
+Shader 'CubemapFilterShaderGLES3' SHA256: d2020fcedca1ded938fc18d4b315a8e5942c1bf360df439426a048c7680b93c2
+Shader 'GlowShaderGLES3' SHA256: e3114e6ae322a04ca7add0173aca0d9edfac7067e52fa89de66eb59bd9b81377
+Shader 'PostShaderGLES3' SHA256: df9a6f36432b3141170db120b39dd6f4f4d0bb9ce1b7a046fe8089982cb54039
+Shader 'FeedShaderGLES3' SHA256: c391cd5aeef2ce88fe416bd68d305d0e1bbb2ea205a8f11f209e76a458d82dc6
+Shader 'CanvasShaderGLES3' SHA256: d2dccc9673fa2452623c9fd73e49d8aa54bb4436b96a692c80b3b8cfa0358ecd
+Shader 'CanvasOcclusionShaderGLES3' SHA256: 0bba5c220126b45cc81f0ad574e9b83a8210f1916723b554a49d692095626d0f
+Shader 'SceneShaderGLES3' SHA256: ea1c0064a710bb701014c121e6546c2dd6ceaeae18b62a5b5f94cf064ee7b842
+Shader 'SkyShaderGLES3' SHA256: 2032c76f6892f1a8952f76abe7980ecb238fa1d1e4b19804330012c9ee37f338
+Shader 'TexBlitShaderGLES3' SHA256: 45e6c7e5b6bbe4b403a17a7104de98ef7e7c42f2776b1b8a65216154b2a76abb
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060
+WASAPI: Activated output_device using IAudioClient3 interface
+WASAPI: wFormatTag = 65534
+WASAPI: nChannels = 2
+WASAPI: nSamplesPerSec = 48000
+WASAPI: nAvgBytesPerSec = 384000
+WASAPI: nBlockAlign = 8
+WASAPI: wBitsPerSample = 32
+WASAPI: cbSize = 22
+WASAPI: mix_rate = 48000
+WASAPI: fundamental_period_frames = 480
+WASAPI: min_period_frames = 480
+WASAPI: max_period_frames = 480
+WASAPI: selected a period frame size of 480
+WASAPI: detected 2 channels
+WASAPI: audio buffer frames: 480 calculated latency: 10ms
+
+TextServer: Primary interface set to: "ICU / HarfBuzz / Graphite (Built-in)" (advanced).
+TextureStreaming settings: enabled=0, budget_mb=512, min_lod=0, max_lod=3
+CORE API HASH: 0
+EDITOR API HASH: 0
+SceneTreeFTI: traversal method DEFAULT
+Loaded system CA certificates
+Loading resource: res://.godot/exported/133200997/export-3070c538c03ee49b7677ff960a3f5195-main.scn remapped: res://.godot/exported/133200997/export-3070c538c03ee49b7677ff960a3f5195-main.scn
+Loading resource: res://main.gdc remapped: res://main.gdc
+Loading resource: res://.godot/exported/133200997/export-d267b47f7e81a3258979164d56d0d9c2-player.scn remapped: res://.godot/exported/133200997/export-d267b47f7e81a3258979164d56d0d9c2-player.scn
+Loading resource: res://Player/player.gdc remapped: res://Player/player.gdc
+Loading resource: res://.godot/exported/133200997/export-87ba97c169986ad87c17fe2ac04d6dcf-0.res remapped: res://.godot/exported/133200997/export-87ba97c169986ad87c17fe2ac04d6dcf-0.res
+Loading resource: res://Inventory/item.gdc remapped: res://Inventory/item.gdc
+Completed load for: 'res://Inventory/item.gd' remapped 'res://Inventory/item.gdc' at thread -1
+Completed load for: 'res://Inventory/0.tres' remapped 'res://.godot/exported/133200997/export-87ba97c169986ad87c17fe2ac04d6dcf-0.res' at thread -1
+Loading resource: res://.godot/exported/133200997/export-6db5f7b69f8a1bba4584c92be9f67013-1.res remapped: res://.godot/exported/133200997/export-6db5f7b69f8a1bba4584c92be9f67013-1.res
+Completed load for: 'res://Inventory/1.tres' remapped 'res://.godot/exported/133200997/export-6db5f7b69f8a1bba4584c92be9f67013-1.res' at thread -1
+Loading resource: res://.godot/exported/133200997/export-a9c9285d558845289a8a66574f11aef4-2.res remapped: res://.godot/exported/133200997/export-a9c9285d558845289a8a66574f11aef4-2.res
+Completed load for: 'res://Inventory/2.tres' remapped 'res://.godot/exported/133200997/export-a9c9285d558845289a8a66574f11aef4-2.res' at thread -1
+Loading resource: res://.godot/exported/133200997/export-9e07b4e7a88871951d72685c21d03134-3.res remapped: res://.godot/exported/133200997/export-9e07b4e7a88871951d72685c21d03134-3.res
+Completed load for: 'res://Inventory/3.tres' remapped 'res://.godot/exported/133200997/export-9e07b4e7a88871951d72685c21d03134-3.res' at thread -1
+Loading resource: res://.godot/exported/133200997/export-4df30a191e63eb65110d47762641e96f-4.res remapped: res://.godot/exported/133200997/export-4df30a191e63eb65110d47762641e96f-4.res
+Completed load for: 'res://Inventory/4.tres' remapped 'res://.godot/exported/133200997/export-4df30a191e63eb65110d47762641e96f-4.res' at thread -1
+Loading resource: res://.godot/exported/133200997/export-400ad9a48bf7afbeba6e669667de2000-5.res remapped: res://.godot/exported/133200997/export-400ad9a48bf7afbeba6e669667de2000-5.res
+Completed load for: 'res://Inventory/5.tres' remapped 'res://.godot/exported/133200997/export-400ad9a48bf7afbeba6e669667de2000-5.res' at thread -1
+Loading resource: res://.godot/exported/133200997/export-7b48dd4404816c990a5c877c679ab0bf-6.res remapped: res://.godot/exported/133200997/export-7b48dd4404816c990a5c877c679ab0bf-6.res
+Completed load for: 'res://Inventory/6.tres' remapped 'res://.godot/exported/133200997/export-7b48dd4404816c990a5c877c679ab0bf-6.res' at thread -1
+Loading resource: res://.godot/exported/133200997/export-261e96bb705bd9405771305b81075e9a-7.res remapped: res://.godot/exported/133200997/export-261e96bb705bd9405771305b81075e9a-7.res
+Completed load for: 'res://Inventory/7.tres' remapped 'res://.godot/exported/133200997/export-261e96bb705bd9405771305b81075e9a-7.res' at thread -1
+Loading resource: res://.godot/exported/133200997/export-b53b50ff0b606faa69849d6f61807dd2-8.res remapped: res://.godot/exported/133200997/export-b53b50ff0b606faa69849d6f61807dd2-8.res
+Completed load for: 'res://Inventory/8.tres' remapped 'res://.godot/exported/133200997/export-b53b50ff0b606faa69849d6f61807dd2-8.res' at thread -1
+Loading resource: res://.godot/exported/133200997/export-c32c64432e2b92068f53e329f500ff4b-9.res remapped: res://.godot/exported/133200997/export-c32c64432e2b92068f53e329f500ff4b-9.res
+Completed load for: 'res://Inventory/9.tres' remapped 'res://.godot/exported/133200997/export-c32c64432e2b92068f53e329f500ff4b-9.res' at thread -1
+Loading resource: res://.godot/exported/133200997/export-432958ac7fe09ea8998321d2cc512261-10.res remapped: res://.godot/exported/133200997/export-432958ac7fe09ea8998321d2cc512261-10.res
+Completed load for: 'res://Inventory/10.tres' remapped 'res://.godot/exported/133200997/export-432958ac7fe09ea8998321d2cc512261-10.res' at thread -1
+Loading resource: res://.godot/exported/133200997/export-cf35f2d96d3c3195289943cd7fa39aa6-11.res remapped: res://.godot/exported/133200997/export-cf35f2d96d3c3195289943cd7fa39aa6-11.res
+Completed load for: 'res://Inventory/11.tres' remapped 'res://.godot/exported/133200997/export-cf35f2d96d3c3195289943cd7fa39aa6-11.res' at thread -1
+Loading resource: res://.godot/exported/133200997/export-a439a0d5d57e70a0b96c7ba3ccddace8-12.res remapped: res://.godot/exported/133200997/export-a439a0d5d57e70a0b96c7ba3ccddace8-12.res
+Completed load for: 'res://Inventory/12.tres' remapped 'res://.godot/exported/133200997/export-a439a0d5d57e70a0b96c7ba3ccddace8-12.res' at thread -1
+Completed load for: 'res://Player/player.gd' remapped 'res://Player/player.gdc' at thread -1
+Completed load for: 'res://Player/player.tscn' remapped 'res://.godot/exported/133200997/export-d267b47f7e81a3258979164d56d0d9c2-player.scn' at thread -1
+Loading resource: res://Assets/dusk.gdshader remapped: res://Assets/dusk.gdshader
+Completed load for: 'res://Assets/dusk.gdshader' remapped 'res://Assets/dusk.gdshader' at thread -1
+Loading resource: res://Assets/frost.gdshader remapped: res://Assets/frost.gdshader
+Loading resource: res://Assets/gouache.gdshaderinc remapped: res://Assets/gouache.gdshaderinc
+Completed load for: 'res://Assets/gouache.gdshaderinc' remapped 'res://Assets/gouache.gdshaderinc' at thread -1
+Loading resource: res://Assets/surfaces.gdshaderinc remapped: res://Assets/surfaces.gdshaderinc
+Completed load for: 'res://Assets/surfaces.gdshaderinc' remapped 'res://Assets/surfaces.gdshaderinc' at thread -1
+Completed load for: 'res://Assets/frost.gdshader' remapped 'res://Assets/frost.gdshader' at thread -1
+Loading resource: res://Assets/polar.png remapped: res://Assets/polar.png
+Loading resource: res://.godot/imported/polar.png-86b8c00135e371ddba0a84ec7b78f714.ctex remapped: res://.godot/imported/polar.png-86b8c00135e371ddba0a84ec7b78f714.ctex
+Completed load for: 'res://Assets/polar.png' remapped 'res://Assets/polar.png' at thread -1
+Loading resource: res://Assets/paint/Gouache.png remapped: res://Assets/paint/Gouache.png
+Loading resource: res://.godot/imported/Gouache.png-ccc84224049851785ca1a7cd37e738f5.s3tc.ctex remapped: res://.godot/imported/Gouache.png-ccc84224049851785ca1a7cd37e738f5.s3tc.ctex
+Completed load for: 'res://Assets/paint/Gouache.png' remapped 'res://Assets/paint/Gouache.png' at thread -1
+Loading resource: res://Assets/paint/SurfaceColor.png remapped: res://Assets/paint/SurfaceColor.png
+Loading resource: res://.godot/imported/SurfaceColor.png-fcb2336aa4763f6d674b5082b0b092b2.ctex remapped: res://.godot/imported/SurfaceColor.png-fcb2336aa4763f6d674b5082b0b092b2.ctex
+Completed load for: 'res://Assets/paint/SurfaceColor.png' remapped 'res://Assets/paint/SurfaceColor.png' at thread -1
+Loading resource: res://Assets/paint/SurfaceNormal.png remapped: res://Assets/paint/SurfaceNormal.png
+Loading resource: res://.godot/imported/SurfaceNormal.png-d895700d044cc100463cfec912242e6f.ctex remapped: res://.godot/imported/SurfaceNormal.png-d895700d044cc100463cfec912242e6f.ctex
+Completed load for: 'res://Assets/paint/SurfaceNormal.png' remapped 'res://Assets/paint/SurfaceNormal.png' at thread -1
+Loading resource: res://Assets/paint/SurfaceORM.png remapped: res://Assets/paint/SurfaceORM.png
+Loading resource: res://.godot/imported/SurfaceORM.png-089676d6076a124bf67d9ecaddaa87d9.ctex remapped: res://.godot/imported/SurfaceORM.png-089676d6076a124bf67d9ecaddaa87d9.ctex
+Completed load for: 'res://Assets/paint/SurfaceORM.png' remapped 'res://Assets/paint/SurfaceORM.png' at thread -1
+Loading resource: res://Assets/wardrobe.gdshader remapped: res://Assets/wardrobe.gdshader
+Completed load for: 'res://Assets/wardrobe.gdshader' remapped 'res://Assets/wardrobe.gdshader' at thread -1
+Loading resource: res://Assets/paint/Expressions.png remapped: res://Assets/paint/Expressions.png
+Loading resource: res://.godot/imported/Expressions.png-640360f2d3a6333bfe6e7ed81d036ca5.ctex remapped: res://.godot/imported/Expressions.png-640360f2d3a6333bfe6e7ed81d036ca5.ctex
+Completed load for: 'res://Assets/paint/Expressions.png' remapped 'res://Assets/paint/Expressions.png' at thread -1
+Loading resource: res://Assets/cloth.gdshader remapped: res://Assets/cloth.gdshader
+Completed load for: 'res://Assets/cloth.gdshader' remapped 'res://Assets/cloth.gdshader' at thread -1
+Loading resource: res://Assets/ink.gdshader remapped: res://Assets/ink.gdshader
+Completed load for: 'res://Assets/ink.gdshader' remapped 'res://Assets/ink.gdshader' at thread -1
+Loading resource: res://.godot/exported/133200997/export-4725d99f31a6eb843daf9136cf6929fe-Sector.scn remapped: res://.godot/exported/133200997/export-4725d99f31a6eb843daf9136cf6929fe-Sector.scn
+Loading resource: res://Level/sector.gdc remapped: res://Level/sector.gdc
+Completed load for: 'res://Level/sector.gd' remapped 'res://Level/sector.gdc' at thread -1
+Completed load for: 'res://Level/Scenes/Sector.tscn' remapped 'res://.godot/exported/133200997/export-4725d99f31a6eb843daf9136cf6929fe-Sector.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-a7b548bc3eed2272e3f98b7894cec479-CaptureZone.scn remapped: res://.godot/exported/133200997/export-a7b548bc3eed2272e3f98b7894cec479-CaptureZone.scn
+Loading resource: res://Level/zone.gdc remapped: res://Level/zone.gdc
+Completed load for: 'res://Level/zone.gd' remapped 'res://Level/zone.gdc' at thread -1
+Completed load for: 'res://Level/Scenes/CaptureZone.tscn' remapped 'res://.godot/exported/133200997/export-a7b548bc3eed2272e3f98b7894cec479-CaptureZone.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-3cf4aa222b59c74dfb051bec36354420-TeamSpawn.scn remapped: res://.godot/exported/133200997/export-3cf4aa222b59c74dfb051bec36354420-TeamSpawn.scn
+Loading resource: res://Level/spawn.gdc remapped: res://Level/spawn.gdc
+Completed load for: 'res://Level/spawn.gd' remapped 'res://Level/spawn.gdc' at thread -1
+Completed load for: 'res://Level/Scenes/TeamSpawn.tscn' remapped 'res://.godot/exported/133200997/export-3cf4aa222b59c74dfb051bec36354420-TeamSpawn.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-1f38af3d5cb4bc060cd823bd2b54844d-SectorBoundary.scn remapped: res://.godot/exported/133200997/export-1f38af3d5cb4bc060cd823bd2b54844d-SectorBoundary.scn
+Loading resource: res://Level/boundary.gdc remapped: res://Level/boundary.gdc
+Completed load for: 'res://Level/boundary.gd' remapped 'res://Level/boundary.gdc' at thread -1
+Completed load for: 'res://Level/Scenes/SectorBoundary.tscn' remapped 'res://.godot/exported/133200997/export-1f38af3d5cb4bc060cd823bd2b54844d-SectorBoundary.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-e81fcc91acf5bea646761cf9998e80f1-Match.res remapped: res://.godot/exported/133200997/export-e81fcc91acf5bea646761cf9998e80f1-Match.res
+Loading resource: res://Level/Balance/Match.gdc remapped: res://Level/Balance/Match.gdc
+Completed load for: 'res://Level/Balance/Match.gd' remapped 'res://Level/Balance/Match.gdc' at thread -1
+Completed load for: 'res://Level/Balance/Match.tres' remapped 'res://.godot/exported/133200997/export-e81fcc91acf5bea646761cf9998e80f1-Match.res' at thread -1
+Loading resource: res://.godot/exported/133200997/export-721d893ce598401e41d308407c068cae-Reserves.res remapped: res://.godot/exported/133200997/export-721d893ce598401e41d308407c068cae-Reserves.res
+Loading resource: res://Level/Balance/Reserves.gdc remapped: res://Level/Balance/Reserves.gdc
+Completed load for: 'res://Level/Balance/Reserves.gd' remapped 'res://Level/Balance/Reserves.gdc' at thread -1
+Completed load for: 'res://Level/Balance/Reserves.tres' remapped 'res://.godot/exported/133200997/export-721d893ce598401e41d308407c068cae-Reserves.res' at thread -1
+Loading resource: res://.godot/exported/133200997/export-b061e4182d3b68b695aebc649c936dc3-Capture.res remapped: res://.godot/exported/133200997/export-b061e4182d3b68b695aebc649c936dc3-Capture.res
+Loading resource: res://Level/Balance/Capture.gdc remapped: res://Level/Balance/Capture.gdc
+Completed load for: 'res://Level/Balance/Capture.gd' remapped 'res://Level/Balance/Capture.gdc' at thread -1
+Completed load for: 'res://Level/Balance/Capture.tres' remapped 'res://.godot/exported/133200997/export-b061e4182d3b68b695aebc649c936dc3-Capture.res' at thread -1
+Loading resource: res://.godot/exported/133200997/export-86786d8f13b84e35ac3e39fea6343b26-Counter.res remapped: res://.godot/exported/133200997/export-86786d8f13b84e35ac3e39fea6343b26-Counter.res
+Loading resource: res://Level/Balance/Counter.gdc remapped: res://Level/Balance/Counter.gdc
+Completed load for: 'res://Level/Balance/Counter.gd' remapped 'res://Level/Balance/Counter.gdc' at thread -1
+Completed load for: 'res://Level/Balance/Counter.tres' remapped 'res://.godot/exported/133200997/export-86786d8f13b84e35ac3e39fea6343b26-Counter.res' at thread -1
+Loading resource: res://.godot/exported/133200997/export-748ba7c819a866fb863988276862d5d7-DistrictReserves.res remapped: res://.godot/exported/133200997/export-748ba7c819a866fb863988276862d5d7-DistrictReserves.res
+Completed load for: 'res://Level/Balance/DistrictReserves.tres' remapped 'res://.godot/exported/133200997/export-748ba7c819a866fb863988276862d5d7-DistrictReserves.res' at thread -1
+Loading resource: res://Assets/audio/wind.wav remapped: res://Assets/audio/wind.wav
+Loading resource: res://.godot/imported/wind.wav-2127badda010471efbe8728c27af0d5b.sample remapped: res://.godot/imported/wind.wav-2127badda010471efbe8728c27af0d5b.sample
+Completed load for: 'res://Assets/audio/wind.wav' remapped 'res://Assets/audio/wind.wav' at thread -1
+Loading resource: res://Assets/models/winter.glb remapped: res://Assets/models/winter.glb
+Loading resource: res://.godot/imported/winter.glb-2e551274444947bdb8a079fab7aa8a97.scn remapped: res://.godot/imported/winter.glb-2e551274444947bdb8a079fab7aa8a97.scn
+Completed load for: 'res://Assets/models/winter.glb' remapped 'res://Assets/models/winter.glb' at thread -1
+Loading resource: res://Assets/models/skater.glb remapped: res://Assets/models/skater.glb
+Loading resource: res://.godot/imported/skater.glb-d549dbd2b229844efd0d9a4aad9ce074.scn remapped: res://.godot/imported/skater.glb-d549dbd2b229844efd0d9a4aad9ce074.scn
+Loading resource: res://Assets/models/skater_polar.png remapped: res://Assets/models/skater_polar.png
+Loading resource: res://.godot/imported/skater_polar.png-2da52151bcf734ab9fe85a2f18c76c67.s3tc.ctex remapped: res://.godot/imported/skater_polar.png-2da52151bcf734ab9fe85a2f18c76c67.s3tc.ctex
+Completed load for: 'res://Assets/models/skater_polar.png' remapped 'res://Assets/models/skater_polar.png' at thread -1
+Completed load for: 'res://Assets/models/skater.glb' remapped 'res://Assets/models/skater.glb' at thread -1
+Loading resource: res://.godot/exported/133200997/export-8ed8a664c99a433b6e9569c48b77599a-AssaultHUD.scn remapped: res://.godot/exported/133200997/export-8ed8a664c99a433b6e9569c48b77599a-AssaultHUD.scn
+Loading resource: res://UI/assault_hud.gdc remapped: res://UI/assault_hud.gdc
+Completed load for: 'res://UI/assault_hud.gd' remapped 'res://UI/assault_hud.gdc' at thread -1
+Completed load for: 'res://UI/AssaultHUD.tscn' remapped 'res://.godot/exported/133200997/export-8ed8a664c99a433b6e9569c48b77599a-AssaultHUD.scn' at thread -1
+Completed load for: 'res://main.gd' remapped 'res://main.gdc' at thread -1
+Loading resource: res://.godot/exported/133200997/export-fa7c5e0437276d344aa5214178eb370d-Neighbourhood.scn remapped: res://.godot/exported/133200997/export-fa7c5e0437276d344aa5214178eb370d-Neighbourhood.scn
+Loading resource: res://Maps/District/snow.gdshader remapped: res://Maps/District/snow.gdshader
+Completed load for: 'res://Maps/District/snow.gdshader' remapped 'res://Maps/District/snow.gdshader' at thread -1
+Loading resource: res://.godot/exported/133200997/export-cae03755bb6ca4fc98118d19ce4a3614-Cover3.scn remapped: res://.godot/exported/133200997/export-cae03755bb6ca4fc98118d19ce4a3614-Cover3.scn
+Loading resource: res://.godot/exported/133200997/export-ddc9782924dcfe6d579f893a891f5d4f-winter.res remapped: res://.godot/exported/133200997/export-ddc9782924dcfe6d579f893a891f5d4f-winter.res
+Loading resource: res://Maps/District/winter.gdshader remapped: res://Maps/District/winter.gdshader
+Completed load for: 'res://Maps/District/winter.gdshader' remapped 'res://Maps/District/winter.gdshader' at thread -1
+Completed load for: 'res://Maps/District/winter.tres' remapped 'res://.godot/exported/133200997/export-ddc9782924dcfe6d579f893a891f5d4f-winter.res' at thread -1
+Loading resource: res://Maps/District/Cover3.res remapped: res://Maps/District/Cover3.res
+Completed load for: 'res://Maps/District/Cover3.res' remapped 'res://Maps/District/Cover3.res' at thread -1
+Loading resource: res://.godot/exported/133200997/export-efd1f8a09c3e98f93b1e21729b50e484-contact.res remapped: res://.godot/exported/133200997/export-efd1f8a09c3e98f93b1e21729b50e484-contact.res
+Loading resource: res://Maps/District/contact.gdshader remapped: res://Maps/District/contact.gdshader
+Completed load for: 'res://Maps/District/contact.gdshader' remapped 'res://Maps/District/contact.gdshader' at thread -1
+Completed load for: 'res://Maps/District/contact.tres' remapped 'res://.godot/exported/133200997/export-efd1f8a09c3e98f93b1e21729b50e484-contact.res' at thread -1
+Completed load for: 'res://Maps/District/Cover3.tscn' remapped 'res://.godot/exported/133200997/export-cae03755bb6ca4fc98118d19ce4a3614-Cover3.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-de78817b06f7903bf71fb0ca461fff3a-Van.scn remapped: res://.godot/exported/133200997/export-de78817b06f7903bf71fb0ca461fff3a-Van.scn
+Loading resource: res://Maps/District/Van.res remapped: res://Maps/District/Van.res
+Completed load for: 'res://Maps/District/Van.res' remapped 'res://Maps/District/Van.res' at thread -1
+Completed load for: 'res://Maps/District/Van.tscn' remapped 'res://.godot/exported/133200997/export-de78817b06f7903bf71fb0ca461fff3a-Van.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-25a492e90b06b3f95e27320e3980dd71-Fence24.scn remapped: res://.godot/exported/133200997/export-25a492e90b06b3f95e27320e3980dd71-Fence24.scn
+Loading resource: res://Maps/District/Fence24.res remapped: res://Maps/District/Fence24.res
+Completed load for: 'res://Maps/District/Fence24.res' remapped 'res://Maps/District/Fence24.res' at thread -1
+Completed load for: 'res://Maps/District/Fence24.tscn' remapped 'res://.godot/exported/133200997/export-25a492e90b06b3f95e27320e3980dd71-Fence24.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-822aa2a193e8b3e7ace9a2ac26af9028-Marker.scn remapped: res://.godot/exported/133200997/export-822aa2a193e8b3e7ace9a2ac26af9028-Marker.scn
+Loading resource: res://Maps/District/Marker.res remapped: res://Maps/District/Marker.res
+Completed load for: 'res://Maps/District/Marker.res' remapped 'res://Maps/District/Marker.res' at thread -1
+Completed load for: 'res://Maps/District/Marker.tscn' remapped 'res://.godot/exported/133200997/export-822aa2a193e8b3e7ace9a2ac26af9028-Marker.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-b274b625064271bac50348ac9accaf6b-Fence16.scn remapped: res://.godot/exported/133200997/export-b274b625064271bac50348ac9accaf6b-Fence16.scn
+Loading resource: res://Maps/District/Fence16.res remapped: res://Maps/District/Fence16.res
+Completed load for: 'res://Maps/District/Fence16.res' remapped 'res://Maps/District/Fence16.res' at thread -1
+Completed load for: 'res://Maps/District/Fence16.tscn' remapped 'res://.godot/exported/133200997/export-b274b625064271bac50348ac9accaf6b-Fence16.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-bcbbea886c9d1b2b9f8c993c5795bfab-Garage0.scn remapped: res://.godot/exported/133200997/export-bcbbea886c9d1b2b9f8c993c5795bfab-Garage0.scn
+Loading resource: res://Maps/District/Garage0.res remapped: res://Maps/District/Garage0.res
+Completed load for: 'res://Maps/District/Garage0.res' remapped 'res://Maps/District/Garage0.res' at thread -1
+Completed load for: 'res://Maps/District/Garage0.tscn' remapped 'res://.godot/exported/133200997/export-bcbbea886c9d1b2b9f8c993c5795bfab-Garage0.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-b93beed36fc6f170414c030ecc200e17-Garage1.scn remapped: res://.godot/exported/133200997/export-b93beed36fc6f170414c030ecc200e17-Garage1.scn
+Loading resource: res://Maps/District/Garage1.res remapped: res://Maps/District/Garage1.res
+Completed load for: 'res://Maps/District/Garage1.res' remapped 'res://Maps/District/Garage1.res' at thread -1
+Completed load for: 'res://Maps/District/Garage1.tscn' remapped 'res://.godot/exported/133200997/export-b93beed36fc6f170414c030ecc200e17-Garage1.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-3175b80c86ce43c2a2a906933e95af0f-Garage2.scn remapped: res://.godot/exported/133200997/export-3175b80c86ce43c2a2a906933e95af0f-Garage2.scn
+Loading resource: res://Maps/District/Garage2.res remapped: res://Maps/District/Garage2.res
+Completed load for: 'res://Maps/District/Garage2.res' remapped 'res://Maps/District/Garage2.res' at thread -1
+Completed load for: 'res://Maps/District/Garage2.tscn' remapped 'res://.godot/exported/133200997/export-3175b80c86ce43c2a2a906933e95af0f-Garage2.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-e9685546ae458c1bc9c14a5461eb0e38-Garage3.scn remapped: res://.godot/exported/133200997/export-e9685546ae458c1bc9c14a5461eb0e38-Garage3.scn
+Loading resource: res://Maps/District/Garage3.res remapped: res://Maps/District/Garage3.res
+Completed load for: 'res://Maps/District/Garage3.res' remapped 'res://Maps/District/Garage3.res' at thread -1
+Completed load for: 'res://Maps/District/Garage3.tscn' remapped 'res://.godot/exported/133200997/export-e9685546ae458c1bc9c14a5461eb0e38-Garage3.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-c3d8307bf946ef1c4426e3b0f4311e4b-Garage4.scn remapped: res://.godot/exported/133200997/export-c3d8307bf946ef1c4426e3b0f4311e4b-Garage4.scn
+Loading resource: res://Maps/District/Garage4.res remapped: res://Maps/District/Garage4.res
+Completed load for: 'res://Maps/District/Garage4.res' remapped 'res://Maps/District/Garage4.res' at thread -1
+Completed load for: 'res://Maps/District/Garage4.tscn' remapped 'res://.godot/exported/133200997/export-c3d8307bf946ef1c4426e3b0f4311e4b-Garage4.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-d6f302d7c68e0e09a7e47fab4cbd52a9-Garage5.scn remapped: res://.godot/exported/133200997/export-d6f302d7c68e0e09a7e47fab4cbd52a9-Garage5.scn
+Loading resource: res://Maps/District/Garage5.res remapped: res://Maps/District/Garage5.res
+Completed load for: 'res://Maps/District/Garage5.res' remapped 'res://Maps/District/Garage5.res' at thread -1
+Completed load for: 'res://Maps/District/Garage5.tscn' remapped 'res://.godot/exported/133200997/export-d6f302d7c68e0e09a7e47fab4cbd52a9-Garage5.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-c9e90806f9507b504d1a7595ba410b32-Slide340.scn remapped: res://.godot/exported/133200997/export-c9e90806f9507b504d1a7595ba410b32-Slide340.scn
+Loading resource: res://Maps/District/Slide340.res remapped: res://Maps/District/Slide340.res
+Completed load for: 'res://Maps/District/Slide340.res' remapped 'res://Maps/District/Slide340.res' at thread -1
+Completed load for: 'res://Maps/District/Slide340.tscn' remapped 'res://.godot/exported/133200997/export-c9e90806f9507b504d1a7595ba410b32-Slide340.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-89e78e2a63f6722b0625bb54f0e02e93-PloughBank.scn remapped: res://.godot/exported/133200997/export-89e78e2a63f6722b0625bb54f0e02e93-PloughBank.scn
+Loading resource: res://Maps/District/PloughBank.res remapped: res://Maps/District/PloughBank.res
+Completed load for: 'res://Maps/District/PloughBank.res' remapped 'res://Maps/District/PloughBank.res' at thread -1
+Completed load for: 'res://Maps/District/PloughBank.tscn' remapped 'res://.godot/exported/133200997/export-89e78e2a63f6722b0625bb54f0e02e93-PloughBank.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-11ff325de8d8ca394fa32653ac48775f-Stock.scn remapped: res://.godot/exported/133200997/export-11ff325de8d8ca394fa32653ac48775f-Stock.scn
+Loading resource: res://Maps/District/Stock.res remapped: res://Maps/District/Stock.res
+Completed load for: 'res://Maps/District/Stock.res' remapped 'res://Maps/District/Stock.res' at thread -1
+Completed load for: 'res://Maps/District/Stock.tscn' remapped 'res://.godot/exported/133200997/export-11ff325de8d8ca394fa32653ac48775f-Stock.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-9979c999abe0d40b8b85048e42428ad3-Cover1.scn remapped: res://.godot/exported/133200997/export-9979c999abe0d40b8b85048e42428ad3-Cover1.scn
+Loading resource: res://Maps/District/Cover1.res remapped: res://Maps/District/Cover1.res
+Completed load for: 'res://Maps/District/Cover1.res' remapped 'res://Maps/District/Cover1.res' at thread -1
+Completed load for: 'res://Maps/District/Cover1.tscn' remapped 'res://.godot/exported/133200997/export-9979c999abe0d40b8b85048e42428ad3-Cover1.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-6709e6ba93a640bc64ed2989cd693f7f-Cover2.scn remapped: res://.godot/exported/133200997/export-6709e6ba93a640bc64ed2989cd693f7f-Cover2.scn
+Loading resource: res://Maps/District/Cover2.res remapped: res://Maps/District/Cover2.res
+Completed load for: 'res://Maps/District/Cover2.res' remapped 'res://Maps/District/Cover2.res' at thread -1
+Completed load for: 'res://Maps/District/Cover2.tscn' remapped 'res://.godot/exported/133200997/export-6709e6ba93a640bc64ed2989cd693f7f-Cover2.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-b2124f6d706e850dad3c2112d7e1a27c-Lamp.scn remapped: res://.godot/exported/133200997/export-b2124f6d706e850dad3c2112d7e1a27c-Lamp.scn
+Loading resource: res://Maps/District/Lamp.res remapped: res://Maps/District/Lamp.res
+Completed load for: 'res://Maps/District/Lamp.res' remapped 'res://Maps/District/Lamp.res' at thread -1
+Completed load for: 'res://Maps/District/Lamp.tscn' remapped 'res://.godot/exported/133200997/export-b2124f6d706e850dad3c2112d7e1a27c-Lamp.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-bd8ac1e233ac20fae0c48146247589fe-Spruce.scn remapped: res://.godot/exported/133200997/export-bd8ac1e233ac20fae0c48146247589fe-Spruce.scn
+Loading resource: res://Maps/District/Spruce.res remapped: res://Maps/District/Spruce.res
+Completed load for: 'res://Maps/District/Spruce.res' remapped 'res://Maps/District/Spruce.res' at thread -1
+Completed load for: 'res://Maps/District/Spruce.tscn' remapped 'res://.godot/exported/133200997/export-bd8ac1e233ac20fae0c48146247589fe-Spruce.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-7b9b23cc3ea2b8218ec25656774a4fe8-Birch.scn remapped: res://.godot/exported/133200997/export-7b9b23cc3ea2b8218ec25656774a4fe8-Birch.scn
+Loading resource: res://Maps/District/Birch.res remapped: res://Maps/District/Birch.res
+Completed load for: 'res://Maps/District/Birch.res' remapped 'res://Maps/District/Birch.res' at thread -1
+Completed load for: 'res://Maps/District/Birch.tscn' remapped 'res://.godot/exported/133200997/export-7b9b23cc3ea2b8218ec25656774a4fe8-Birch.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-9e9535c4f6b718276a5fd364cef4dc7e-Play0.scn remapped: res://.godot/exported/133200997/export-9e9535c4f6b718276a5fd364cef4dc7e-Play0.scn
+Loading resource: res://Maps/District/Play0.res remapped: res://Maps/District/Play0.res
+Completed load for: 'res://Maps/District/Play0.res' remapped 'res://Maps/District/Play0.res' at thread -1
+Completed load for: 'res://Maps/District/Play0.tscn' remapped 'res://.godot/exported/133200997/export-9e9535c4f6b718276a5fd364cef4dc7e-Play0.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-c78a9d166ebf2e0ac04f86841c57cc3d-Play1.scn remapped: res://.godot/exported/133200997/export-c78a9d166ebf2e0ac04f86841c57cc3d-Play1.scn
+Loading resource: res://Maps/District/Play1.res remapped: res://Maps/District/Play1.res
+Completed load for: 'res://Maps/District/Play1.res' remapped 'res://Maps/District/Play1.res' at thread -1
+Completed load for: 'res://Maps/District/Play1.tscn' remapped 'res://.godot/exported/133200997/export-c78a9d166ebf2e0ac04f86841c57cc3d-Play1.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-9e96700b277b05e12f1d28450e2b37df-Play2.scn remapped: res://.godot/exported/133200997/export-9e96700b277b05e12f1d28450e2b37df-Play2.scn
+Loading resource: res://Maps/District/Play2.res remapped: res://Maps/District/Play2.res
+Completed load for: 'res://Maps/District/Play2.res' remapped 'res://Maps/District/Play2.res' at thread -1
+Completed load for: 'res://Maps/District/Play2.tscn' remapped 'res://.godot/exported/133200997/export-9e96700b277b05e12f1d28450e2b37df-Play2.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-c7f17e065747cc74d97858e0e763cada-Rope.scn remapped: res://.godot/exported/133200997/export-c7f17e065747cc74d97858e0e763cada-Rope.scn
+Loading resource: res://Maps/District/Rope.res remapped: res://Maps/District/Rope.res
+Completed load for: 'res://Maps/District/Rope.res' remapped 'res://Maps/District/Rope.res' at thread -1
+Completed load for: 'res://Maps/District/Rope.tscn' remapped 'res://.godot/exported/133200997/export-c7f17e065747cc74d97858e0e763cada-Rope.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-a48bc13c5d042987f6c35fa186a5d70b-Tube.scn remapped: res://.godot/exported/133200997/export-a48bc13c5d042987f6c35fa186a5d70b-Tube.scn
+Loading resource: res://Maps/District/Tube.res remapped: res://Maps/District/Tube.res
+Completed load for: 'res://Maps/District/Tube.res' remapped 'res://Maps/District/Tube.res' at thread -1
+Completed load for: 'res://Maps/District/Tube.tscn' remapped 'res://.godot/exported/133200997/export-a48bc13c5d042987f6c35fa186a5d70b-Tube.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-bc7862060f1c00215a2b4b4db1ed3458-Slide300.scn remapped: res://.godot/exported/133200997/export-bc7862060f1c00215a2b4b4db1ed3458-Slide300.scn
+Loading resource: res://Maps/District/Slide300.res remapped: res://Maps/District/Slide300.res
+Completed load for: 'res://Maps/District/Slide300.res' remapped 'res://Maps/District/Slide300.res' at thread -1
+Completed load for: 'res://Maps/District/Slide300.tscn' remapped 'res://.godot/exported/133200997/export-bc7862060f1c00215a2b4b4db1ed3458-Slide300.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-ae36e38f4a24a87086cc23dc8bc5c8aa-Swing.scn remapped: res://.godot/exported/133200997/export-ae36e38f4a24a87086cc23dc8bc5c8aa-Swing.scn
+Loading resource: res://Maps/District/Swing.res remapped: res://Maps/District/Swing.res
+Completed load for: 'res://Maps/District/Swing.res' remapped 'res://Maps/District/Swing.res' at thread -1
+Completed load for: 'res://Maps/District/Swing.tscn' remapped 'res://.godot/exported/133200997/export-ae36e38f4a24a87086cc23dc8bc5c8aa-Swing.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-22a822f060eafa9283daa668be50e371-Lookout.scn remapped: res://.godot/exported/133200997/export-22a822f060eafa9283daa668be50e371-Lookout.scn
+Loading resource: res://Maps/District/Lookout.res remapped: res://Maps/District/Lookout.res
+Completed load for: 'res://Maps/District/Lookout.res' remapped 'res://Maps/District/Lookout.res' at thread -1
+Completed load for: 'res://Maps/District/Lookout.tscn' remapped 'res://.godot/exported/133200997/export-22a822f060eafa9283daa668be50e371-Lookout.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-4bb956216a7fc0552cbed2051ddc625a-Seat.scn remapped: res://.godot/exported/133200997/export-4bb956216a7fc0552cbed2051ddc625a-Seat.scn
+Loading resource: res://Maps/District/Seat.res remapped: res://Maps/District/Seat.res
+Completed load for: 'res://Maps/District/Seat.res' remapped 'res://Maps/District/Seat.res' at thread -1
+Completed load for: 'res://Maps/District/Seat.tscn' remapped 'res://.godot/exported/133200997/export-4bb956216a7fc0552cbed2051ddc625a-Seat.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-32ae80630ae37f3df4c336fe13c2315a-Tyres.scn remapped: res://.godot/exported/133200997/export-32ae80630ae37f3df4c336fe13c2315a-Tyres.scn
+Loading resource: res://Maps/District/Tyres.res remapped: res://Maps/District/Tyres.res
+Completed load for: 'res://Maps/District/Tyres.res' remapped 'res://Maps/District/Tyres.res' at thread -1
+Completed load for: 'res://Maps/District/Tyres.tscn' remapped 'res://.godot/exported/133200997/export-32ae80630ae37f3df4c336fe13c2315a-Tyres.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-de907fcc716e1a8f68ba050ade830899-Drums.scn remapped: res://.godot/exported/133200997/export-de907fcc716e1a8f68ba050ade830899-Drums.scn
+Loading resource: res://Maps/District/Drums.res remapped: res://Maps/District/Drums.res
+Completed load for: 'res://Maps/District/Drums.res' remapped 'res://Maps/District/Drums.res' at thread -1
+Completed load for: 'res://Maps/District/Drums.tscn' remapped 'res://.godot/exported/133200997/export-de907fcc716e1a8f68ba050ade830899-Drums.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-de8e22984d3d55d3ed691d3b62e17daf-Fence32.scn remapped: res://.godot/exported/133200997/export-de8e22984d3d55d3ed691d3b62e17daf-Fence32.scn
+Loading resource: res://Maps/District/Fence32.res remapped: res://Maps/District/Fence32.res
+Completed load for: 'res://Maps/District/Fence32.res' remapped 'res://Maps/District/Fence32.res' at thread -1
+Completed load for: 'res://Maps/District/Fence32.tscn' remapped 'res://.godot/exported/133200997/export-de8e22984d3d55d3ed691d3b62e17daf-Fence32.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-ac6baa495a8ad292821ad469f4dcd218-School.scn remapped: res://.godot/exported/133200997/export-ac6baa495a8ad292821ad469f4dcd218-School.scn
+Loading resource: res://Maps/District/School.res remapped: res://Maps/District/School.res
+Completed load for: 'res://Maps/District/School.res' remapped 'res://Maps/District/School.res' at thread -1
+Completed load for: 'res://Maps/District/School.tscn' remapped 'res://.godot/exported/133200997/export-ac6baa495a8ad292821ad469f4dcd218-School.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-54a167e037cc2e03894b2975fe51790e-FireEscape.scn remapped: res://.godot/exported/133200997/export-54a167e037cc2e03894b2975fe51790e-FireEscape.scn
+Loading resource: res://Maps/District/FireEscape.res remapped: res://Maps/District/FireEscape.res
+Completed load for: 'res://Maps/District/FireEscape.res' remapped 'res://Maps/District/FireEscape.res' at thread -1
+Completed load for: 'res://Maps/District/FireEscape.tscn' remapped 'res://.godot/exported/133200997/export-54a167e037cc2e03894b2975fe51790e-FireEscape.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-f88d1b0105c20f414bbfd8c5175049f1-Annex.scn remapped: res://.godot/exported/133200997/export-f88d1b0105c20f414bbfd8c5175049f1-Annex.scn
+Loading resource: res://Maps/District/Annex.res remapped: res://Maps/District/Annex.res
+Completed load for: 'res://Maps/District/Annex.res' remapped 'res://Maps/District/Annex.res' at thread -1
+Completed load for: 'res://Maps/District/Annex.tscn' remapped 'res://.godot/exported/133200997/export-f88d1b0105c20f414bbfd8c5175049f1-Annex.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-ec79d199b0f7ee3508f3c57db28648a5-Court.scn remapped: res://.godot/exported/133200997/export-ec79d199b0f7ee3508f3c57db28648a5-Court.scn
+Loading resource: res://Maps/District/Court.res remapped: res://Maps/District/Court.res
+Completed load for: 'res://Maps/District/Court.res' remapped 'res://Maps/District/Court.res' at thread -1
+Completed load for: 'res://Maps/District/Court.tscn' remapped 'res://.godot/exported/133200997/export-ec79d199b0f7ee3508f3c57db28648a5-Court.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-648b6b37bf51df6892cf6026efd951f2-Hoop.scn remapped: res://.godot/exported/133200997/export-648b6b37bf51df6892cf6026efd951f2-Hoop.scn
+Loading resource: res://Maps/District/Hoop.res remapped: res://Maps/District/Hoop.res
+Completed load for: 'res://Maps/District/Hoop.res' remapped 'res://Maps/District/Hoop.res' at thread -1
+Completed load for: 'res://Maps/District/Hoop.tscn' remapped 'res://.godot/exported/133200997/export-648b6b37bf51df6892cf6026efd951f2-Hoop.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-314e8e995b8f9277702e078236ac239e-Boiler.scn remapped: res://.godot/exported/133200997/export-314e8e995b8f9277702e078236ac239e-Boiler.scn
+Loading resource: res://Maps/District/Boiler.res remapped: res://Maps/District/Boiler.res
+Completed load for: 'res://Maps/District/Boiler.res' remapped 'res://Maps/District/Boiler.res' at thread -1
+Completed load for: 'res://Maps/District/Boiler.tscn' remapped 'res://.godot/exported/133200997/export-314e8e995b8f9277702e078236ac239e-Boiler.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-e11f76025b03ee4fb3fb85a886dddfaa-HeatExchange.scn remapped: res://.godot/exported/133200997/export-e11f76025b03ee4fb3fb85a886dddfaa-HeatExchange.scn
+Loading resource: res://Maps/District/HeatExchange.res remapped: res://Maps/District/HeatExchange.res
+Completed load for: 'res://Maps/District/HeatExchange.res' remapped 'res://Maps/District/HeatExchange.res' at thread -1
+Completed load for: 'res://Maps/District/HeatExchange.tscn' remapped 'res://.godot/exported/133200997/export-e11f76025b03ee4fb3fb85a886dddfaa-HeatExchange.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-c44f4412a94e9c281d25ecc6c94c018b-CourtMains.scn remapped: res://.godot/exported/133200997/export-c44f4412a94e9c281d25ecc6c94c018b-CourtMains.scn
+Loading resource: res://Maps/District/CourtMains.res remapped: res://Maps/District/CourtMains.res
+Completed load for: 'res://Maps/District/CourtMains.res' remapped 'res://Maps/District/CourtMains.res' at thread -1
+Completed load for: 'res://Maps/District/CourtMains.tscn' remapped 'res://.godot/exported/133200997/export-c44f4412a94e9c281d25ecc6c94c018b-CourtMains.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-ff6acf2f08b2183b78eb7f256417cdc4-SchoolMains.scn remapped: res://.godot/exported/133200997/export-ff6acf2f08b2183b78eb7f256417cdc4-SchoolMains.scn
+Loading resource: res://Maps/District/SchoolMains.res remapped: res://Maps/District/SchoolMains.res
+Completed load for: 'res://Maps/District/SchoolMains.res' remapped 'res://Maps/District/SchoolMains.res' at thread -1
+Completed load for: 'res://Maps/District/SchoolMains.tscn' remapped 'res://.godot/exported/133200997/export-ff6acf2f08b2183b78eb7f256417cdc4-SchoolMains.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-679f66d7482ba5f6a8384b7bc8219217-ServiceDeck.scn remapped: res://.godot/exported/133200997/export-679f66d7482ba5f6a8384b7bc8219217-ServiceDeck.scn
+Loading resource: res://Maps/District/ServiceDeck.res remapped: res://Maps/District/ServiceDeck.res
+Completed load for: 'res://Maps/District/ServiceDeck.res' remapped 'res://Maps/District/ServiceDeck.res' at thread -1
+Completed load for: 'res://Maps/District/ServiceDeck.tscn' remapped 'res://.godot/exported/133200997/export-679f66d7482ba5f6a8384b7bc8219217-ServiceDeck.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-184c27b0497a8d4d1e4bd465683d9f99-Fir.scn remapped: res://.godot/exported/133200997/export-184c27b0497a8d4d1e4bd465683d9f99-Fir.scn
+Loading resource: res://Maps/District/Fir.res remapped: res://Maps/District/Fir.res
+Completed load for: 'res://Maps/District/Fir.res' remapped 'res://Maps/District/Fir.res' at thread -1
+Completed load for: 'res://Maps/District/Fir.tscn' remapped 'res://.godot/exported/133200997/export-184c27b0497a8d4d1e4bd465683d9f99-Fir.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-afb1acfd583c8cc24ad86eb2c9e2e9e4-Pavilion.scn remapped: res://.godot/exported/133200997/export-afb1acfd583c8cc24ad86eb2c9e2e9e4-Pavilion.scn
+Loading resource: res://Maps/District/Pavilion.res remapped: res://Maps/District/Pavilion.res
+Completed load for: 'res://Maps/District/Pavilion.res' remapped 'res://Maps/District/Pavilion.res' at thread -1
+Completed load for: 'res://Maps/District/Pavilion.tscn' remapped 'res://.godot/exported/133200997/export-afb1acfd583c8cc24ad86eb2c9e2e9e4-Pavilion.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-999e4485ebead5cac63615362168f698-Floe.scn remapped: res://.godot/exported/133200997/export-999e4485ebead5cac63615362168f698-Floe.scn
+Loading resource: res://Maps/District/Floe.res remapped: res://Maps/District/Floe.res
+Completed load for: 'res://Maps/District/Floe.res' remapped 'res://Maps/District/Floe.res' at thread -1
+Completed load for: 'res://Maps/District/Floe.tscn' remapped 'res://.godot/exported/133200997/export-999e4485ebead5cac63615362168f698-Floe.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-9dcc751e6c9de6560dfe0b384ade3719-Snowman.scn remapped: res://.godot/exported/133200997/export-9dcc751e6c9de6560dfe0b384ade3719-Snowman.scn
+Loading resource: res://Maps/District/Snowman.res remapped: res://Maps/District/Snowman.res
+Completed load for: 'res://Maps/District/Snowman.res' remapped 'res://Maps/District/Snowman.res' at thread -1
+Completed load for: 'res://Maps/District/Snowman.tscn' remapped 'res://.godot/exported/133200997/export-9dcc751e6c9de6560dfe0b384ade3719-Snowman.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-77976576b70b4b6e3175b921e34c7651-Steps300.scn remapped: res://.godot/exported/133200997/export-77976576b70b4b6e3175b921e34c7651-Steps300.scn
+Loading resource: res://Maps/District/Steps300.res remapped: res://Maps/District/Steps300.res
+Completed load for: 'res://Maps/District/Steps300.res' remapped 'res://Maps/District/Steps300.res' at thread -1
+Completed load for: 'res://Maps/District/Steps300.tscn' remapped 'res://.godot/exported/133200997/export-77976576b70b4b6e3175b921e34c7651-Steps300.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-9cb10eba9983f4e85190d8b4ffa4f8fc-Tower.scn remapped: res://.godot/exported/133200997/export-9cb10eba9983f4e85190d8b4ffa4f8fc-Tower.scn
+Loading resource: res://Maps/District/Tower.res remapped: res://Maps/District/Tower.res
+Completed load for: 'res://Maps/District/Tower.res' remapped 'res://Maps/District/Tower.res' at thread -1
+Completed load for: 'res://Maps/District/Tower.tscn' remapped 'res://.godot/exported/133200997/export-9cb10eba9983f4e85190d8b4ffa4f8fc-Tower.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-b37b4838dbfa8c824a1d07fe1707e527-WallLanding.scn remapped: res://.godot/exported/133200997/export-b37b4838dbfa8c824a1d07fe1707e527-WallLanding.scn
+Loading resource: res://Maps/District/WallLanding.res remapped: res://Maps/District/WallLanding.res
+Completed load for: 'res://Maps/District/WallLanding.res' remapped 'res://Maps/District/WallLanding.res' at thread -1
+Completed load for: 'res://Maps/District/WallLanding.tscn' remapped 'res://.godot/exported/133200997/export-b37b4838dbfa8c824a1d07fe1707e527-WallLanding.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-8456e6e3d774a8e73ae7cb6788a2f8ef-Wall10.scn remapped: res://.godot/exported/133200997/export-8456e6e3d774a8e73ae7cb6788a2f8ef-Wall10.scn
+Loading resource: res://Maps/District/Wall10.res remapped: res://Maps/District/Wall10.res
+Completed load for: 'res://Maps/District/Wall10.res' remapped 'res://Maps/District/Wall10.res' at thread -1
+Completed load for: 'res://Maps/District/Wall10.tscn' remapped 'res://.godot/exported/133200997/export-8456e6e3d774a8e73ae7cb6788a2f8ef-Wall10.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-cfc96efde3445c2e892306390c4ea856-Arch.scn remapped: res://.godot/exported/133200997/export-cfc96efde3445c2e892306390c4ea856-Arch.scn
+Loading resource: res://Maps/District/Arch.res remapped: res://Maps/District/Arch.res
+Completed load for: 'res://Maps/District/Arch.res' remapped 'res://Maps/District/Arch.res' at thread -1
+Completed load for: 'res://Maps/District/Arch.tscn' remapped 'res://.godot/exported/133200997/export-cfc96efde3445c2e892306390c4ea856-Arch.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-d472349672e1a033b4a707ee136b6ff5-Steps540.scn remapped: res://.godot/exported/133200997/export-d472349672e1a033b4a707ee136b6ff5-Steps540.scn
+Loading resource: res://Maps/District/Steps540.res remapped: res://Maps/District/Steps540.res
+Completed load for: 'res://Maps/District/Steps540.res' remapped 'res://Maps/District/Steps540.res' at thread -1
+Completed load for: 'res://Maps/District/Steps540.tscn' remapped 'res://.godot/exported/133200997/export-d472349672e1a033b4a707ee136b6ff5-Steps540.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-3bf6d18ab8a4e1391cd55d444418c6f0-Pipe24.scn remapped: res://.godot/exported/133200997/export-3bf6d18ab8a4e1391cd55d444418c6f0-Pipe24.scn
+Loading resource: res://Maps/District/Pipe24.res remapped: res://Maps/District/Pipe24.res
+Completed load for: 'res://Maps/District/Pipe24.res' remapped 'res://Maps/District/Pipe24.res' at thread -1
+Completed load for: 'res://Maps/District/Pipe24.tscn' remapped 'res://.godot/exported/133200997/export-3bf6d18ab8a4e1391cd55d444418c6f0-Pipe24.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-9650bea34328170c0339ad457fa5db63-ReturnBend.scn remapped: res://.godot/exported/133200997/export-9650bea34328170c0339ad457fa5db63-ReturnBend.scn
+Loading resource: res://Maps/District/ReturnBend.res remapped: res://Maps/District/ReturnBend.res
+Completed load for: 'res://Maps/District/ReturnBend.res' remapped 'res://Maps/District/ReturnBend.res' at thread -1
+Completed load for: 'res://Maps/District/ReturnBend.tscn' remapped 'res://.godot/exported/133200997/export-9650bea34328170c0339ad457fa5db63-ReturnBend.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-34825f8a382beb285b4a1db95d3b3ca8-Flats.scn remapped: res://.godot/exported/133200997/export-34825f8a382beb285b4a1db95d3b3ca8-Flats.scn
+Loading resource: res://Maps/District/Flats.res remapped: res://Maps/District/Flats.res
+Completed load for: 'res://Maps/District/Flats.res' remapped 'res://Maps/District/Flats.res' at thread -1
+Completed load for: 'res://Maps/District/Flats.tscn' remapped 'res://.godot/exported/133200997/export-34825f8a382beb285b4a1db95d3b3ca8-Flats.scn' at thread -1
+Loading resource: res://Level/gate.gdc remapped: res://Level/gate.gdc
+Completed load for: 'res://Level/gate.gd' remapped 'res://Level/gate.gdc' at thread -1
+Loading resource: res://.godot/exported/133200997/export-46973844b82d2a8f507180a328b184e4-Gate.scn remapped: res://.godot/exported/133200997/export-46973844b82d2a8f507180a328b184e4-Gate.scn
+Loading resource: res://Maps/District/Gate.res remapped: res://Maps/District/Gate.res
+Completed load for: 'res://Maps/District/Gate.res' remapped 'res://Maps/District/Gate.res' at thread -1
+Completed load for: 'res://Maps/District/Gate.tscn' remapped 'res://.godot/exported/133200997/export-46973844b82d2a8f507180a328b184e4-Gate.scn' at thread -1
+Loading resource: res://Level/zip.gdc remapped: res://Level/zip.gdc
+Completed load for: 'res://Level/zip.gd' remapped 'res://Level/zip.gdc' at thread -1
+Loading resource: res://.godot/exported/133200997/export-594ad03eb57fcfd1310358a1d4f04ddb-Anchor.scn remapped: res://.godot/exported/133200997/export-594ad03eb57fcfd1310358a1d4f04ddb-Anchor.scn
+Loading resource: res://Maps/District/Anchor.res remapped: res://Maps/District/Anchor.res
+Completed load for: 'res://Maps/District/Anchor.res' remapped 'res://Maps/District/Anchor.res' at thread -1
+Completed load for: 'res://Maps/District/Anchor.tscn' remapped 'res://.godot/exported/133200997/export-594ad03eb57fcfd1310358a1d4f04ddb-Anchor.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-5185b708b832c54b98906ba9c6a4462f-Cable.scn remapped: res://.godot/exported/133200997/export-5185b708b832c54b98906ba9c6a4462f-Cable.scn
+Loading resource: res://Maps/District/Cable.res remapped: res://Maps/District/Cable.res
+Completed load for: 'res://Maps/District/Cable.res' remapped 'res://Maps/District/Cable.res' at thread -1
+Completed load for: 'res://Maps/District/Cable.tscn' remapped 'res://.godot/exported/133200997/export-5185b708b832c54b98906ba9c6a4462f-Cable.scn' at thread -1
+Loading resource: res://Level/pad.gdc remapped: res://Level/pad.gdc
+Completed load for: 'res://Level/pad.gd' remapped 'res://Level/pad.gdc' at thread -1
+Loading resource: res://.godot/exported/133200997/export-5e810e7ea14d5a6f433688da95ff5736-Boost.scn remapped: res://.godot/exported/133200997/export-5e810e7ea14d5a6f433688da95ff5736-Boost.scn
+Loading resource: res://Maps/District/Boost.res remapped: res://Maps/District/Boost.res
+Completed load for: 'res://Maps/District/Boost.res' remapped 'res://Maps/District/Boost.res' at thread -1
+Completed load for: 'res://Maps/District/Boost.tscn' remapped 'res://.godot/exported/133200997/export-5e810e7ea14d5a6f433688da95ff5736-Boost.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-55a0cc641fa2acc95709fc6384799291-FinalCaptureZone.scn remapped: res://.godot/exported/133200997/export-55a0cc641fa2acc95709fc6384799291-FinalCaptureZone.scn
+Completed load for: 'res://Level/Scenes/FinalCaptureZone.tscn' remapped 'res://.godot/exported/133200997/export-55a0cc641fa2acc95709fc6384799291-FinalCaptureZone.scn' at thread -1
+Loading resource: res://.godot/exported/133200997/export-b7c671e7986eb5b6af0f307f598490a8-HopeHorn.scn remapped: res://.godot/exported/133200997/export-b7c671e7986eb5b6af0f307f598490a8-HopeHorn.scn
+Loading resource: res://Level/horn.gdc remapped: res://Level/horn.gdc
+Completed load for: 'res://Level/horn.gd' remapped 'res://Level/horn.gdc' at thread -1
+Loading resource: res://Assets/audio/start.wav remapped: res://Assets/audio/start.wav
+Loading resource: res://.godot/imported/start.wav-2b60e07bd898faf25a2cd38fd2f0fe93.sample remapped: res://.godot/imported/start.wav-2b60e07bd898faf25a2cd38fd2f0fe93.sample
+Completed load for: 'res://Assets/audio/start.wav' remapped 'res://Assets/audio/start.wav' at thread -1
+Completed load for: 'res://Level/Scenes/HopeHorn.tscn' remapped 'res://.godot/exported/133200997/export-b7c671e7986eb5b6af0f307f598490a8-HopeHorn.scn' at thread -1
+Completed load for: 'res://Maps/Neighbourhood.tscn' remapped 'res://.godot/exported/133200997/export-fa7c5e0437276d344aa5214178eb370d-Neighbourhood.scn' at thread -1
+Completed load for: 'res://main.tscn' remapped 'res://.godot/exported/133200997/export-3070c538c03ee49b7677ff960a3f5195-main.scn' at thread -1
+Loading resource: res://Assets/models/flats0.glb remapped: res://Assets/models/flats0.glb
+Loading resource: res://.godot/imported/flats0.glb-c0cef45d46cec6aa82b740e13e48ba2f.scn remapped: res://.godot/imported/flats0.glb-c0cef45d46cec6aa82b740e13e48ba2f.scn
+Completed load for: 'res://Assets/models/flats0.glb' remapped 'res://Assets/models/flats0.glb' at thread -1
+Loading resource: res://Assets/models/flats1.glb remapped: res://Assets/models/flats1.glb
+Loading resource: res://.godot/imported/flats1.glb-bde6b3b5112686aedce05e8a350b8981.scn remapped: res://.godot/imported/flats1.glb-bde6b3b5112686aedce05e8a350b8981.scn
+Completed load for: 'res://Assets/models/flats1.glb' remapped 'res://Assets/models/flats1.glb' at thread -1
+Loading resource: res://Assets/models/front/fir.glb remapped: res://Assets/models/front/fir.glb
+Loading resource: res://.godot/imported/fir.glb-7ea93fb22fc2161a3e9e32b489319df4.scn remapped: res://.godot/imported/fir.glb-7ea93fb22fc2161a3e9e32b489319df4.scn
+Completed load for: 'res://Assets/models/front/fir.glb' remapped 'res://Assets/models/front/fir.glb' at thread -1
+Loading resource: res://Assets/models/birch1.glb remapped: res://Assets/models/birch1.glb
+Loading resource: res://.godot/imported/birch1.glb-038e9ab3eba92c06643442ecb5f3ea42.scn remapped: res://.godot/imported/birch1.glb-038e9ab3eba92c06643442ecb5f3ea42.scn
+Completed load for: 'res://Assets/models/birch1.glb' remapped 'res://Assets/models/birch1.glb' at thread -1
+Loading resource: res://Assets/models/front/tree.glb remapped: res://Assets/models/front/tree.glb
+Loading resource: res://.godot/imported/tree.glb-5a43cc9f74d0e98bbb1204439239e7d8.scn remapped: res://.godot/imported/tree.glb-5a43cc9f74d0e98bbb1204439239e7d8.scn
+Completed load for: 'res://Assets/models/front/tree.glb' remapped 'res://Assets/models/front/tree.glb' at thread -1
+Loading resource: res://Assets/models/sign0.glb remapped: res://Assets/models/sign0.glb
+Loading resource: res://.godot/imported/sign0.glb-50880bc36a11809a6aad88b0434dbacb.scn remapped: res://.godot/imported/sign0.glb-50880bc36a11809a6aad88b0434dbacb.scn
+Completed load for: 'res://Assets/models/sign0.glb' remapped 'res://Assets/models/sign0.glb' at thread -1
+Loading resource: res://Assets/models/front/garage.glb remapped: res://Assets/models/front/garage.glb
+Loading resource: res://.godot/imported/garage.glb-d1e162ea871a715b8c668ebf945086fa.scn remapped: res://.godot/imported/garage.glb-d1e162ea871a715b8c668ebf945086fa.scn
+Completed load for: 'res://Assets/models/front/garage.glb' remapped 'res://Assets/models/front/garage.glb' at thread -1
+Loading resource: res://Assets/models/swings.glb remapped: res://Assets/models/swings.glb
+Loading resource: res://.godot/imported/swings.glb-b931dd975bbc6bbe5fad00e11408b34a.scn remapped: res://.godot/imported/swings.glb-b931dd975bbc6bbe5fad00e11408b34a.scn
+Completed load for: 'res://Assets/models/swings.glb' remapped 'res://Assets/models/swings.glb' at thread -1
+Loading resource: res://Assets/models/van0.glb remapped: res://Assets/models/van0.glb
+Loading resource: res://.godot/imported/van0.glb-c8212fb905d95c4bdb42de42fdff0702.scn remapped: res://.godot/imported/van0.glb-c8212fb905d95c4bdb42de42fdff0702.scn
+Completed load for: 'res://Assets/models/van0.glb' remapped 'res://Assets/models/van0.glb' at thread -1
+Loading resource: res://Assets/models/front/lamp.glb remapped: res://Assets/models/front/lamp.glb
+Loading resource: res://.godot/imported/lamp.glb-49368dbad0a85b6041fb2814e662b150.scn remapped: res://.godot/imported/lamp.glb-49368dbad0a85b6041fb2814e662b150.scn
+Completed load for: 'res://Assets/models/front/lamp.glb' remapped 'res://Assets/models/front/lamp.glb' at thread -1
+Loading resource: res://Assets/models/board1.glb remapped: res://Assets/models/board1.glb
+Loading resource: res://.godot/imported/board1.glb-4c94fe3f5b55d82dde9112a3b589e5b5.scn remapped: res://.godot/imported/board1.glb-4c94fe3f5b55d82dde9112a3b589e5b5.scn
+Completed load for: 'res://Assets/models/board1.glb' remapped 'res://Assets/models/board1.glb' at thread -1
+Loading resource: res://Assets/models/board0.glb remapped: res://Assets/models/board0.glb
+Loading resource: res://.godot/imported/board0.glb-8ef096139f01455d3c9578539cd45491.scn remapped: res://.godot/imported/board0.glb-8ef096139f01455d3c9578539cd45491.scn
+Completed load for: 'res://Assets/models/board0.glb' remapped 'res://Assets/models/board0.glb' at thread -1
+Loading resource: res://Assets/models/front/barrier.glb remapped: res://Assets/models/front/barrier.glb
+Loading resource: res://.godot/imported/barrier.glb-b499a567e909734a964e69c5137bdd08.scn remapped: res://.godot/imported/barrier.glb-b499a567e909734a964e69c5137bdd08.scn
+Completed load for: 'res://Assets/models/front/barrier.glb' remapped 'res://Assets/models/front/barrier.glb' at thread -1
+Loading resource: res://Assets/models/front/bench.glb remapped: res://Assets/models/front/bench.glb
+Loading resource: res://.godot/imported/bench.glb-cca63b1cd08966ef06eb8309739c95bb.scn remapped: res://.godot/imported/bench.glb-cca63b1cd08966ef06eb8309739c95bb.scn
+Completed load for: 'res://Assets/models/front/bench.glb' remapped 'res://Assets/models/front/bench.glb' at thread -1
+Loading resource: res://Assets/models/front/snowman.glb remapped: res://Assets/models/front/snowman.glb
+Loading resource: res://.godot/imported/snowman.glb-21983169637e02ee4f428b9850716ba4.scn remapped: res://.godot/imported/snowman.glb-21983169637e02ee4f428b9850716ba4.scn
+Completed load for: 'res://Assets/models/front/snowman.glb' remapped 'res://Assets/models/front/snowman.glb' at thread -1
+Loading resource: res://Assets/models/sign1.glb remapped: res://Assets/models/sign1.glb
+Loading resource: res://.godot/imported/sign1.glb-24cd19d6236526057f6e4efa07f155b5.scn remapped: res://.godot/imported/sign1.glb-24cd19d6236526057f6e4efa07f155b5.scn
+Completed load for: 'res://Assets/models/sign1.glb' remapped 'res://Assets/models/sign1.glb' at thread -1
+Loading resource: res://Assets/models/van1.glb remapped: res://Assets/models/van1.glb
+Loading resource: res://.godot/imported/van1.glb-cbe882c7ed746c7e79995bd49c13a69d.scn remapped: res://.godot/imported/van1.glb-cbe882c7ed746c7e79995bd49c13a69d.scn
+Completed load for: 'res://Assets/models/van1.glb' remapped 'res://Assets/models/van1.glb' at thread -1
+Loading resource: res://Assets/models/arch.glb remapped: res://Assets/models/arch.glb
+Loading resource: res://.godot/imported/arch.glb-1e8f1eefd85d47e42464d7613a0ab880.scn remapped: res://.godot/imported/arch.glb-1e8f1eefd85d47e42464d7613a0ab880.scn
+Completed load for: 'res://Assets/models/arch.glb' remapped 'res://Assets/models/arch.glb' at thread -1
+Loading resource: res://Assets/models/slidebase.glb remapped: res://Assets/models/slidebase.glb
+Loading resource: res://.godot/imported/slidebase.glb-83aeaeaa16a46a4709ca24151afbce74.scn remapped: res://.godot/imported/slidebase.glb-83aeaeaa16a46a4709ca24151afbce74.scn
+Completed load for: 'res://Assets/models/slidebase.glb' remapped 'res://Assets/models/slidebase.glb' at thread -1
+Loading resource: res://Assets/paint/Boots.png remapped: res://Assets/paint/Boots.png
+Loading resource: res://.godot/imported/Boots.png-cc73e35ae2935b7557abe235dbdab044.ctex remapped: res://.godot/imported/Boots.png-cc73e35ae2935b7557abe235dbdab044.ctex
+Completed load for: 'res://Assets/paint/Boots.png' remapped 'res://Assets/paint/Boots.png' at thread -1
+Loading resource: res://Assets/paint/Hat.png remapped: res://Assets/paint/Hat.png
+Loading resource: res://.godot/imported/Hat.png-2fc2fc7e2a8b785e8b4cd1775008bb13.ctex remapped: res://.godot/imported/Hat.png-2fc2fc7e2a8b785e8b4cd1775008bb13.ctex
+Completed load for: 'res://Assets/paint/Hat.png' remapped 'res://Assets/paint/Hat.png' at thread -1
+Loading resource: res://Assets/paint/Jacket.png remapped: res://Assets/paint/Jacket.png
+Loading resource: res://.godot/imported/Jacket.png-00bcd0a75bff8e3c03f049f44cba819b.ctex remapped: res://.godot/imported/Jacket.png-00bcd0a75bff8e3c03f049f44cba819b.ctex
+Completed load for: 'res://Assets/paint/Jacket.png' remapped 'res://Assets/paint/Jacket.png' at thread -1
+Loading resource: res://Assets/paint/Mittens.png remapped: res://Assets/paint/Mittens.png
+Loading resource: res://.godot/imported/Mittens.png-64bed405157635366ab25076c6143113.ctex remapped: res://.godot/imported/Mittens.png-64bed405157635366ab25076c6143113.ctex
+Completed load for: 'res://Assets/paint/Mittens.png' remapped 'res://Assets/paint/Mittens.png' at thread -1
+Loading resource: res://Assets/paint/Pants.png remapped: res://Assets/paint/Pants.png
+Loading resource: res://.godot/imported/Pants.png-78d648e609af09394abf766b68134623.ctex remapped: res://.godot/imported/Pants.png-78d648e609af09394abf766b68134623.ctex
+Completed load for: 'res://Assets/paint/Pants.png' remapped 'res://Assets/paint/Pants.png' at thread -1
+Loading resource: res://Assets/paint/PlayerHead.png remapped: res://Assets/paint/PlayerHead.png
+Loading resource: res://.godot/imported/PlayerHead.png-5bfed485b5281255be48c8d03f69e45b.ctex remapped: res://.godot/imported/PlayerHead.png-5bfed485b5281255be48c8d03f69e45b.ctex
+Completed load for: 'res://Assets/paint/PlayerHead.png' remapped 'res://Assets/paint/PlayerHead.png' at thread -1
+Loading resource: res://Assets/models/front/mini.glb remapped: res://Assets/models/front/mini.glb
+Loading resource: res://.godot/imported/mini.glb-5f085f6959db50925e2bbeb89d4d7497.scn remapped: res://.godot/imported/mini.glb-5f085f6959db50925e2bbeb89d4d7497.scn
+Completed load for: 'res://Assets/models/front/mini.glb' remapped 'res://Assets/models/front/mini.glb' at thread -1
+Loading resource: res://Assets/models/front/standard.glb remapped: res://Assets/models/front/standard.glb
+Loading resource: res://.godot/imported/standard.glb-16f609d9cfc82d55aa24c3b75d7d34a9.scn remapped: res://.godot/imported/standard.glb-16f609d9cfc82d55aa24c3b75d7d34a9.scn
+Completed load for: 'res://Assets/models/front/standard.glb' remapped 'res://Assets/models/front/standard.glb' at thread -1
+Loading resource: res://Assets/models/front/flurry.glb remapped: res://Assets/models/front/flurry.glb
+Loading resource: res://.godot/imported/flurry.glb-0372338c8718e967093402d831cdaeb1.scn remapped: res://.godot/imported/flurry.glb-0372338c8718e967093402d831cdaeb1.scn
+Completed load for: 'res://Assets/models/front/flurry.glb' remapped 'res://Assets/models/front/flurry.glb' at thread -1
+Loading resource: res://Assets/models/front/heavy.glb remapped: res://Assets/models/front/heavy.glb
+Loading resource: res://.godot/imported/heavy.glb-a58bf89ad0c0d03d1020d21ca114d633.scn remapped: res://.godot/imported/heavy.glb-a58bf89ad0c0d03d1020d21ca114d633.scn
+Completed load for: 'res://Assets/models/front/heavy.glb' remapped 'res://Assets/models/front/heavy.glb' at thread -1
+Loading resource: res://Assets/models/front/icicle.glb remapped: res://Assets/models/front/icicle.glb
+Loading resource: res://.godot/imported/icicle.glb-ba686b162f016fed71894da5f3fb1303.scn remapped: res://.godot/imported/icicle.glb-ba686b162f016fed71894da5f3fb1303.scn
+Completed load for: 'res://Assets/models/front/icicle.glb' remapped 'res://Assets/models/front/icicle.glb' at thread -1
+Loading resource: res://Assets/models/front/snowstorm.glb remapped: res://Assets/models/front/snowstorm.glb
+Loading resource: res://.godot/imported/snowstorm.glb-ea2bf0329cfda589fa5e99709034f0cf.scn remapped: res://.godot/imported/snowstorm.glb-ea2bf0329cfda589fa5e99709034f0cf.scn
+Completed load for: 'res://Assets/models/front/snowstorm.glb' remapped 'res://Assets/models/front/snowstorm.glb' at thread -1
+Loading resource: res://Assets/models/front/lobber.glb remapped: res://Assets/models/front/lobber.glb
+Loading resource: res://.godot/imported/lobber.glb-089a00da923c232fec3039d48b0f8a46.scn remapped: res://.godot/imported/lobber.glb-089a00da923c232fec3039d48b0f8a46.scn
+Completed load for: 'res://Assets/models/front/lobber.glb' remapped 'res://Assets/models/front/lobber.glb' at thread -1
+Loading resource: res://Assets/models/front/polar.glb remapped: res://Assets/models/front/polar.glb
+Loading resource: res://.godot/imported/polar.glb-63fbda1127405faea379c2d10bebbaff.scn remapped: res://.godot/imported/polar.glb-63fbda1127405faea379c2d10bebbaff.scn
+Completed load for: 'res://Assets/models/front/polar.glb' remapped 'res://Assets/models/front/polar.glb' at thread -1
+Loading resource: res://Assets/models/front/seeker.glb remapped: res://Assets/models/front/seeker.glb
+Loading resource: res://.godot/imported/seeker.glb-d9787486ae8534619e816e24d49b19e2.scn remapped: res://.godot/imported/seeker.glb-d9787486ae8534619e816e24d49b19e2.scn
+Completed load for: 'res://Assets/models/front/seeker.glb' remapped 'res://Assets/models/front/seeker.glb' at thread -1
+Loading resource: res://Assets/models/front/rocket.glb remapped: res://Assets/models/front/rocket.glb
+Loading resource: res://.godot/imported/rocket.glb-d2190e7b27283c3284e3fa6bac3f2295.scn remapped: res://.godot/imported/rocket.glb-d2190e7b27283c3284e3fa6bac3f2295.scn
+Completed load for: 'res://Assets/models/front/rocket.glb' remapped 'res://Assets/models/front/rocket.glb' at thread -1
+Loading resource: res://Assets/models/front/sentry_head.glb remapped: res://Assets/models/front/sentry_head.glb
+Loading resource: res://.godot/imported/sentry_head.glb-d16c21de4449988ebd39cfc0bb1eceb5.scn remapped: res://.godot/imported/sentry_head.glb-d16c21de4449988ebd39cfc0bb1eceb5.scn
+Completed load for: 'res://Assets/models/front/sentry_head.glb' remapped 'res://Assets/models/front/sentry_head.glb' at thread -1
+Loading resource: res://Assets/models/front/sentry_base.glb remapped: res://Assets/models/front/sentry_base.glb
+Loading resource: res://.godot/imported/sentry_base.glb-faff0e46638f40fc4f41c7b114c88b1b.scn remapped: res://.godot/imported/sentry_base.glb-faff0e46638f40fc4f41c7b114c88b1b.scn
+Completed load for: 'res://Assets/models/front/sentry_base.glb' remapped 'res://Assets/models/front/sentry_base.glb' at thread -1
+Loading resource: res://Assets/models/front/igloo.glb remapped: res://Assets/models/front/igloo.glb
+Loading resource: res://.godot/imported/igloo.glb-60b33de60836f79564f5433ccf1bb754.scn remapped: res://.godot/imported/igloo.glb-60b33de60836f79564f5433ccf1bb754.scn
+Completed load for: 'res://Assets/models/front/igloo.glb' remapped 'res://Assets/models/front/igloo.glb' at thread -1
+Loading resource: res://Assets/models/front/orb0.glb remapped: res://Assets/models/front/orb0.glb
+Loading resource: res://.godot/imported/orb0.glb-9f458974f4a7d57f05df81cabd7859e8.scn remapped: res://.godot/imported/orb0.glb-9f458974f4a7d57f05df81cabd7859e8.scn
+Completed load for: 'res://Assets/models/front/orb0.glb' remapped 'res://Assets/models/front/orb0.glb' at thread -1
+Loading resource: res://Assets/models/front/orb1.glb remapped: res://Assets/models/front/orb1.glb
+Loading resource: res://.godot/imported/orb1.glb-aa12b82fd099f3dd2634e949a444f9ee.scn remapped: res://.godot/imported/orb1.glb-aa12b82fd099f3dd2634e949a444f9ee.scn
+Completed load for: 'res://Assets/models/front/orb1.glb' remapped 'res://Assets/models/front/orb1.glb' at thread -1
+Loading resource: res://Assets/models/front/orb2.glb remapped: res://Assets/models/front/orb2.glb
+Loading resource: res://.godot/imported/orb2.glb-68def524d89e395ccf4601f6071c1ac4.scn remapped: res://.godot/imported/orb2.glb-68def524d89e395ccf4601f6071c1ac4.scn
+Completed load for: 'res://Assets/models/front/orb2.glb' remapped 'res://Assets/models/front/orb2.glb' at thread -1
+Loading resource: res://Assets/models/front/orb3.glb remapped: res://Assets/models/front/orb3.glb
+Loading resource: res://.godot/imported/orb3.glb-f9f1ab3c60bd1423823b5a530aa3474b.scn remapped: res://.godot/imported/orb3.glb-f9f1ab3c60bd1423823b5a530aa3474b.scn
+Completed load for: 'res://Assets/models/front/orb3.glb' remapped 'res://Assets/models/front/orb3.glb' at thread -1
+Loading resource: res://Assets/models/front/orb4.glb remapped: res://Assets/models/front/orb4.glb
+Loading resource: res://.godot/imported/orb4.glb-f334ec8fe66234144cc041a29b35c6b8.scn remapped: res://.godot/imported/orb4.glb-f334ec8fe66234144cc041a29b35c6b8.scn
+Completed load for: 'res://Assets/models/front/orb4.glb' remapped 'res://Assets/models/front/orb4.glb' at thread -1
+Loading resource: res://Assets/models/front/orb5.glb remapped: res://Assets/models/front/orb5.glb
+Loading resource: res://.godot/imported/orb5.glb-a75eafbf2cd507cf80e0ad5af9250a26.scn remapped: res://.godot/imported/orb5.glb-a75eafbf2cd507cf80e0ad5af9250a26.scn
+Completed load for: 'res://Assets/models/front/orb5.glb' remapped 'res://Assets/models/front/orb5.glb' at thread -1
+Loading resource: res://Assets/models/front/chest.glb remapped: res://Assets/models/front/chest.glb
+Loading resource: res://.godot/imported/chest.glb-4bbb6eb6000581fcad5ff160c2d0572a.scn remapped: res://.godot/imported/chest.glb-4bbb6eb6000581fcad5ff160c2d0572a.scn
+Completed load for: 'res://Assets/models/front/chest.glb' remapped 'res://Assets/models/front/chest.glb' at thread -1
+Accessibility: window 0 adapter activated.
+Accessibility: window 0 adapter initial update completed.
+XR: Clearing primary interface
+XR: Removed interface "Native mobile"
+XR: Removed interface "OpenXR"
+Accessibility: window 0 adapter destroyed.

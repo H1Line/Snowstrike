@@ -1,0 +1,113 @@
+func mouse(at,button=0,down=false):
+	var e
+	if button:
+		e=InputEventMouseButton.new()
+		e.pressed=down
+		e.button_index=button
+	else:
+		e=InputEventMouseMotion.new()
+	e.position=at
+	e.global_position=at
+	if down:e.button_mask=MOUSE_BUTTON_MASK_LEFT
+	get_viewport().push_input(e,true)
+
+func click_at(pos):
+	mouse(pos)
+	await wait_frames(2)
+	mouse(pos,1,true)
+	await wait_frames(2)
+	mouse(pos,1,false)
+	await wait_frames(3)
+	
+func drag_at(pos,end):
+	mouse(pos)
+	await wait_frames(2)
+	mouse(pos,1,true)
+	await wait_frames(2)
+	for i in 6:
+		mouse(pos.lerp(end,(i+1)/6.),0,true)
+		await wait_frames(1)
+	mouse(end,1,false)
+	await wait_frames(5)
+func wait_frames(n):
+	for i in n:await get_tree().process_frame
+
+func test_editor():
+	await wait_frames(35)
+	var root=current_map()
+	print("PROBE root ",root)
+	if !root:return
+	make_bottom_panel_item_visible(panel)
+	await wait_frames(10)
+	var node=root.get_node("Stage0/Bounds")
+	fill_navigation()
+	print("PROBE count ",navigator.get_popup().item_count)
+	navigate(2)
+	await wait_frames(6)
+	print("PROBE selected ",selected()," ",node.box_size," gizmos ",node.get_gizmos())
+	var view=EditorInterface.get_editor_viewport_3d()
+	var camera=view.get_camera_3d()
+	print("PROBE cam ",camera.global_position," size ",view.size," ",view.get_parent().get_path())
+	var corner=view.get_parent().get_global_rect().position
+	var mid=corner+Vector2(view.size)*.5
+	mouse(mid)
+	for i in (16 if camera.global_position.length()<8 else 0):
+		mouse(mid,MOUSE_BUTTON_WHEEL_DOWN,true)
+		mouse(mid,MOUSE_BUTTON_WHEEL_DOWN,false)
+		await wait_frames(1)
+	await wait_frames(40)
+	print("PROBE zoom ",camera.global_position," ",corner)
+	EditorInterface.get_selection().clear()
+	await wait_frames(3)
+	var at=corner+camera.unproject_position(Vector3(-10,5,10))
+	print("PROBE hit at ",at)
+	await click_at(at)
+	print("PROBE picked ",selected())
+	if selected()!=node:
+		await click_at(corner+camera.unproject_position(Vector3(0,15,10)))
+		print("PROBE second click ",selected())
+	if selected()!=node:
+		navigate(2)
+		await wait_frames(4)
+	var h=corner+camera.unproject_position(Vector3(0,5,10))
+	print("PROBE handle at ",h)
+	await drag_at(h,corner+camera.unproject_position(Vector3(0,5,14)))
+	print("PROBE final cam ",camera.global_position," selected ",selected())
+	print("PROBE dragged ",node.box_size," ",node.position)
+	var hist=get_undo_redo()
+	var local=hist.get_history_undo_redo(hist.get_object_history_id(node))
+	local.undo()
+	print("PROBE after undo ",node.box_size," ",node.position)
+	local.redo()
+	print("PROBE after redo ",node.box_size," ",node.position)
+	await wait_frames(5)
+	var origin=corner+camera.unproject_position(node.global_position)
+	var direction=(camera.unproject_position(node.global_position+Vector3.RIGHT)-camera.unproject_position(node.global_position)).normalized()
+	await drag_at(origin+direction*123,origin+direction*163)
+	print("PROBE moved ",node.position," ",selected())
+	node.position.x=5
+	validate_map()
+	print("PROBE spawn ",report.text.replace("\n"," / "))
+	node.position.x=0.
+	isolate.button_pressed=true
+	await wait_frames(5)
+	get_viewport().get_texture().get_image().save_png("res://layout3.png")
+	begin_place()
+	await click_at(corner+camera.unproject_position(Vector3(-3,0,1)))
+	print("PROBE placed ",selected()," ",selected().position if selected() else "")
+	var made=selected()
+	local.undo()
+	print("PROBE undo block ",made.is_inside_tree())
+	local.redo()
+	print("PROBE redo block ",made.owner==root)
+	var old=node.box_size
+	var handle=node.get_gizmos()[0]
+	var before=gizmo._get_handle_value(handle,1,false)
+	gizmo._begin_handle_action(handle,1,false)
+	gizmo.resize_face(node,1,-11.8,1.)
+	print("PROBE snap ",node.position," ",node.box_size)
+	gizmo._commit_handle(handle,1,false,before,true)
+	print("PROBE cancelled ",node.box_size==old)
+	EditorInterface.save_scene_as("res://Maps/EditorExample2.tscn")
+	print("PROBE saved ",root.scene_file_path)
+	get_tree().quit()

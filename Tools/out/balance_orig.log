@@ -1,0 +1,76 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+STATE lobby #0 peers=0 tick=0
+Сервер готов. Ожидание игроков. Для остановки нажмите Ctrl+C.
+Старт через Esc → Играть. Ведущий: игрок на этом ПК
+Этот ПК: 127.0.0.1:0
+JOIN -1 team=0
+JOIN -2 team=1
+JOIN -3 team=0
+JOIN -4 team=1
+JOIN -5 team=0
+JOIN -6 team=1
+JOIN -7 team=0
+JOIN -8 team=1
+JOIN -9 team=0
+JOIN -10 team=1
+STATE play #1 peers=10 tick=0
+JOIN -1 team=0
+JOIN -2 team=1
+JOIN -3 team=0
+JOIN -4 team=1
+JOIN -5 team=0
+JOIN -6 team=1
+JOIN -7 team=0
+JOIN -8 team=1
+JOIN -9 team=0
+JOIN -10 team=1
+STATE play #2 peers=10 tick=0
+0 time 0 sector 0 reserve 30 losses [0, 0] winner -1
+0 time 60 sector 1 reserve 40 losses [0, 2] winner -1
+0 time 120 sector 1 reserve 40 losses [5, 5] winner -1
+0 time 180 sector 2 reserve 47 losses [9, 11] winner -1
+0 time 240 sector 3 reserve 47 losses [13, 15] winner -1
+STATE end #2 peers=10 tick=17016
+0 time 283 sector 3 reserve 44 losses [16, 19] winner 0
+JOIN -1 team=0
+JOIN -2 team=1
+JOIN -3 team=0
+JOIN -4 team=1
+JOIN -5 team=0
+JOIN -6 team=1
+JOIN -7 team=0
+JOIN -8 team=1
+JOIN -9 team=0
+JOIN -10 team=1
+STATE play #3 peers=10 tick=17016
+1 time 0 sector 0 reserve 30 losses [0, 0] winner -1
+1 time 60 sector 0 reserve 34 losses [1, 0] winner -1
+1 time 120 sector 1 reserve 35 losses [5, 5] winner -1
+1 time 180 sector 1 reserve 34 losses [12, 10] winner -1
+1 time 240 sector 2 reserve 39 losses [17, 12] winner -1
+1 time 300 sector 3 reserve 37 losses [23, 16] winner -1
+STATE end #3 peers=10 tick=37516
+1 time 341 sector 3 reserve 35 losses [25, 21] winner 0
+JOIN -1 team=0
+JOIN -2 team=1
+JOIN -3 team=0
+JOIN -4 team=1
+JOIN -5 team=0
+JOIN -6 team=1
+JOIN -7 team=0
+JOIN -8 team=1
+JOIN -9 team=0
+JOIN -10 team=1
+STATE play #4 peers=10 tick=37516
+2 time 0 sector 0 reserve 30 losses [0, 0] winner -1
+2 time 60 sector 0 reserve 35 losses [0, 1] winner -1
+2 time 120 sector 1 reserve 41 losses [4, 5] winner -1
+2 time 180 sector 2 reserve 42 losses [8, 10] winner -1
+2 time 240 sector 2 reserve 43 losses [12, 14] winner -1
+2 time 300 sector 2 reserve 39 losses [16, 19] winner -1
+2 time 360 sector 2 reserve 35 losses [20, 22] winner -1
+2 time 420 sector 2 reserve 34 losses [21, 24] winner -1
+2 time 480 sector 3 reserve 32 losses [28, 30] winner -1
+STATE end #4 peers=10 tick=67383
+2 time 497 sector 3 reserve 32 losses [28, 32] winner 0
