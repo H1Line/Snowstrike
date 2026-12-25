@@ -1,0 +1,64 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060
+
+PASS fullscreen default
+PASS camera settings
+PASS PS1 on
+PASS PS1 off
+PASS binding
+PASS no side selector in assault
+STATE lobby #0 peers=0 tick=34
+JOIN 1 team=0
+PASS lobby
+JOIN -1 team=1
+STATE play #1 peers=2 tick=37
+PASS start
+PASS same mitten mesh in both views
+PASS single outfit rig
+PASS locked slots and no remote snow cycling
+PASS wait for key release
+PASS tap reload
+PASS live radial
+PASS unavailable
+PASS select on release
+PASS finite ice
+PASS slot 0
+PASS slot 1
+PASS slot 2
+JOIN -1 team=0
+STATE play #2 peers=2 tick=158
+PASS manual restart
+STATE menu #0 peers=0 tick=161
+PASS return from LAN
+STATE lobby #0 peers=0 tick=167
+JOIN 1 team=0
+JOIN -1 team=1
+JOIN -2 team=0
+JOIN -3 team=1
+STATE play #1 peers=4 tick=167
+PASS practice
+PASS offline pause
+STATE end #1 peers=4 tick=174
+PASS results
+STATE menu #0 peers=0 tick=189
+PASS single play button
+STATE lobby #0 peers=0 tick=193
+JOIN 1 team=0
+JOIN -1 team=0
+JOIN -2 team=0
+JOIN -3 team=1
+JOIN -4 team=0
+JOIN -5 team=1
+JOIN -6 team=0
+JOIN -7 team=1
+JOIN -8 team=0
+JOIN -9 team=1
+STATE play #1 peers=10 tick=193
+PASS quick start
+PASS quick ignores saved blue team
+PASS balanced quick start
+PASS projectile palette
+PASS projectile palette
+PASS projectile palette
+STATE menu #0 peers=0 tick=374
+FAILURES 0

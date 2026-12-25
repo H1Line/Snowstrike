@@ -1,0 +1,9 @@
+[gd_resource type="PlaneMesh" format=3]
+
+[ext_resource type="Shader" path="res://Maps/District/contact.gdshader" id="1"]
+[sub_resource type="ShaderMaterial" id="shadow"]
+shader=ExtResource("1")
+
+[resource]
+material=SubResource("shadow")
+size=Vector2(1,1)

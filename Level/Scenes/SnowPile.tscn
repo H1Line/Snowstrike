@@ -1,0 +1,5 @@
+[gd_scene format=3]
+
+; Empty legacy reference for TechnicalTest.
+[node name="SnowPile" type="Node3D"]
+visible = false

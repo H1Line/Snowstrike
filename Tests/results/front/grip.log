@@ -1,0 +1,18 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+METRIC snow sprint 7.40 coast 0.107 speed -0.000
+PASS sprint
+PASS brake snow
+METRIC packed sprint 7.40 coast 0.107 speed -0.000
+PASS sprint
+PASS brake packed
+METRIC asphalt sprint 7.40 coast 0.107 speed -0.000
+PASS sprint
+PASS brake asphalt
+METRIC ice sprint 7.40 coast 1.432 speed 6.960
+PASS sprint
+PASS ice retains speed
+PASS ice edge to snow
+PASS walk
+PASS no slide at walk
+FAILURES 0

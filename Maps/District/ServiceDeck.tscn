@@ -1,0 +1,67 @@
+[gd_scene format=3]
+[ext_resource type="ArrayMesh" path="res://Maps/District/ServiceDeck.res" id="Art"]
+[ext_resource type="Material" path="res://Maps/District/winter.tres" id="Winter"]
+[sub_resource type="BoxShape3D" id="b0"]
+size = Vector3(2.24, 0.24, 8.8256)
+[sub_resource type="BoxShape3D" id="b1"]
+size = Vector3(0.15, 2.58, 0.15)
+[sub_resource type="BoxShape3D" id="b2"]
+size = Vector3(0.15, 2.58, 0.15)
+[sub_resource type="BoxShape3D" id="b3"]
+size = Vector3(2.24, 0.24, 1.84)
+[sub_resource type="BoxShape3D" id="b4"]
+size = Vector3(0.14, 4.96, 0.14)
+[sub_resource type="BoxShape3D" id="b5"]
+size = Vector3(0.14, 4.96, 0.14)
+[sub_resource type="BoxShape3D" id="b6"]
+size = Vector3(0.14, 4.96, 0.14)
+[sub_resource type="BoxShape3D" id="b7"]
+size = Vector3(0.14, 4.96, 0.14)
+
+[node name="ServiceDeck" type="StaticBody3D"]
+
+[node name="Collision0" type="CollisionShape3D" parent="."]
+position = Vector3(0, 2.475, 0.92)
+rotation = Vector3(0.62446, 0, 0)
+shape = SubResource("b0")
+
+[node name="Collision1" type="CollisionShape3D" parent="."]
+position = Vector3(-1.05, 1.29, 0.92)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("b1")
+
+[node name="Collision2" type="CollisionShape3D" parent="."]
+position = Vector3(1.05, 1.29, 0.92)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("b2")
+
+[node name="Collision3" type="CollisionShape3D" parent="."]
+position = Vector3(0, 5.04, -3.58)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("b3")
+
+[node name="Collision4" type="CollisionShape3D" parent="."]
+position = Vector3(-1.05, 2.48, -4.4)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("b4")
+
+[node name="Collision5" type="CollisionShape3D" parent="."]
+position = Vector3(-1.05, 2.48, -2.76)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("b5")
+
+[node name="Collision6" type="CollisionShape3D" parent="."]
+position = Vector3(1.05, 2.48, -4.4)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("b6")
+
+[node name="Collision7" type="CollisionShape3D" parent="."]
+position = Vector3(1.05, 2.48, -2.76)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("b7")
+
+[node name="Visual" type="MeshInstance3D" parent="."]
+mesh = ExtResource("Art")
+material_override = ExtResource("Winter")
+visibility_range_end = 132
+visibility_range_end_margin = 6

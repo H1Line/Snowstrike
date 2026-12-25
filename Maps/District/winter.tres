@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Maps/District/winter.gdshader" id="1"]
+
+[ext_resource type="Texture2D" path="res://Assets/paint/Gouache.png" id="Ink"]
+
+[ext_resource type="Texture2D" path="res://Assets/paint/SurfaceColor.png" id="SurfaceColor"]
+[ext_resource type="Texture2D" path="res://Assets/paint/SurfaceNormal.png" id="SurfaceNormal"]
+[ext_resource type="Texture2D" path="res://Assets/paint/SurfaceORM.png" id="SurfaceORM"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/gouache = ExtResource("Ink")
+shader_parameter/surface_color = ExtResource("SurfaceColor")
+shader_parameter/surface_normal = ExtResource("SurfaceNormal")
+shader_parameter/surface_orm = ExtResource("SurfaceORM")

@@ -1,0 +1,93 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+STATE lobby #0 peers=0 tick=0
+JOIN 1 team=0
+STATE play #1 peers=1 tick=0
+JOIN 2 team=1
+JOIN 3 team=0
+PASS reject malformed clients
+PASS start with ordinary snow
+PASS no equip without ownership
+PASS no pile no change
+PASS server rolls a different kind on pickup
+PASS credit reward
+PASS team score
+PASS steal
+PASS capture
+PASS thaw
+PASS freeze win
+PASS assault two points
+PASS purchase
+PASS credit limit
+PASS idempotent purchase
+PASS keep gear on respawn
+PASS league elimination
+PASS new round
+JOIN -1 team=1
+JOIN -2 team=0
+JOIN -3 team=1
+JOIN -4 team=0
+JOIN -5 team=1
+JOIN -6 team=0
+JOIN -7 team=1
+JOIN -8 team=0
+JOIN -9 team=1
+STATE play #2 peers=10 tick=0
+PASS restart inventory map 0
+PASS reachable drifts map 0
+PASS bots shop map 0
+PASS map 0, 9 bots, 126 uses, score [1, 3]
+JOIN -1 team=1
+JOIN -2 team=0
+JOIN -3 team=1
+JOIN -4 team=0
+JOIN -5 team=1
+JOIN -6 team=0
+JOIN -7 team=1
+JOIN -8 team=0
+JOIN -9 team=1
+STATE play #3 peers=10 tick=615
+PASS restart inventory map 1
+PASS reachable drifts map 1
+PASS bots shop map 1
+PASS map 1, 9 bots, 111 uses, score [2, 4]
+JOIN -1 team=1
+JOIN -2 team=0
+JOIN -3 team=1
+JOIN -4 team=0
+JOIN -5 team=1
+JOIN -6 team=0
+JOIN -7 team=1
+JOIN -8 team=0
+JOIN -9 team=1
+STATE play #4 peers=10 tick=1231
+PASS restart inventory map 2
+PASS reachable drifts map 2
+PASS bots shop map 2
+PASS map 2, 9 bots, 91 uses, score [2, 4]
+JOIN -1 team=1
+JOIN -2 team=0
+JOIN -3 team=1
+JOIN -4 team=0
+JOIN -5 team=1
+JOIN -6 team=0
+JOIN -7 team=1
+JOIN -8 team=0
+JOIN -9 team=1
+STATE play #5 peers=10 tick=1847
+PASS restart inventory map 3
+PASS reachable drifts map 3
+PASS bots shop map 3
+PASS map 3, 9 bots, 111 uses, score [3, 4]
+STATE menu #0 peers=0 tick=2463
+PASS return
+STATE lobby #0 peers=0 tick=2463
+JOIN 5 team=0
+JOIN -1 team=1
+JOIN -2 team=0
+JOIN -3 team=1
+STATE play #1 peers=4 tick=2463
+PASS one start on dedicated with bots
+STATE lobby #1 peers=0 tick=2463
+PASS empty dedicated waits
+FAILURES 0

@@ -1,0 +1,11 @@
+[gd_resource type="CylinderMesh" format=3 uid="uid://q3vnyfe55udn"]
+
+[ext_resource type="Material" uid="uid://bfuva2c42ip3v" path="res://snowman_ps1/snow.tres" id="1_n5uxe"]
+
+[resource]
+material = ExtResource("1_n5uxe")
+top_radius = 2.16
+bottom_radius = 2.23
+height = 0.125
+radial_segments = 16
+rings = 0

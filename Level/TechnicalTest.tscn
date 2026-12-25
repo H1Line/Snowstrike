@@ -1,0 +1,118 @@
+[gd_scene format=3 uid="uid://dtq6sq4t4578u"]
+
+[ext_resource type="PackedScene" path="res://Level/Scenes/CaptureZone.tscn" id="CaptureZone"]
+[ext_resource type="PackedScene" path="res://Level/Scenes/FinalCaptureZone.tscn" id="FinalCaptureZone"]
+[ext_resource type="PackedScene" path="res://Level/Scenes/HopeHorn.tscn" id="HopeHorn"]
+[ext_resource type="Script" uid="uid://d30e8335a3s4" path="res://Level/map.gd" id="root"]
+[ext_resource type="PackedScene" path="res://Level/Scenes/Sector.tscn" id="Sector"]
+[ext_resource type="PackedScene" path="res://Level/Scenes/SectorBoundary.tscn" id="SectorBoundary"]
+[ext_resource type="PackedScene" path="res://Level/Scenes/SectorGate.tscn" id="SectorGate"]
+[ext_resource type="PackedScene" path="res://Level/Scenes/SnowPile.tscn" id="SnowPile"]
+[ext_resource type="PackedScene" path="res://Level/Scenes/TeamSpawn.tscn" id="TeamSpawn"]
+
+[sub_resource type="BoxShape3D" id="FloorShape"]
+size = Vector3(60, 0.2, 20)
+
+[sub_resource type="BoxMesh" id="FloorMesh"]
+size = Vector3(88.05957, 0.2, 61.072266)
+
+[node name="Test" type="Node3D" unique_id=41471933]
+script = ExtResource("root")
+title = "Технический тест"
+
+[node name="Stage0" parent="." unique_id=1729201524 instance=ExtResource("Sector")]
+title = "Тест 1"
+
+[node name="Bounds" parent="Stage0" unique_id=184017187 instance=ExtResource("SectorBoundary")]
+
+[node name="Red" parent="Stage0" unique_id=33900050 instance=ExtResource("TeamSpawn")]
+transform = Transform3D(3.1391647e-07, 0, -1, 0, 1, 0, 1, 0, 3.1391647e-07, -7, 0, 0)
+
+[node name="Blue" parent="Stage0" unique_id=1356437672 instance=ExtResource("TeamSpawn")]
+transform = Transform3D(3.1391647e-07, 0, 1, 0, 1, 0, -1, 0, 3.1391647e-07, 7, 0, 0)
+team = 1
+
+[node name="First" parent="Stage0" unique_id=680059822 instance=ExtResource("CaptureZone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4)
+title = "I"
+
+[node name="Second" parent="Stage0" unique_id=1491547064 instance=ExtResource("CaptureZone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4)
+title = "II"
+
+[node name="Gate" parent="Stage0" unique_id=1305946852 node_paths=PackedStringArray("destination") instance=ExtResource("SectorGate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 3.34, 10, 0, 0)
+destination = NodePath("../../Stage1")
+
+[node name="Pile" parent="Stage0" unique_id=1742358108 instance=ExtResource("SnowPile")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 2)
+
+[node name="Stage1" parent="." unique_id=400778764 instance=ExtResource("Sector")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, 0)
+title = "Тест 2"
+order = 1
+
+[node name="Bounds" parent="Stage1" unique_id=541166885 instance=ExtResource("SectorBoundary")]
+
+[node name="Red" parent="Stage1" unique_id=461750534 instance=ExtResource("TeamSpawn")]
+transform = Transform3D(3.1391647e-07, 0, -1, 0, 1, 0, 1, 0, 3.1391647e-07, -7, 0, 0)
+
+[node name="Blue" parent="Stage1" unique_id=1220956919 instance=ExtResource("TeamSpawn")]
+transform = Transform3D(3.1391647e-07, 0, 1, 0, 1, 0, -1, 0, 3.1391647e-07, 7, 0, 0)
+team = 1
+
+[node name="First" parent="Stage1" unique_id=441505995 instance=ExtResource("CaptureZone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4)
+title = "I"
+
+[node name="Second" parent="Stage1" unique_id=182176897 instance=ExtResource("CaptureZone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4)
+title = "II"
+
+[node name="Gate" parent="Stage1" unique_id=1236086943 node_paths=PackedStringArray("destination") instance=ExtResource("SectorGate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 3.34, 10, 0, 0)
+destination = NodePath("../../Stage2")
+
+[node name="Pile" parent="Stage1" unique_id=764677026 instance=ExtResource("SnowPile")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 2)
+
+[node name="Stage2" parent="." unique_id=1105194217 instance=ExtResource("Sector")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, 0)
+title = "Тест 3"
+order = 2
+final_sector = true
+
+[node name="Bounds" parent="Stage2" unique_id=724928475 instance=ExtResource("SectorBoundary")]
+
+[node name="Red" parent="Stage2" unique_id=1068455284 instance=ExtResource("TeamSpawn")]
+transform = Transform3D(3.1391647e-07, 0, -1, 0, 1, 0, 1, 0, 3.1391647e-07, -7, 0, 0)
+
+[node name="Blue" parent="Stage2" unique_id=1389745256 instance=ExtResource("TeamSpawn")]
+transform = Transform3D(3.1391647e-07, 0, 1, 0, 1, 0, -1, 0, 3.1391647e-07, 7, 0, 0)
+team = 1
+
+[node name="First" parent="Stage2" unique_id=1684402042 instance=ExtResource("FinalCaptureZone")]
+title = "I"
+
+[node name="Pile" parent="Stage2" unique_id=485835256 instance=ExtResource("SnowPile")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 2)
+
+[node name="Horn" parent="." unique_id=324162985 instance=ExtResource("HopeHorn")]
+visible = false
+
+[node name="Ground" type="StaticBody3D" parent="." unique_id=375765989]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -0.1, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="Ground" unique_id=158625503]
+shape = SubResource("FloorShape")
+
+[node name="Visual" type="MeshInstance3D" parent="Ground" unique_id=666889689]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08377457, -0.028480522, 0.14502907)
+mesh = SubResource("FloorMesh")
+
+[node name="Visual" type="MeshInstance3D" parent="Ground/Visual" unique_id=989072354]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08377457, -0.028480522, 0.14502907)
+mesh = SubResource("FloorMesh")
+
+[node name="Light" type="DirectionalLight3D" parent="." unique_id=200762114]
+transform = Transform3D(1, 0, 0, 0, 0.5403023, 0.84147096, 0, -0.84147096, 0.5403023, 0, 0, 0)

@@ -1,0 +1,40 @@
+[gd_scene format=3]
+[ext_resource type="PlaneMesh" path="res://Maps/District/contact.tres" id="Shade"]
+[ext_resource type="ArrayMesh" path="res://Maps/District/Stock.res" id="Art"]
+[ext_resource type="Material" path="res://Maps/District/winter.tres" id="Winter"]
+[sub_resource type="BoxShape3D" id="b0"]
+size = Vector3(1.3, 1.3, 1.3)
+[sub_resource type="BoxShape3D" id="b1"]
+size = Vector3(1.3, 1.3, 1.3)
+[sub_resource type="BoxShape3D" id="b2"]
+size = Vector3(1.1, 1.1, 1.1)
+
+[node name="Stock" type="StaticBody3D"]
+
+[node name="Collision0" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.65, 0)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("b0")
+
+[node name="Collision1" type="CollisionShape3D" parent="."]
+position = Vector3(1.43, 0.65, 0)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("b1")
+
+[node name="Collision2" type="CollisionShape3D" parent="."]
+position = Vector3(1.43, 1.85, 0)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("b2")
+
+[node name="Visual" type="MeshInstance3D" parent="."]
+mesh = ExtResource("Art")
+material_override = ExtResource("Winter")
+visibility_range_end = 132
+visibility_range_end_margin = 6
+
+[node name="Contact" type="MeshInstance3D" parent="."]
+position = Vector3(0.6, 0.023, 0)
+mesh = ExtResource("Shade")
+scale = Vector3(5, 1, 3)
+cast_shadow = 0
+visibility_range_end = 76

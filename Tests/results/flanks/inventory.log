@@ -1,0 +1,52 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+STATE lobby #0 peers=0 tick=0
+JOIN 1 team=0
+STATE play #1 peers=1 tick=0
+JOIN 2 team=1
+PASS no early claim
+PASS one winner
+PASS restore time
+PASS restored
+PASS no early claim
+PASS one winner
+PASS restore time
+PASS restored
+PASS no early claim
+PASS one winner
+PASS restore time
+PASS separate pickup
+PASS claim after release
+PASS restored
+PASS snow supplies
+PASS load
+PASS no free refill at respawn
+PASS hands cannot be replaced
+PASS swap selected
+PASS round reset
+PASS empty magazine starts reload 0
+PASS partial reserve 0
+PASS held fire resumes 0
+PASS empty magazine starts reload 1
+PASS partial reserve 1
+PASS held fire resumes 1
+PASS empty magazine starts reload 2
+PASS partial reserve 2
+PASS held fire resumes 2
+PASS empty magazine starts reload 3
+PASS partial reserve 3
+PASS held fire resumes 3
+PASS empty magazine starts reload 4
+PASS partial reserve 4
+PASS held fire resumes 4
+PASS empty magazine starts reload 5
+PASS partial reserve 5
+PASS held fire resumes 5
+PASS empty magazine starts reload 6
+PASS partial reserve 6
+PASS held fire resumes 6
+PASS never switches type automatically
+PASS new supply restarts empty magazine
+PASS radial selection takes priority
+PASS switch cancels refill and hands remain manual
+FAILURES 0

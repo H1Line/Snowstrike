@@ -1,0 +1,50 @@
+[gd_scene format=3]
+[ext_resource type="PlaneMesh" path="res://Maps/District/contact.tres" id="Shade"]
+[ext_resource type="ArrayMesh" path="res://Maps/District/School.res" id="Art"]
+[ext_resource type="Material" path="res://Maps/District/winter.tres" id="Winter"]
+[sub_resource type="BoxShape3D" id="b0"]
+size = Vector3(30, 7.16, 10)
+[sub_resource type="BoxShape3D" id="b1"]
+size = Vector3(3.6, 1.33, 1.24)
+[sub_resource type="BoxShape3D" id="b2"]
+size = Vector3(3.6, 1.33, 1.24)
+
+[node name="School" type="StaticBody3D"]
+
+[node name="Collision0" type="CollisionShape3D" parent="."]
+position = Vector3(0, 3.58, 0)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("b0")
+
+[node name="Collision1" type="CollisionShape3D" parent="."]
+position = Vector3(-8.3, 7.83, -3.4)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("b1")
+
+[node name="Collision2" type="CollisionShape3D" parent="."]
+position = Vector3(8.3, 7.83, -3.4)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("b2")
+
+[node name="Visual" type="MeshInstance3D" parent="."]
+mesh = ExtResource("Art")
+material_override = ExtResource("Winter")
+visibility_range_end = 215
+visibility_range_end_margin = 6
+
+[node name="Contact" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.023, 0)
+mesh = ExtResource("Shade")
+scale = Vector3(44, 1, 19)
+cast_shadow = 0
+visibility_range_end = 76
+
+[node name="Amber" type="OmniLight3D" parent="."]
+position = Vector3(0, 2.82, 5.9)
+light_color = Color(1, 0.53, 0.225, 1)
+light_energy = 1.85
+omni_range = 6
+omni_attenuation = 0.92
+distance_fade_enabled = true
+distance_fade_begin = 52
+distance_fade_length = 22

@@ -1,0 +1,26 @@
+[gd_scene format=3]
+[ext_resource type="PlaneMesh" path="res://Maps/District/contact.tres" id="Shade"]
+[ext_resource type="ArrayMesh" path="res://Maps/District/Fir.res" id="Art"]
+[ext_resource type="Material" path="res://Maps/District/winter.tres" id="Winter"]
+[sub_resource type="BoxShape3D" id="b0"]
+size = Vector3(0.58, 6.4, 0.58)
+
+[node name="Fir" type="StaticBody3D"]
+
+[node name="Collision0" type="CollisionShape3D" parent="."]
+position = Vector3(0, 3.2, 0)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("b0")
+
+[node name="Visual" type="MeshInstance3D" parent="."]
+mesh = ExtResource("Art")
+material_override = ExtResource("Winter")
+visibility_range_end = 132
+visibility_range_end_margin = 6
+
+[node name="Contact" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.023, 0)
+mesh = ExtResource("Shade")
+scale = Vector3(5, 1, 5)
+cast_shadow = 0
+visibility_range_end = 76

@@ -1,0 +1,23 @@
+[gd_scene format=3]
+[ext_resource type="ArrayMesh" path="res://Maps/District/PloughBank.res" id="Art"]
+[ext_resource type="Material" path="res://Maps/District/winter.tres" id="Winter"]
+[sub_resource type="ConvexPolygonShape3D" id="Fill"]
+points = PackedVector3Array(-1.77, -0.06, 4.0, -1.77, 3.355, -4.0, -3.9524, -0.06, -4.0, -3.0658, 1.8414, -4.0, 1.77, -0.06, 4.0, 1.77, 3.355, -4.0, 3.9524, -0.06, -4.0, 3.0658, 1.8414, -4.0)
+[sub_resource type="BoxShape3D" id="b0"]
+size = Vector3(3.54, 0.26, 8.69644)
+
+[node name="PloughBank" type="StaticBody3D"]
+
+[node name="Collision0" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.565, 0)
+rotation = Vector3(0.40293, 0, 0)
+shape = SubResource("b0")
+
+[node name="Embankment" type="CollisionShape3D" parent="."]
+shape = SubResource("Fill")
+
+[node name="Visual" type="MeshInstance3D" parent="."]
+mesh = ExtResource("Art")
+material_override = ExtResource("Winter")
+visibility_range_end = 132
+visibility_range_end_margin = 6

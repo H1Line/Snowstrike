@@ -1,0 +1,11 @@
+[gd_scene format=3]
+[ext_resource type="ArrayMesh" path="res://Maps/District/Marker.res" id="Art"]
+[ext_resource type="Material" path="res://Maps/District/winter.tres" id="Winter"]
+
+[node name="Marker" type="Node3D"]
+
+[node name="Visual" type="MeshInstance3D" parent="."]
+mesh = ExtResource("Art")
+material_override = ExtResource("Winter")
+visibility_range_end = 132
+visibility_range_end_margin = 6

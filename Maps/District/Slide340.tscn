@@ -1,0 +1,23 @@
+[gd_scene format=3]
+[ext_resource type="ArrayMesh" path="res://Maps/District/Slide340.res" id="Art"]
+[ext_resource type="Material" path="res://Maps/District/winter.tres" id="Winter"]
+[sub_resource type="ConvexPolygonShape3D" id="Fill"]
+points = PackedVector3Array(-2.12, -0.06, 4.0, -2.12, 3.345, -4.0, -4.296, -0.06, -4.0, -3.412, 1.836, -4.0, 2.12, -0.06, 4.0, 2.12, 3.345, -4.0, 4.296, -0.06, -4.0, 3.412, 1.836, -4.0)
+[sub_resource type="BoxShape3D" id="b0"]
+size = Vector3(4, 0.29, 8.69253)
+
+[node name="Slide340" type="StaticBody3D" groups=["ice"]]
+
+[node name="Collision0" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.555, 0)
+rotation = Vector3(0.40187, 0, 0)
+shape = SubResource("b0")
+
+[node name="Embankment" type="CollisionShape3D" parent="."]
+shape = SubResource("Fill")
+
+[node name="Visual" type="MeshInstance3D" parent="."]
+mesh = ExtResource("Art")
+material_override = ExtResource("Winter")
+visibility_range_end = 132
+visibility_range_end_margin = 6

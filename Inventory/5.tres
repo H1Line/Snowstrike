@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://Inventory/item.gd" id="1"]
+[resource]
+script = ExtResource("1")
+title = "Snowstorm"
+delay = 0.14
+power = 6
+speed = 54
+gravity = 9
+count = 1
+scatter = 0.038
+capacity = 55
+model = "front/snowstorm"

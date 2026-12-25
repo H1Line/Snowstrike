@@ -1,0 +1,116 @@
+[gd_scene format=3]
+[ext_resource type="ArrayMesh" path="res://Maps/District/Wall14.res" id="Art"]
+[ext_resource type="Material" path="res://Maps/District/winter.tres" id="Winter"]
+[sub_resource type="BoxShape3D" id="b0"]
+size = Vector3(14, 5.4, 3.9)
+[sub_resource type="BoxShape3D" id="b1"]
+size = Vector3(1, 1.05, 0.5)
+[sub_resource type="BoxShape3D" id="b2"]
+size = Vector3(1, 1.05, 0.5)
+[sub_resource type="BoxShape3D" id="b3"]
+size = Vector3(1, 1.05, 0.5)
+[sub_resource type="BoxShape3D" id="b4"]
+size = Vector3(1, 1.05, 0.5)
+[sub_resource type="BoxShape3D" id="b5"]
+size = Vector3(1, 1.05, 0.5)
+[sub_resource type="BoxShape3D" id="b6"]
+size = Vector3(1, 1.05, 0.5)
+[sub_resource type="BoxShape3D" id="b7"]
+size = Vector3(1, 1.05, 0.5)
+[sub_resource type="BoxShape3D" id="b8"]
+size = Vector3(1, 1.05, 0.5)
+[sub_resource type="BoxShape3D" id="b9"]
+size = Vector3(1, 1.05, 0.5)
+[sub_resource type="BoxShape3D" id="b10"]
+size = Vector3(1, 1.05, 0.5)
+[sub_resource type="BoxShape3D" id="b11"]
+size = Vector3(1, 1.05, 0.5)
+[sub_resource type="BoxShape3D" id="b12"]
+size = Vector3(1, 1.05, 0.5)
+[sub_resource type="BoxShape3D" id="b13"]
+size = Vector3(1, 1.05, 0.5)
+[sub_resource type="BoxShape3D" id="b14"]
+size = Vector3(1, 1.05, 0.5)
+
+[node name="Wall14" type="StaticBody3D"]
+
+[node name="Collision0" type="CollisionShape3D" parent="."]
+position = Vector3(0, 2.7, 0)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("b0")
+
+[node name="Collision1" type="CollisionShape3D" parent="."]
+position = Vector3(-6.0, 5.93, -1.69)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("b1")
+
+[node name="Collision2" type="CollisionShape3D" parent="."]
+position = Vector3(-6.0, 5.93, 1.69)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("b2")
+
+[node name="Collision3" type="CollisionShape3D" parent="."]
+position = Vector3(-4.0, 5.93, -1.69)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("b3")
+
+[node name="Collision4" type="CollisionShape3D" parent="."]
+position = Vector3(-4.0, 5.93, 1.69)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("b4")
+
+[node name="Collision5" type="CollisionShape3D" parent="."]
+position = Vector3(-2.0, 5.93, -1.69)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("b5")
+
+[node name="Collision6" type="CollisionShape3D" parent="."]
+position = Vector3(-2.0, 5.93, 1.69)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("b6")
+
+[node name="Collision7" type="CollisionShape3D" parent="."]
+position = Vector3(0, 5.93, -1.69)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("b7")
+
+[node name="Collision8" type="CollisionShape3D" parent="."]
+position = Vector3(0, 5.93, 1.69)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("b8")
+
+[node name="Collision9" type="CollisionShape3D" parent="."]
+position = Vector3(2.0, 5.93, -1.69)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("b9")
+
+[node name="Collision10" type="CollisionShape3D" parent="."]
+position = Vector3(2.0, 5.93, 1.69)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("b10")
+
+[node name="Collision11" type="CollisionShape3D" parent="."]
+position = Vector3(4.0, 5.93, -1.69)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("b11")
+
+[node name="Collision12" type="CollisionShape3D" parent="."]
+position = Vector3(4.0, 5.93, 1.69)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("b12")
+
+[node name="Collision13" type="CollisionShape3D" parent="."]
+position = Vector3(6.0, 5.93, -1.69)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("b13")
+
+[node name="Collision14" type="CollisionShape3D" parent="."]
+position = Vector3(6.0, 5.93, 1.69)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("b14")
+
+[node name="Visual" type="MeshInstance3D" parent="."]
+mesh = ExtResource("Art")
+material_override = ExtResource("Winter")
+visibility_range_end = 132
+visibility_range_end_margin = 6

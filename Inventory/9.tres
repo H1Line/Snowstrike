@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://Inventory/item.gd" id="1"]
+[resource]
+script = ExtResource("1")
+title = "Самонаводчик"
+delay = 0.95
+power = 22
+speed = 24
+gravity = 0
+count = 1
+scatter = 0
+capacity = 3
+model = "front/seeker"

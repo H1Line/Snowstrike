@@ -1,0 +1,183 @@
+extends RefCounted
+
+const JUMP = 1
+const RUN = 2
+const DUCK = 4
+const DASH = 8
+const FIRE = 16
+const FILL = 32
+const HELP = 64
+const dt = 1.0 / 60
+const tuning = preload("res://Movement/tuning.gd")
+var ledge=preload("res://Movement/ledge.gd").new()
+var transit=preload("res://Movement/transit.gd").new()
+var cfg = tuning.new()
+var slide := 0.0
+const SLIDE_WINDOW_TICKS=90
+var sprint_ticks:=0
+var duck := false
+var air_dash := true
+var dash_ticks:=0
+const DASH_COOLDOWN_TICKS=75
+var dash_cooldown:=0
+var prev := 0
+var grace := 0.0
+var wall_cd := 0.0
+var friction=1.
+var accel=1.
+var braking=1.
+var ice := false
+var landed := false
+var jumped := false
+var grounded := false
+var slope := Vector3.UP
+var wall := Vector3.ZERO
+
+func pack():
+	return [slide,duck,air_dash,prev,grace,wall_cd,ice,grounded,slope,wall,transit.pack(),friction,accel,braking,sprint_ticks,dash_ticks,dash_cooldown,landed,ledge.pack()]
+
+func restore(a):
+	slide=a[0]
+	duck=a[1]
+	air_dash=a[2]
+	prev=a[3]
+	grace=a[4]
+	wall_cd=a[5]
+	ice=a[6]
+	grounded=a[7]
+	slope=a[8]
+	wall=a[9]
+	transit.restore(a[10])
+	friction=a[11]
+	accel=a[12]
+	braking=a[13]
+	sprint_ticks=a[14] if a.size()>14 else 0
+	dash_ticks=a[15] if a.size()>15 else 0
+	dash_cooldown=a[16] if a.size()>16 else 0
+	landed=a[17] if a.size()>17 else false
+	ledge.restore(a[18] if a.size()>18 else [0,0,false])
+
+func tick(body:CharacterBody3D, cmd, slow:float):
+	dash_ticks=maxi(0,dash_ticks-1)
+	dash_cooldown=maxi(0,dash_cooldown-1)
+	if ledge.frame:
+		ledge.advance(body,self,cmd[4])
+		return
+	if body.has_meta("front") and transit.tick(body,cmd,slow):
+		ledge.window=0
+		sprint_ticks=0
+		return
+	var flags:int=cmd[4]
+	var edge=flags & ~prev
+	prev=flags
+	var twice=ledge.request(flags,edge)
+	if twice and !duck and !(flags & DUCK) and transit.flight==0 and ledge.begin(body,cmd[2]):
+		ledge.advance(body,self,flags)
+		return
+	var wish=Vector3(cmd[1].x,0,cmd[1].y).limit_length().rotated(Vector3.UP,cmd[2])
+	var v=body.velocity
+	var h=Vector3(v.x,0,v.z)
+	var speed:float=cfg.sprint if flags & RUN else cfg.walk
+	var down=bool(flags & DUCK)
+	if duck and !down:
+		down=body.test_move(body.global_transform,Vector3.UP*0.68, null, 0.001)
+	if duck!=down:
+		body.resize(down)
+	duck=down
+	slide=maxf(0,slide-dt) if duck else 0.0
+	wall_cd=maxf(0,wall_cd-dt)
+	jumped=false
+	if grounded:
+		air_dash=true
+		grace=0.085
+		var buffered=sprint_ticks>0 and !wish.is_zero_approx() and h.length()>1.
+		var landing_slide=landed and down and h.length()>=cfg.walk-.05
+		if landing_slide or (edge & DUCK and (h.length()>cfg.slide_min or buffered)):
+			slide=cfg.slide_time
+			var carry=maxf(h.length(),cfg.sprint*slow) if buffered else h.length()
+			h=h.normalized()*(carry+cfg.slide_boost)
+			sprint_ticks=0
+	else:
+		grace=maxf(0,grace-dt)
+	sprint_ticks=maxi(0,sprint_ticks-1)
+	# Held jump repeats hops until crouch takes priority. A fresh jump can still exit a slide.
+	if flags & JUMP and !ledge.release and grace>0 and (!duck or (edge & JUMP and !landed)):
+		v.y=cfg.jump
+		if slide>0:
+			h*=1.08
+			v.y+=0.7
+		grace=0
+		slide=0
+		jumped=true
+	elif !grounded and edge & JUMP and wall_cd<=0 and wall.length()>0.5 and transit.flight==0:
+		h=h.slide(wall)+wall*cfg.wall_push
+		wall_cd=0.33
+		v.y=cfg.jump
+		jumped=true
+	# Let a player walking uphill steer across the slope. Applying downhill
+	# acceleration every tick here builds sideways speed even with W held.
+	var uphill=ice and wish.dot(slope)<-.001
+	if grounded and !jumped and (!ice or uphill) and slide<=0:
+		var target=wish*(cfg.crouch if duck else speed)*slow
+		# Preserve forward carry when leaving ice, a jump or a slide.
+		var rate=cfg.ground_accel*accel
+		if wish.is_zero_approx():rate=cfg.ground_brake*braking
+		elif h.dot(wish)>target.length()+.01 and !duck and flags&RUN:rate=cfg.carry_drag
+		h=h.move_toward(target,rate*dt)
+	elif transit.flight==0:
+		if grounded and !jumped:
+			h=h.move_toward(Vector3.ZERO,dt*(cfg.ice_drag if ice else cfg.slide_drag)*friction*(braking if wish.is_zero_approx() else 1.))
+			h+=Vector3(slope.x,0,slope.z)*dt*cfg.slope_accel
+		elif wall_cd<=0. and dash_ticks==0 and !wish.is_zero_approx() and h.length_squared()>.01:
+			# Redirect momentum during hops. Opposite input still brakes instead of picking a turn side.
+			var angle=h.signed_angle_to(wish,Vector3.UP)
+			if absf(angle)<2.36:
+				var turn=cfg.air_turn*dt
+				h=h.rotated(Vector3.UP,clampf(angle*.19,-turn,turn))
+		var add=speed*slow-h.dot(wish)
+		if add>0:
+			h+=wish*minf(add,cfg.air_accel*dt*(accel if grounded else 1.))
+	if (!grounded or jumped) and edge & DASH and air_dash and dash_cooldown==0:
+		transit.flight=0
+		h+=(wish if wish.length()>0 else Vector3.FORWARD.rotated(Vector3.UP,cmd[2]))*cfg.dash
+		v.y=maxf(0,v.y)
+		air_dash=false
+		dash_ticks=12
+		dash_cooldown=DASH_COOLDOWN_TICKS
+	if transit.flight==0:h=h.limit_length(cfg.cap*slow)
+	v.y=maxf(-40,v.y-cfg.gravity*dt)
+	body.velocity=h+Vector3.UP*v.y
+	if grounded and !jumped and h.length_squared()>1:
+		var step=Vector3.UP*cfg.step_height
+		var advance=h.normalized()*maxf(0.17,h.length()*dt)
+		var hit=KinematicCollision3D.new()
+		if body.test_move(body.global_transform,advance,hit) and absf(hit.get_normal().y)<0.2 and !body.test_move(body.global_transform,step) and !body.test_move(body.global_transform.translated(step),advance):
+			var landing=KinematicCollision3D.new()
+			if body.test_move(body.global_transform.translated(step+h.normalized()*.38),-step,landing) and landing.get_normal().y>.72:
+				var rise=cfg.step_height+landing.get_travel().y
+				if rise>.015:body.global_position.y+=rise+.002
+	body.move_and_slide()
+	landed=!grounded and body.is_on_floor()
+	grounded=body.is_on_floor()
+	if grounded and flags&RUN and !duck and !wish.is_zero_approx() and h.length()>cfg.slide_min:
+		sprint_ticks=SLIDE_WINDOW_TICKS
+	elif grounded and (duck or body.velocity.slide(Vector3.UP).length_squared()<.01):
+		sprint_ticks=0
+	if transit.flight>0:
+		transit.flight=0 if grounded or body.is_on_wall() or body.is_on_ceiling() else transit.flight-1
+	slope=body.get_floor_normal() if grounded else Vector3.UP
+	wall=body.get_wall_normal().slide(Vector3.UP).normalized() if body.is_on_wall() else Vector3.ZERO
+	ice=false
+	friction=1.
+	accel=1.
+	braking=1.
+	for i in body.get_slide_collision_count():
+		var c=body.get_slide_collision(i)
+		if grounded and c.get_normal().dot(slope)>.99:
+			ice=c.get_collider().is_in_group("ice")
+			if c.get_collider().has_meta("surface"):
+				var floor_node=c.get_collider().get_meta("surface")
+				friction=floor_node.friction/2.2
+				accel=floor_node.acceleration/56.
+				braking=floor_node.brake/168.
+			break

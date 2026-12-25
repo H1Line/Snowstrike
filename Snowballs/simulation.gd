@@ -1,0 +1,331 @@
+extends RefCounted
+const C=preload("res://Inventory/catalog.gd")
+var balls={}
+var clouds={}
+var field=preload("res://Snowballs/field.gd").new()
+var serial=0
+signal impact(pos,kind,surface)
+signal hit(target,amount,owner)
+const multipliers=[1.0,1.22,0.0,0.68,0.82,0.55]
+
+func obscured(a,b):
+	for cloud in clouds.values():
+		var center=cloud[0]+Vector3.UP*.8
+		if center.distance_to(Geometry3D.get_closest_point_to_segment(center,a,b))<2.1:return true
+	return false
+
+const lifetime=3.8
+const tick_time=1.0/60
+
+const RADIUS=.11 # orb meshes are 22 cm across
+const MAX_REWIND=5
+
+# Return the first fraction of the segment that enters a circle/sphere.
+# A negative root means the whole segment missed unless it started inside.
+static func entry(offset:Vector3,delta:Vector3,radius:float)->float:
+	var c=offset.length_squared()-radius*radius
+	if c<=0.:return 0.
+	var a=delta.length_squared()
+	var b=offset.dot(delta)
+	if a<0.0000000001 or b>=0. or b*b<a*c:return INF
+	return c/(-b+sqrt(b*b-a*c))
+
+# Sweep the snowball relative to an upright moving capsule, including its caps.
+static func player_contact(start:Vector3,end:Vector3,bottom:float,top:float)->float:
+	var radius=bottom+RADIUS
+	var delta=end-start
+	var flat=Vector3(start.x,0,start.z)
+	var t=entry(flat,Vector3(delta.x,0,delta.z),radius)
+	if t>1.:return INF
+	var y=start.y+t*delta.y
+	if y>=bottom and y<=top:return t
+	return entry(start-Vector3.UP*(bottom if y<bottom else top),delta,radius)
+
+static func contact(space,origin:Vector3,end:Vector3,ignored,kind,team,targets,rewind=0,moving=false):
+	var q=PhysicsRayQueryParameters3D.create(origin,end,1,ignored)
+	q.hit_from_inside=true
+	var r=space.intersect_ray(q)
+	while r and kind==1 and r.collider.is_in_group("soft"):
+		ignored.append(r.collider.get_rid())
+		q.exclude=ignored
+		r=space.intersect_ray(q)
+	var fraction=origin.distance_to(r.position)/maxf(.00001,origin.distance_to(end)) if r else 1.00001
+	for target in targets:
+		if target.hp<=0 or (target.team==team and kind!=2) or target.get_rid()==ignored[0]:continue
+		var now:Vector3=target.position
+		var prev=now
+		var hull=target.get_node("Hull").shape
+		var height=hull.height
+		if moving and !target.history.is_empty():
+			var index=maxi(0,target.history.size()-1-rewind)
+			now=target.history[index][0]
+			height=target.history[index][1]
+			prev=target.history[maxi(0,index-1)][0]
+		var start=origin-prev
+		if absf(start.x)>1.5+absf(end.x-origin.x) or absf(start.z)>1.5+absf(end.z-origin.z):continue
+		var radius:float=hull.radius
+		var t=player_contact(start,end-now,radius,height-radius)
+		if t>1. or t>=fraction:continue
+		var center=origin.lerp(end,t)
+		var axis=prev.lerp(now,t)
+		axis.y=clampf(center.y,axis.y+radius,axis.y+height-radius)
+		var normal=(center-axis).normalized()
+		r={"position":center,"normal":normal,"collider":target}
+		fraction=t
+	return r
+
+static func orientation(p):
+	return Basis(Vector3.UP,p.yaw)*Basis(Vector3.RIGHT,p.pitch)
+
+static func hand_velocity(p,speed):
+	var horizontal=Vector3(p.velocity.x,0,p.velocity.z)
+	return orientation(p)*Vector3.FORWARD*speed+(horizontal*.2).limit_length(2.)
+
+static func advance(origin,velocity,gravity,dt):
+	return origin+velocity*dt-Vector3.UP*(.5*gravity*dt*dt)
+
+# Trace a deterministic hand throw against the current physics tick.
+# Ignore lists are local so the preview never changes a live projectile.
+func preview(p,space):
+	var it=C.items[p.slot]
+	var pos=p.eye()
+	var v=hand_velocity(p,it.speed)
+	var targets=[] if p.slot in C.PODS else p.get_tree().get_nodes_in_group("snow_targets")
+	var ignored=[p.get_rid()]
+	var remaining=lifetime
+	while remaining>tick_time:
+		remaining-=tick_time
+		var end=advance(pos,v,it.gravity,tick_time)
+		var r=contact(space,pos,end,ignored,0 if p.slot in C.PODS else p.kind,p.team,targets)
+		if r:return {"point":r.position,"normal":r.normal}
+		v.y-=it.gravity*tick_time
+		pos=end
+	return {"point":pos,"normal":Vector3.ZERO}
+
+func launch(p,strength=0.0):
+	var it=C.items[p.slot]
+	if p.cool>0 or p.refill>0 or p.available()<=0 or p.hp<=0:
+		return false
+	p.effects.times.erase("shield")
+	if p.slot in [C.GUIDED,C.ROCKET]:p.charges-=1
+	if p.slot!=7 and p.slot not in C.SPECIAL_AMMO:p.stock[p.slot]-=1
+	var kind=0 if p.slot in C.SPECIAL_AMMO else p.kind
+	if kind!=0:p.bag[kind]-=1
+	p.cool=it.delay
+	# Keep the original rapid-tap cadence, but move the wait after release.
+	if p.slot==7:p.cool+=maxi(0,p.WIND_MIN-p.wind_ticks)*tick_time
+	p.shots+=1
+	var power=it.power
+	if p.slot==7 and p.kind!=2:power+=roundi(18*clampf(strength,0,1))
+	var basis=orientation(p)
+	for n in it.count:
+		var velocity:Vector3
+		if C.throwable(p.slot):velocity=hand_velocity(p,it.speed)
+		else:
+			var dir=Vector3(randf_range(-1,1)*it.scatter,randf_range(-1,1)*it.scatter,-1)
+			velocity=basis*dir.normalized()*it.speed
+		serial+=1
+		var rewind=clampi(roundi(p.ping*.0005/tick_time),0,MAX_REWIND)
+		balls[serial]=[p.eye(),velocity,it.gravity,kind,p.uid,p.slot,lifetime,[p.get_rid()],power,rewind,p.cmd[0]]
+		if p.slot in C.PODS:balls[serial][9]=0
+		if p.slot==C.GUIDED:
+			var ball=balls[serial]
+			ball[9]=0
+			var lock=acquire(p,velocity)
+			if lock and randf()<dive_chance(lock.distance):
+				# A failed close launch hits the terrain through the regular sweep.
+				ball[1]=(Vector3.DOWN+velocity.normalized()*.20).normalized()*it.speed
+				ball[2]=12.
+				lock=null
+			ball.append(lock)
+	return true
+
+const ALERT_RANGE=24.
+const CLOSE_RANGE=7.
+const TURN_RATE=2.45
+const RESPONSE=8.
+const CRUISE_SPEED=17.
+const MIN_SPEED=9.
+const TURN_DRAG=.52
+const RESPONSE_KEYS=[KEY_G,KEY_H,KEY_J,KEY_K,KEY_L,KEY_T,KEY_Y,KEY_U,KEY_I,KEY_O,KEY_P,KEY_Z,KEY_X,KEY_V,KEY_B,KEY_N,KEY_M,KEY_Q]
+
+static func dive_chance(distance):
+	return .35*(1.-smoothstep(1.,CLOSE_RANGE,distance))
+
+static func chest(p):
+	return p.position+Vector3.UP*(p.get_node("Hull").shape.height*.61)
+
+# Choose once at the muzzle. A lost or deflected shot never reacquires.
+func acquire(p,velocity):
+	var start=p.eye()
+	var forward=velocity.normalized()
+	var space=p.get_world_3d().direct_space_state
+	var best=cos(deg_to_rad(11.))
+	var lock=null
+	for other in p.get_tree().get_nodes_in_group("snow_targets"):
+		if other.team==p.team or other.hp<=0:continue
+		var point=chest(other)
+		var offset=point-start
+		# At arm's length, aiming at the head must also count as a close launch.
+		if offset.length_squared()<CLOSE_RANGE*CLOSE_RANGE:
+			point.y=clampf(start.y+forward.y*offset.length(),other.position.y+.34,other.eye().y)
+			offset=point-start
+		var score=forward.dot(offset.normalized())
+		if score<=best or offset.length_squared()>60.*60.:continue
+		if obscured(start,point) or space.intersect_ray(PhysicsRayQueryParameters3D.create(start,point,1)):continue
+		best=score
+		lock={"target":other.uid,"key":0,"distance":offset.length()}
+	return lock
+
+func guide(a,players,team,dt):
+	var lock=a[11]
+	var target=players.get(lock.target)
+	if !target or target.hp<=0 or target.team==team:
+		a[11]=null
+		return
+	var offset=chest(target)-a[0]
+	var velocity:Vector3=a[1]
+	var distance=offset.length()
+	var angle=velocity.angle_to(offset)
+	# Once a crossing target opens the range outside the steering cone,
+	# keep flying on the last heading instead of looping back behind them.
+	if velocity.dot(offset)<=0. or (distance>lock.distance and angle>deg_to_rad(38.)):
+		a[11]=null
+		return
+	lock.distance=distance
+	if !lock.key and distance<=ALERT_RANGE:lock.key=RESPONSE_KEYS.pick_random()
+	# A short launch boost decays even in straight flight. Steering lags
+	# behind evasive motion and costs speed per radian, independent of tick rate.
+	var turn=minf(angle*(1.-exp(-RESPONSE*dt)),TURN_RATE*dt)
+	var speed=velocity.length()
+	if speed>CRUISE_SPEED:speed=maxf(CRUISE_SPEED,speed-10.*dt)
+	speed=maxf(MIN_SPEED,speed*exp(-TURN_DRAG*turn))
+	var direction=velocity.normalized().slerp(offset.normalized(),turn/maxf(.00001,angle))
+	a[1]=direction*speed
+
+# The host reads live locks, guests read only the warning attached to a snapshot.
+func warning(p):
+	var nearest=INF
+	var result={}
+	for id in balls:
+		var a=balls[id]
+		var lock=a[11] if a.size()>11 else (a[3] if a.size()==4 else null)
+		if !lock or !lock.key or lock.target!=p.uid:continue
+		var distance=p.position.distance_squared_to(a[0])
+		if distance<nearest:
+			nearest=distance
+			result={"id":id,"key":lock.key,"kind":kind_of(id)}
+	return result
+
+func deflect(uid,id,key):
+	var a=balls.get(id)
+	if !a or a.size()<=11 or !a[11] or !key or a[11].target!=uid or a[11].key!=key:return false
+	a[11]=null
+	var side=a[1].cross(Vector3.UP).normalized()
+	a[1]=(side+Vector3.UP*.65).normalized()*a[1].length()
+	a[2]=12.
+	return true
+
+func affect(p,k,power,owner,team):
+	if p.hp<=0:
+		return
+	if k==2:
+		if p.team==team:
+			p.hp=mini(100,p.hp+power+4)
+		return
+	if p.team==team or p.effects.times.has("shield"):
+		return
+	if k==3:
+		p.effects.apply("lemon",owner)
+	if k==4:
+		p.effects.apply("cold")
+	var factor=[1.0,1.22,0.0,0.68,0.82,0.55][k]
+	hit.emit(p,maxi(1,roundi(power*factor)),owner)
+
+func fly(a,dt,space,team,targets,rewind=0,moving=false):
+	a[6]-=dt
+	var end=advance(a[0],a[1],a[2],dt)
+	var r=contact(space,a[0],end,a[7],a[3],team,[] if a[5] in C.PODS else targets,rewind,moving)
+	a[0]=end
+	a[1].y-=a[2]*dt
+	return r
+
+func step(dt,space,players):
+	field.step(dt,space,players,self)
+	var targets=players.values()
+	for p in targets:
+		var h=p.history
+		if !h.is_empty() and p.position.distance_squared_to(h.back()[0])>1.:h.clear()
+		h.append([p.position,p.get_node("Hull").shape.height])
+		if h.size()>MAX_REWIND+2:h.pop_front()
+	for id in clouds.keys():
+		clouds[id][1]-=dt
+		if clouds[id][1]<=0:
+			clouds.erase(id)
+	for id in balls.keys():
+		var a=balls[id]
+		if a[6]<=dt or !players.has(a[4]):
+			balls.erase(id)
+			continue
+		var team=players[a[4]].team
+		if a.size()>11 and a[11]:guide(a,players,team,dt)
+		# Catch up once, sweeping each missed tick against its own target poses.
+		# From the next tick on, collisions always use the current world.
+		var r={}
+		for ago in range(a[9],-1,-1):
+			r=fly(a,dt,space,team,targets,ago,true)
+			if r:break
+		a[9]=0
+		if !r:continue
+		balls.erase(id)
+		var k=a[3]
+		impact.emit(r.position,k,"hit" if r.collider is CharacterBody3D else ("glass" if r.collider.is_in_group("ice") else "snow"))
+		if a[5] in C.PODS:
+			var owner=players[a[4]]
+			if owner.charges>0 and a[5] in owner.owned and field.place(id,a[5],owner,r,space):
+				owner.charges-=1
+			continue
+		if a[5]==C.ROCKET and r.normal.y>.55:
+			var shooter=players[a[4]]
+			var delta=shooter.position-r.position
+			if shooter.hp>0 and delta.length()<2.4 and delta.y>=-.2:
+				shooter.motion.grounded=false
+				shooter.motion.grace=0.
+				shooter.velocity.y=maxf(shooter.velocity.y,16.)
+				shooter.velocity+=Vector3(delta.x,0,delta.z).limit_length(1.)*7.
+		if k==5:
+			clouds[id]=[r.position,3.2]
+		var power=a[8]
+		if r.collider.has_meta("placed"):
+			field.damage(r.collider.get_meta("placed"),team,power)
+			continue
+		var object=r.collider.get_parent()
+		if object and object.has_method("hit_snow") and object.level and object.section in object.level.allowed:
+			object.hit_snow(power)
+		if r.collider is CharacterBody3D:
+			affect(r.collider,k,power,a[4],team)
+		if a[5]==6:
+			for p in players.values():
+				var d=p.eye().distance_to(r.position)
+				if p!=r.collider and d<3.6 and !space.intersect_ray(PhysicsRayQueryParameters3D.create(r.position+r.normal*0.06,p.eye(),1)):
+					affect(p,k,roundi(power*(1-d/3.6)),a[4],team)
+
+func projectile_slot(id):
+	var a=balls[id]
+	return a[5] if a.size()>=6 else 7
+
+func kind_of(id):
+	var a=balls[id]
+	return a[1] if a.size()<=6 else a[3]
+
+func snapshot():
+	var out={}
+	for id in balls:
+		var a=balls[id]
+		out[id]=[a[0],kind_of(id),a[1]]
+		if a.size()>11 and a[11] and a[11].key:out[id].append({"target":a[11].target,"key":a[11].key})
+		# Let the shooter reuse the predicted mesh for this exact release.
+		if a[5] in C.SPECIAL_AMMO:
+			out[id].append_array([a[4] if a[5] in C.PODS else null,a[10],a[5]])
+		elif a[5]==7 and a[4]>1 and a[10]>0:out[id].append_array([a[4],a[10]])
+	return out

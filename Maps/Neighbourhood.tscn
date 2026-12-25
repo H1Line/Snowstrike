@@ -1,0 +1,4982 @@
+[gd_scene format=3]
+[ext_resource type="Shader" path="res://Assets/dusk.gdshader" id="SkyShader"]
+[ext_resource type="Texture2D" path="res://Assets/paint/Gouache.png" id="Ink"]
+[ext_resource type="Shader" path="res://Maps/District/snow.gdshader" id="SnowShader"]
+[ext_resource type="Script" path="res://Level/map.gd" id="map"]
+[ext_resource type="PackedScene" path="res://Level/Scenes/HopeHorn.tscn" id="HopeHorn"]
+[ext_resource type="PackedScene" path="res://Level/Scenes/Sector.tscn" id="Sector"]
+[ext_resource type="PackedScene" path="res://Level/Scenes/SectorBoundary.tscn" id="SectorBoundary"]
+[ext_resource type="PackedScene" path="res://Level/Scenes/CaptureZone.tscn" id="CaptureZone"]
+[ext_resource type="PackedScene" path="res://Level/Scenes/TeamSpawn.tscn" id="TeamSpawn"]
+[ext_resource type="PackedScene" path="res://Maps/District/Cover3.tscn" id="Cover3"]
+[ext_resource type="PackedScene" path="res://Maps/District/Van.tscn" id="Van"]
+[ext_resource type="PackedScene" path="res://Maps/District/Fence24.tscn" id="Fence24"]
+[ext_resource type="Script" path="res://Level/gate.gd" id="gate"]
+[ext_resource type="PackedScene" path="res://Maps/District/Gate.tscn" id="Gate"]
+[ext_resource type="PackedScene" path="res://Maps/District/Marker.tscn" id="Marker"]
+[ext_resource type="PackedScene" path="res://Maps/District/Fence16.tscn" id="Fence16"]
+[ext_resource type="PackedScene" path="res://Maps/District/Garage0.tscn" id="Garage0"]
+[ext_resource type="PackedScene" path="res://Maps/District/Garage1.tscn" id="Garage1"]
+[ext_resource type="PackedScene" path="res://Maps/District/Garage2.tscn" id="Garage2"]
+[ext_resource type="PackedScene" path="res://Maps/District/Garage3.tscn" id="Garage3"]
+[ext_resource type="PackedScene" path="res://Maps/District/Garage4.tscn" id="Garage4"]
+[ext_resource type="PackedScene" path="res://Maps/District/Garage5.tscn" id="Garage5"]
+[ext_resource type="PackedScene" path="res://Maps/District/Slide340.tscn" id="Slide340"]
+[ext_resource type="PackedScene" path="res://Maps/District/PloughBank.tscn" id="PloughBank"]
+[ext_resource type="Script" path="res://Level/zip.gd" id="zip"]
+[ext_resource type="PackedScene" path="res://Maps/District/Anchor.tscn" id="Anchor"]
+[ext_resource type="PackedScene" path="res://Maps/District/Cable.tscn" id="Cable"]
+[ext_resource type="Script" path="res://Level/pad.gd" id="pad"]
+[ext_resource type="PackedScene" path="res://Maps/District/Boost.tscn" id="Boost"]
+[ext_resource type="PackedScene" path="res://Maps/District/Stock.tscn" id="Stock"]
+[ext_resource type="PackedScene" path="res://Maps/District/Cover1.tscn" id="Cover1"]
+[ext_resource type="PackedScene" path="res://Maps/District/Cover2.tscn" id="Cover2"]
+[ext_resource type="PackedScene" path="res://Maps/District/Lamp.tscn" id="Lamp"]
+[ext_resource type="PackedScene" path="res://Maps/District/Spruce.tscn" id="Spruce"]
+[ext_resource type="PackedScene" path="res://Maps/District/Birch.tscn" id="Birch"]
+[ext_resource type="PackedScene" path="res://Maps/District/Play0.tscn" id="Play0"]
+[ext_resource type="PackedScene" path="res://Maps/District/Play1.tscn" id="Play1"]
+[ext_resource type="PackedScene" path="res://Maps/District/Play2.tscn" id="Play2"]
+[ext_resource type="PackedScene" path="res://Maps/District/Rope.tscn" id="Rope"]
+[ext_resource type="PackedScene" path="res://Maps/District/Tube.tscn" id="Tube"]
+[ext_resource type="PackedScene" path="res://Maps/District/Slide300.tscn" id="Slide300"]
+[ext_resource type="PackedScene" path="res://Maps/District/Swing.tscn" id="Swing"]
+[ext_resource type="PackedScene" path="res://Maps/District/Lookout.tscn" id="Lookout"]
+[ext_resource type="PackedScene" path="res://Maps/District/Seat.tscn" id="Seat"]
+[ext_resource type="PackedScene" path="res://Maps/District/Tyres.tscn" id="Tyres"]
+[ext_resource type="PackedScene" path="res://Maps/District/Drums.tscn" id="Drums"]
+[ext_resource type="PackedScene" path="res://Maps/District/Fence32.tscn" id="Fence32"]
+[ext_resource type="PackedScene" path="res://Maps/District/School.tscn" id="School"]
+[ext_resource type="PackedScene" path="res://Maps/District/FireEscape.tscn" id="FireEscape"]
+[ext_resource type="PackedScene" path="res://Maps/District/Annex.tscn" id="Annex"]
+[ext_resource type="PackedScene" path="res://Maps/District/Court.tscn" id="Court"]
+[ext_resource type="PackedScene" path="res://Maps/District/Hoop.tscn" id="Hoop"]
+[ext_resource type="PackedScene" path="res://Maps/District/Boiler.tscn" id="Boiler"]
+[ext_resource type="PackedScene" path="res://Maps/District/HeatExchange.tscn" id="HeatExchange"]
+[ext_resource type="PackedScene" path="res://Maps/District/CourtMains.tscn" id="CourtMains"]
+[ext_resource type="PackedScene" path="res://Maps/District/SchoolMains.tscn" id="SchoolMains"]
+[ext_resource type="PackedScene" path="res://Maps/District/ServiceDeck.tscn" id="ServiceDeck"]
+[ext_resource type="PackedScene" path="res://Maps/District/Fir.tscn" id="Fir"]
+[ext_resource type="PackedScene" path="res://Maps/District/Pavilion.tscn" id="Pavilion"]
+[ext_resource type="PackedScene" path="res://Maps/District/Floe.tscn" id="Floe"]
+[ext_resource type="PackedScene" path="res://Maps/District/Snowman.tscn" id="Snowman"]
+[ext_resource type="PackedScene" path="res://Maps/District/Steps300.tscn" id="Steps300"]
+[ext_resource type="PackedScene" path="res://Level/Scenes/FinalCaptureZone.tscn" id="FinalCaptureZone"]
+[ext_resource type="PackedScene" path="res://Maps/District/Tower.tscn" id="Tower"]
+[ext_resource type="PackedScene" path="res://Maps/District/WallLanding.tscn" id="WallLanding"]
+[ext_resource type="PackedScene" path="res://Maps/District/Wall10.tscn" id="Wall10"]
+[ext_resource type="PackedScene" path="res://Maps/District/Arch.tscn" id="Arch"]
+[ext_resource type="PackedScene" path="res://Maps/District/Steps540.tscn" id="Steps540"]
+[ext_resource type="PackedScene" path="res://Maps/District/Pipe24.tscn" id="Pipe24"]
+[ext_resource type="PackedScene" path="res://Maps/District/ReturnBend.tscn" id="ReturnBend"]
+[ext_resource type="PackedScene" path="res://Maps/District/Flats.tscn" id="Flats"]
+[sub_resource type="BoxShape3D" id="Door"]
+size = Vector3(6,4,0.42)
+
+[sub_resource type="BoxShape3D" id="SnowFloor"]
+size = Vector3(480,1,320)
+
+[sub_resource type="ShaderMaterial" id="Snow"]
+shader = ExtResource("SnowShader")
+shader_parameter/gouache = ExtResource("Ink")
+
+[sub_resource type="BoxMesh" id="Floor"]
+material = SubResource("Snow")
+size = Vector3(480,1,320)
+
+[sub_resource type="ShaderMaterial" id="Dusk"]
+shader = ExtResource("SkyShader")
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("Dusk")
+
+[sub_resource type="Environment" id="Evening"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.72,0.79,1,1)
+ambient_light_energy = 0.32
+fog_enabled = true
+fog_light_color = Color(0.53,0.59,0.78,1)
+fog_density = 0.0048
+fog_sky_affect = 0.04
+
+[node name="Neighbourhood" type="Node3D"]
+script = ExtResource("map")
+title = "Микрорайон"
+metadata/district = true
+
+[node name="Environment" type="Node3D" parent="."]
+
+[node name="Twilight" type="WorldEnvironment" parent="Environment"]
+environment = SubResource("Evening")
+
+[node name="Sun" type="DirectionalLight3D" parent="Environment"]
+rotation = Vector3(-0.72, -0.55, 0)
+light_color = Color(1,0.79,0.76,1)
+light_energy = 0.43
+shadow_enabled = true
+directional_shadow_max_distance = 105
+shadow_bias = 0.045
+
+[node name="Geometry" type="Node3D" parent="."]
+
+[node name="Ground" type="StaticBody3D" parent="Geometry"]
+position = Vector3(0, -0.5, 0)
+
+[node name="Floor" type="MeshInstance3D" parent="Geometry/Ground"]
+mesh = SubResource("Floor")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/Ground"]
+shape = SubResource("SnowFloor")
+
+[node name="Sectors" type="Node3D" parent="."]
+
+[node name="Horn" parent="." instance=ExtResource("HopeHorn")]
+visible = false
+
+[node name="A" type="Node3D" parent="Geometry"]
+
+[node name="A" parent="Sectors" instance=ExtResource("Sector")]
+position = Vector3(-120, 0, 34)
+title = "A · Жилой двор"
+order = 0
+final_sector = false
+
+[node name="Bounds" parent="Sectors/A" instance=ExtResource("SectorBoundary")]
+box_override = Vector3(80.05, 38, 110.05)
+
+[node name="A1" parent="Sectors/A" instance=ExtResource("CaptureZone")]
+position = Vector3(0, 0, 12)
+title = "A1 · Гаражи"
+box_override = Vector3(56, 30, 68)
+
+[node name="A2" parent="Sectors/A" instance=ExtResource("CaptureZone")]
+position = Vector3(0, 0, -38)
+title = "A2 · Детский двор"
+box_override = Vector3(60, 30, 26)
+
+[node name="Attack1" parent="Sectors/A" instance=ExtResource("TeamSpawn")]
+position = Vector3(-34, 0.11, -13)
+rotation = Vector3(0, -1.5708, 0)
+team = 0
+
+[node name="Attack2" parent="Sectors/A" instance=ExtResource("TeamSpawn")]
+position = Vector3(-34, 0.11, -6)
+rotation = Vector3(0, -1.5708, 0)
+team = 0
+
+[node name="Attack3" parent="Sectors/A" instance=ExtResource("TeamSpawn")]
+position = Vector3(-34, 0.11, 0)
+rotation = Vector3(0, -1.5708, 0)
+team = 0
+
+[node name="Attack4" parent="Sectors/A" instance=ExtResource("TeamSpawn")]
+position = Vector3(-34, 0.11, 6)
+rotation = Vector3(0, -1.5708, 0)
+team = 0
+
+[node name="Attack5" parent="Sectors/A" instance=ExtResource("TeamSpawn")]
+position = Vector3(-34, 0.11, 13)
+rotation = Vector3(0, -1.5708, 0)
+team = 0
+
+[node name="Cover3001" parent="Geometry/A" instance=ExtResource("Cover3")]
+position = Vector3(-150, 0, 29)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Cover3002" parent="Geometry/A" instance=ExtResource("Cover3")]
+position = Vector3(-150, 0, 39)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Van001" parent="Geometry/A" instance=ExtResource("Van")]
+position = Vector3(-150, 0, 34)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Defence1" parent="Sectors/A" instance=ExtResource("TeamSpawn")]
+position = Vector3(34, 0.11, -13)
+rotation = Vector3(0, 1.5708, 0)
+team = 1
+
+[node name="Defence2" parent="Sectors/A" instance=ExtResource("TeamSpawn")]
+position = Vector3(34, 0.11, -6)
+rotation = Vector3(0, 1.5708, 0)
+team = 1
+
+[node name="Defence3" parent="Sectors/A" instance=ExtResource("TeamSpawn")]
+position = Vector3(34, 0.11, 0)
+rotation = Vector3(0, 1.5708, 0)
+team = 1
+
+[node name="Defence4" parent="Sectors/A" instance=ExtResource("TeamSpawn")]
+position = Vector3(34, 0.11, 6)
+rotation = Vector3(0, 1.5708, 0)
+team = 1
+
+[node name="Defence5" parent="Sectors/A" instance=ExtResource("TeamSpawn")]
+position = Vector3(34, 0.11, 13)
+rotation = Vector3(0, 1.5708, 0)
+team = 1
+
+[node name="Cover3003" parent="Geometry/A" instance=ExtResource("Cover3")]
+position = Vector3(-90, 0, 29)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Cover3004" parent="Geometry/A" instance=ExtResource("Cover3")]
+position = Vector3(-90, 0, 39)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Van002" parent="Geometry/A" instance=ExtResource("Van")]
+position = Vector3(-90, 0, 34)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Fence24001" parent="Geometry/A" instance=ExtResource("Fence24")]
+position = Vector3(-146.66667, 0, -21.0)
+scale = Vector3(1.11111, 1, 1)
+
+[node name="Fence24002" parent="Geometry/A" instance=ExtResource("Fence24")]
+position = Vector3(-120.0, 0, -21.0)
+scale = Vector3(1.11111, 1, 1)
+
+[node name="Fence24003" parent="Geometry/A" instance=ExtResource("Fence24")]
+position = Vector3(-93.33333, 0, -21.0)
+scale = Vector3(1.11111, 1, 1)
+
+[node name="Fence24004" parent="Geometry/A" instance=ExtResource("Fence24")]
+position = Vector3(-146.66667, 0, 89.0)
+scale = Vector3(1.11111, 1, 1)
+
+[node name="Fence24005" parent="Geometry/A" instance=ExtResource("Fence24")]
+position = Vector3(-120.0, 0, 89.0)
+scale = Vector3(1.11111, 1, 1)
+
+[node name="Fence24006" parent="Geometry/A" instance=ExtResource("Fence24")]
+position = Vector3(-93.33333, 0, 89.0)
+scale = Vector3(1.11111, 1, 1)
+
+[node name="Fence24007" parent="Geometry/A" instance=ExtResource("Fence24")]
+position = Vector3(-160.0, 0, -7.25)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(1.14583, 1, 1)
+
+[node name="Fence24008" parent="Geometry/A" instance=ExtResource("Fence24")]
+position = Vector3(-160.0, 0, 20.25)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(1.14583, 1, 1)
+
+[node name="Fence24009" parent="Geometry/A" instance=ExtResource("Fence24")]
+position = Vector3(-160.0, 0, 47.75)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(1.14583, 1, 1)
+
+[node name="Fence24010" parent="Geometry/A" instance=ExtResource("Fence24")]
+position = Vector3(-160.0, 0, 75.25)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(1.14583, 1, 1)
+
+[node name="Fence24011" parent="Geometry/A" instance=ExtResource("Fence24")]
+position = Vector3(-80.0, 0, -69.16667)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(0.90278, 1, 1)
+
+[node name="Fence24012" parent="Geometry/A" instance=ExtResource("Fence24")]
+position = Vector3(-80.0, 0, -47.5)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(0.90278, 1, 1)
+
+[node name="Fence24013" parent="Geometry/A" instance=ExtResource("Fence24")]
+position = Vector3(-80.0, 0, -25.83333)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(0.90278, 1, 1)
+
+[node name="Pass001" type="Node3D" parent="Sectors/A" node_paths=PackedStringArray("destination")]
+position = Vector3(40, 0, -46)
+rotation = Vector3(0, 1.5708, 0)
+script = ExtResource("gate")
+kind = "gate"
+destination = NodePath("../../B")
+
+[node name="Body" type="StaticBody3D" parent="Sectors/A/Pass001"]
+
+[node name="Collision" type="CollisionShape3D" parent="Sectors/A/Pass001/Body"]
+position = Vector3(0, 2, 0)
+shape = SubResource("Door")
+
+[node name="Visual" parent="Sectors/A/Pass001" instance=ExtResource("Gate")]
+
+[node name="Marker001" parent="Geometry/A" instance=ExtResource("Marker")]
+position = Vector3(-80, 0, -12)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Sign001" type="Label3D" parent="Geometry/A"]
+position = Vector3(-80.31, 2.25, -15.21)
+rotation = Vector3(0, -1.5708, 0)
+text = "B"
+font_size = 94
+pixel_size = 0.012
+modulate = Color(1,0.82,0.49,1)
+outline_size = 14
+outline_modulate = Color(0.13,0.14,0.22,1)
+visibility_range_end = 70
+
+[node name="Sign002" type="Label3D" parent="Geometry/A"]
+position = Vector3(-80.31, 2.25, -8.79)
+rotation = Vector3(0, -1.5708, 0)
+text = "B"
+font_size = 94
+pixel_size = 0.012
+modulate = Color(1,0.82,0.49,1)
+outline_size = 14
+outline_modulate = Color(0.13,0.14,0.22,1)
+visibility_range_end = 70
+
+[node name="Sign003" type="Label3D" parent="Geometry/A"]
+position = Vector3(-79.69, 2.25, -15.21)
+rotation = Vector3(0, 1.5708, 0)
+text = "A"
+font_size = 94
+pixel_size = 0.012
+modulate = Color(1,0.82,0.49,1)
+outline_size = 14
+outline_modulate = Color(0.13,0.14,0.22,1)
+visibility_range_end = 70
+
+[node name="Sign004" type="Label3D" parent="Geometry/A"]
+position = Vector3(-79.69, 2.25, -8.79)
+rotation = Vector3(0, 1.5708, 0)
+text = "A"
+font_size = 94
+pixel_size = 0.012
+modulate = Color(1,0.82,0.49,1)
+outline_size = 14
+outline_modulate = Color(0.13,0.14,0.22,1)
+visibility_range_end = 70
+
+[node name="Fence16001" parent="Geometry/A" instance=ExtResource("Fence16")]
+position = Vector3(-80.0, 0, -1.5)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(0.9375, 1, 1)
+
+[node name="Pass002" type="Node3D" parent="Sectors/A" node_paths=PackedStringArray("destination")]
+position = Vector3(40, 0, -25)
+rotation = Vector3(0, 1.5708, 0)
+script = ExtResource("gate")
+kind = "gate"
+destination = NodePath("../../B")
+
+[node name="Body" type="StaticBody3D" parent="Sectors/A/Pass002"]
+
+[node name="Collision" type="CollisionShape3D" parent="Sectors/A/Pass002/Body"]
+position = Vector3(0, 2, 0)
+shape = SubResource("Door")
+
+[node name="Visual" parent="Sectors/A/Pass002" instance=ExtResource("Gate")]
+
+[node name="Marker002" parent="Geometry/A" instance=ExtResource("Marker")]
+position = Vector3(-80, 0, 9)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Sign005" type="Label3D" parent="Geometry/A"]
+position = Vector3(-80.31, 2.25, 5.79)
+rotation = Vector3(0, -1.5708, 0)
+text = "B"
+font_size = 94
+pixel_size = 0.012
+modulate = Color(1,0.82,0.49,1)
+outline_size = 14
+outline_modulate = Color(0.13,0.14,0.22,1)
+visibility_range_end = 70
+
+[node name="Sign006" type="Label3D" parent="Geometry/A"]
+position = Vector3(-80.31, 2.25, 12.21)
+rotation = Vector3(0, -1.5708, 0)
+text = "B"
+font_size = 94
+pixel_size = 0.012
+modulate = Color(1,0.82,0.49,1)
+outline_size = 14
+outline_modulate = Color(0.13,0.14,0.22,1)
+visibility_range_end = 70
+
+[node name="Sign007" type="Label3D" parent="Geometry/A"]
+position = Vector3(-79.69, 2.25, 5.79)
+rotation = Vector3(0, 1.5708, 0)
+text = "A"
+font_size = 94
+pixel_size = 0.012
+modulate = Color(1,0.82,0.49,1)
+outline_size = 14
+outline_modulate = Color(0.13,0.14,0.22,1)
+visibility_range_end = 70
+
+[node name="Sign008" type="Label3D" parent="Geometry/A"]
+position = Vector3(-79.69, 2.25, 12.21)
+rotation = Vector3(0, 1.5708, 0)
+text = "A"
+font_size = 94
+pixel_size = 0.012
+modulate = Color(1,0.82,0.49,1)
+outline_size = 14
+outline_modulate = Color(0.13,0.14,0.22,1)
+visibility_range_end = 70
+
+[node name="Fence16002" parent="Geometry/A" instance=ExtResource("Fence16")]
+position = Vector3(-80.0, 0, 19.5)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(0.9375, 1, 1)
+
+[node name="Pass003" type="Node3D" parent="Sectors/A" node_paths=PackedStringArray("destination")]
+position = Vector3(40, 0, -4)
+rotation = Vector3(0, 1.5708, 0)
+script = ExtResource("gate")
+kind = "gate"
+destination = NodePath("../../B")
+
+[node name="Body" type="StaticBody3D" parent="Sectors/A/Pass003"]
+
+[node name="Collision" type="CollisionShape3D" parent="Sectors/A/Pass003/Body"]
+position = Vector3(0, 2, 0)
+shape = SubResource("Door")
+
+[node name="Visual" parent="Sectors/A/Pass003" instance=ExtResource("Gate")]
+
+[node name="Marker003" parent="Geometry/A" instance=ExtResource("Marker")]
+position = Vector3(-80, 0, 30)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Sign009" type="Label3D" parent="Geometry/A"]
+position = Vector3(-80.31, 2.25, 26.79)
+rotation = Vector3(0, -1.5708, 0)
+text = "B"
+font_size = 94
+pixel_size = 0.012
+modulate = Color(1,0.82,0.49,1)
+outline_size = 14
+outline_modulate = Color(0.13,0.14,0.22,1)
+visibility_range_end = 70
+
+[node name="Sign010" type="Label3D" parent="Geometry/A"]
+position = Vector3(-80.31, 2.25, 33.21)
+rotation = Vector3(0, -1.5708, 0)
+text = "B"
+font_size = 94
+pixel_size = 0.012
+modulate = Color(1,0.82,0.49,1)
+outline_size = 14
+outline_modulate = Color(0.13,0.14,0.22,1)
+visibility_range_end = 70
+
+[node name="Sign011" type="Label3D" parent="Geometry/A"]
+position = Vector3(-79.69, 2.25, 26.79)
+rotation = Vector3(0, 1.5708, 0)
+text = "A"
+font_size = 94
+pixel_size = 0.012
+modulate = Color(1,0.82,0.49,1)
+outline_size = 14
+outline_modulate = Color(0.13,0.14,0.22,1)
+visibility_range_end = 70
+
+[node name="Sign012" type="Label3D" parent="Geometry/A"]
+position = Vector3(-79.69, 2.25, 33.21)
+rotation = Vector3(0, 1.5708, 0)
+text = "A"
+font_size = 94
+pixel_size = 0.012
+modulate = Color(1,0.82,0.49,1)
+outline_size = 14
+outline_modulate = Color(0.13,0.14,0.22,1)
+visibility_range_end = 70
+
+[node name="Fence24014" parent="Geometry/A" instance=ExtResource("Fence24")]
+position = Vector3(-80.0, 0, 47.0)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(1.16667, 1, 1)
+
+[node name="Fence24015" parent="Geometry/A" instance=ExtResource("Fence24")]
+position = Vector3(-80.0, 0, 75.0)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(1.16667, 1, 1)
+
+[node name="Garage0001" parent="Geometry/A" instance=ExtResource("Garage0")]
+position = Vector3(-135.0, 0, 19.0)
+
+[node name="Garage1001" parent="Geometry/A" instance=ExtResource("Garage1")]
+position = Vector3(-129.0, 0, 19.0)
+
+[node name="Garage2001" parent="Geometry/A" instance=ExtResource("Garage2")]
+position = Vector3(-123.0, 0, 19.0)
+
+[node name="Garage3001" parent="Geometry/A" instance=ExtResource("Garage3")]
+position = Vector3(-117.0, 0, 19.0)
+
+[node name="Garage1002" parent="Geometry/A" instance=ExtResource("Garage1")]
+position = Vector3(-104.0, 0, 49.0)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Garage2002" parent="Geometry/A" instance=ExtResource("Garage2")]
+position = Vector3(-110.0, 0, 49.0)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Garage3002" parent="Geometry/A" instance=ExtResource("Garage3")]
+position = Vector3(-116.0, 0, 49.0)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Garage4001" parent="Geometry/A" instance=ExtResource("Garage4")]
+position = Vector3(-122.0, 0, 49.0)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Garage4002" parent="Geometry/A" instance=ExtResource("Garage4")]
+position = Vector3(-140.0, 0, 46.0)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Garage5001" parent="Geometry/A" instance=ExtResource("Garage5")]
+position = Vector3(-140.0, 0, 40.0)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Garage0002" parent="Geometry/A" instance=ExtResource("Garage0")]
+position = Vector3(-140.0, 0, 34.0)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Garage2003" parent="Geometry/A" instance=ExtResource("Garage2")]
+position = Vector3(-100.0, 0, 22.0)
+rotation = Vector3(0, -1.5708, 0)
+
+[node name="Garage3003" parent="Geometry/A" instance=ExtResource("Garage3")]
+position = Vector3(-100.0, 0, 28.0)
+rotation = Vector3(0, -1.5708, 0)
+
+[node name="Garage4003" parent="Geometry/A" instance=ExtResource("Garage4")]
+position = Vector3(-100.0, 0, 34.0)
+rotation = Vector3(0, -1.5708, 0)
+
+[node name="Garage4004" parent="Geometry/A" instance=ExtResource("Garage4")]
+position = Vector3(-92.0, 0, 56.0)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Garage5002" parent="Geometry/A" instance=ExtResource("Garage5")]
+position = Vector3(-98.0, 0, 56.0)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Garage0003" parent="Geometry/A" instance=ExtResource("Garage0")]
+position = Vector3(-104.0, 0, 56.0)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Garage2004" parent="Geometry/A" instance=ExtResource("Garage2")]
+position = Vector3(-148.0, 0, 9.0)
+
+[node name="Garage3004" parent="Geometry/A" instance=ExtResource("Garage3")]
+position = Vector3(-142.0, 0, 9.0)
+
+[node name="Garage4005" parent="Geometry/A" instance=ExtResource("Garage4")]
+position = Vector3(-136.0, 0, 9.0)
+
+[node name="Garage5003" parent="Geometry/A" instance=ExtResource("Garage5")]
+position = Vector3(-115.0, 0, 67.0)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Garage0004" parent="Geometry/A" instance=ExtResource("Garage0")]
+position = Vector3(-121.0, 0, 67.0)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Garage1003" parent="Geometry/A" instance=ExtResource("Garage1")]
+position = Vector3(-127.0, 0, 67.0)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Garage2005" parent="Geometry/A" instance=ExtResource("Garage2")]
+position = Vector3(-133.0, 0, 67.0)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Garage3005" parent="Geometry/A" instance=ExtResource("Garage3")]
+position = Vector3(-139.0, 0, 67.0)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Garage1004" parent="Geometry/A" instance=ExtResource("Garage1")]
+position = Vector3(-107.0, 0, 0)
+
+[node name="Garage2006" parent="Geometry/A" instance=ExtResource("Garage2")]
+position = Vector3(-101.0, 0, 0)
+
+[node name="Garage3006" parent="Geometry/A" instance=ExtResource("Garage3")]
+position = Vector3(-95.0, 0, 0)
+
+[node name="Garage5004" parent="Geometry/A" instance=ExtResource("Garage5")]
+position = Vector3(-103.0, 0, -10.0)
+
+[node name="Garage0005" parent="Geometry/A" instance=ExtResource("Garage0")]
+position = Vector3(-97.0, 0, -10.0)
+
+[node name="Garage1005" parent="Geometry/A" instance=ExtResource("Garage1")]
+position = Vector3(-91.0, 0, -10.0)
+
+[node name="Garage0006" parent="Geometry/A" instance=ExtResource("Garage0")]
+position = Vector3(-138.0, 0, 76.0)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Garage1006" parent="Geometry/A" instance=ExtResource("Garage1")]
+position = Vector3(-144.0, 0, 76.0)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Garage2007" parent="Geometry/A" instance=ExtResource("Garage2")]
+position = Vector3(-150.0, 0, 76.0)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Slide340001" parent="Geometry/A" instance=ExtResource("Slide340")]
+position = Vector3(-126, 0, 26.45)
+
+[node name="Slide340002" parent="Geometry/A" instance=ExtResource("Slide340")]
+position = Vector3(-113, 0, 41.55)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="PloughBank001" parent="Geometry/A" instance=ExtResource("PloughBank")]
+position = Vector3(-140, 0, 27)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="PloughBank002" parent="Geometry/A" instance=ExtResource("PloughBank")]
+position = Vector3(-98.7, 0, 41)
+
+[node name="PloughBank003" parent="Geometry/A" instance=ExtResource("PloughBank")]
+position = Vector3(-134, 0, 59.55)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Slide340003" parent="Geometry/A" instance=ExtResource("Slide340")]
+position = Vector3(-107, 0, 7.45)
+
+[node name="Zip001" type="Node3D" parent="Sectors/A"]
+position = Vector3(-14, 3.45, -15)
+script = ExtResource("zip")
+kind = "zip"
+speed = 22
+height = 3.25
+radius = 2.46
+grounded_only = false
+
+[node name="Start" type="Marker3D" parent="Sectors/A/Zip001"]
+
+[node name="End" type="Marker3D" parent="Sectors/A/Zip001"]
+position = Vector3(30, 0, 30)
+
+[node name="Post" parent="Sectors/A/Zip001" instance=ExtResource("Anchor")]
+
+[node name="FarPost" parent="Sectors/A/Zip001" instance=ExtResource("Anchor")]
+position = Vector3(30, 0, 30)
+
+[node name="Wire" parent="Sectors/A/Zip001" instance=ExtResource("Cable")]
+position = Vector3(0, 4.45, 0)
+rotation = Vector3(0, 0.7854, 0)
+scale = Vector3(1, 1, 42.42641)
+
+[node name="Zip002" type="Node3D" parent="Sectors/A"]
+position = Vector3(-17, 3.45, 33)
+script = ExtResource("zip")
+kind = "zip"
+speed = 22
+height = 3.25
+radius = 2.46
+grounded_only = false
+
+[node name="Start" type="Marker3D" parent="Sectors/A/Zip002"]
+
+[node name="End" type="Marker3D" parent="Sectors/A/Zip002"]
+position = Vector3(38, 0, -11)
+
+[node name="Post" parent="Sectors/A/Zip002" instance=ExtResource("Anchor")]
+
+[node name="FarPost" parent="Sectors/A/Zip002" instance=ExtResource("Anchor")]
+position = Vector3(38, 0, -11)
+
+[node name="Wire" parent="Sectors/A/Zip002" instance=ExtResource("Cable")]
+position = Vector3(0, 4.45, 0)
+rotation = Vector3(0, 1.85257, 0)
+scale = Vector3(1, 1, 39.56008)
+
+[node name="Pad001" type="Node3D" parent="Sectors/A" node_paths=PackedStringArray("landing")]
+position = Vector3(-12, 0.04, 10)
+script = ExtResource("pad")
+kind = "pad"
+landing = NodePath("Landing")
+radius = 1.38
+
+[node name="Landing" type="Marker3D" parent="Sectors/A/Pad001"]
+position = Vector3(-1, 3.37, -25)
+
+[node name="Visual" parent="Sectors/A/Pad001" instance=ExtResource("Boost")]
+rotation = Vector3(0, 0.03998, 0)
+
+[node name="Pad002" type="Node3D" parent="Sectors/A" node_paths=PackedStringArray("landing")]
+position = Vector3(13, 0.04, -9)
+script = ExtResource("pad")
+kind = "pad"
+landing = NodePath("Landing")
+radius = 1.38
+
+[node name="Landing" type="Marker3D" parent="Sectors/A/Pad002"]
+position = Vector3(2, 3.37, 24)
+
+[node name="Visual" parent="Sectors/A/Pad002" instance=ExtResource("Boost")]
+rotation = Vector3(0, -3.05845, 0)
+
+[node name="Pad003" type="Node3D" parent="Sectors/A" node_paths=PackedStringArray("landing")]
+position = Vector3(-6, 3.45, 32)
+script = ExtResource("pad")
+kind = "pad"
+landing = NodePath("Landing")
+radius = 1.38
+
+[node name="Landing" type="Marker3D" parent="Sectors/A/Pad003"]
+position = Vector3(5, -0.04, -17)
+
+[node name="Visual" parent="Sectors/A/Pad003" instance=ExtResource("Boost")]
+rotation = Vector3(0, -0.28605, 0)
+
+[node name="Pad004" type="Node3D" parent="Sectors/A" node_paths=PackedStringArray("landing")]
+position = Vector3(22, 0.04, -23)
+script = ExtResource("pad")
+kind = "pad"
+landing = NodePath("Landing")
+radius = 1.38
+
+[node name="Landing" type="Marker3D" parent="Sectors/A/Pad004"]
+position = Vector3(-5, 3.37, -11)
+
+[node name="Visual" parent="Sectors/A/Pad004" instance=ExtResource("Boost")]
+rotation = Vector3(0, 0.42663, 0)
+
+[node name="Stock001" parent="Geometry/A" instance=ExtResource("Stock")]
+position = Vector3(-124, 0, 37)
+
+[node name="Cover1001" parent="Geometry/A" instance=ExtResource("Cover1")]
+position = Vector3(-131, 0, 31.5)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Cover2001" parent="Geometry/A" instance=ExtResource("Cover2")]
+position = Vector3(-132, 0, 38)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Cover1002" parent="Geometry/A" instance=ExtResource("Cover1")]
+position = Vector3(-120, 3.46, 19)
+
+[node name="Stock002" parent="Geometry/A" instance=ExtResource("Stock")]
+position = Vector3(-140, 3.46, 44)
+
+[node name="Van003" parent="Geometry/A" instance=ExtResource("Van")]
+position = Vector3(-145, 0, 18)
+
+[node name="Cover3005" parent="Geometry/A" instance=ExtResource("Cover3")]
+position = Vector3(-125, 0, 10)
+
+[node name="Stock003" parent="Geometry/A" instance=ExtResource("Stock")]
+position = Vector3(-147, 0, 53)
+
+[node name="Lamp001" parent="Geometry/A" instance=ExtResource("Lamp")]
+position = Vector3(-129, 0, 42)
+
+[node name="Lamp002" parent="Geometry/A" instance=ExtResource("Lamp")]
+position = Vector3(-149, 0, 14)
+
+[node name="Lamp003" parent="Geometry/A" instance=ExtResource("Lamp")]
+position = Vector3(-102, 0, 10)
+
+[node name="Stock004" parent="Geometry/A" instance=ExtResource("Stock")]
+position = Vector3(-116, 0, 31)
+
+[node name="Cover1003" parent="Geometry/A" instance=ExtResource("Cover1")]
+position = Vector3(-109, 0, 36.5)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Cover2002" parent="Geometry/A" instance=ExtResource("Cover2")]
+position = Vector3(-108, 0, 30)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Cover1004" parent="Geometry/A" instance=ExtResource("Cover1")]
+position = Vector3(-119, 3.46, 49)
+
+[node name="Stock005" parent="Geometry/A" instance=ExtResource("Stock")]
+position = Vector3(-100, 3.46, 24)
+
+[node name="Van004" parent="Geometry/A" instance=ExtResource("Van")]
+position = Vector3(-95, 0, 50)
+
+[node name="Cover3006" parent="Geometry/A" instance=ExtResource("Cover3")]
+position = Vector3(-115, 0, 58)
+
+[node name="Stock006" parent="Geometry/A" instance=ExtResource("Stock")]
+position = Vector3(-93, 0, 15)
+
+[node name="Lamp004" parent="Geometry/A" instance=ExtResource("Lamp")]
+position = Vector3(-111, 0, 26)
+
+[node name="Lamp005" parent="Geometry/A" instance=ExtResource("Lamp")]
+position = Vector3(-91, 0, 54)
+
+[node name="Lamp006" parent="Geometry/A" instance=ExtResource("Lamp")]
+position = Vector3(-138, 0, 58)
+
+[node name="Stock007" parent="Geometry/A" instance=ExtResource("Stock")]
+position = Vector3(-94, 0, 3)
+
+[node name="Stock008" parent="Geometry/A" instance=ExtResource("Stock")]
+position = Vector3(-132, 0, 75)
+
+[node name="Stock009" parent="Geometry/A" instance=ExtResource("Stock")]
+position = Vector3(-92, 0, 65)
+
+[node name="Stock010" parent="Geometry/A" instance=ExtResource("Stock")]
+position = Vector3(-151, 0, 63)
+
+[node name="Stock011" parent="Geometry/A" instance=ExtResource("Stock")]
+position = Vector3(-118, 0, -11)
+
+[node name="Van005" parent="Geometry/A" instance=ExtResource("Van")]
+position = Vector3(-147, 0, -5)
+
+[node name="Van006" parent="Geometry/A" instance=ExtResource("Van")]
+position = Vector3(-124, 0, 10)
+
+[node name="Van007" parent="Geometry/A" instance=ExtResource("Van")]
+position = Vector3(-107, 0, 76)
+
+[node name="Van008" parent="Geometry/A" instance=ExtResource("Van")]
+position = Vector3(-88, 0, -4)
+
+[node name="Spruce001" parent="Geometry/A" instance=ExtResource("Spruce")]
+position = Vector3(-154, 0, 13)
+
+[node name="Spruce002" parent="Geometry/A" instance=ExtResource("Spruce")]
+position = Vector3(-88, 0, 50)
+
+[node name="Spruce003" parent="Geometry/A" instance=ExtResource("Spruce")]
+position = Vector3(-87, 0, 67)
+
+[node name="Spruce004" parent="Geometry/A" instance=ExtResource("Spruce")]
+position = Vector3(-100, 0, 72)
+
+[node name="Spruce005" parent="Geometry/A" instance=ExtResource("Spruce")]
+position = Vector3(-154, 0, 67)
+
+[node name="Spruce006" parent="Geometry/A" instance=ExtResource("Spruce")]
+position = Vector3(-94, 0, 8)
+
+[node name="Birch001" parent="Geometry/A" instance=ExtResource("Birch")]
+position = Vector3(-88, 0, 4)
+
+[node name="Birch002" parent="Geometry/A" instance=ExtResource("Birch")]
+position = Vector3(-153, 0, 2)
+
+[node name="Birch003" parent="Geometry/A" instance=ExtResource("Birch")]
+position = Vector3(-118, 0, 74)
+
+[node name="Birch004" parent="Geometry/A" instance=ExtResource("Birch")]
+position = Vector3(-149, 0, 55)
+
+[node name="Birch005" parent="Geometry/A" instance=ExtResource("Birch")]
+position = Vector3(-150, 0, -11)
+
+[node name="Birch006" parent="Geometry/A" instance=ExtResource("Birch")]
+position = Vector3(-109, 0, -17)
+
+[node name="Play0001" parent="Geometry/A" instance=ExtResource("Play0")]
+position = Vector3(-126, 0, -3)
+
+[node name="Play1001" parent="Geometry/A" instance=ExtResource("Play1")]
+position = Vector3(-138, 0, -3)
+
+[node name="Play2001" parent="Geometry/A" instance=ExtResource("Play2")]
+position = Vector3(-114, 0, -3)
+
+[node name="Rope001" parent="Geometry/A" instance=ExtResource("Rope")]
+position = Vector3(-132, 0, -3)
+
+[node name="Tube001" parent="Geometry/A" instance=ExtResource("Tube")]
+position = Vector3(-120, 0, -3)
+
+[node name="Slide300001" parent="Geometry/A" instance=ExtResource("Slide300")]
+position = Vector3(-126, 0, -8.5)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Slide300002" parent="Geometry/A" instance=ExtResource("Slide300")]
+position = Vector3(-114, 0, 2.5)
+
+[node name="Swing001" parent="Geometry/A" instance=ExtResource("Swing")]
+position = Vector3(-140, 0, -11)
+
+[node name="Lookout001" parent="Geometry/A" instance=ExtResource("Lookout")]
+position = Vector3(-144, 0, 2)
+
+[node name="Seat001" parent="Geometry/A" instance=ExtResource("Seat")]
+position = Vector3(-131, 0, -14)
+
+[node name="Cover2003" parent="Geometry/A" instance=ExtResource("Cover2")]
+position = Vector3(-122, 0, 4)
+
+[node name="Tyres001" parent="Geometry/A" instance=ExtResource("Tyres")]
+position = Vector3(-112, 0, -8)
+
+[node name="Zip003" type="Node3D" parent="Sectors/A"]
+position = Vector3(-24, 2.965, -32)
+script = ExtResource("zip")
+kind = "zip"
+speed = 22
+height = 3.25
+radius = 2.46
+grounded_only = false
+
+[node name="Start" type="Marker3D" parent="Sectors/A/Zip003"]
+
+[node name="End" type="Marker3D" parent="Sectors/A/Zip003"]
+position = Vector3(43, 0.445, -2)
+
+[node name="Post" parent="Sectors/A/Zip003" instance=ExtResource("Anchor")]
+
+[node name="FarPost" parent="Sectors/A/Zip003" instance=ExtResource("Anchor")]
+position = Vector3(43, 0.445, -2)
+
+[node name="Wire" parent="Sectors/A/Zip003" instance=ExtResource("Cable")]
+position = Vector3(0, 4.45, 0)
+rotation = Vector3(-0.01034, 1.61727, 0)
+scale = Vector3(1, 1, 43.04879)
+
+[node name="Pad005" type="Node3D" parent="Sectors/A" node_paths=PackedStringArray("landing")]
+position = Vector3(-13, 0.04, -30)
+script = ExtResource("pad")
+kind = "pad"
+landing = NodePath("Landing")
+radius = 1.38
+
+[node name="Landing" type="Marker3D" parent="Sectors/A/Pad005"]
+position = Vector3(1, 2.955, -7)
+
+[node name="Visual" parent="Sectors/A/Pad005" instance=ExtResource("Boost")]
+rotation = Vector3(0, -0.1419, 0)
+
+[node name="Pad006" type="Node3D" parent="Sectors/A" node_paths=PackedStringArray("landing")]
+position = Vector3(9, 0.04, -44)
+script = ExtResource("pad")
+kind = "pad"
+landing = NodePath("Landing")
+radius = 1.38
+
+[node name="Landing" type="Marker3D" parent="Sectors/A/Pad006"]
+position = Vector3(8, 3.37, 0)
+
+[node name="Visual" parent="Sectors/A/Pad006" instance=ExtResource("Boost")]
+rotation = Vector3(0, -1.5708, 0)
+
+[node name="Lamp007" parent="Geometry/A" instance=ExtResource("Lamp")]
+position = Vector3(-131, 0, -6)
+
+[node name="Lamp008" parent="Geometry/A" instance=ExtResource("Lamp")]
+position = Vector3(-102, 0, -5)
+
+[node name="Lamp009" parent="Geometry/A" instance=ExtResource("Lamp")]
+position = Vector3(-97, 0, 73)
+
+[node name="Lamp010" parent="Geometry/A" instance=ExtResource("Lamp")]
+position = Vector3(-142, 0, 67)
+
+[node name="Cover2004" parent="Geometry/A" instance=ExtResource("Cover2")]
+position = Vector3(-132, 0, -13)
+
+[node name="Cover2005" parent="Geometry/A" instance=ExtResource("Cover2")]
+position = Vector3(-105, 0, 7)
+
+[node name="Cover2006" parent="Geometry/A" instance=ExtResource("Cover2")]
+position = Vector3(-120, 0, 77)
+
+[node name="Cover2007" parent="Geometry/A" instance=ExtResource("Cover2")]
+position = Vector3(-90, 0, 79)
+
+[node name="Cover2008" parent="Geometry/A" instance=ExtResource("Cover2")]
+position = Vector3(-150, 0, 0)
+
+[node name="Sign013" type="Label3D" parent="Geometry/A"]
+position = Vector3(-120, 2.52, 22.62)
+text = "ГСК  •  98"
+font_size = 94
+pixel_size = 0.012
+modulate = Color(1,0.82,0.49,1)
+outline_size = 14
+outline_modulate = Color(0.13,0.14,0.22,1)
+visibility_range_end = 70
+
+[node name="Tyres002" parent="Geometry/A" instance=ExtResource("Tyres")]
+position = Vector3(-130, 0, 38)
+
+[node name="Tyres003" parent="Geometry/A" instance=ExtResource("Tyres")]
+position = Vector3(-110, 0, 30)
+
+[node name="Tyres004" parent="Geometry/A" instance=ExtResource("Tyres")]
+position = Vector3(-135, 0, 24)
+
+[node name="Tyres005" parent="Geometry/A" instance=ExtResource("Tyres")]
+position = Vector3(-96, 0, 44)
+
+[node name="Tyres006" parent="Geometry/A" instance=ExtResource("Tyres")]
+position = Vector3(-147, 0, 12)
+
+[node name="Tyres007" parent="Geometry/A" instance=ExtResource("Tyres")]
+position = Vector3(-111, 0, 54)
+
+[node name="Tyres008" parent="Geometry/A" instance=ExtResource("Tyres")]
+position = Vector3(-135, 0, 71)
+
+[node name="Drums001" parent="Geometry/A" instance=ExtResource("Drums")]
+position = Vector3(-113, 0, 24)
+
+[node name="Drums002" parent="Geometry/A" instance=ExtResource("Drums")]
+position = Vector3(-134, 0, 46)
+
+[node name="Drums003" parent="Geometry/A" instance=ExtResource("Drums")]
+position = Vector3(-128, 0, 63)
+
+[node name="Drums004" parent="Geometry/A" instance=ExtResource("Drums")]
+position = Vector3(-94, 0, 17)
+
+[node name="Drums005" parent="Geometry/A" instance=ExtResource("Drums")]
+position = Vector3(-100, 0, 62)
+
+[node name="Drums006" parent="Geometry/A" instance=ExtResource("Drums")]
+position = Vector3(-140, 0, 1)
+
+[node name="Stock012" parent="Geometry/A" instance=ExtResource("Stock")]
+position = Vector3(-109, 3.46, 50)
+
+[node name="Stock013" parent="Geometry/A" instance=ExtResource("Stock")]
+position = Vector3(-131, 3.46, 19)
+
+[node name="Stock014" parent="Geometry/A" instance=ExtResource("Stock")]
+position = Vector3(-95, 3.46, 57)
+
+[node name="Stock015" parent="Geometry/A" instance=ExtResource("Stock")]
+position = Vector3(-138, 3.46, 44)
+
+[node name="B" type="Node3D" parent="Geometry"]
+
+[node name="B" parent="Sectors" instance=ExtResource("Sector")]
+position = Vector3(-40, 0, -20)
+title = "B · Школа и котельная"
+order = 1
+final_sector = false
+
+[node name="Bounds" parent="Sectors/B" instance=ExtResource("SectorBoundary")]
+box_override = Vector3(80.05, 38, 120.05)
+
+[node name="B1" parent="Sectors/B" instance=ExtResource("CaptureZone")]
+position = Vector3(0, 0, 31)
+title = "B1 · Школа"
+box_override = Vector3(56, 30, 42)
+
+[node name="B2" parent="Sectors/B" instance=ExtResource("CaptureZone")]
+position = Vector3(0, 0, -32)
+title = "B2 · Котельная"
+box_override = Vector3(58, 30, 40)
+
+[node name="Attack1" parent="Sectors/B" instance=ExtResource("TeamSpawn")]
+position = Vector3(-34, 0.11, -13)
+rotation = Vector3(0, -1.5708, 0)
+team = 0
+
+[node name="Attack2" parent="Sectors/B" instance=ExtResource("TeamSpawn")]
+position = Vector3(-34, 0.11, -6)
+rotation = Vector3(0, -1.5708, 0)
+team = 0
+
+[node name="Attack3" parent="Sectors/B" instance=ExtResource("TeamSpawn")]
+position = Vector3(-34, 0.11, 0)
+rotation = Vector3(0, -1.5708, 0)
+team = 0
+
+[node name="Attack4" parent="Sectors/B" instance=ExtResource("TeamSpawn")]
+position = Vector3(-34, 0.11, 6)
+rotation = Vector3(0, -1.5708, 0)
+team = 0
+
+[node name="Attack5" parent="Sectors/B" instance=ExtResource("TeamSpawn")]
+position = Vector3(-34, 0.11, 13)
+rotation = Vector3(0, -1.5708, 0)
+team = 0
+
+[node name="Cover3007" parent="Geometry/B" instance=ExtResource("Cover3")]
+position = Vector3(-70, 0, -25)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Cover3008" parent="Geometry/B" instance=ExtResource("Cover3")]
+position = Vector3(-70, 0, -15)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Van009" parent="Geometry/B" instance=ExtResource("Van")]
+position = Vector3(-70, 0, -20)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Defence1" parent="Sectors/B" instance=ExtResource("TeamSpawn")]
+position = Vector3(34, 0.11, -13)
+rotation = Vector3(0, 1.5708, 0)
+team = 1
+
+[node name="Defence2" parent="Sectors/B" instance=ExtResource("TeamSpawn")]
+position = Vector3(34, 0.11, -6)
+rotation = Vector3(0, 1.5708, 0)
+team = 1
+
+[node name="Defence3" parent="Sectors/B" instance=ExtResource("TeamSpawn")]
+position = Vector3(34, 0.11, 0)
+rotation = Vector3(0, 1.5708, 0)
+team = 1
+
+[node name="Defence4" parent="Sectors/B" instance=ExtResource("TeamSpawn")]
+position = Vector3(34, 0.11, 6)
+rotation = Vector3(0, 1.5708, 0)
+team = 1
+
+[node name="Defence5" parent="Sectors/B" instance=ExtResource("TeamSpawn")]
+position = Vector3(34, 0.11, 13)
+rotation = Vector3(0, 1.5708, 0)
+team = 1
+
+[node name="Cover3009" parent="Geometry/B" instance=ExtResource("Cover3")]
+position = Vector3(-10, 0, -25)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Cover3010" parent="Geometry/B" instance=ExtResource("Cover3")]
+position = Vector3(-10, 0, -15)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Van010" parent="Geometry/B" instance=ExtResource("Van")]
+position = Vector3(-10, 0, -20)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Fence24016" parent="Geometry/B" instance=ExtResource("Fence24")]
+position = Vector3(-66.66667, 0, -80.0)
+scale = Vector3(1.11111, 1, 1)
+
+[node name="Fence24017" parent="Geometry/B" instance=ExtResource("Fence24")]
+position = Vector3(-40.0, 0, -80.0)
+scale = Vector3(1.11111, 1, 1)
+
+[node name="Fence24018" parent="Geometry/B" instance=ExtResource("Fence24")]
+position = Vector3(-13.33333, 0, -80.0)
+scale = Vector3(1.11111, 1, 1)
+
+[node name="Fence24019" parent="Geometry/B" instance=ExtResource("Fence24")]
+position = Vector3(-66.66667, 0, 40.0)
+scale = Vector3(1.11111, 1, 1)
+
+[node name="Fence24020" parent="Geometry/B" instance=ExtResource("Fence24")]
+position = Vector3(-40.0, 0, 40.0)
+scale = Vector3(1.11111, 1, 1)
+
+[node name="Fence24021" parent="Geometry/B" instance=ExtResource("Fence24")]
+position = Vector3(-13.33333, 0, 40.0)
+scale = Vector3(1.11111, 1, 1)
+
+[node name="Fence24022" parent="Geometry/B" instance=ExtResource("Fence24")]
+position = Vector3(0, 0, -69.25)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(0.89583, 1, 1)
+
+[node name="Fence24023" parent="Geometry/B" instance=ExtResource("Fence24")]
+position = Vector3(0, 0, -47.75)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(0.89583, 1, 1)
+
+[node name="Pass004" type="Node3D" parent="Sectors/B" node_paths=PackedStringArray("destination")]
+position = Vector3(40, 0, -14)
+rotation = Vector3(0, 1.5708, 0)
+script = ExtResource("gate")
+kind = "gate"
+destination = NodePath("../../C")
+
+[node name="Body" type="StaticBody3D" parent="Sectors/B/Pass004"]
+
+[node name="Collision" type="CollisionShape3D" parent="Sectors/B/Pass004/Body"]
+position = Vector3(0, 2, 0)
+shape = SubResource("Door")
+
+[node name="Visual" parent="Sectors/B/Pass004" instance=ExtResource("Gate")]
+
+[node name="Marker004" parent="Geometry/B" instance=ExtResource("Marker")]
+position = Vector3(0, 0, -34)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Sign014" type="Label3D" parent="Geometry/B"]
+position = Vector3(-0.31, 2.25, -37.21)
+rotation = Vector3(0, -1.5708, 0)
+text = "C"
+font_size = 94
+pixel_size = 0.012
+modulate = Color(1,0.82,0.49,1)
+outline_size = 14
+outline_modulate = Color(0.13,0.14,0.22,1)
+visibility_range_end = 70
+
+[node name="Sign015" type="Label3D" parent="Geometry/B"]
+position = Vector3(-0.31, 2.25, -30.79)
+rotation = Vector3(0, -1.5708, 0)
+text = "C"
+font_size = 94
+pixel_size = 0.012
+modulate = Color(1,0.82,0.49,1)
+outline_size = 14
+outline_modulate = Color(0.13,0.14,0.22,1)
+visibility_range_end = 70
+
+[node name="Sign016" type="Label3D" parent="Geometry/B"]
+position = Vector3(0.31, 2.25, -37.21)
+rotation = Vector3(0, 1.5708, 0)
+text = "B"
+font_size = 94
+pixel_size = 0.012
+modulate = Color(1,0.82,0.49,1)
+outline_size = 14
+outline_modulate = Color(0.13,0.14,0.22,1)
+visibility_range_end = 70
+
+[node name="Sign017" type="Label3D" parent="Geometry/B"]
+position = Vector3(0.31, 2.25, -30.79)
+rotation = Vector3(0, 1.5708, 0)
+text = "B"
+font_size = 94
+pixel_size = 0.012
+modulate = Color(1,0.82,0.49,1)
+outline_size = 14
+outline_modulate = Color(0.13,0.14,0.22,1)
+visibility_range_end = 70
+
+[node name="Fence24024" parent="Geometry/B" instance=ExtResource("Fence24")]
+position = Vector3(0, 0, -19.0)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(1.0, 1, 1)
+
+[node name="Pass005" type="Node3D" parent="Sectors/B" node_paths=PackedStringArray("destination")]
+position = Vector3(40, 0, 16)
+rotation = Vector3(0, 1.5708, 0)
+script = ExtResource("gate")
+kind = "gate"
+destination = NodePath("../../C")
+
+[node name="Body" type="StaticBody3D" parent="Sectors/B/Pass005"]
+
+[node name="Collision" type="CollisionShape3D" parent="Sectors/B/Pass005/Body"]
+position = Vector3(0, 2, 0)
+shape = SubResource("Door")
+
+[node name="Visual" parent="Sectors/B/Pass005" instance=ExtResource("Gate")]
+
+[node name="Marker005" parent="Geometry/B" instance=ExtResource("Marker")]
+position = Vector3(0, 0, -4)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Sign018" type="Label3D" parent="Geometry/B"]
+position = Vector3(-0.31, 2.25, -7.21)
+rotation = Vector3(0, -1.5708, 0)
+text = "C"
+font_size = 94
+pixel_size = 0.012
+modulate = Color(1,0.82,0.49,1)
+outline_size = 14
+outline_modulate = Color(0.13,0.14,0.22,1)
+visibility_range_end = 70
+
+[node name="Sign019" type="Label3D" parent="Geometry/B"]
+position = Vector3(-0.31, 2.25, -0.79)
+rotation = Vector3(0, -1.5708, 0)
+text = "C"
+font_size = 94
+pixel_size = 0.012
+modulate = Color(1,0.82,0.49,1)
+outline_size = 14
+outline_modulate = Color(0.13,0.14,0.22,1)
+visibility_range_end = 70
+
+[node name="Sign020" type="Label3D" parent="Geometry/B"]
+position = Vector3(0.31, 2.25, -7.21)
+rotation = Vector3(0, 1.5708, 0)
+text = "B"
+font_size = 94
+pixel_size = 0.012
+modulate = Color(1,0.82,0.49,1)
+outline_size = 14
+outline_modulate = Color(0.13,0.14,0.22,1)
+visibility_range_end = 70
+
+[node name="Sign021" type="Label3D" parent="Geometry/B"]
+position = Vector3(0.31, 2.25, -0.79)
+rotation = Vector3(0, 1.5708, 0)
+text = "B"
+font_size = 94
+pixel_size = 0.012
+modulate = Color(1,0.82,0.49,1)
+outline_size = 14
+outline_modulate = Color(0.13,0.14,0.22,1)
+visibility_range_end = 70
+
+[node name="Fence24025" parent="Geometry/B" instance=ExtResource("Fence24")]
+position = Vector3(0, 0, 11.0)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(1.0, 1, 1)
+
+[node name="Pass006" type="Node3D" parent="Sectors/B" node_paths=PackedStringArray("destination")]
+position = Vector3(40, 0, 46)
+rotation = Vector3(0, 1.5708, 0)
+script = ExtResource("gate")
+kind = "gate"
+destination = NodePath("../../C")
+
+[node name="Body" type="StaticBody3D" parent="Sectors/B/Pass006"]
+
+[node name="Collision" type="CollisionShape3D" parent="Sectors/B/Pass006/Body"]
+position = Vector3(0, 2, 0)
+shape = SubResource("Door")
+
+[node name="Visual" parent="Sectors/B/Pass006" instance=ExtResource("Gate")]
+
+[node name="Marker006" parent="Geometry/B" instance=ExtResource("Marker")]
+position = Vector3(0, 0, 26)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Sign022" type="Label3D" parent="Geometry/B"]
+position = Vector3(-0.31, 2.25, 22.79)
+rotation = Vector3(0, -1.5708, 0)
+text = "C"
+font_size = 94
+pixel_size = 0.012
+modulate = Color(1,0.82,0.49,1)
+outline_size = 14
+outline_modulate = Color(0.13,0.14,0.22,1)
+visibility_range_end = 70
+
+[node name="Sign023" type="Label3D" parent="Geometry/B"]
+position = Vector3(-0.31, 2.25, 29.21)
+rotation = Vector3(0, -1.5708, 0)
+text = "C"
+font_size = 94
+pixel_size = 0.012
+modulate = Color(1,0.82,0.49,1)
+outline_size = 14
+outline_modulate = Color(0.13,0.14,0.22,1)
+visibility_range_end = 70
+
+[node name="Sign024" type="Label3D" parent="Geometry/B"]
+position = Vector3(0.31, 2.25, 22.79)
+rotation = Vector3(0, 1.5708, 0)
+text = "B"
+font_size = 94
+pixel_size = 0.012
+modulate = Color(1,0.82,0.49,1)
+outline_size = 14
+outline_modulate = Color(0.13,0.14,0.22,1)
+visibility_range_end = 70
+
+[node name="Sign025" type="Label3D" parent="Geometry/B"]
+position = Vector3(0.31, 2.25, 29.21)
+rotation = Vector3(0, 1.5708, 0)
+text = "B"
+font_size = 94
+pixel_size = 0.012
+modulate = Color(1,0.82,0.49,1)
+outline_size = 14
+outline_modulate = Color(0.13,0.14,0.22,1)
+visibility_range_end = 70
+
+[node name="Fence32001" parent="Geometry/B" instance=ExtResource("Fence32")]
+position = Vector3(0, 0, 44.0)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(0.9375, 1, 1)
+
+[node name="Fence32002" parent="Geometry/B" instance=ExtResource("Fence32")]
+position = Vector3(0, 0, 74.0)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(0.9375, 1, 1)
+
+[node name="School001" parent="Geometry/B" instance=ExtResource("School")]
+position = Vector3(-46, 0, 17)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="FireEscape001" parent="Geometry/B" instance=ExtResource("FireEscape")]
+position = Vector3(-37.1, 0, 10.82)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Sign026" type="Label3D" parent="Geometry/B"]
+position = Vector3(-46, 4.08, 11.58)
+rotation = Vector3(0, 3.14159, 0)
+text = "ШКОЛА  № 98"
+font_size = 94
+pixel_size = 0.012
+modulate = Color(1,0.82,0.49,1)
+outline_size = 14
+outline_modulate = Color(0.13,0.14,0.22,1)
+visibility_range_end = 70
+
+[node name="Annex001" parent="Geometry/B" instance=ExtResource("Annex")]
+position = Vector3(-62, 0, -4.5)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Court001" parent="Geometry/B" instance=ExtResource("Court")]
+position = Vector3(-47, 0, 0)
+
+[node name="Hoop001" parent="Geometry/B" instance=ExtResource("Hoop")]
+position = Vector3(-47, 0, -9.4)
+
+[node name="Hoop002" parent="Geometry/B" instance=ExtResource("Hoop")]
+position = Vector3(-47, 0, 10)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Garage2008" parent="Geometry/B" instance=ExtResource("Garage2")]
+position = Vector3(-14.0, 0, 20.0)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Garage3007" parent="Geometry/B" instance=ExtResource("Garage3")]
+position = Vector3(-20.0, 0, 20.0)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Garage4006" parent="Geometry/B" instance=ExtResource("Garage4")]
+position = Vector3(-26.0, 0, 20.0)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Slide340004" parent="Geometry/B" instance=ExtResource("Slide340")]
+position = Vector3(-20, 0, 12.55)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Van011" parent="Geometry/B" instance=ExtResource("Van")]
+position = Vector3(-66, 0, 13)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Stock016" parent="Geometry/B" instance=ExtResource("Stock")]
+position = Vector3(-60, 0, 5)
+
+[node name="Cover1005" parent="Geometry/B" instance=ExtResource("Cover1")]
+position = Vector3(-54, 0, 2)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Cover2009" parent="Geometry/B" instance=ExtResource("Cover2")]
+position = Vector3(-39, 0, 0)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Cover1006" parent="Geometry/B" instance=ExtResource("Cover1")]
+position = Vector3(-32, 0, 6)
+
+[node name="Seat002" parent="Geometry/B" instance=ExtResource("Seat")]
+position = Vector3(-55, 0, 9)
+
+[node name="Seat003" parent="Geometry/B" instance=ExtResource("Seat")]
+position = Vector3(-53, 0, -9)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Cover3011" parent="Geometry/B" instance=ExtResource("Cover3")]
+position = Vector3(-57, 0, 26)
+
+[node name="Stock017" parent="Geometry/B" instance=ExtResource("Stock")]
+position = Vector3(-36, 0, 26)
+
+[node name="Stock018" parent="Geometry/B" instance=ExtResource("Stock")]
+position = Vector3(-54, 7.16, 14)
+
+[node name="Cover2010" parent="Geometry/B" instance=ExtResource("Cover2")]
+position = Vector3(-36, 7.16, 14)
+
+[node name="Cover2011" parent="Geometry/B" instance=ExtResource("Cover2")]
+position = Vector3(-16, 0, 3)
+
+[node name="Stock019" parent="Geometry/B" instance=ExtResource("Stock")]
+position = Vector3(-29, 0, -3)
+
+[node name="Zip004" type="Node3D" parent="Sectors/B"]
+position = Vector3(-21, 3.81, 15)
+script = ExtResource("zip")
+kind = "zip"
+speed = 22
+height = 3.25
+radius = 2.46
+grounded_only = false
+
+[node name="Start" type="Marker3D" parent="Sectors/B/Zip004"]
+
+[node name="End" type="Marker3D" parent="Sectors/B/Zip004"]
+position = Vector3(17, 3.35, 22)
+
+[node name="Post" parent="Sectors/B/Zip004" instance=ExtResource("Anchor")]
+
+[node name="FarPost" parent="Sectors/B/Zip004" instance=ExtResource("Anchor")]
+position = Vector3(17, 3.35, 22)
+
+[node name="Wire" parent="Sectors/B/Zip004" instance=ExtResource("Cable")]
+position = Vector3(0, 4.45, 0)
+rotation = Vector3(-0.11991, 0.65789, 0)
+scale = Vector3(1, 1, 28.00397)
+
+[node name="Pad007" type="Node3D" parent="Sectors/B" node_paths=PackedStringArray("landing")]
+position = Vector3(-24, 0.04, 23)
+script = ExtResource("pad")
+kind = "pad"
+landing = NodePath("Landing")
+radius = 1.38
+
+[node name="Landing" type="Marker3D" parent="Sectors/B/Pad007"]
+position = Vector3(2, 3.77, -8)
+
+[node name="Visual" parent="Sectors/B/Pad007" instance=ExtResource("Boost")]
+rotation = Vector3(0, -0.24498, 0)
+
+[node name="Pad008" type="Node3D" parent="Sectors/B" node_paths=PackedStringArray("landing")]
+position = Vector3(6, 0.04, 23)
+script = ExtResource("pad")
+kind = "pad"
+landing = NodePath("Landing")
+radius = 1.38
+
+[node name="Landing" type="Marker3D" parent="Sectors/B/Pad008"]
+position = Vector3(-5, 7.12, 12)
+
+[node name="Visual" parent="Sectors/B/Pad008" instance=ExtResource("Boost")]
+rotation = Vector3(0, 2.7468, 0)
+
+[node name="Pad009" type="Node3D" parent="Sectors/B" node_paths=PackedStringArray("landing")]
+position = Vector3(-11, 0.04, 48)
+script = ExtResource("pad")
+kind = "pad"
+landing = NodePath("Landing")
+radius = 1.38
+
+[node name="Landing" type="Marker3D" parent="Sectors/B/Pad009"]
+position = Vector3(1, 7.12, -9)
+
+[node name="Visual" parent="Sectors/B/Pad009" instance=ExtResource("Boost")]
+rotation = Vector3(0, -0.11066, 0)
+
+[node name="Pad010" type="Node3D" parent="Sectors/B" node_paths=PackedStringArray("landing")]
+position = Vector3(23, 0.04, 47)
+script = ExtResource("pad")
+kind = "pad"
+landing = NodePath("Landing")
+radius = 1.38
+
+[node name="Landing" type="Marker3D" parent="Sectors/B/Pad010"]
+position = Vector3(1, 3.37, -7)
+
+[node name="Visual" parent="Sectors/B/Pad010" instance=ExtResource("Boost")]
+rotation = Vector3(0, -0.1419, 0)
+
+[node name="Boiler001" parent="Geometry/B" instance=ExtResource("Boiler")]
+position = Vector3(-20, 0, -53)
+
+[node name="HeatExchange001" parent="Geometry/B" instance=ExtResource("HeatExchange")]
+position = Vector3(-45.33, 0, -50.5)
+
+[node name="CourtMains001" parent="Geometry/B" instance=ExtResource("CourtMains")]
+position = Vector3(-40, 0, -29)
+
+[node name="SchoolMains001" parent="Geometry/B" instance=ExtResource("SchoolMains")]
+position = Vector3(-40, 0, -29)
+
+[node name="ServiceDeck001" parent="Geometry/B" instance=ExtResource("ServiceDeck")]
+position = Vector3(-30.92, 0, -28)
+rotation = Vector3(0, -1.5708, 0)
+
+[node name="ServiceDeck002" parent="Geometry/B" instance=ExtResource("ServiceDeck")]
+position = Vector3(-53, 0, -22.92)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Sign027" type="Label3D" parent="Geometry/B"]
+position = Vector3(-20, 4.08, -46.1)
+text = "КОТЕЛЬНАЯ"
+font_size = 94
+pixel_size = 0.012
+modulate = Color(1,0.82,0.49,1)
+outline_size = 14
+outline_modulate = Color(0.13,0.14,0.22,1)
+visibility_range_end = 70
+
+[node name="Garage4007" parent="Geometry/B" instance=ExtResource("Garage4")]
+position = Vector3(-66.0, 0, -60.0)
+
+[node name="Garage5005" parent="Geometry/B" instance=ExtResource("Garage5")]
+position = Vector3(-60.0, 0, -60.0)
+
+[node name="Garage0007" parent="Geometry/B" instance=ExtResource("Garage0")]
+position = Vector3(-54.0, 0, -60.0)
+
+[node name="Van012" parent="Geometry/B" instance=ExtResource("Van")]
+position = Vector3(-60, 0, -40)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Stock020" parent="Geometry/B" instance=ExtResource("Stock")]
+position = Vector3(-64, 0, -50)
+
+[node name="Cover3012" parent="Geometry/B" instance=ExtResource("Cover3")]
+position = Vector3(-54, 0, -47)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Cover2012" parent="Geometry/B" instance=ExtResource("Cover2")]
+position = Vector3(-36, 0, -53)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Stock021" parent="Geometry/B" instance=ExtResource("Stock")]
+position = Vector3(-34, 0, -63)
+
+[node name="Cover1007" parent="Geometry/B" instance=ExtResource("Cover1")]
+position = Vector3(-47, 0, -39)
+
+[node name="Stock022" parent="Geometry/B" instance=ExtResource("Stock")]
+position = Vector3(-38, 0, -35)
+
+[node name="Cover2013" parent="Geometry/B" instance=ExtResource("Cover2")]
+position = Vector3(-18, 0, -39)
+
+[node name="Drums007" parent="Geometry/B" instance=ExtResource("Drums")]
+position = Vector3(-22, 0, -44)
+
+[node name="Stock023" parent="Geometry/B" instance=ExtResource("Stock")]
+position = Vector3(-47, 7.16, -53)
+
+[node name="Cover1008" parent="Geometry/B" instance=ExtResource("Cover1")]
+position = Vector3(-23, 7.16, -49)
+
+[node name="Zip005" type="Node3D" parent="Sectors/B"]
+position = Vector3(-22, 3.41, -40)
+script = ExtResource("zip")
+kind = "zip"
+speed = 22
+height = 3.25
+radius = 2.46
+grounded_only = false
+
+[node name="Start" type="Marker3D" parent="Sectors/B/Zip005"]
+
+[node name="End" type="Marker3D" parent="Sectors/B/Zip005"]
+position = Vector3(19, 3.75, 9)
+
+[node name="Post" parent="Sectors/B/Zip005" instance=ExtResource("Anchor")]
+
+[node name="FarPost" parent="Sectors/B/Zip005" instance=ExtResource("Anchor")]
+position = Vector3(19, 3.75, 9)
+
+[node name="Wire" parent="Sectors/B/Zip005" instance=ExtResource("Cable")]
+position = Vector3(0, 4.45, 0)
+rotation = Vector3(-0.17651, 1.12842, 0)
+scale = Vector3(1, 1, 21.35562)
+
+[node name="Zip006" type="Node3D" parent="Sectors/B"]
+position = Vector3(-6, 7.16, -28)
+script = ExtResource("zip")
+kind = "zip"
+speed = 22
+height = 3.25
+radius = 2.46
+grounded_only = false
+
+[node name="Start" type="Marker3D" parent="Sectors/B/Zip006"]
+
+[node name="End" type="Marker3D" parent="Sectors/B/Zip006"]
+position = Vector3(22, 0, -5)
+
+[node name="Post" parent="Sectors/B/Zip006" instance=ExtResource("Anchor")]
+
+[node name="FarPost" parent="Sectors/B/Zip006" instance=ExtResource("Anchor")]
+position = Vector3(22, 0, -5)
+
+[node name="Wire" parent="Sectors/B/Zip006" instance=ExtResource("Cable")]
+position = Vector3(0, 4.45, 0)
+rotation = Vector3(0, 1.79427, 0)
+scale = Vector3(1, 1, 22.56103)
+
+[node name="Pad011" type="Node3D" parent="Sectors/B" node_paths=PackedStringArray("landing")]
+position = Vector3(-18, 0.04, -33)
+script = ExtResource("pad")
+kind = "pad"
+landing = NodePath("Landing")
+radius = 1.38
+
+[node name="Landing" type="Marker3D" parent="Sectors/B/Pad011"]
+position = Vector3(0, 3.37, -7)
+
+[node name="Visual" parent="Sectors/B/Pad011" instance=ExtResource("Boost")]
+
+[node name="Pad012" type="Node3D" parent="Sectors/B" node_paths=PackedStringArray("landing")]
+position = Vector3(-2, 0.04, -21)
+script = ExtResource("pad")
+kind = "pad"
+landing = NodePath("Landing")
+radius = 1.38
+
+[node name="Landing" type="Marker3D" parent="Sectors/B/Pad012"]
+position = Vector3(-2, 7.12, -7)
+
+[node name="Visual" parent="Sectors/B/Pad012" instance=ExtResource("Boost")]
+rotation = Vector3(0, 0.2783, 0)
+
+[node name="Pad013" type="Node3D" parent="Sectors/B" node_paths=PackedStringArray("landing")]
+position = Vector3(23, 0.04, -22)
+script = ExtResource("pad")
+kind = "pad"
+landing = NodePath("Landing")
+radius = 1.38
+
+[node name="Landing" type="Marker3D" parent="Sectors/B/Pad013"]
+position = Vector3(-2, 7.12, -8)
+
+[node name="Visual" parent="Sectors/B/Pad013" instance=ExtResource("Boost")]
+rotation = Vector3(0, 0.24498, 0)
+
+[node name="Pad014" type="Node3D" parent="Sectors/B" node_paths=PackedStringArray("landing")]
+position = Vector3(11, 0.04, -44)
+script = ExtResource("pad")
+kind = "pad"
+landing = NodePath("Landing")
+radius = 1.38
+
+[node name="Landing" type="Marker3D" parent="Sectors/B/Pad014"]
+position = Vector3(5, 7.12, 10)
+
+[node name="Visual" parent="Sectors/B/Pad014" instance=ExtResource("Boost")]
+rotation = Vector3(0, -2.67795, 0)
+
+[node name="Van013" parent="Geometry/B" instance=ExtResource("Van")]
+position = Vector3(-62, 0, -26)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Cover3013" parent="Geometry/B" instance=ExtResource("Cover3")]
+position = Vector3(-57, 0, -13)
+
+[node name="Stock024" parent="Geometry/B" instance=ExtResource("Stock")]
+position = Vector3(-47, 0, -24)
+
+[node name="Cover2014" parent="Geometry/B" instance=ExtResource("Cover2")]
+position = Vector3(-40, 0, -13)
+
+[node name="Cover2015" parent="Geometry/B" instance=ExtResource("Cover2")]
+position = Vector3(-38, 0, -26)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Van014" parent="Geometry/B" instance=ExtResource("Van")]
+position = Vector3(-17, 0, -11)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Cover1009" parent="Geometry/B" instance=ExtResource("Cover1")]
+position = Vector3(-17, 0, -27)
+
+[node name="Stock025" parent="Geometry/B" instance=ExtResource("Stock")]
+position = Vector3(-30, 0, -13)
+
+[node name="Drums008" parent="Geometry/B" instance=ExtResource("Drums")]
+position = Vector3(-59, 0, -31)
+
+[node name="Drums009" parent="Geometry/B" instance=ExtResource("Drums")]
+position = Vector3(-54, 0, -65)
+
+[node name="Drums010" parent="Geometry/B" instance=ExtResource("Drums")]
+position = Vector3(-30, 0, -49)
+
+[node name="Drums011" parent="Geometry/B" instance=ExtResource("Drums")]
+position = Vector3(-13, 0, -36)
+
+[node name="Drums012" parent="Geometry/B" instance=ExtResource("Drums")]
+position = Vector3(-32, 0, -22)
+
+[node name="Tyres009" parent="Geometry/B" instance=ExtResource("Tyres")]
+position = Vector3(-68, 0, -46)
+
+[node name="Tyres010" parent="Geometry/B" instance=ExtResource("Tyres")]
+position = Vector3(-15, 0, -5)
+
+[node name="Tyres011" parent="Geometry/B" instance=ExtResource("Tyres")]
+position = Vector3(-28, 0, 14)
+
+[node name="Tyres012" parent="Geometry/B" instance=ExtResource("Tyres")]
+position = Vector3(-56, 0, -19)
+
+[node name="Lamp011" parent="Geometry/B" instance=ExtResource("Lamp")]
+position = Vector3(-69, 0, 5)
+
+[node name="Lamp012" parent="Geometry/B" instance=ExtResource("Lamp")]
+position = Vector3(-54, 0, 28)
+
+[node name="Lamp013" parent="Geometry/B" instance=ExtResource("Lamp")]
+position = Vector3(-30, 0, 26)
+
+[node name="Lamp014" parent="Geometry/B" instance=ExtResource("Lamp")]
+position = Vector3(-14, 0, 9)
+
+[node name="Lamp015" parent="Geometry/B" instance=ExtResource("Lamp")]
+position = Vector3(-13, 0, -63)
+
+[node name="Lamp016" parent="Geometry/B" instance=ExtResource("Lamp")]
+position = Vector3(-55, 0, -37)
+
+[node name="Lamp017" parent="Geometry/B" instance=ExtResource("Lamp")]
+position = Vector3(-34, 0, -42)
+
+[node name="Lamp018" parent="Geometry/B" instance=ExtResource("Lamp")]
+position = Vector3(-66, 0, -66)
+
+[node name="Lamp019" parent="Geometry/B" instance=ExtResource("Lamp")]
+position = Vector3(-44, 0, -13)
+
+[node name="Lamp020" parent="Geometry/B" instance=ExtResource("Lamp")]
+position = Vector3(-21, 0, -29)
+
+[node name="Birch007" parent="Geometry/B" instance=ExtResource("Birch")]
+position = Vector3(-69, 0, 24)
+
+[node name="Birch008" parent="Geometry/B" instance=ExtResource("Birch")]
+position = Vector3(-65, 0, 27)
+
+[node name="Birch009" parent="Geometry/B" instance=ExtResource("Birch")]
+position = Vector3(-33, 0, -7)
+
+[node name="Birch010" parent="Geometry/B" instance=ExtResource("Birch")]
+position = Vector3(-30, 0, 17)
+
+[node name="Birch011" parent="Geometry/B" instance=ExtResource("Birch")]
+position = Vector3(-9, 0, 11)
+
+[node name="Birch012" parent="Geometry/B" instance=ExtResource("Birch")]
+position = Vector3(-52, 0, -10)
+
+[node name="Birch013" parent="Geometry/B" instance=ExtResource("Birch")]
+position = Vector3(-67, 0, -33)
+
+[node name="Fir001" parent="Geometry/B" instance=ExtResource("Fir")]
+position = Vector3(-70, 0, -65)
+
+[node name="Fir002" parent="Geometry/B" instance=ExtResource("Fir")]
+position = Vector3(-12, 0, -68)
+
+[node name="Fir003" parent="Geometry/B" instance=ExtResource("Fir")]
+position = Vector3(-10, 0, 26)
+
+[node name="Fir004" parent="Geometry/B" instance=ExtResource("Fir")]
+position = Vector3(-8, 0, -40)
+
+[node name="Fir005" parent="Geometry/B" instance=ExtResource("Fir")]
+position = Vector3(-72, 0, -1)
+
+[node name="Fir006" parent="Geometry/B" instance=ExtResource("Fir")]
+position = Vector3(-9, 0, 0)
+
+[node name="Fir007" parent="Geometry/B" instance=ExtResource("Fir")]
+position = Vector3(-59, 0, 25)
+
+[node name="Fir008" parent="Geometry/B" instance=ExtResource("Fir")]
+position = Vector3(-70, 0, -53)
+
+[node name="C" type="Node3D" parent="Geometry"]
+
+[node name="C" parent="Sectors" instance=ExtResource("Sector")]
+position = Vector3(40, 0, 22)
+title = "C · Зимний парк"
+order = 2
+final_sector = false
+
+[node name="Bounds" parent="Sectors/C" instance=ExtResource("SectorBoundary")]
+box_override = Vector3(80.05, 38, 134.05)
+
+[node name="C1" parent="Sectors/C" instance=ExtResource("CaptureZone")]
+position = Vector3(0, 0, -21)
+title = "C1 · Беседки"
+box_override = Vector3(54, 30, 66)
+
+[node name="C2" parent="Sectors/C" instance=ExtResource("CaptureZone")]
+position = Vector3(0, 0, 38)
+title = "C2 · Верёвочный парк"
+box_override = Vector3(58, 30, 48)
+
+[node name="Attack1" parent="Sectors/C" instance=ExtResource("TeamSpawn")]
+position = Vector3(-34, 0.11, -13)
+rotation = Vector3(0, -1.5708, 0)
+team = 0
+
+[node name="Attack2" parent="Sectors/C" instance=ExtResource("TeamSpawn")]
+position = Vector3(-34, 0.11, -6)
+rotation = Vector3(0, -1.5708, 0)
+team = 0
+
+[node name="Attack3" parent="Sectors/C" instance=ExtResource("TeamSpawn")]
+position = Vector3(-34, 0.11, 0)
+rotation = Vector3(0, -1.5708, 0)
+team = 0
+
+[node name="Attack4" parent="Sectors/C" instance=ExtResource("TeamSpawn")]
+position = Vector3(-34, 0.11, 6)
+rotation = Vector3(0, -1.5708, 0)
+team = 0
+
+[node name="Attack5" parent="Sectors/C" instance=ExtResource("TeamSpawn")]
+position = Vector3(-34, 0.11, 13)
+rotation = Vector3(0, -1.5708, 0)
+team = 0
+
+[node name="Cover3014" parent="Geometry/C" instance=ExtResource("Cover3")]
+position = Vector3(10, 0, 17)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Cover3015" parent="Geometry/C" instance=ExtResource("Cover3")]
+position = Vector3(10, 0, 27)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Van015" parent="Geometry/C" instance=ExtResource("Van")]
+position = Vector3(10, 0, 22)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Defence1" parent="Sectors/C" instance=ExtResource("TeamSpawn")]
+position = Vector3(34, 0.11, -13)
+rotation = Vector3(0, 1.5708, 0)
+team = 1
+
+[node name="Defence2" parent="Sectors/C" instance=ExtResource("TeamSpawn")]
+position = Vector3(34, 0.11, -6)
+rotation = Vector3(0, 1.5708, 0)
+team = 1
+
+[node name="Defence3" parent="Sectors/C" instance=ExtResource("TeamSpawn")]
+position = Vector3(34, 0.11, 0)
+rotation = Vector3(0, 1.5708, 0)
+team = 1
+
+[node name="Defence4" parent="Sectors/C" instance=ExtResource("TeamSpawn")]
+position = Vector3(34, 0.11, 6)
+rotation = Vector3(0, 1.5708, 0)
+team = 1
+
+[node name="Defence5" parent="Sectors/C" instance=ExtResource("TeamSpawn")]
+position = Vector3(34, 0.11, 13)
+rotation = Vector3(0, 1.5708, 0)
+team = 1
+
+[node name="Cover3016" parent="Geometry/C" instance=ExtResource("Cover3")]
+position = Vector3(70, 0, 17)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Cover3017" parent="Geometry/C" instance=ExtResource("Cover3")]
+position = Vector3(70, 0, 27)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Van016" parent="Geometry/C" instance=ExtResource("Van")]
+position = Vector3(70, 0, 22)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Fence24026" parent="Geometry/C" instance=ExtResource("Fence24")]
+position = Vector3(13.33333, 0, -45.0)
+scale = Vector3(1.11111, 1, 1)
+
+[node name="Fence24027" parent="Geometry/C" instance=ExtResource("Fence24")]
+position = Vector3(40.0, 0, -45.0)
+scale = Vector3(1.11111, 1, 1)
+
+[node name="Fence24028" parent="Geometry/C" instance=ExtResource("Fence24")]
+position = Vector3(66.66667, 0, -45.0)
+scale = Vector3(1.11111, 1, 1)
+
+[node name="Fence24029" parent="Geometry/C" instance=ExtResource("Fence24")]
+position = Vector3(13.33333, 0, 89.0)
+scale = Vector3(1.11111, 1, 1)
+
+[node name="Fence24030" parent="Geometry/C" instance=ExtResource("Fence24")]
+position = Vector3(40.0, 0, 89.0)
+scale = Vector3(1.11111, 1, 1)
+
+[node name="Fence24031" parent="Geometry/C" instance=ExtResource("Fence24")]
+position = Vector3(66.66667, 0, 89.0)
+scale = Vector3(1.11111, 1, 1)
+
+[node name="Fence24032" parent="Geometry/C" instance=ExtResource("Fence24")]
+position = Vector3(80.0, 0, -77.0)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(1.08333, 1, 1)
+
+[node name="Fence24033" parent="Geometry/C" instance=ExtResource("Fence24")]
+position = Vector3(80.0, 0, -51.0)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(1.08333, 1, 1)
+
+[node name="Pass007" type="Node3D" parent="Sectors/C" node_paths=PackedStringArray("destination")]
+position = Vector3(40, 0, -57)
+rotation = Vector3(0, 1.5708, 0)
+script = ExtResource("gate")
+kind = "gate"
+destination = NodePath("../../D")
+
+[node name="Body" type="StaticBody3D" parent="Sectors/C/Pass007"]
+
+[node name="Collision" type="CollisionShape3D" parent="Sectors/C/Pass007/Body"]
+position = Vector3(0, 2, 0)
+shape = SubResource("Door")
+
+[node name="Visual" parent="Sectors/C/Pass007" instance=ExtResource("Gate")]
+
+[node name="Marker007" parent="Geometry/C" instance=ExtResource("Marker")]
+position = Vector3(80, 0, -35)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Sign028" type="Label3D" parent="Geometry/C"]
+position = Vector3(79.69, 2.25, -38.21)
+rotation = Vector3(0, -1.5708, 0)
+text = "D"
+font_size = 94
+pixel_size = 0.012
+modulate = Color(1,0.82,0.49,1)
+outline_size = 14
+outline_modulate = Color(0.13,0.14,0.22,1)
+visibility_range_end = 70
+
+[node name="Sign029" type="Label3D" parent="Geometry/C"]
+position = Vector3(79.69, 2.25, -31.79)
+rotation = Vector3(0, -1.5708, 0)
+text = "D"
+font_size = 94
+pixel_size = 0.012
+modulate = Color(1,0.82,0.49,1)
+outline_size = 14
+outline_modulate = Color(0.13,0.14,0.22,1)
+visibility_range_end = 70
+
+[node name="Sign030" type="Label3D" parent="Geometry/C"]
+position = Vector3(80.31, 2.25, -38.21)
+rotation = Vector3(0, 1.5708, 0)
+text = "C"
+font_size = 94
+pixel_size = 0.012
+modulate = Color(1,0.82,0.49,1)
+outline_size = 14
+outline_modulate = Color(0.13,0.14,0.22,1)
+visibility_range_end = 70
+
+[node name="Sign031" type="Label3D" parent="Geometry/C"]
+position = Vector3(80.31, 2.25, -31.79)
+rotation = Vector3(0, 1.5708, 0)
+text = "C"
+font_size = 94
+pixel_size = 0.012
+modulate = Color(1,0.82,0.49,1)
+outline_size = 14
+outline_modulate = Color(0.13,0.14,0.22,1)
+visibility_range_end = 70
+
+[node name="Fence24034" parent="Geometry/C" instance=ExtResource("Fence24")]
+position = Vector3(80.0, 0, -19.5)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(1.04167, 1, 1)
+
+[node name="Pass008" type="Node3D" parent="Sectors/C" node_paths=PackedStringArray("destination")]
+position = Vector3(40, 0, -26)
+rotation = Vector3(0, 1.5708, 0)
+script = ExtResource("gate")
+kind = "gate"
+destination = NodePath("../../D")
+
+[node name="Body" type="StaticBody3D" parent="Sectors/C/Pass008"]
+
+[node name="Collision" type="CollisionShape3D" parent="Sectors/C/Pass008/Body"]
+position = Vector3(0, 2, 0)
+shape = SubResource("Door")
+
+[node name="Visual" parent="Sectors/C/Pass008" instance=ExtResource("Gate")]
+
+[node name="Marker008" parent="Geometry/C" instance=ExtResource("Marker")]
+position = Vector3(80, 0, -4)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Sign032" type="Label3D" parent="Geometry/C"]
+position = Vector3(79.69, 2.25, -7.21)
+rotation = Vector3(0, -1.5708, 0)
+text = "D"
+font_size = 94
+pixel_size = 0.012
+modulate = Color(1,0.82,0.49,1)
+outline_size = 14
+outline_modulate = Color(0.13,0.14,0.22,1)
+visibility_range_end = 70
+
+[node name="Sign033" type="Label3D" parent="Geometry/C"]
+position = Vector3(79.69, 2.25, -0.79)
+rotation = Vector3(0, -1.5708, 0)
+text = "D"
+font_size = 94
+pixel_size = 0.012
+modulate = Color(1,0.82,0.49,1)
+outline_size = 14
+outline_modulate = Color(0.13,0.14,0.22,1)
+visibility_range_end = 70
+
+[node name="Sign034" type="Label3D" parent="Geometry/C"]
+position = Vector3(80.31, 2.25, -7.21)
+rotation = Vector3(0, 1.5708, 0)
+text = "C"
+font_size = 94
+pixel_size = 0.012
+modulate = Color(1,0.82,0.49,1)
+outline_size = 14
+outline_modulate = Color(0.13,0.14,0.22,1)
+visibility_range_end = 70
+
+[node name="Sign035" type="Label3D" parent="Geometry/C"]
+position = Vector3(80.31, 2.25, -0.79)
+rotation = Vector3(0, 1.5708, 0)
+text = "C"
+font_size = 94
+pixel_size = 0.012
+modulate = Color(1,0.82,0.49,1)
+outline_size = 14
+outline_modulate = Color(0.13,0.14,0.22,1)
+visibility_range_end = 70
+
+[node name="Fence24035" parent="Geometry/C" instance=ExtResource("Fence24")]
+position = Vector3(80.0, 0, 11.5)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(1.04167, 1, 1)
+
+[node name="Pass009" type="Node3D" parent="Sectors/C" node_paths=PackedStringArray("destination")]
+position = Vector3(40, 0, 5)
+rotation = Vector3(0, 1.5708, 0)
+script = ExtResource("gate")
+kind = "gate"
+destination = NodePath("../../D")
+
+[node name="Body" type="StaticBody3D" parent="Sectors/C/Pass009"]
+
+[node name="Collision" type="CollisionShape3D" parent="Sectors/C/Pass009/Body"]
+position = Vector3(0, 2, 0)
+shape = SubResource("Door")
+
+[node name="Visual" parent="Sectors/C/Pass009" instance=ExtResource("Gate")]
+
+[node name="Marker009" parent="Geometry/C" instance=ExtResource("Marker")]
+position = Vector3(80, 0, 27)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Sign036" type="Label3D" parent="Geometry/C"]
+position = Vector3(79.69, 2.25, 23.79)
+rotation = Vector3(0, -1.5708, 0)
+text = "D"
+font_size = 94
+pixel_size = 0.012
+modulate = Color(1,0.82,0.49,1)
+outline_size = 14
+outline_modulate = Color(0.13,0.14,0.22,1)
+visibility_range_end = 70
+
+[node name="Sign037" type="Label3D" parent="Geometry/C"]
+position = Vector3(79.69, 2.25, 30.21)
+rotation = Vector3(0, -1.5708, 0)
+text = "D"
+font_size = 94
+pixel_size = 0.012
+modulate = Color(1,0.82,0.49,1)
+outline_size = 14
+outline_modulate = Color(0.13,0.14,0.22,1)
+visibility_range_end = 70
+
+[node name="Sign038" type="Label3D" parent="Geometry/C"]
+position = Vector3(80.31, 2.25, 23.79)
+rotation = Vector3(0, 1.5708, 0)
+text = "C"
+font_size = 94
+pixel_size = 0.012
+modulate = Color(1,0.82,0.49,1)
+outline_size = 14
+outline_modulate = Color(0.13,0.14,0.22,1)
+visibility_range_end = 70
+
+[node name="Sign039" type="Label3D" parent="Geometry/C"]
+position = Vector3(80.31, 2.25, 30.21)
+rotation = Vector3(0, 1.5708, 0)
+text = "C"
+font_size = 94
+pixel_size = 0.012
+modulate = Color(1,0.82,0.49,1)
+outline_size = 14
+outline_modulate = Color(0.13,0.14,0.22,1)
+visibility_range_end = 70
+
+[node name="Fence32003" parent="Geometry/C" instance=ExtResource("Fence32")]
+position = Vector3(80.0, 0, 44.75)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(0.92188, 1, 1)
+
+[node name="Fence32004" parent="Geometry/C" instance=ExtResource("Fence32")]
+position = Vector3(80.0, 0, 74.25)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(0.92188, 1, 1)
+
+[node name="Pavilion001" parent="Geometry/C" instance=ExtResource("Pavilion")]
+position = Vector3(40, 0, 22)
+
+[node name="Floe001" parent="Geometry/C" instance=ExtResource("Floe")]
+position = Vector3(10, 0, 36.85697)
+rotation = Vector3(0, 1.35302, 0)
+
+[node name="Floe002" parent="Geometry/C" instance=ExtResource("Floe")]
+position = Vector3(16, 0, 34.9417)
+rotation = Vector3(0, 1.27087, 0)
+
+[node name="Floe003" parent="Geometry/C" instance=ExtResource("Floe")]
+position = Vector3(22, 0, 33.06015)
+rotation = Vector3(0, 1.36213, 0)
+
+[node name="Floe004" parent="Geometry/C" instance=ExtResource("Floe")]
+position = Vector3(28, 0, 32.30016)
+rotation = Vector3(0, 1.57404, 0)
+
+[node name="Floe005" parent="Geometry/C" instance=ExtResource("Floe")]
+position = Vector3(34, 0, 33.10115)
+rotation = Vector3(0, 1.78407, 0)
+
+[node name="Floe006" parent="Geometry/C" instance=ExtResource("Floe")]
+position = Vector3(40, 0, 35.0)
+rotation = Vector3(0, 1.8708, 0)
+
+[node name="Floe007" parent="Geometry/C" instance=ExtResource("Floe")]
+position = Vector3(46, 0, 36.89885)
+rotation = Vector3(0, 1.78407, 0)
+
+[node name="Floe008" parent="Geometry/C" instance=ExtResource("Floe")]
+position = Vector3(52, 0, 37.69984)
+rotation = Vector3(0, 1.57404, 0)
+
+[node name="Floe009" parent="Geometry/C" instance=ExtResource("Floe")]
+position = Vector3(58, 0, 36.93985)
+rotation = Vector3(0, 1.36213, 0)
+
+[node name="Floe010" parent="Geometry/C" instance=ExtResource("Floe")]
+position = Vector3(64, 0, 35.0583)
+rotation = Vector3(0, 1.27087, 0)
+
+[node name="Floe011" parent="Geometry/C" instance=ExtResource("Floe")]
+position = Vector3(70, 0, 33.14303)
+rotation = Vector3(0, 1.35302, 0)
+
+[node name="Cover2016" parent="Geometry/C" instance=ExtResource("Cover2")]
+position = Vector3(34, 0, 17)
+rotation = Vector3(0, 0.28, 0)
+
+[node name="Seat004" parent="Geometry/C" instance=ExtResource("Seat")]
+position = Vector3(37, 0, 28)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Snowman001" parent="Geometry/C" instance=ExtResource("Snowman")]
+position = Vector3(33, 0, 26.4)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Lamp021" parent="Geometry/C" instance=ExtResource("Lamp")]
+position = Vector3(31, 0, 15)
+
+[node name="Seat005" parent="Geometry/C" instance=ExtResource("Seat")]
+position = Vector3(26, 0, 13)
+rotation = Vector3(0, -1.5708, 0)
+
+[node name="Stock026" parent="Geometry/C" instance=ExtResource("Stock")]
+position = Vector3(21.5, 0, 10)
+
+[node name="Cover2017" parent="Geometry/C" instance=ExtResource("Cover2")]
+position = Vector3(24, 0, 19)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Lamp022" parent="Geometry/C" instance=ExtResource("Lamp")]
+position = Vector3(31, 0, 29)
+
+[node name="Seat006" parent="Geometry/C" instance=ExtResource("Seat")]
+position = Vector3(26, 0, 31)
+rotation = Vector3(0, -1.5708, 0)
+
+[node name="Stock027" parent="Geometry/C" instance=ExtResource("Stock")]
+position = Vector3(16, 0, 34)
+
+[node name="Cover2018" parent="Geometry/C" instance=ExtResource("Cover2")]
+position = Vector3(24, 0, 25)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Cover2019" parent="Geometry/C" instance=ExtResource("Cover2")]
+position = Vector3(32, 0, 4)
+
+[node name="Cover2020" parent="Geometry/C" instance=ExtResource("Cover2")]
+position = Vector3(29, 0, 43)
+
+[node name="Stock028" parent="Geometry/C" instance=ExtResource("Stock")]
+position = Vector3(17, 0, -9)
+
+[node name="Lamp023" parent="Geometry/C" instance=ExtResource("Lamp")]
+position = Vector3(23, 0, -2)
+
+[node name="Lamp024" parent="Geometry/C" instance=ExtResource("Lamp")]
+position = Vector3(19, 0, 41)
+
+[node name="Snowman002" parent="Geometry/C" instance=ExtResource("Snowman")]
+position = Vector3(21, 0, 51)
+
+[node name="Lookout002" parent="Geometry/C" instance=ExtResource("Lookout")]
+position = Vector3(16, 0, 0)
+
+[node name="Steps300001" parent="Geometry/C" instance=ExtResource("Steps300")]
+position = Vector3(16, 0, 5.4)
+
+[node name="Lookout003" parent="Geometry/C" instance=ExtResource("Lookout")]
+position = Vector3(14, 0, 45)
+
+[node name="Slide300003" parent="Geometry/C" instance=ExtResource("Slide300")]
+position = Vector3(14, 0, 50.5)
+
+[node name="Zip007" type="Node3D" parent="Sectors/C"]
+position = Vector3(-24, 3, -22)
+script = ExtResource("zip")
+kind = "zip"
+speed = 22
+height = 3.25
+radius = 2.46
+grounded_only = false
+
+[node name="Start" type="Marker3D" parent="Sectors/C/Zip007"]
+
+[node name="End" type="Marker3D" parent="Sectors/C/Zip007"]
+position = Vector3(-2, 0, 45)
+
+[node name="Post" parent="Sectors/C/Zip007" instance=ExtResource("Anchor")]
+
+[node name="FarPost" parent="Sectors/C/Zip007" instance=ExtResource("Anchor")]
+position = Vector3(-2, 0, 45)
+
+[node name="Wire" parent="Sectors/C/Zip007" instance=ExtResource("Cable")]
+position = Vector3(0, 4.45, 0)
+rotation = Vector3(0, -0.04442, 0)
+scale = Vector3(1, 1, 45.04442)
+
+[node name="Pad015" type="Node3D" parent="Sectors/C" node_paths=PackedStringArray("landing")]
+position = Vector3(-19, 0.04, 17)
+script = ExtResource("pad")
+kind = "pad"
+landing = NodePath("Landing")
+radius = 1.38
+
+[node name="Landing" type="Marker3D" parent="Sectors/C/Pad015"]
+position = Vector3(-7, 2.925, 6)
+
+[node name="Visual" parent="Sectors/C/Pad015" instance=ExtResource("Boost")]
+rotation = Vector3(0, 2.27942, 0)
+
+[node name="Pad016" type="Node3D" parent="Sectors/C" node_paths=PackedStringArray("landing")]
+position = Vector3(-16, 0.04, -15)
+script = ExtResource("pad")
+kind = "pad"
+landing = NodePath("Landing")
+radius = 1.38
+
+[node name="Landing" type="Marker3D" parent="Sectors/C/Pad016"]
+position = Vector3(-8, 2.925, -7)
+
+[node name="Visual" parent="Sectors/C/Pad016" instance=ExtResource("Boost")]
+rotation = Vector3(0, 0.85197, 0)
+
+[node name="Swing002" parent="Geometry/C" instance=ExtResource("Swing")]
+position = Vector3(19, 0, 76)
+
+[node name="Lamp025" parent="Geometry/C" instance=ExtResource("Lamp")]
+position = Vector3(24, 0, 63)
+
+[node name="Cover1010" parent="Geometry/C" instance=ExtResource("Cover1")]
+position = Vector3(35, 0, 53)
+
+[node name="Stock029" parent="Geometry/C" instance=ExtResource("Stock")]
+position = Vector3(19, 0, 52)
+
+[node name="Snowman003" parent="Geometry/C" instance=ExtResource("Snowman")]
+position = Vector3(22, 0, 71)
+
+[node name="Seat007" parent="Geometry/C" instance=ExtResource("Seat")]
+position = Vector3(24, 0, 67)
+
+[node name="Cover1011" parent="Geometry/C" instance=ExtResource("Cover1")]
+position = Vector3(22, 0, 53)
+
+[node name="Cover2021" parent="Geometry/C" instance=ExtResource("Cover2")]
+position = Vector3(16, 0, 61)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Seat008" parent="Geometry/C" instance=ExtResource("Seat")]
+position = Vector3(10, 0, 56)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Cover2022" parent="Geometry/C" instance=ExtResource("Cover2")]
+position = Vector3(12, 0, -24)
+
+[node name="Lamp026" parent="Geometry/C" instance=ExtResource("Lamp")]
+position = Vector3(15, 0, -26)
+
+[node name="Cover2023" parent="Geometry/C" instance=ExtResource("Cover2")]
+position = Vector3(46, 0, 27)
+rotation = Vector3(0, 0.28, 0)
+
+[node name="Seat009" parent="Geometry/C" instance=ExtResource("Seat")]
+position = Vector3(43, 0, 16)
+
+[node name="Snowman004" parent="Geometry/C" instance=ExtResource("Snowman")]
+position = Vector3(47, 0, 17.6)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Lamp027" parent="Geometry/C" instance=ExtResource("Lamp")]
+position = Vector3(49, 0, 15)
+
+[node name="Seat010" parent="Geometry/C" instance=ExtResource("Seat")]
+position = Vector3(54, 0, 13)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Stock030" parent="Geometry/C" instance=ExtResource("Stock")]
+position = Vector3(58.5, 0, 10)
+
+[node name="Cover2024" parent="Geometry/C" instance=ExtResource("Cover2")]
+position = Vector3(56, 0, 19)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Lamp028" parent="Geometry/C" instance=ExtResource("Lamp")]
+position = Vector3(49, 0, 29)
+
+[node name="Seat011" parent="Geometry/C" instance=ExtResource("Seat")]
+position = Vector3(54, 0, 31)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Stock031" parent="Geometry/C" instance=ExtResource("Stock")]
+position = Vector3(64, 0, 34)
+
+[node name="Cover2025" parent="Geometry/C" instance=ExtResource("Cover2")]
+position = Vector3(56, 0, 25)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Cover2026" parent="Geometry/C" instance=ExtResource("Cover2")]
+position = Vector3(48, 0, 4)
+
+[node name="Cover2027" parent="Geometry/C" instance=ExtResource("Cover2")]
+position = Vector3(51, 0, 43)
+
+[node name="Stock032" parent="Geometry/C" instance=ExtResource("Stock")]
+position = Vector3(63, 0, -9)
+
+[node name="Lamp029" parent="Geometry/C" instance=ExtResource("Lamp")]
+position = Vector3(57, 0, -2)
+
+[node name="Lamp030" parent="Geometry/C" instance=ExtResource("Lamp")]
+position = Vector3(61, 0, 41)
+
+[node name="Snowman005" parent="Geometry/C" instance=ExtResource("Snowman")]
+position = Vector3(59, 0, 51)
+
+[node name="Lookout004" parent="Geometry/C" instance=ExtResource("Lookout")]
+position = Vector3(64, 0, 0)
+
+[node name="Steps300002" parent="Geometry/C" instance=ExtResource("Steps300")]
+position = Vector3(64, 0, 5.4)
+
+[node name="Lookout005" parent="Geometry/C" instance=ExtResource("Lookout")]
+position = Vector3(66, 0, 45)
+
+[node name="Slide300004" parent="Geometry/C" instance=ExtResource("Slide300")]
+position = Vector3(66, 0, 50.5)
+
+[node name="Zip008" type="Node3D" parent="Sectors/C"]
+position = Vector3(24, 3, -22)
+script = ExtResource("zip")
+kind = "zip"
+speed = 22
+height = 3.25
+radius = 2.46
+grounded_only = false
+
+[node name="Start" type="Marker3D" parent="Sectors/C/Zip008"]
+
+[node name="End" type="Marker3D" parent="Sectors/C/Zip008"]
+position = Vector3(2, 0, 45)
+
+[node name="Post" parent="Sectors/C/Zip008" instance=ExtResource("Anchor")]
+
+[node name="FarPost" parent="Sectors/C/Zip008" instance=ExtResource("Anchor")]
+position = Vector3(2, 0, 45)
+
+[node name="Wire" parent="Sectors/C/Zip008" instance=ExtResource("Cable")]
+position = Vector3(0, 4.45, 0)
+rotation = Vector3(0, 0.04442, 0)
+scale = Vector3(1, 1, 45.04442)
+
+[node name="Pad017" type="Node3D" parent="Sectors/C" node_paths=PackedStringArray("landing")]
+position = Vector3(19, 0.04, 17)
+script = ExtResource("pad")
+kind = "pad"
+landing = NodePath("Landing")
+radius = 1.38
+
+[node name="Landing" type="Marker3D" parent="Sectors/C/Pad017"]
+position = Vector3(7, 2.925, 6)
+
+[node name="Visual" parent="Sectors/C/Pad017" instance=ExtResource("Boost")]
+rotation = Vector3(0, -2.27942, 0)
+
+[node name="Pad018" type="Node3D" parent="Sectors/C" node_paths=PackedStringArray("landing")]
+position = Vector3(16, 0.04, -15)
+script = ExtResource("pad")
+kind = "pad"
+landing = NodePath("Landing")
+radius = 1.38
+
+[node name="Landing" type="Marker3D" parent="Sectors/C/Pad018"]
+position = Vector3(8, 2.925, -7)
+
+[node name="Visual" parent="Sectors/C/Pad018" instance=ExtResource("Boost")]
+rotation = Vector3(0, -0.85197, 0)
+
+[node name="Swing003" parent="Geometry/C" instance=ExtResource("Swing")]
+position = Vector3(61, 0, 76)
+
+[node name="Lamp031" parent="Geometry/C" instance=ExtResource("Lamp")]
+position = Vector3(56, 0, 63)
+
+[node name="Cover1012" parent="Geometry/C" instance=ExtResource("Cover1")]
+position = Vector3(45, 0, 53)
+
+[node name="Stock033" parent="Geometry/C" instance=ExtResource("Stock")]
+position = Vector3(61, 0, 52)
+
+[node name="Snowman006" parent="Geometry/C" instance=ExtResource("Snowman")]
+position = Vector3(58, 0, 71)
+
+[node name="Seat012" parent="Geometry/C" instance=ExtResource("Seat")]
+position = Vector3(56, 0, 67)
+
+[node name="Cover1013" parent="Geometry/C" instance=ExtResource("Cover1")]
+position = Vector3(58, 0, 53)
+
+[node name="Cover2028" parent="Geometry/C" instance=ExtResource("Cover2")]
+position = Vector3(64, 0, 61)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Seat013" parent="Geometry/C" instance=ExtResource("Seat")]
+position = Vector3(70, 0, 56)
+rotation = Vector3(0, -1.5708, 0)
+
+[node name="Cover2029" parent="Geometry/C" instance=ExtResource("Cover2")]
+position = Vector3(68, 0, -24)
+
+[node name="Lamp032" parent="Geometry/C" instance=ExtResource("Lamp")]
+position = Vector3(65, 0, -26)
+
+[node name="Fir009" parent="Geometry/C" instance=ExtResource("Fir")]
+position = Vector3(18, 0, 27)
+
+[node name="Fir010" parent="Geometry/C" instance=ExtResource("Fir")]
+position = Vector3(27, 0, 14)
+
+[node name="Fir011" parent="Geometry/C" instance=ExtResource("Fir")]
+position = Vector3(52, 0, 27)
+
+[node name="Fir012" parent="Geometry/C" instance=ExtResource("Fir")]
+position = Vector3(61, 0, 16)
+
+[node name="Fir013" parent="Geometry/C" instance=ExtResource("Fir")]
+position = Vector3(34, 0, 10)
+
+[node name="Fir014" parent="Geometry/C" instance=ExtResource("Fir")]
+position = Vector3(46, 0, 9)
+
+[node name="Fir015" parent="Geometry/C" instance=ExtResource("Fir")]
+position = Vector3(57, 0, 3)
+
+[node name="Fir016" parent="Geometry/C" instance=ExtResource("Fir")]
+position = Vector3(23, 0, 33)
+
+[node name="Fir017" parent="Geometry/C" instance=ExtResource("Fir")]
+position = Vector3(29, 0, 37)
+
+[node name="Fir018" parent="Geometry/C" instance=ExtResource("Fir")]
+position = Vector3(50, 0, 38)
+
+[node name="Fir019" parent="Geometry/C" instance=ExtResource("Fir")]
+position = Vector3(67, 0, 29)
+
+[node name="Fir020" parent="Geometry/C" instance=ExtResource("Fir")]
+position = Vector3(12, 0, 11)
+
+[node name="Birch014" parent="Geometry/C" instance=ExtResource("Birch")]
+position = Vector3(21, 0, 14)
+
+[node name="Birch015" parent="Geometry/C" instance=ExtResource("Birch")]
+position = Vector3(54, 0, 13)
+
+[node name="Birch016" parent="Geometry/C" instance=ExtResource("Birch")]
+position = Vector3(61, 0, 30)
+
+[node name="Birch017" parent="Geometry/C" instance=ExtResource("Birch")]
+position = Vector3(12, 0, 31)
+
+[node name="Birch018" parent="Geometry/C" instance=ExtResource("Birch")]
+position = Vector3(33, 0, 39)
+
+[node name="Birch019" parent="Geometry/C" instance=ExtResource("Birch")]
+position = Vector3(45, 0, 40)
+
+[node name="Birch020" parent="Geometry/C" instance=ExtResource("Birch")]
+position = Vector3(54, 0, -1)
+
+[node name="Birch021" parent="Geometry/C" instance=ExtResource("Birch")]
+position = Vector3(29, 0, -1)
+
+[node name="Birch022" parent="Geometry/C" instance=ExtResource("Birch")]
+position = Vector3(42, 0, -7)
+
+[node name="Birch023" parent="Geometry/C" instance=ExtResource("Birch")]
+position = Vector3(9, 0, 44)
+
+[node name="Birch024" parent="Geometry/C" instance=ExtResource("Birch")]
+position = Vector3(73, 0, 46)
+
+[node name="Lamp033" parent="Geometry/C" instance=ExtResource("Lamp")]
+position = Vector3(34, 0, -12)
+
+[node name="Lamp034" parent="Geometry/C" instance=ExtResource("Lamp")]
+position = Vector3(47, 0, -14)
+
+[node name="Lamp035" parent="Geometry/C" instance=ExtResource("Lamp")]
+position = Vector3(9, 0, -17)
+
+[node name="Lamp036" parent="Geometry/C" instance=ExtResource("Lamp")]
+position = Vector3(70, 0, 60)
+
+[node name="Lamp037" parent="Geometry/C" instance=ExtResource("Lamp")]
+position = Vector3(22, 0, 72)
+
+[node name="Lamp038" parent="Geometry/C" instance=ExtResource("Lamp")]
+position = Vector3(58, 0, 72)
+
+[node name="Lamp039" parent="Geometry/C" instance=ExtResource("Lamp")]
+position = Vector3(60, 0, -12)
+
+[node name="Seat014" parent="Geometry/C" instance=ExtResource("Seat")]
+position = Vector3(25, 0, -13)
+
+[node name="Seat015" parent="Geometry/C" instance=ExtResource("Seat")]
+position = Vector3(40, 0, -19)
+
+[node name="Seat016" parent="Geometry/C" instance=ExtResource("Seat")]
+position = Vector3(51, 0, -9)
+
+[node name="Seat017" parent="Geometry/C" instance=ExtResource("Seat")]
+position = Vector3(8, 0, -12)
+
+[node name="Seat018" parent="Geometry/C" instance=ExtResource("Seat")]
+position = Vector3(67, 0, 70)
+
+[node name="Seat019" parent="Geometry/C" instance=ExtResource("Seat")]
+position = Vector3(13, 0, 71)
+
+[node name="Pavilion002" parent="Geometry/C" instance=ExtResource("Pavilion")]
+position = Vector3(37, 0, -26)
+
+[node name="Pavilion003" parent="Geometry/C" instance=ExtResource("Pavilion")]
+position = Vector3(48, 0, -8)
+
+[node name="Snowman007" parent="Geometry/C" instance=ExtResource("Snowman")]
+position = Vector3(10, 0, -18)
+
+[node name="Snowman008" parent="Geometry/C" instance=ExtResource("Snowman")]
+position = Vector3(21, 0, -18)
+
+[node name="Snowman009" parent="Geometry/C" instance=ExtResource("Snowman")]
+position = Vector3(56, 0, -18)
+
+[node name="Snowman010" parent="Geometry/C" instance=ExtResource("Snowman")]
+position = Vector3(70, 0, -18)
+
+[node name="Play0002" parent="Geometry/C" instance=ExtResource("Play0")]
+position = Vector3(40, 0, 57)
+
+[node name="Play1002" parent="Geometry/C" instance=ExtResource("Play1")]
+position = Vector3(28, 0, 57)
+
+[node name="Play2002" parent="Geometry/C" instance=ExtResource("Play2")]
+position = Vector3(52, 0, 57)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Tube002" parent="Geometry/C" instance=ExtResource("Tube")]
+position = Vector3(34, 0, 57)
+
+[node name="Rope002" parent="Geometry/C" instance=ExtResource("Rope")]
+position = Vector3(46, 0, 57)
+
+[node name="Slide300005" parent="Geometry/C" instance=ExtResource("Slide300")]
+position = Vector3(40, 0, 62.5)
+
+[node name="Slide300006" parent="Geometry/C" instance=ExtResource("Slide300")]
+position = Vector3(28, 0, 51.5)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Steps300003" parent="Geometry/C" instance=ExtResource("Steps300")]
+position = Vector3(57.5, 0, 57)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Steps300004" parent="Geometry/C" instance=ExtResource("Steps300")]
+position = Vector3(40, 0, 51.5)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Swing004" parent="Geometry/C" instance=ExtResource("Swing")]
+position = Vector3(20, 0, 50)
+
+[node name="Swing005" parent="Geometry/C" instance=ExtResource("Swing")]
+position = Vector3(55, 0, -7)
+
+[node name="Pad019" type="Node3D" parent="Sectors/C" node_paths=PackedStringArray("landing")]
+position = Vector3(4, 0.04, 42)
+script = ExtResource("pad")
+kind = "pad"
+landing = NodePath("Landing")
+radius = 1.38
+
+[node name="Landing" type="Marker3D" parent="Sectors/C/Pad019"]
+position = Vector3(0.5, 2.955, -7)
+
+[node name="Visual" parent="Sectors/C/Pad019" instance=ExtResource("Boost")]
+rotation = Vector3(0, -0.07131, 0)
+
+[node name="Pad020" type="Node3D" parent="Sectors/C" node_paths=PackedStringArray("landing")]
+position = Vector3(12, 0.04, 27)
+script = ExtResource("pad")
+kind = "pad"
+landing = NodePath("Landing")
+radius = 1.38
+
+[node name="Landing" type="Marker3D" parent="Sectors/C/Pad020"]
+position = Vector3(-4.5, 2.955, 8)
+
+[node name="Visual" parent="Sectors/C/Pad020" instance=ExtResource("Boost")]
+rotation = Vector3(0, 2.6292, 0)
+
+[node name="Cover2030" parent="Geometry/C" instance=ExtResource("Cover2")]
+position = Vector3(34, 0, 66)
+
+[node name="Cover2031" parent="Geometry/C" instance=ExtResource("Cover2")]
+position = Vector3(45, 0, 74)
+
+[node name="Cover2032" parent="Geometry/C" instance=ExtResource("Cover2")]
+position = Vector3(34, 0, 49)
+
+[node name="Cover2033" parent="Geometry/C" instance=ExtResource("Cover2")]
+position = Vector3(15, 0, -4)
+
+[node name="Cover2034" parent="Geometry/C" instance=ExtResource("Cover2")]
+position = Vector3(55, 0, -20)
+
+[node name="Cover2035" parent="Geometry/C" instance=ExtResource("Cover2")]
+position = Vector3(72, 0, -7)
+
+[node name="Rope003" parent="Geometry/C" instance=ExtResource("Rope")]
+position = Vector3(28, 0, 63)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Play0003" parent="Geometry/C" instance=ExtResource("Play0")]
+position = Vector3(28, 0, 69)
+
+[node name="Rope004" parent="Geometry/C" instance=ExtResource("Rope")]
+position = Vector3(34, 0, 69)
+
+[node name="Lookout006" parent="Geometry/C" instance=ExtResource("Lookout")]
+position = Vector3(16, 0, 69)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Rope005" parent="Geometry/C" instance=ExtResource("Rope")]
+position = Vector3(22, 0, 69)
+
+[node name="Slide300007" parent="Geometry/C" instance=ExtResource("Slide300")]
+position = Vector3(28, 0, 74.5)
+
+[node name="Pad021" type="Node3D" parent="Sectors/C" node_paths=PackedStringArray("landing")]
+position = Vector3(-21, 0.04, 41)
+script = ExtResource("pad")
+kind = "pad"
+landing = NodePath("Landing")
+radius = 1.38
+
+[node name="Landing" type="Marker3D" parent="Sectors/C/Pad021"]
+position = Vector3(-3, 2.925, 6)
+
+[node name="Visual" parent="Sectors/C/Pad021" instance=ExtResource("Boost")]
+rotation = Vector3(0, 2.67795, 0)
+
+[node name="Pad022" type="Node3D" parent="Sectors/C" node_paths=PackedStringArray("landing")]
+position = Vector3(-6, 0.04, 56)
+script = ExtResource("pad")
+kind = "pad"
+landing = NodePath("Landing")
+radius = 1.38
+
+[node name="Landing" type="Marker3D" parent="Sectors/C/Pad022"]
+position = Vector3(0, 2.955, -9)
+
+[node name="Visual" parent="Sectors/C/Pad022" instance=ExtResource("Boost")]
+
+[node name="Lookout007" parent="Geometry/C" instance=ExtResource("Lookout")]
+position = Vector3(23, 0, 45)
+
+[node name="Zip009" type="Node3D" parent="Sectors/C"]
+position = Vector3(-17, 2.965, 23)
+script = ExtResource("zip")
+kind = "zip"
+speed = 22
+height = 3.25
+radius = 2.46
+grounded_only = false
+
+[node name="Start" type="Marker3D" parent="Sectors/C/Zip009"]
+
+[node name="End" type="Marker3D" parent="Sectors/C/Zip009"]
+position = Vector3(-7, 0, 24)
+
+[node name="Post" parent="Sectors/C/Zip009" instance=ExtResource("Anchor")]
+
+[node name="FarPost" parent="Sectors/C/Zip009" instance=ExtResource("Anchor")]
+position = Vector3(-7, 0, 24)
+
+[node name="Wire" parent="Sectors/C/Zip009" instance=ExtResource("Cable")]
+position = Vector3(0, 4.45, 0)
+rotation = Vector3(0, -0.28379, 0)
+scale = Vector3(1, 1, 25.0)
+
+[node name="Lookout008" parent="Geometry/C" instance=ExtResource("Lookout")]
+position = Vector3(21, 0, -17)
+
+[node name="Pad023" type="Node3D" parent="Sectors/C" node_paths=PackedStringArray("landing")]
+position = Vector3(-18, 0.04, -31)
+script = ExtResource("pad")
+kind = "pad"
+landing = NodePath("Landing")
+radius = 1.38
+
+[node name="Landing" type="Marker3D" parent="Sectors/C/Pad023"]
+position = Vector3(-1, 2.925, -8)
+
+[node name="Visual" parent="Sectors/C/Pad023" instance=ExtResource("Boost")]
+rotation = Vector3(0, 0.12435, 0)
+
+[node name="Rope006" parent="Geometry/C" instance=ExtResource("Rope")]
+position = Vector3(52, 0, 63)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Play0004" parent="Geometry/C" instance=ExtResource("Play0")]
+position = Vector3(52, 0, 69)
+
+[node name="Rope007" parent="Geometry/C" instance=ExtResource("Rope")]
+position = Vector3(46, 0, 69)
+
+[node name="Lookout009" parent="Geometry/C" instance=ExtResource("Lookout")]
+position = Vector3(64, 0, 69)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Rope008" parent="Geometry/C" instance=ExtResource("Rope")]
+position = Vector3(58, 0, 69)
+
+[node name="Slide300008" parent="Geometry/C" instance=ExtResource("Slide300")]
+position = Vector3(52, 0, 74.5)
+
+[node name="Pad024" type="Node3D" parent="Sectors/C" node_paths=PackedStringArray("landing")]
+position = Vector3(21, 0.04, 41)
+script = ExtResource("pad")
+kind = "pad"
+landing = NodePath("Landing")
+radius = 1.38
+
+[node name="Landing" type="Marker3D" parent="Sectors/C/Pad024"]
+position = Vector3(3, 2.925, 6)
+
+[node name="Visual" parent="Sectors/C/Pad024" instance=ExtResource("Boost")]
+rotation = Vector3(0, -2.67795, 0)
+
+[node name="Pad025" type="Node3D" parent="Sectors/C" node_paths=PackedStringArray("landing")]
+position = Vector3(6, 0.04, 56)
+script = ExtResource("pad")
+kind = "pad"
+landing = NodePath("Landing")
+radius = 1.38
+
+[node name="Landing" type="Marker3D" parent="Sectors/C/Pad025"]
+position = Vector3(0, 2.955, -9)
+
+[node name="Visual" parent="Sectors/C/Pad025" instance=ExtResource("Boost")]
+
+[node name="Lookout010" parent="Geometry/C" instance=ExtResource("Lookout")]
+position = Vector3(57, 0, 45)
+
+[node name="Zip010" type="Node3D" parent="Sectors/C"]
+position = Vector3(17, 2.965, 23)
+script = ExtResource("zip")
+kind = "zip"
+speed = 22
+height = 3.25
+radius = 2.46
+grounded_only = false
+
+[node name="Start" type="Marker3D" parent="Sectors/C/Zip010"]
+
+[node name="End" type="Marker3D" parent="Sectors/C/Zip010"]
+position = Vector3(7, 0, 24)
+
+[node name="Post" parent="Sectors/C/Zip010" instance=ExtResource("Anchor")]
+
+[node name="FarPost" parent="Sectors/C/Zip010" instance=ExtResource("Anchor")]
+position = Vector3(7, 0, 24)
+
+[node name="Wire" parent="Sectors/C/Zip010" instance=ExtResource("Cable")]
+position = Vector3(0, 4.45, 0)
+rotation = Vector3(0, 0.28379, 0)
+scale = Vector3(1, 1, 25.0)
+
+[node name="Lookout011" parent="Geometry/C" instance=ExtResource("Lookout")]
+position = Vector3(59, 0, -17)
+
+[node name="Pad026" type="Node3D" parent="Sectors/C" node_paths=PackedStringArray("landing")]
+position = Vector3(18, 0.04, -31)
+script = ExtResource("pad")
+kind = "pad"
+landing = NodePath("Landing")
+radius = 1.38
+
+[node name="Landing" type="Marker3D" parent="Sectors/C/Pad026"]
+position = Vector3(1, 2.925, -8)
+
+[node name="Visual" parent="Sectors/C/Pad026" instance=ExtResource("Boost")]
+rotation = Vector3(0, -0.12435, 0)
+
+[node name="Play0005" parent="Geometry/C" instance=ExtResource("Play0")]
+position = Vector3(40, 0, 69)
+
+[node name="Zip011" type="Node3D" parent="Sectors/C"]
+position = Vector3(-19, 2.965, -39)
+script = ExtResource("zip")
+kind = "zip"
+speed = 22
+height = 3.25
+radius = 2.46
+grounded_only = false
+
+[node name="Start" type="Marker3D" parent="Sectors/C/Zip011"]
+
+[node name="End" type="Marker3D" parent="Sectors/C/Zip011"]
+position = Vector3(38, 0, 0)
+
+[node name="Post" parent="Sectors/C/Zip011" instance=ExtResource("Anchor")]
+
+[node name="FarPost" parent="Sectors/C/Zip011" instance=ExtResource("Anchor")]
+position = Vector3(38, 0, 0)
+
+[node name="Wire" parent="Sectors/C/Zip011" instance=ExtResource("Cable")]
+position = Vector3(0, 4.45, 0)
+rotation = Vector3(0, 1.5708, 0)
+scale = Vector3(1, 1, 38.0)
+
+[node name="D" type="Node3D" parent="Geometry"]
+
+[node name="D" parent="Sectors" instance=ExtResource("Sector")]
+position = Vector3(120, 0, -26)
+title = "D · Последний рубеж"
+order = 3
+final_sector = true
+
+[node name="Bounds" parent="Sectors/D" instance=ExtResource("SectorBoundary")]
+box_override = Vector3(80.05, 38, 128.05)
+
+[node name="D1" parent="Sectors/D" instance=ExtResource("FinalCaptureZone")]
+position = Vector3(0, 0, -13)
+title = "D1 · Северный бастион"
+box_override = Vector3(50, 30, 24)
+
+[node name="D2" parent="Sectors/D" instance=ExtResource("FinalCaptureZone")]
+position = Vector3(0, 0, 13)
+title = "D2 · Южный бастион"
+box_override = Vector3(50, 30, 24)
+
+[node name="Attack1" parent="Sectors/D" instance=ExtResource("TeamSpawn")]
+position = Vector3(-34, 0.11, -13)
+rotation = Vector3(0, -1.5708, 0)
+team = 0
+
+[node name="Attack2" parent="Sectors/D" instance=ExtResource("TeamSpawn")]
+position = Vector3(-34, 0.11, -6)
+rotation = Vector3(0, -1.5708, 0)
+team = 0
+
+[node name="Attack3" parent="Sectors/D" instance=ExtResource("TeamSpawn")]
+position = Vector3(-34, 0.11, 0)
+rotation = Vector3(0, -1.5708, 0)
+team = 0
+
+[node name="Attack4" parent="Sectors/D" instance=ExtResource("TeamSpawn")]
+position = Vector3(-34, 0.11, 6)
+rotation = Vector3(0, -1.5708, 0)
+team = 0
+
+[node name="Attack5" parent="Sectors/D" instance=ExtResource("TeamSpawn")]
+position = Vector3(-34, 0.11, 13)
+rotation = Vector3(0, -1.5708, 0)
+team = 0
+
+[node name="Cover3018" parent="Geometry/D" instance=ExtResource("Cover3")]
+position = Vector3(90, 0, -31)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Cover3019" parent="Geometry/D" instance=ExtResource("Cover3")]
+position = Vector3(90, 0, -21)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Van017" parent="Geometry/D" instance=ExtResource("Van")]
+position = Vector3(90, 0, -26)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Defence1" parent="Sectors/D" instance=ExtResource("TeamSpawn")]
+position = Vector3(34, 0.11, -13)
+rotation = Vector3(0, 1.5708, 0)
+team = 1
+
+[node name="Defence2" parent="Sectors/D" instance=ExtResource("TeamSpawn")]
+position = Vector3(34, 0.11, -6)
+rotation = Vector3(0, 1.5708, 0)
+team = 1
+
+[node name="Defence3" parent="Sectors/D" instance=ExtResource("TeamSpawn")]
+position = Vector3(34, 0.11, 0)
+rotation = Vector3(0, 1.5708, 0)
+team = 1
+
+[node name="Defence4" parent="Sectors/D" instance=ExtResource("TeamSpawn")]
+position = Vector3(34, 0.11, 6)
+rotation = Vector3(0, 1.5708, 0)
+team = 1
+
+[node name="Defence5" parent="Sectors/D" instance=ExtResource("TeamSpawn")]
+position = Vector3(34, 0.11, 13)
+rotation = Vector3(0, 1.5708, 0)
+team = 1
+
+[node name="Cover3020" parent="Geometry/D" instance=ExtResource("Cover3")]
+position = Vector3(150, 0, -31)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Cover3021" parent="Geometry/D" instance=ExtResource("Cover3")]
+position = Vector3(150, 0, -21)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Van018" parent="Geometry/D" instance=ExtResource("Van")]
+position = Vector3(150, 0, -26)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Fence24036" parent="Geometry/D" instance=ExtResource("Fence24")]
+position = Vector3(93.33333, 0, -90.0)
+scale = Vector3(1.11111, 1, 1)
+
+[node name="Fence24037" parent="Geometry/D" instance=ExtResource("Fence24")]
+position = Vector3(120.0, 0, -90.0)
+scale = Vector3(1.11111, 1, 1)
+
+[node name="Fence24038" parent="Geometry/D" instance=ExtResource("Fence24")]
+position = Vector3(146.66667, 0, -90.0)
+scale = Vector3(1.11111, 1, 1)
+
+[node name="Fence24039" parent="Geometry/D" instance=ExtResource("Fence24")]
+position = Vector3(93.33333, 0, 38.0)
+scale = Vector3(1.11111, 1, 1)
+
+[node name="Fence24040" parent="Geometry/D" instance=ExtResource("Fence24")]
+position = Vector3(120.0, 0, 38.0)
+scale = Vector3(1.11111, 1, 1)
+
+[node name="Fence24041" parent="Geometry/D" instance=ExtResource("Fence24")]
+position = Vector3(146.66667, 0, 38.0)
+scale = Vector3(1.11111, 1, 1)
+
+[node name="Fence32005" parent="Geometry/D" instance=ExtResource("Fence32")]
+position = Vector3(160.0, 0, -74.0)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(1.0, 1, 1)
+
+[node name="Fence32006" parent="Geometry/D" instance=ExtResource("Fence32")]
+position = Vector3(160.0, 0, -42.0)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(1.0, 1, 1)
+
+[node name="Fence32007" parent="Geometry/D" instance=ExtResource("Fence32")]
+position = Vector3(160.0, 0, -10.0)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(1.0, 1, 1)
+
+[node name="Fence32008" parent="Geometry/D" instance=ExtResource("Fence32")]
+position = Vector3(160.0, 0, 22.0)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(1.0, 1, 1)
+
+[node name="Tower001" parent="Geometry/D" instance=ExtResource("Tower")]
+position = Vector3(100, 0, -46)
+
+[node name="WallLanding001" parent="Geometry/D" instance=ExtResource("WallLanding")]
+position = Vector3(109.45, 0, -46)
+scale = Vector3(1.13, 1, 1)
+
+[node name="Wall10001" parent="Geometry/D" instance=ExtResource("Wall10")]
+position = Vector3(100, 0, -36.55)
+rotation = Vector3(0, 1.5708, 0)
+scale = Vector3(1.13, 1, 1)
+
+[node name="Lamp040" parent="Geometry/D" instance=ExtResource("Lamp")]
+position = Vector3(105, 0, -34)
+
+[node name="Cover2036" parent="Geometry/D" instance=ExtResource("Cover2")]
+position = Vector3(114, 0, -31)
+rotation = Vector3(0, 0.7854, 0)
+
+[node name="Cover3022" parent="Geometry/D" instance=ExtResource("Cover3")]
+position = Vector3(91, 0, -48)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Fir021" parent="Geometry/D" instance=ExtResource("Fir")]
+position = Vector3(94, 0, -51)
+
+[node name="Lamp041" parent="Geometry/D" instance=ExtResource("Lamp")]
+position = Vector3(89, 0, -44)
+
+[node name="Tower002" parent="Geometry/D" instance=ExtResource("Tower")]
+position = Vector3(100, 0, -6)
+
+[node name="Wall10002" parent="Geometry/D" instance=ExtResource("Wall10")]
+position = Vector3(109.45, 0, -6)
+rotation = Vector3(0, 3.14159, 0)
+scale = Vector3(1.13, 1, 1)
+
+[node name="Wall10003" parent="Geometry/D" instance=ExtResource("Wall10")]
+position = Vector3(100, 0, -15.45)
+rotation = Vector3(0, 1.5708, 0)
+scale = Vector3(1.13, 1, 1)
+
+[node name="Stock034" parent="Geometry/D" instance=ExtResource("Stock")]
+position = Vector3(107, 0, -14)
+
+[node name="Lamp042" parent="Geometry/D" instance=ExtResource("Lamp")]
+position = Vector3(105, 0, -18)
+
+[node name="Cover2037" parent="Geometry/D" instance=ExtResource("Cover2")]
+position = Vector3(114, 0, -21)
+rotation = Vector3(0, -0.7854, 0)
+
+[node name="Cover3023" parent="Geometry/D" instance=ExtResource("Cover3")]
+position = Vector3(91, 0, -4)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Fir022" parent="Geometry/D" instance=ExtResource("Fir")]
+position = Vector3(94, 0, -1)
+
+[node name="Lamp043" parent="Geometry/D" instance=ExtResource("Lamp")]
+position = Vector3(89, 0, -8)
+
+[node name="Arch001" parent="Geometry/D" instance=ExtResource("Arch")]
+position = Vector3(100, 0, -26)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Arch002" parent="Geometry/D" instance=ExtResource("Arch")]
+position = Vector3(120, 0, -46)
+
+[node name="Steps540001" parent="Geometry/D" instance=ExtResource("Steps540")]
+position = Vector3(109.45, 0, -38.06)
+
+[node name="Cover2038" parent="Geometry/D" instance=ExtResource("Cover2")]
+position = Vector3(109, 0, -26)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Cover1014" parent="Geometry/D" instance=ExtResource("Cover1")]
+position = Vector3(120, 0, -37)
+
+[node name="Snowman011" parent="Geometry/D" instance=ExtResource("Snowman")]
+position = Vector3(95, 0, -19)
+
+[node name="Stock035" parent="Geometry/D" instance=ExtResource("Stock")]
+position = Vector3(109, 0, -53)
+
+[node name="Lamp044" parent="Geometry/D" instance=ExtResource("Lamp")]
+position = Vector3(114, 0, -52)
+
+[node name="Pad027" type="Node3D" parent="Sectors/D" node_paths=PackedStringArray("landing")]
+position = Vector3(-13, 0.04, -15)
+script = ExtResource("pad")
+kind = "pad"
+landing = NodePath("Landing")
+radius = 1.38
+
+[node name="Landing" type="Marker3D" parent="Sectors/D/Pad027"]
+position = Vector3(-7, 7.18, -5)
+
+[node name="Visual" parent="Sectors/D/Pad027" instance=ExtResource("Boost")]
+rotation = Vector3(0, 0.95055, 0)
+
+[node name="Pad028" type="Node3D" parent="Sectors/D" node_paths=PackedStringArray("landing")]
+position = Vector3(-28, 0.04, 15)
+script = ExtResource("pad")
+kind = "pad"
+landing = NodePath("Landing")
+radius = 1.38
+
+[node name="Landing" type="Marker3D" parent="Sectors/D/Pad028"]
+position = Vector3(8, 7.18, 5)
+
+[node name="Visual" parent="Sectors/D/Pad028" instance=ExtResource("Boost")]
+rotation = Vector3(0, -2.1294, 0)
+
+[node name="Pipe24001" parent="Geometry/D" instance=ExtResource("Pipe24")]
+position = Vector3(102, 0, -61)
+
+[node name="ReturnBend001" parent="Geometry/D" instance=ExtResource("ReturnBend")]
+position = Vector3(114, 0, -61)
+
+[node name="ReturnBend002" parent="Geometry/D" instance=ExtResource("ReturnBend")]
+position = Vector3(90, 0, -61)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Van019" parent="Geometry/D" instance=ExtResource("Van")]
+position = Vector3(107, 0, 8)
+
+[node name="Cover2039" parent="Geometry/D" instance=ExtResource("Cover2")]
+position = Vector3(115, 0, -54)
+
+[node name="Stock036" parent="Geometry/D" instance=ExtResource("Stock")]
+position = Vector3(103, 0, -68)
+
+[node name="Seat020" parent="Geometry/D" instance=ExtResource("Seat")]
+position = Vector3(94, 0, 9)
+
+[node name="Fir023" parent="Geometry/D" instance=ExtResource("Fir")]
+position = Vector3(92, 0, -56)
+
+[node name="Fir024" parent="Geometry/D" instance=ExtResource("Fir")]
+position = Vector3(111, 0, 7)
+
+[node name="Lamp045" parent="Geometry/D" instance=ExtResource("Lamp")]
+position = Vector3(99, 0, -64)
+
+[node name="Lamp046" parent="Geometry/D" instance=ExtResource("Lamp")]
+position = Vector3(98, 0, 13)
+
+[node name="Tower003" parent="Geometry/D" instance=ExtResource("Tower")]
+position = Vector3(140, 0, -46)
+
+[node name="Wall10004" parent="Geometry/D" instance=ExtResource("Wall10")]
+position = Vector3(130.55, 0, -46)
+scale = Vector3(1.13, 1, 1)
+
+[node name="Wall10005" parent="Geometry/D" instance=ExtResource("Wall10")]
+position = Vector3(140, 0, -36.55)
+rotation = Vector3(0, 1.5708, 0)
+scale = Vector3(1.13, 1, 1)
+
+[node name="Stock037" parent="Geometry/D" instance=ExtResource("Stock")]
+position = Vector3(133, 0, -38)
+
+[node name="Lamp047" parent="Geometry/D" instance=ExtResource("Lamp")]
+position = Vector3(135, 0, -34)
+
+[node name="Cover2040" parent="Geometry/D" instance=ExtResource("Cover2")]
+position = Vector3(126, 0, -31)
+rotation = Vector3(0, -0.7854, 0)
+
+[node name="Cover3024" parent="Geometry/D" instance=ExtResource("Cover3")]
+position = Vector3(149, 0, -48)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Fir025" parent="Geometry/D" instance=ExtResource("Fir")]
+position = Vector3(146, 0, -51)
+
+[node name="Lamp048" parent="Geometry/D" instance=ExtResource("Lamp")]
+position = Vector3(151, 0, -44)
+
+[node name="Tower004" parent="Geometry/D" instance=ExtResource("Tower")]
+position = Vector3(140, 0, -6)
+
+[node name="WallLanding002" parent="Geometry/D" instance=ExtResource("WallLanding")]
+position = Vector3(130.55, 0, -6)
+rotation = Vector3(0, 3.14159, 0)
+scale = Vector3(1.13, 1, 1)
+
+[node name="Wall10006" parent="Geometry/D" instance=ExtResource("Wall10")]
+position = Vector3(140, 0, -15.45)
+rotation = Vector3(0, 1.5708, 0)
+scale = Vector3(1.13, 1, 1)
+
+[node name="Lamp049" parent="Geometry/D" instance=ExtResource("Lamp")]
+position = Vector3(135, 0, -18)
+
+[node name="Cover2041" parent="Geometry/D" instance=ExtResource("Cover2")]
+position = Vector3(126, 0, -21)
+rotation = Vector3(0, 0.7854, 0)
+
+[node name="Cover3025" parent="Geometry/D" instance=ExtResource("Cover3")]
+position = Vector3(149, 0, -4)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Fir026" parent="Geometry/D" instance=ExtResource("Fir")]
+position = Vector3(146, 0, -1)
+
+[node name="Lamp050" parent="Geometry/D" instance=ExtResource("Lamp")]
+position = Vector3(151, 0, -8)
+
+[node name="Arch003" parent="Geometry/D" instance=ExtResource("Arch")]
+position = Vector3(140, 0, -26)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Arch004" parent="Geometry/D" instance=ExtResource("Arch")]
+position = Vector3(120, 0, -6)
+
+[node name="Steps540002" parent="Geometry/D" instance=ExtResource("Steps540")]
+position = Vector3(130.55, 0, -13.94)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Cover2042" parent="Geometry/D" instance=ExtResource("Cover2")]
+position = Vector3(131, 0, -26)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Cover1015" parent="Geometry/D" instance=ExtResource("Cover1")]
+position = Vector3(120, 0, -15)
+
+[node name="Snowman012" parent="Geometry/D" instance=ExtResource("Snowman")]
+position = Vector3(145, 0, -33)
+
+[node name="Stock038" parent="Geometry/D" instance=ExtResource("Stock")]
+position = Vector3(131, 0, 1)
+
+[node name="Lamp051" parent="Geometry/D" instance=ExtResource("Lamp")]
+position = Vector3(126, 0, 0)
+
+[node name="Pad029" type="Node3D" parent="Sectors/D" node_paths=PackedStringArray("landing")]
+position = Vector3(13, 0.04, 15)
+script = ExtResource("pad")
+kind = "pad"
+landing = NodePath("Landing")
+radius = 1.38
+
+[node name="Landing" type="Marker3D" parent="Sectors/D/Pad029"]
+position = Vector3(7, 7.18, 5)
+
+[node name="Visual" parent="Sectors/D/Pad029" instance=ExtResource("Boost")]
+rotation = Vector3(0, -2.19105, 0)
+
+[node name="Pad030" type="Node3D" parent="Sectors/D" node_paths=PackedStringArray("landing")]
+position = Vector3(28, 0.04, -15)
+script = ExtResource("pad")
+kind = "pad"
+landing = NodePath("Landing")
+radius = 1.38
+
+[node name="Landing" type="Marker3D" parent="Sectors/D/Pad030"]
+position = Vector3(-8, 7.18, -5)
+
+[node name="Visual" parent="Sectors/D/Pad030" instance=ExtResource("Boost")]
+rotation = Vector3(0, 1.0122, 0)
+
+[node name="Pipe24002" parent="Geometry/D" instance=ExtResource("Pipe24")]
+position = Vector3(138, 0, -61)
+
+[node name="ReturnBend003" parent="Geometry/D" instance=ExtResource("ReturnBend")]
+position = Vector3(126, 0, -61)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="ReturnBend004" parent="Geometry/D" instance=ExtResource("ReturnBend")]
+position = Vector3(150, 0, -61)
+
+[node name="Van020" parent="Geometry/D" instance=ExtResource("Van")]
+position = Vector3(133, 0, 8)
+
+[node name="Cover2043" parent="Geometry/D" instance=ExtResource("Cover2")]
+position = Vector3(125, 0, -54)
+
+[node name="Stock039" parent="Geometry/D" instance=ExtResource("Stock")]
+position = Vector3(137, 0, -68)
+
+[node name="Seat021" parent="Geometry/D" instance=ExtResource("Seat")]
+position = Vector3(146, 0, 9)
+
+[node name="Fir027" parent="Geometry/D" instance=ExtResource("Fir")]
+position = Vector3(148, 0, -56)
+
+[node name="Fir028" parent="Geometry/D" instance=ExtResource("Fir")]
+position = Vector3(129, 0, 7)
+
+[node name="Lamp052" parent="Geometry/D" instance=ExtResource("Lamp")]
+position = Vector3(141, 0, -64)
+
+[node name="Lamp053" parent="Geometry/D" instance=ExtResource("Lamp")]
+position = Vector3(142, 0, 13)
+
+[node name="Zip012" type="Node3D" parent="Sectors/D"]
+position = Vector3(-20, 7.24, 20)
+script = ExtResource("zip")
+kind = "zip"
+speed = 22
+height = 3.25
+radius = 2.46
+grounded_only = false
+
+[node name="Start" type="Marker3D" parent="Sectors/D/Zip012"]
+
+[node name="End" type="Marker3D" parent="Sectors/D/Zip012"]
+position = Vector3(40, 0, 0)
+
+[node name="Post" parent="Sectors/D/Zip012" instance=ExtResource("Anchor")]
+
+[node name="FarPost" parent="Sectors/D/Zip012" instance=ExtResource("Anchor")]
+position = Vector3(40, 0, 0)
+
+[node name="Wire" parent="Sectors/D/Zip012" instance=ExtResource("Cable")]
+position = Vector3(0, 4.45, 0)
+rotation = Vector3(0, 1.5708, 0)
+scale = Vector3(1, 1, 40.0)
+
+[node name="Zip013" type="Node3D" parent="Sectors/D"]
+position = Vector3(-20, 7.24, -20)
+script = ExtResource("zip")
+kind = "zip"
+speed = 22
+height = 3.25
+radius = 2.46
+grounded_only = false
+
+[node name="Start" type="Marker3D" parent="Sectors/D/Zip013"]
+
+[node name="End" type="Marker3D" parent="Sectors/D/Zip013"]
+position = Vector3(40, 0, 0)
+
+[node name="Post" parent="Sectors/D/Zip013" instance=ExtResource("Anchor")]
+
+[node name="FarPost" parent="Sectors/D/Zip013" instance=ExtResource("Anchor")]
+position = Vector3(40, 0, 0)
+
+[node name="Wire" parent="Sectors/D/Zip013" instance=ExtResource("Cable")]
+position = Vector3(0, 4.45, 0)
+rotation = Vector3(0, 1.5708, 0)
+scale = Vector3(1, 1, 40.0)
+
+[node name="Pad031" type="Node3D" parent="Sectors/D" node_paths=PackedStringArray("landing")]
+position = Vector3(10, 0.04, -27)
+script = ExtResource("pad")
+kind = "pad"
+landing = NodePath("Landing")
+radius = 1.38
+
+[node name="Landing" type="Marker3D" parent="Sectors/D/Pad031"]
+position = Vector3(0, 5.36, 7)
+
+[node name="Visual" parent="Sectors/D/Pad031" instance=ExtResource("Boost")]
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Garage4008" parent="Geometry/D" instance=ExtResource("Garage4")]
+position = Vector3(118.0, 0, 20.0)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Garage5006" parent="Geometry/D" instance=ExtResource("Garage5")]
+position = Vector3(112.0, 0, 20.0)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Garage0008" parent="Geometry/D" instance=ExtResource("Garage0")]
+position = Vector3(106.0, 0, 20.0)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Garage1007" parent="Geometry/D" instance=ExtResource("Garage1")]
+position = Vector3(100.0, 0, 20.0)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Garage2009" parent="Geometry/D" instance=ExtResource("Garage2")]
+position = Vector3(94.0, 0, 20.0)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Garage3008" parent="Geometry/D" instance=ExtResource("Garage3")]
+position = Vector3(150.0, 0, 22.0)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Garage4009" parent="Geometry/D" instance=ExtResource("Garage4")]
+position = Vector3(144.0, 0, 22.0)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Garage5007" parent="Geometry/D" instance=ExtResource("Garage5")]
+position = Vector3(138.0, 0, 22.0)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Garage0009" parent="Geometry/D" instance=ExtResource("Garage0")]
+position = Vector3(132.0, 0, 22.0)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Garage1008" parent="Geometry/D" instance=ExtResource("Garage1")]
+position = Vector3(115.0, 0, -74.0)
+
+[node name="Garage2010" parent="Geometry/D" instance=ExtResource("Garage2")]
+position = Vector3(121.0, 0, -74.0)
+
+[node name="Garage3009" parent="Geometry/D" instance=ExtResource("Garage3")]
+position = Vector3(127.0, 0, -74.0)
+
+[node name="Garage4010" parent="Geometry/D" instance=ExtResource("Garage4")]
+position = Vector3(133.0, 0, -74.0)
+
+[node name="Garage5008" parent="Geometry/D" instance=ExtResource("Garage5")]
+position = Vector3(139.0, 0, -74.0)
+
+[node name="Garage4011" parent="Geometry/D" instance=ExtResource("Garage4")]
+position = Vector3(94.0, 0, -77.0)
+
+[node name="Garage5009" parent="Geometry/D" instance=ExtResource("Garage5")]
+position = Vector3(100.0, 0, -77.0)
+
+[node name="Garage0010" parent="Geometry/D" instance=ExtResource("Garage0")]
+position = Vector3(106.0, 0, -77.0)
+
+[node name="Van021" parent="Geometry/D" instance=ExtResource("Van")]
+position = Vector3(100, 0, -67)
+
+[node name="Stock040" parent="Geometry/D" instance=ExtResource("Stock")]
+position = Vector3(136, 0, 15)
+
+[node name="Cover2044" parent="Geometry/D" instance=ExtResource("Cover2")]
+position = Vector3(118, 0, 11)
+
+[node name="Lamp054" parent="Geometry/D" instance=ExtResource("Lamp")]
+position = Vector3(113, 0, 15)
+
+[node name="Spruce007" parent="Geometry/D" instance=ExtResource("Spruce")]
+position = Vector3(125, 0, 20)
+
+[node name="Birch025" parent="Geometry/D" instance=ExtResource("Birch")]
+position = Vector3(122, 0, -65)
+
+[node name="Snowman013" parent="Geometry/D" instance=ExtResource("Snowman")]
+position = Vector3(116, 0, -54)
+
+[node name="Drums013" parent="Geometry/D" instance=ExtResource("Drums")]
+position = Vector3(143, 0, -66)
+
+[node name="Drums014" parent="Geometry/D" instance=ExtResource("Drums")]
+position = Vector3(98, 0, 13)
+
+[node name="Drums015" parent="Geometry/D" instance=ExtResource("Drums")]
+position = Vector3(151, 0, 2)
+
+[node name="Drums016" parent="Geometry/D" instance=ExtResource("Drums")]
+position = Vector3(93, 0, -58)
+
+[node name="Stock041" parent="Geometry/D" instance=ExtResource("Stock")]
+position = Vector3(124, 0, -12)
+
+[node name="Stock042" parent="Geometry/D" instance=ExtResource("Stock")]
+position = Vector3(115, 0, -40)
+
+[node name="Stock043" parent="Geometry/D" instance=ExtResource("Stock")]
+position = Vector3(133, 0, -55)
+
+[node name="Stock044" parent="Geometry/D" instance=ExtResource("Stock")]
+position = Vector3(107, 0, 5)
+
+[node name="Cover1016" parent="Geometry/D" instance=ExtResource("Cover1")]
+position = Vector3(116.5, 0, -29)
+rotation = Vector3(0, -0.72, 0)
+
+[node name="Cover1017" parent="Geometry/D" instance=ExtResource("Cover1")]
+position = Vector3(116.5, 0, -23)
+rotation = Vector3(0, 0.72, 0)
+
+[node name="Cover1018" parent="Geometry/D" instance=ExtResource("Cover1")]
+position = Vector3(123.5, 0, -29)
+rotation = Vector3(0, 0.72, 0)
+
+[node name="Cover1019" parent="Geometry/D" instance=ExtResource("Cover1")]
+position = Vector3(123.5, 0, -23)
+rotation = Vector3(0, -0.72, 0)
+
+[node name="Streets" type="Node3D" parent="Geometry"]
+
+[node name="Flats001" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(-137, 0, -37)
+
+[node name="Van022" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(-143, 0, -26)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Van023" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(-138, 0, -26)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Van024" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(-133, 0, -26)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Flats002" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(-103, 0, -37)
+
+[node name="Van025" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(-109, 0, -26)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Van026" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(-104, 0, -26)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Van027" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(-99, 0, -26)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Lamp055" parent="Geometry/Streets" instance=ExtResource("Lamp")]
+position = Vector3(-152, 0, -23)
+
+[node name="Spruce008" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(-151.68961, 0, -17.6)
+
+[node name="Birch026" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-144, 0, -23)
+
+[node name="Fir029" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(-145.2727, 0, -17.6)
+
+[node name="Seat022" parent="Geometry/Streets" instance=ExtResource("Seat")]
+position = Vector3(-144, 0, -15)
+
+[node name="Birch027" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-136, 0, -23)
+
+[node name="Spruce009" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(-135.17425, 0, -17.6)
+
+[node name="Lamp056" parent="Geometry/Streets" instance=ExtResource("Lamp")]
+position = Vector3(-128, 0, -23)
+
+[node name="Fir030" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(-129.3597, 0, -17.6)
+
+[node name="Birch028" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-120, 0, -23)
+
+[node name="Spruce010" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(-119.00532, 0, -17.6)
+
+[node name="Seat023" parent="Geometry/Streets" instance=ExtResource("Seat")]
+position = Vector3(-120, 0, -15)
+
+[node name="Birch029" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-112, 0, -23)
+
+[node name="Fir031" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(-112.68017, 0, -17.6)
+
+[node name="Lamp057" parent="Geometry/Streets" instance=ExtResource("Lamp")]
+position = Vector3(-104, 0, -23)
+
+[node name="Spruce011" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(-104.94277, 0, -17.6)
+
+[node name="Birch030" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-96, 0, -23)
+
+[node name="Fir032" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(-96.39552, 0, -17.6)
+
+[node name="Seat024" parent="Geometry/Streets" instance=ExtResource("Seat")]
+position = Vector3(-96, 0, -15)
+
+[node name="Birch031" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-88, 0, -23)
+
+[node name="Spruce012" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(-87.15594, 0, -17.6)
+
+[node name="Flats003" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(-137, 0, 105)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Van028" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(-143, 0, 94)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Van029" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(-138, 0, 94)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Van030" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(-133, 0, 94)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Flats004" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(-103, 0, 105)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Van031" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(-109, 0, 94)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Van032" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(-104, 0, 94)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Van033" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(-99, 0, 94)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Lamp058" parent="Geometry/Streets" instance=ExtResource("Lamp")]
+position = Vector3(-152, 0, 91)
+
+[node name="Spruce013" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(-150.79451, 0, 85.6)
+
+[node name="Birch032" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-144, 0, 91)
+
+[node name="Fir033" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(-142.55759, 0, 85.6)
+
+[node name="Seat025" parent="Geometry/Streets" instance=ExtResource("Seat")]
+position = Vector3(-144, 0, 83)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Birch033" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-136, 0, 91)
+
+[node name="Spruce014" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(-135.8596, 0, 85.6)
+
+[node name="Lamp059" parent="Geometry/Streets" instance=ExtResource("Lamp")]
+position = Vector3(-128, 0, 91)
+
+[node name="Fir034" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(-129.02265, 0, 85.6)
+
+[node name="Birch034" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-120, 0, 91)
+
+[node name="Spruce015" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(-120.80469, 0, 85.6)
+
+[node name="Seat026" parent="Geometry/Streets" instance=ExtResource("Seat")]
+position = Vector3(-120, 0, 83)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Birch035" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-112, 0, 91)
+
+[node name="Fir035" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(-113.60775, 0, 85.6)
+
+[node name="Lamp060" parent="Geometry/Streets" instance=ExtResource("Lamp")]
+position = Vector3(-104, 0, 91)
+
+[node name="Spruce016" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(-103.81855, 0, 85.6)
+
+[node name="Birch036" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-96, 0, 91)
+
+[node name="Fir036" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(-96.45528, 0, 85.6)
+
+[node name="Seat027" parent="Geometry/Streets" instance=ExtResource("Seat")]
+position = Vector3(-96, 0, 83)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Birch037" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-88, 0, 91)
+
+[node name="Spruce017" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(-86.3312, 0, 85.6)
+
+[node name="Birch038" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-156, 0, -15)
+
+[node name="Spruce018" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(-156, 0, -6)
+
+[node name="Birch039" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-156, 0, 3)
+
+[node name="Fir037" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(-156, 0, 12)
+
+[node name="Birch040" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-156, 0, 57)
+
+[node name="Spruce019" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(-156, 0, 66)
+
+[node name="Fir038" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(-156, 0, 75)
+
+[node name="Fir039" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(-156, 0, 84)
+
+[node name="Spruce020" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(-84, 0, -6)
+
+[node name="Birch041" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-84, 0, 3)
+
+[node name="Birch042" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-84, 0, 57)
+
+[node name="Fir040" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(-84, 0, 66)
+
+[node name="Birch043" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-84, 0, 75)
+
+[node name="Fir041" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(-84, 0, 84)
+
+[node name="Fir042" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(-143, 0, -12)
+
+[node name="Birch044" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-147, 0, 83)
+
+[node name="Fir043" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(-135, 0, -12)
+
+[node name="Spruce021" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(-132, 0, 83)
+
+[node name="Spruce022" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(-123, 0, -17)
+
+[node name="Fir044" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(-127, 0, 80)
+
+[node name="Spruce023" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(-119, 0, -12)
+
+[node name="Birch045" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-119, 0, 80)
+
+[node name="Fir045" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(-111, 0, -12)
+
+[node name="Birch046" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-111, 0, 80)
+
+[node name="Birch047" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-101, 0, -17)
+
+[node name="Birch048" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-103, 0, 80)
+
+[node name="Birch049" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-92, 0, -17)
+
+[node name="Fir046" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(-95, 0, 80)
+
+[node name="Flats005" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(-57, 0, -96)
+
+[node name="Van034" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(-63, 0, -85)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Van035" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(-58, 0, -85)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Van036" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(-53, 0, -85)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Flats006" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(-23, 0, -96)
+
+[node name="Van037" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(-29, 0, -85)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Van038" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(-24, 0, -85)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Van039" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(-19, 0, -85)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Lamp061" parent="Geometry/Streets" instance=ExtResource("Lamp")]
+position = Vector3(-72, 0, -82)
+
+[node name="Spruce024" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(-72.60128, 0, -76.6)
+
+[node name="Birch050" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-64, 0, -82)
+
+[node name="Fir047" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(-65.54982, 0, -76.6)
+
+[node name="Seat028" parent="Geometry/Streets" instance=ExtResource("Seat")]
+position = Vector3(-64, 0, -74)
+
+[node name="Birch051" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-56, 0, -82)
+
+[node name="Spruce025" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(-54.67748, 0, -76.6)
+
+[node name="Lamp062" parent="Geometry/Streets" instance=ExtResource("Lamp")]
+position = Vector3(-48, 0, -82)
+
+[node name="Fir048" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(-47.40897, 0, -76.6)
+
+[node name="Birch052" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-40, 0, -82)
+
+[node name="Spruce026" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(-40.34281, 0, -76.6)
+
+[node name="Seat029" parent="Geometry/Streets" instance=ExtResource("Seat")]
+position = Vector3(-40, 0, -74)
+
+[node name="Birch053" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-32, 0, -82)
+
+[node name="Fir049" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(-30.77748, 0, -76.6)
+
+[node name="Lamp063" parent="Geometry/Streets" instance=ExtResource("Lamp")]
+position = Vector3(-24, 0, -82)
+
+[node name="Spruce027" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(-22.77705, 0, -76.6)
+
+[node name="Birch054" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-16, 0, -82)
+
+[node name="Fir050" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(-15.0887, 0, -76.6)
+
+[node name="Seat030" parent="Geometry/Streets" instance=ExtResource("Seat")]
+position = Vector3(-16, 0, -74)
+
+[node name="Birch055" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-8, 0, -82)
+
+[node name="Spruce028" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(-8.31207, 0, -76.6)
+
+[node name="Flats007" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(-57, 0, 56)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Van040" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(-63, 0, 45)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Van041" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(-58, 0, 45)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Van042" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(-53, 0, 45)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Flats008" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(-23, 0, 56)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Van043" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(-29, 0, 45)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Van044" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(-24, 0, 45)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Van045" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(-19, 0, 45)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Lamp064" parent="Geometry/Streets" instance=ExtResource("Lamp")]
+position = Vector3(-72, 0, 42)
+
+[node name="Spruce029" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(-72.48707, 0, 36.6)
+
+[node name="Birch056" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-64, 0, 42)
+
+[node name="Fir051" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(-62.79482, 0, 36.6)
+
+[node name="Seat031" parent="Geometry/Streets" instance=ExtResource("Seat")]
+position = Vector3(-64, 0, 34)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Birch057" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-56, 0, 42)
+
+[node name="Spruce030" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(-55.13155, 0, 36.6)
+
+[node name="Lamp065" parent="Geometry/Streets" instance=ExtResource("Lamp")]
+position = Vector3(-48, 0, 42)
+
+[node name="Fir052" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(-47.13243, 0, 36.6)
+
+[node name="Birch058" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-40, 0, 42)
+
+[node name="Spruce031" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(-40.78006, 0, 36.6)
+
+[node name="Seat032" parent="Geometry/Streets" instance=ExtResource("Seat")]
+position = Vector3(-40, 0, 34)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Birch059" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-32, 0, 42)
+
+[node name="Fir053" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(-32.32223, 0, 36.6)
+
+[node name="Lamp066" parent="Geometry/Streets" instance=ExtResource("Lamp")]
+position = Vector3(-24, 0, 42)
+
+[node name="Spruce032" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(-24.61568, 0, 36.6)
+
+[node name="Birch060" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-16, 0, 42)
+
+[node name="Fir054" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(-15.92986, 0, 36.6)
+
+[node name="Seat033" parent="Geometry/Streets" instance=ExtResource("Seat")]
+position = Vector3(-16, 0, 34)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Birch061" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-8, 0, 42)
+
+[node name="Spruce033" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(-9.59329, 0, 36.6)
+
+[node name="Fir055" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(-76, 0, -74)
+
+[node name="Fir056" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(-76, 0, -65)
+
+[node name="Birch062" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-76, 0, -56)
+
+[node name="Fir057" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(-76, 0, -47)
+
+[node name="Fir058" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(-76, 0, 16)
+
+[node name="Birch063" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-76, 0, 25)
+
+[node name="Fir059" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(-4, 0, -74)
+
+[node name="Fir060" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(-4, 0, -65)
+
+[node name="Birch064" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-4, 0, -56)
+
+[node name="Fir061" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(-4, 0, -47)
+
+[node name="Birch065" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-4, 0, 7)
+
+[node name="Birch066" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-4, 0, 16)
+
+[node name="Spruce034" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(-4, 0, 34)
+
+[node name="Birch067" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-63, 0, -71)
+
+[node name="Spruce035" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(-63, 0, 31)
+
+[node name="Birch068" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-55, 0, -71)
+
+[node name="Birch069" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-55, 0, 31)
+
+[node name="Fir062" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(-47, 0, -71)
+
+[node name="Birch070" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-47, 0, 31)
+
+[node name="Spruce036" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(-39, 0, -71)
+
+[node name="Fir063" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(-39, 0, 31)
+
+[node name="Birch071" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-31, 0, -71)
+
+[node name="Birch072" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-31, 0, 31)
+
+[node name="Birch073" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(-23, 0, -71)
+
+[node name="Fir064" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(-15, 0, -71)
+
+[node name="Flats009" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(23, 0, -61)
+
+[node name="Van046" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(17, 0, -50)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Van047" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(22, 0, -50)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Van048" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(27, 0, -50)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Flats010" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(57, 0, -61)
+
+[node name="Van049" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(51, 0, -50)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Van050" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(56, 0, -50)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Van051" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(61, 0, -50)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Lamp067" parent="Geometry/Streets" instance=ExtResource("Lamp")]
+position = Vector3(8, 0, -47)
+
+[node name="Spruce037" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(9.09135, 0, -41.6)
+
+[node name="Birch074" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(16, 0, -47)
+
+[node name="Fir065" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(15.65922, 0, -41.6)
+
+[node name="Seat034" parent="Geometry/Streets" instance=ExtResource("Seat")]
+position = Vector3(16, 0, -39)
+
+[node name="Birch075" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(24, 0, -47)
+
+[node name="Spruce038" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(23.56763, 0, -41.6)
+
+[node name="Lamp068" parent="Geometry/Streets" instance=ExtResource("Lamp")]
+position = Vector3(32, 0, -47)
+
+[node name="Fir066" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(32.22511, 0, -41.6)
+
+[node name="Birch076" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(40, 0, -47)
+
+[node name="Spruce039" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(39.7447, 0, -41.6)
+
+[node name="Seat035" parent="Geometry/Streets" instance=ExtResource("Seat")]
+position = Vector3(40, 0, -39)
+
+[node name="Birch077" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(48, 0, -47)
+
+[node name="Fir067" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(49.01393, 0, -41.6)
+
+[node name="Lamp069" parent="Geometry/Streets" instance=ExtResource("Lamp")]
+position = Vector3(56, 0, -47)
+
+[node name="Spruce040" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(56.96543, 0, -41.6)
+
+[node name="Birch078" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(64, 0, -47)
+
+[node name="Fir068" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(64.00314, 0, -41.6)
+
+[node name="Seat036" parent="Geometry/Streets" instance=ExtResource("Seat")]
+position = Vector3(64, 0, -39)
+
+[node name="Birch079" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(72, 0, -47)
+
+[node name="Spruce041" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(71.53361, 0, -41.6)
+
+[node name="Flats011" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(23, 0, 105)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Van052" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(17, 0, 94)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Van053" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(22, 0, 94)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Van054" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(27, 0, 94)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Flats012" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(57, 0, 105)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Van055" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(51, 0, 94)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Van056" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(56, 0, 94)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Van057" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(61, 0, 94)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Lamp070" parent="Geometry/Streets" instance=ExtResource("Lamp")]
+position = Vector3(8, 0, 91)
+
+[node name="Spruce042" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(6.5499, 0, 85.6)
+
+[node name="Birch080" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(16, 0, 91)
+
+[node name="Fir069" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(15.54863, 0, 85.6)
+
+[node name="Seat037" parent="Geometry/Streets" instance=ExtResource("Seat")]
+position = Vector3(16, 0, 83)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Birch081" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(24, 0, 91)
+
+[node name="Spruce043" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(25.11782, 0, 85.6)
+
+[node name="Lamp071" parent="Geometry/Streets" instance=ExtResource("Lamp")]
+position = Vector3(32, 0, 91)
+
+[node name="Fir070" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(31.29718, 0, 85.6)
+
+[node name="Birch082" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(40, 0, 91)
+
+[node name="Spruce044" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(38.59764, 0, 85.6)
+
+[node name="Seat038" parent="Geometry/Streets" instance=ExtResource("Seat")]
+position = Vector3(40, 0, 83)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Birch083" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(48, 0, 91)
+
+[node name="Fir071" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(48.46312, 0, 85.6)
+
+[node name="Lamp072" parent="Geometry/Streets" instance=ExtResource("Lamp")]
+position = Vector3(56, 0, 91)
+
+[node name="Spruce045" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(54.87082, 0, 85.6)
+
+[node name="Birch084" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(64, 0, 91)
+
+[node name="Fir072" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(64.23663, 0, 85.6)
+
+[node name="Seat039" parent="Geometry/Streets" instance=ExtResource("Seat")]
+position = Vector3(64, 0, 83)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Birch085" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(72, 0, 91)
+
+[node name="Spruce046" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(71.19344, 0, 85.6)
+
+[node name="Fir073" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(4, 0, -39)
+
+[node name="Birch086" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(4, 0, -21)
+
+[node name="Fir074" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(4, 0, -12)
+
+[node name="Birch087" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(4, 0, 42)
+
+[node name="Birch088" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(4, 0, 51)
+
+[node name="Fir075" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(4, 0, 60)
+
+[node name="Fir076" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(4, 0, 69)
+
+[node name="Fir077" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(4, 0, 78)
+
+[node name="Fir078" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(76, 0, -30)
+
+[node name="Spruce047" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(76, 0, -21)
+
+[node name="Birch089" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(76, 0, -12)
+
+[node name="Fir079" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(76, 0, 42)
+
+[node name="Birch090" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(76, 0, 51)
+
+[node name="Fir080" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(76, 0, 60)
+
+[node name="Spruce048" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(76, 0, 69)
+
+[node name="Spruce049" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(76, 0, 78)
+
+[node name="Fir081" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(17, 0, -36)
+
+[node name="Spruce050" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(17, 0, 80)
+
+[node name="Fir082" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(25, 0, -36)
+
+[node name="Spruce051" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(25, 0, 80)
+
+[node name="Spruce052" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(57, 0, -36)
+
+[node name="Spruce053" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(57, 0, 80)
+
+[node name="Birch091" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(65, 0, -36)
+
+[node name="Fir083" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(65, 0, 80)
+
+[node name="Flats013" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(103, 0, -106)
+
+[node name="Van058" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(97, 0, -95)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Van059" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(102, 0, -95)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Van060" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(107, 0, -95)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Flats014" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(137, 0, -106)
+
+[node name="Van061" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(131, 0, -95)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Van062" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(136, 0, -95)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Van063" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(141, 0, -95)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Lamp073" parent="Geometry/Streets" instance=ExtResource("Lamp")]
+position = Vector3(88, 0, -92)
+
+[node name="Spruce054" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(89.46665, 0, -86.6)
+
+[node name="Birch092" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(96, 0, -92)
+
+[node name="Fir084" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(97.10812, 0, -86.6)
+
+[node name="Seat040" parent="Geometry/Streets" instance=ExtResource("Seat")]
+position = Vector3(96, 0, -84)
+
+[node name="Birch093" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(104, 0, -92)
+
+[node name="Spruce055" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(104.69464, 0, -86.6)
+
+[node name="Lamp074" parent="Geometry/Streets" instance=ExtResource("Lamp")]
+position = Vector3(112, 0, -92)
+
+[node name="Fir085" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(110.69797, 0, -86.6)
+
+[node name="Birch094" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(120, 0, -92)
+
+[node name="Spruce056" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(120.08616, 0, -86.6)
+
+[node name="Seat041" parent="Geometry/Streets" instance=ExtResource("Seat")]
+position = Vector3(120, 0, -84)
+
+[node name="Birch095" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(128, 0, -92)
+
+[node name="Fir086" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(127.72097, 0, -86.6)
+
+[node name="Lamp075" parent="Geometry/Streets" instance=ExtResource("Lamp")]
+position = Vector3(136, 0, -92)
+
+[node name="Spruce057" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(135.90437, 0, -86.6)
+
+[node name="Birch096" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(144, 0, -92)
+
+[node name="Fir087" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(143.9792, 0, -86.6)
+
+[node name="Seat042" parent="Geometry/Streets" instance=ExtResource("Seat")]
+position = Vector3(144, 0, -84)
+
+[node name="Birch097" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(152, 0, -92)
+
+[node name="Spruce058" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(152.24894, 0, -86.6)
+
+[node name="Flats015" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(103, 0, 54)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Van064" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(97, 0, 43)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Van065" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(102, 0, 43)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Van066" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(107, 0, 43)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Flats016" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(137, 0, 54)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Van067" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(131, 0, 43)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Van068" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(136, 0, 43)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Van069" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(141, 0, 43)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Lamp076" parent="Geometry/Streets" instance=ExtResource("Lamp")]
+position = Vector3(88, 0, 40)
+
+[node name="Spruce059" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(88.834, 0, 34.6)
+
+[node name="Birch098" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(96, 0, 40)
+
+[node name="Fir088" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(96.84591, 0, 34.6)
+
+[node name="Seat043" parent="Geometry/Streets" instance=ExtResource("Seat")]
+position = Vector3(96, 0, 32)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Birch099" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(104, 0, 40)
+
+[node name="Spruce060" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(103.71506, 0, 34.6)
+
+[node name="Lamp077" parent="Geometry/Streets" instance=ExtResource("Lamp")]
+position = Vector3(112, 0, 40)
+
+[node name="Fir089" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(110.87305, 0, 34.6)
+
+[node name="Birch100" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(120, 0, 40)
+
+[node name="Spruce061" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(120.35852, 0, 34.6)
+
+[node name="Seat044" parent="Geometry/Streets" instance=ExtResource("Seat")]
+position = Vector3(120, 0, 32)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Birch101" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(128, 0, 40)
+
+[node name="Fir090" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(129.49773, 0, 34.6)
+
+[node name="Lamp078" parent="Geometry/Streets" instance=ExtResource("Lamp")]
+position = Vector3(136, 0, 40)
+
+[node name="Spruce062" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(135.1832, 0, 34.6)
+
+[node name="Birch102" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(144, 0, 40)
+
+[node name="Fir091" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(142.66208, 0, 34.6)
+
+[node name="Seat045" parent="Geometry/Streets" instance=ExtResource("Seat")]
+position = Vector3(144, 0, 32)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Birch103" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(152, 0, 40)
+
+[node name="Spruce063" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(151.30221, 0, 34.6)
+
+[node name="Birch104" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(84, 0, -84)
+
+[node name="Spruce064" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(84, 0, -75)
+
+[node name="Fir092" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(84, 0, -66)
+
+[node name="Fir093" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(84, 0, -57)
+
+[node name="Spruce065" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(84, 0, -48)
+
+[node name="Fir094" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(84, 0, 6)
+
+[node name="Birch105" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(84, 0, 15)
+
+[node name="Spruce066" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(84, 0, 33)
+
+[node name="Birch106" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(156, 0, -84)
+
+[node name="Fir095" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(156, 0, -75)
+
+[node name="Birch107" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(156, 0, -66)
+
+[node name="Spruce067" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(156, 0, -57)
+
+[node name="Birch108" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(156, 0, -48)
+
+[node name="Spruce068" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(156, 0, -3)
+
+[node name="Spruce069" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(156, 0, 6)
+
+[node name="Spruce070" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(156, 0, 15)
+
+[node name="Birch109" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(156, 0, 24)
+
+[node name="Fir096" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(156, 0, 33)
+
+[node name="Birch110" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(97, 0, -81)
+
+[node name="Fir097" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(97, 0, 29)
+
+[node name="Birch111" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(105, 0, -81)
+
+[node name="Spruce071" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(105, 0, 29)
+
+[node name="Spruce072" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(113, 0, -81)
+
+[node name="Fir098" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(113, 0, 29)
+
+[node name="Fir099" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(121, 0, -81)
+
+[node name="Birch112" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(121, 0, 29)
+
+[node name="Fir100" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(129, 0, -81)
+
+[node name="Birch113" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(129, 0, 29)
+
+[node name="Birch114" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(137, 0, -81)
+
+[node name="Birch115" parent="Geometry/Streets" instance=ExtResource("Birch")]
+position = Vector3(137, 0, 29)
+
+[node name="Spruce073" parent="Geometry/Streets" instance=ExtResource("Spruce")]
+position = Vector3(145, 0, -81)
+
+[node name="Fir101" parent="Geometry/Streets" instance=ExtResource("Fir")]
+position = Vector3(145, 0, 29)
+
+[node name="Flats017" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(-177, 0, -68)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Lamp079" parent="Geometry/Streets" instance=ExtResource("Lamp")]
+position = Vector3(-165, 0, -64)
+
+[node name="Van070" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(-166, 0, -70)
+
+[node name="Flats018" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(-177, 0, -34)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Lamp080" parent="Geometry/Streets" instance=ExtResource("Lamp")]
+position = Vector3(-165, 0, -30)
+
+[node name="Van071" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(-166, 0, -36)
+
+[node name="Flats019" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(-177, 0, 0)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Lamp081" parent="Geometry/Streets" instance=ExtResource("Lamp")]
+position = Vector3(-165, 0, 4)
+
+[node name="Van072" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(-166, 0, -2)
+
+[node name="Flats020" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(-177, 0, 34)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Lamp082" parent="Geometry/Streets" instance=ExtResource("Lamp")]
+position = Vector3(-165, 0, 38)
+
+[node name="Van073" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(-166, 0, 32)
+
+[node name="Flats021" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(-177, 0, 68)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Lamp083" parent="Geometry/Streets" instance=ExtResource("Lamp")]
+position = Vector3(-165, 0, 72)
+
+[node name="Van074" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(-166, 0, 66)
+
+[node name="Flats022" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(177, 0, -68)
+rotation = Vector3(0, -1.5708, 0)
+
+[node name="Lamp084" parent="Geometry/Streets" instance=ExtResource("Lamp")]
+position = Vector3(165, 0, -64)
+
+[node name="Van075" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(166, 0, -70)
+
+[node name="Flats023" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(177, 0, -34)
+rotation = Vector3(0, -1.5708, 0)
+
+[node name="Lamp085" parent="Geometry/Streets" instance=ExtResource("Lamp")]
+position = Vector3(165, 0, -30)
+
+[node name="Van076" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(166, 0, -36)
+
+[node name="Flats024" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(177, 0, 0)
+rotation = Vector3(0, -1.5708, 0)
+
+[node name="Lamp086" parent="Geometry/Streets" instance=ExtResource("Lamp")]
+position = Vector3(165, 0, 4)
+
+[node name="Van077" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(166, 0, -2)
+
+[node name="Flats025" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(177, 0, 34)
+rotation = Vector3(0, -1.5708, 0)
+
+[node name="Lamp087" parent="Geometry/Streets" instance=ExtResource("Lamp")]
+position = Vector3(165, 0, 38)
+
+[node name="Van078" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(166, 0, 32)
+
+[node name="Flats026" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(177, 0, 68)
+rotation = Vector3(0, -1.5708, 0)
+
+[node name="Lamp088" parent="Geometry/Streets" instance=ExtResource("Lamp")]
+position = Vector3(165, 0, 72)
+
+[node name="Van079" parent="Geometry/Streets" instance=ExtResource("Van")]
+position = Vector3(166, 0, 66)
+
+[node name="Flats027" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(-105, 0, -58)
+
+[node name="Flats028" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(-141, 0, -63)
+
+[node name="Flats029" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(-62, 0, 78)
+
+[node name="Flats030" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(-25, 0, 79)
+
+[node name="Flats031" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(19, 0, -84)
+
+[node name="Flats032" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(61, 0, -84)
+
+[node name="Flats033" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(100, 0, 70)
+
+[node name="Flats034" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(136, 0, 71)
+
+[node name="Flats035" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(-180, 0, -133)
+scale = Vector3(1, 1.35, 1)
+
+[node name="Flats036" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(-144, 0, -133)
+scale = Vector3(1, 1.7, 1)
+
+[node name="Flats037" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(-108, 0, -133)
+scale = Vector3(1, 1.0, 1)
+
+[node name="Flats038" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(-72, 0, -133)
+scale = Vector3(1, 1.35, 1)
+
+[node name="Flats039" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(-36, 0, -133)
+scale = Vector3(1, 1.7, 1)
+
+[node name="Flats040" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(0, 0, -133)
+scale = Vector3(1, 1.0, 1)
+
+[node name="Flats041" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(36, 0, -133)
+scale = Vector3(1, 1.35, 1)
+
+[node name="Flats042" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(72, 0, -133)
+scale = Vector3(1, 1.7, 1)
+
+[node name="Flats043" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(108, 0, -133)
+scale = Vector3(1, 1.0, 1)
+
+[node name="Flats044" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(144, 0, -133)
+scale = Vector3(1, 1.35, 1)
+
+[node name="Flats045" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(180, 0, -133)
+scale = Vector3(1, 1.7, 1)
+
+[node name="Flats046" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(-207, 0, -105)
+rotation = Vector3(0, 1.5708, 0)
+scale = Vector3(1, 1.0, 1)
+
+[node name="Flats047" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(-207, 0, -70)
+rotation = Vector3(0, 1.5708, 0)
+scale = Vector3(1, 1.35, 1)
+
+[node name="Flats048" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(-207, 0, -35)
+rotation = Vector3(0, 1.5708, 0)
+scale = Vector3(1, 1.7, 1)
+
+[node name="Flats049" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(-207, 0, 0)
+rotation = Vector3(0, 1.5708, 0)
+scale = Vector3(1, 1.0, 1)
+
+[node name="Flats050" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(-207, 0, 35)
+rotation = Vector3(0, 1.5708, 0)
+scale = Vector3(1, 1.35, 1)
+
+[node name="Flats051" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(-207, 0, 70)
+rotation = Vector3(0, 1.5708, 0)
+scale = Vector3(1, 1.7, 1)
+
+[node name="Flats052" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(-207, 0, 105)
+rotation = Vector3(0, 1.5708, 0)
+scale = Vector3(1, 1.0, 1)
+
+[node name="Flats053" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(-180, 0, 133)
+rotation = Vector3(0, 3.14159, 0)
+scale = Vector3(1, 1.35, 1)
+
+[node name="Flats054" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(-144, 0, 133)
+rotation = Vector3(0, 3.14159, 0)
+scale = Vector3(1, 1.7, 1)
+
+[node name="Flats055" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(-108, 0, 133)
+rotation = Vector3(0, 3.14159, 0)
+scale = Vector3(1, 1.0, 1)
+
+[node name="Flats056" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(-72, 0, 133)
+rotation = Vector3(0, 3.14159, 0)
+scale = Vector3(1, 1.35, 1)
+
+[node name="Flats057" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(-36, 0, 133)
+rotation = Vector3(0, 3.14159, 0)
+scale = Vector3(1, 1.7, 1)
+
+[node name="Flats058" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(0, 0, 133)
+rotation = Vector3(0, 3.14159, 0)
+scale = Vector3(1, 1.0, 1)
+
+[node name="Flats059" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(36, 0, 133)
+rotation = Vector3(0, 3.14159, 0)
+scale = Vector3(1, 1.35, 1)
+
+[node name="Flats060" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(72, 0, 133)
+rotation = Vector3(0, 3.14159, 0)
+scale = Vector3(1, 1.7, 1)
+
+[node name="Flats061" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(108, 0, 133)
+rotation = Vector3(0, 3.14159, 0)
+scale = Vector3(1, 1.0, 1)
+
+[node name="Flats062" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(144, 0, 133)
+rotation = Vector3(0, 3.14159, 0)
+scale = Vector3(1, 1.35, 1)
+
+[node name="Flats063" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(180, 0, 133)
+rotation = Vector3(0, 3.14159, 0)
+scale = Vector3(1, 1.7, 1)
+
+[node name="Flats064" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(207, 0, -105)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(1, 1.0, 1)
+
+[node name="Flats065" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(207, 0, -70)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(1, 1.35, 1)
+
+[node name="Flats066" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(207, 0, -35)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(1, 1.7, 1)
+
+[node name="Flats067" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(207, 0, 0)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(1, 1.0, 1)
+
+[node name="Flats068" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(207, 0, 35)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(1, 1.35, 1)
+
+[node name="Flats069" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(207, 0, 70)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(1, 1.7, 1)
+
+[node name="Flats070" parent="Geometry/Streets" instance=ExtResource("Flats")]
+position = Vector3(207, 0, 105)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(1, 1.0, 1)
+
+[node name="CaptureZones" type="Node3D" parent="."]
+
+[node name="SpawnPoints" type="Node3D" parent="."]
+
+[node name="Boundaries" type="Node3D" parent="."]
+
+[node name="Gates" type="Node3D" parent="."]
+
+[node name="MovementObjects" type="Node3D" parent="."]
+
+[node name="Interactables" type="Node3D" parent="."]
+
+[node name="Decorations" type="Node3D" parent="."]

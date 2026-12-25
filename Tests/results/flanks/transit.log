@@ -1,0 +1,21 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+PASS sync
+PASS exit (-22.87695, 0.000943, -22.0)
+PASS sync
+PASS exit (-59.12293, 0.000943, -22.0)
+PASS sync
+PASS exit (22.16527, 0.000943, 21.0)
+PASS sync
+PASS exit (-17.16527, 0.000943, 21.0)
+PASS jump off
+PASS launch
+PASS land
+PASS launch
+PASS land
+PASS launch
+PASS land
+PASS closed gate
+PASS full flank sprint (66.00989, 0.000871, -36.0)
+PASS full flank sprint (66.02213, 0.000871, 36.0)
+FAILURES 0

@@ -1,0 +1,25 @@
+[gd_scene format=3]
+[ext_resource type="ArrayMesh" path="res://Maps/District/Steps340.res" id="Art"]
+[ext_resource type="Material" path="res://Maps/District/winter.tres" id="Winter"]
+[sub_resource type="BoxShape3D" id="b0"]
+size = Vector3(4, 0.29, 8.69253)
+[sub_resource type="BoxShape3D" id="b1"]
+size = Vector3(4, 1.496, 3.92)
+
+[node name="Steps340" type="StaticBody3D"]
+
+[node name="Collision0" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.56, 0)
+rotation = Vector3(0.40187, 0, 0)
+shape = SubResource("b0")
+
+[node name="Collision1" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.748, -2.0)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("b1")
+
+[node name="Visual" type="MeshInstance3D" parent="."]
+mesh = ExtResource("Art")
+material_override = ExtResource("Winter")
+visibility_range_end = 132
+visibility_range_end_margin = 6

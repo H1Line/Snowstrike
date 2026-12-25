@@ -1,0 +1,250 @@
+extends CharacterBody3D
+
+var motion=preload("res://Movement/motion.gd").new()
+
+func _ready():
+	$Hull.shape=$Hull.shape.duplicate()
+	add_to_group("snow_targets")
+	floor_snap_length=0.34
+	floor_constant_speed=true
+
+func resize(small):
+	var height=1.12 if small else 1.8
+	$Hull.shape.height=height
+	$Hull.position.y=height/2.0
+const C=preload("res://Inventory/catalog.gd")
+var effects=preload("res://StatusEffects/effects.gd").new()
+var uid:int
+var nick:String
+var team:int
+var hp=100
+const HEAL=2048
+const HEAL_CHARGES=10
+const HEAL_TICKS=5*60
+const HEAL_HP=22 # Previous hand-thrown heal, 18 + 4
+var heals=HEAL_CHARGES
+var heal_ticks=0
+var slot=7
+var kind=0
+var stock=[]
+var charges=0
+var cool=0.0
+var refill=0.0
+var yaw=0.0
+var pitch=0.0
+var kills=0
+var deaths=0
+var wait=0.0
+var shots=0
+var wind_ticks=0
+var rocket_held=false
+const TAP=256 # A press and release between two physics ticks.
+const WIND_MIN=6
+const WIND_MAX=48
+func strength():
+	return clampf(float(wind_ticks-WIND_MIN)/(WIND_MAX-WIND_MIN),0,1)
+
+func draw_amount():
+	return minf(1,wind_ticks/float(WIND_MIN))*.76+strength()*.24
+
+func cancel_throw():
+	wind_ticks=0
+
+# Once per authoritative physics tick. No power value comes from input.
+func throw_tick(flags,snow):
+	var held=rocket_held
+	rocket_held=slot==C.ROCKET and (flags&16)!=0 and !(flags&TAP)
+	if held and rocket_held:return
+	if flags&128 or hp<=0 or refill>0 or cool>0 or available()<=0:
+		cancel_throw()
+		return
+	if !C.throwable(slot):
+		cancel_throw()
+		if flags&16:snow.launch(self)
+		return
+	if flags&16 and !(flags&TAP):
+		wind_ticks=mini(WIND_MAX,wind_ticks+1)
+		return
+	if wind_ticks==0 and !(flags&TAP):return
+	snow.launch(self,strength())
+	cancel_throw()
+
+var bag=[0,0,0,0,0,0]
+var using_object=false
+var outside_ticks=0
+var next_kind=0
+var owned=[7]
+var guns=[]
+var kinds=[]
+const Career=preload("res://Inventory/career.gd")
+var idle_ticks=0
+var ack=0
+var cmd=[0,Vector2.ZERO,0.0,0.0,0,0,0]
+var queue=[]
+var ping=0
+var smooth=Vector3.ZERO
+var history=[]
+var remote_lead=Vector3.ZERO
+var remote_snapshots=[]
+var remote_render_tick=-1.0
+var remote_render_position=Vector3.ZERO
+var remote_render_yaw=0.0
+var remote_render_pitch=0.0
+var remote_render_velocity=Vector3.ZERO
+var rescue=0.0
+
+func push_remote_state(server_tick,delay_ticks,reset=false):
+	if reset:
+		remote_snapshots.clear()
+		remote_render_tick=float(server_tick)-delay_ticks
+		remote_render_position=position
+		remote_render_yaw=yaw
+		remote_render_pitch=pitch
+		remote_render_velocity=velocity
+	if !remote_snapshots.is_empty() and server_tick<=remote_snapshots.back()[0]:return
+	remote_snapshots.append([float(server_tick),position,yaw,pitch,velocity])
+	while remote_snapshots.size()>24:remote_snapshots.pop_front()
+
+func eye():
+	return position+Vector3.UP*(0.98 if motion.duck else 1.57)
+
+func spawn(at,angle):
+	position=at
+	history.clear()
+	remote_snapshots.clear()
+	remote_render_tick=-1.0
+	rocket_held=false
+	remote_lead=Vector3.ZERO
+	using_object=false
+	outside_ticks=0
+	cancel_throw()
+	yaw=angle
+	pitch=0
+	hp=100
+	heals=HEAL_CHARGES
+	heal_ticks=0
+	velocity=Vector3.ZERO
+	smooth=Vector3.ZERO
+	motion=preload("res://Movement/motion.gd").new()
+	resize(false)
+	effects=preload("res://StatusEffects/effects.gd").new()
+	effects.apply("shield")
+	if stock.is_empty():
+		for item in C.items:stock.append(item.capacity)
+	next_kind=kind
+	wait=0.0
+	cool=0.0
+	refill=0.0
+	rescue=0.0
+	cmd=[ack,Vector2.ZERO,yaw,0.0,0,slot,0]
+	queue.clear()
+	idle_ticks=0
+
+func move_local(c):
+	yaw=c[2]
+	pitch=c[3]
+	motion.tick(self,c,0.55 if effects.times.has("cold") else 1.0)
+
+func configure(kit):
+	if kit is Array and kit.size()==2:
+		guns=C.loadout(kit[0])
+		kinds=Career.snow_ids(kit[1])
+	reset_kit()
+
+func reset_kit():
+	owned=[7]+guns
+	charges=C.LIMIT.get(C.at_slot(guns,4),0)
+	slot=7
+	kind=0
+	next_kind=0
+	bag=[0,0,0,0,0,0]
+	for k in kinds:bag[k]=Career.SUPPLY[k]
+	stock.clear()
+
+func has_snow(k):
+	return k==0 or (k in Career.SPECIAL and bag[k]>0)
+
+func available():
+	if slot in C.SPECIAL_AMMO:return charges
+	if slot==C.GUIDED:return mini(charges,mini(stock[slot],bag[kind]) if kind!=0 else stock[slot])
+	if kind==0:return INF if slot==7 else stock[slot]
+	if slot==7:return bag[kind]
+	return mini(stock[slot],bag[kind])
+
+func equip(c):
+	if hp<=0:return
+	heal_ticks=maxi(0,heal_ticks-1)
+	if c[4]&HEAL and heal_ticks==0 and heals>0 and hp<100:
+		hp=mini(100,hp+HEAL_HP)
+		heals-=1
+		heal_ticks=HEAL_TICKS
+	cool=maxf(0.,cool-1./60)
+	var next=c[5]
+	if slot!=next and next in owned:
+		slot=next
+		cancel_throw()
+		refill=0.
+		next_kind=kind
+		cool=maxf(cool,.23)
+	if slot in C.SPECIAL_AMMO or (slot==C.GUIDED and charges==0):return
+	# 2..7 select snow, 8 (or the legacy reload bit) repeats current snow.
+	var requested=c[6]-2 if c[6]>=2 and c[6]<8 else kind
+	if slot==7:
+		if !has_snow(requested):requested=0 if !has_snow(kind) else kind
+		if requested!=kind:
+			cancel_throw()
+			kind=requested
+			next_kind=kind
+		return
+	# A radial selection can override an automatic refill already in progress.
+	if refill>0:
+		if c[6]>=2 and c[6]<8 and has_snow(requested):next_kind=requested
+		refill=maxf(0.,refill-1./60)
+		if refill==0:
+			kind=next_kind
+			stock[slot]=C.items[slot].capacity
+		return
+	var empty=stock[slot]==0 or !has_snow(kind)
+	if !has_snow(requested):requested=kind if has_snow(kind) else 0
+	if empty or c[6]>=2 or c[4]&32:
+		var full=mini(charges,C.items[slot].capacity) if slot==C.GUIDED else C.items[slot].capacity
+		if requested==kind and available()>=(full if kind==0 else mini(bag[kind],full)):return
+		cancel_throw()
+		next_kind=requested
+		refill=.72+C.items[slot].capacity*.019
+
+func pack():
+	return [position,velocity,yaw,pitch,motion.pack(),hp,slot,kind,stock,refill,effects.times,kills,deaths,wait,shots,bag,owned,ack,ping,nick,team,rescue,wind_ticks,next_kind,kinds,cool,heals,heal_ticks,charges]
+
+func receive(a):
+	position=a[0]
+	velocity=a[1]
+	yaw=a[2]
+	pitch=a[3]
+	if motion.duck!=a[4][1]:
+		resize(a[4][1])
+	motion.restore(a[4])
+	hp=a[5]
+	slot=a[6]
+	kind=a[7]
+	stock=a[8]
+	refill=a[9]
+	effects.times=a[10]
+	kills=a[11]
+	deaths=a[12]
+	wait=a[13]
+	shots=a[14]
+	bag=a[15]
+	owned=a[16]
+	ack=a[17]
+	ping=a[18]
+	nick=a[19]
+	team=a[20]
+	rescue=a[21]
+	wind_ticks=a[22]
+	next_kind=a[23]
+	kinds=a[24]
+	cool=a[25]
+	heals=a[26]
+	heal_ticks=a[27]
+	charges=a[28]
