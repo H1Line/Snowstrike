@@ -83,25 +83,28 @@ func draw(u):
 func mega(u,level,local,watched):
 	var state=str(level.phase)+str(level.moving)
 	if state!=storm_state:
-		if level.moving:post("Метель наступает      Фаза %d"%level.phase,u.gold,true)
-		elif level.phase>0:post("Метель остановилась",u.blue,true)
+		if level.moving:post("Надвигается метель",u.gold,true)
+		elif level.phase>0:post("Метель стихла",u.blue,true)
 		storm_state=state
 	var remaining=maxi(0,u.g.rules.RESPAWNS-local.deaths)
-	if local.deaths!=deaths:
+	if local.deaths>deaths:
 		deaths=local.deaths
-		post("Вы выбыли" if deaths>u.g.rules.RESPAWNS else "Осталось возрождений    %d"%remaining,u.red,true)
-	var title="Фаза %d из %d"%[level.phase,level.STARTS.size()] if level.phase else "Затишье"
-	var status="Финальная зона"
+		post("Вы выбыли" if deaths>u.g.rules.RESPAWNS else ["Последняя жизнь","Осталось одно возрождение","Осталось два возрождения"][remaining],u.red,true)
+	var hue=u.gold if level.moving else u.blue
+	u.plate(450,56,252,44,u.shade)
+	var status="Метель наступает" if level.moving else "До новой фазы"
+	if !level.phase:status="До метели"
+	if !level.countdown:status="Финальная зона"
+	u.txt(status,466,78,15,hue,u.heavy)
 	if level.countdown:
-		status=("Наступает" if level.moving else ("До метели" if !level.phase else "До новой фазы"))+"    %d с"%level.countdown
-	u.plate(403,56,346,31,u.shade)
-	u.txt(title,417,77,15,u.blue,u.heavy)
-	u.right(status,732,77,15,u.gold if level.moving else u.snow)
+		u.plate(626,60,68,24,hue,5)
+		u.mid("%02d:%02d"%[level.countdown/60,level.countdown%60],660,78,15,u.ink,u.heavy)
 	for i in level.STARTS.size():
-		var x=413+i*82
-		u.panel(x,85,79,3,u.soft if i>=level.phase else u.blue)
-		if i==level.phase-1 and level.moving:
-			u.panel(x,85,79*(1.-level.countdown/level.TRAVEL),3,u.gold)
+		var x=463+i*57
+		u.panel(x,86,54,9,Color("405475") if i>=level.phase else u.blue)
+		if i==level.phase-1:
+			u.plate(x-2,83,58,15,hue,4)
+			u.mid(str(level.phase),x+27,96,13,u.ink,u.heavy)
 	u.plate(18,15,104,36,u.shade)
 	for i in u.g.rules.RESPAWNS:
 		var color=u.red if i<remaining else Color("45556f")
@@ -110,5 +113,16 @@ func mega(u,level,local,watched):
 		u.draw_circle(at+Vector2(5,-3),6,color,true,-1,true)
 		u.draw_colored_polygon([at+Vector2(-10,-.1),at+Vector2(10,-.1),at+Vector2(0,11)],color)
 	if watched.hp>0 and level.outside_front(watched.position):
-		var distance=ceili(maxf(absf(watched.position.x),absf(watched.position.z))-level.radius)
-		banner(u,"Метель   −%d ОЗ в секунду      До границы %d м"%[level.DAMAGE[level.phase],distance],u.red)
+		var at=Vector2(watched.position.x,watched.position.z)
+		var bounds=Vector2.ONE*level.radius
+		var escape=at.clamp(-bounds,bounds)-at
+		var dir=escape.normalized().rotated(u.g.view.camera.rotation.y)
+		var tip=Vector2(576,324)+dir*83.
+		var base=tip-dir*18
+		var wing=dir.orthogonal()*11
+		u.draw_colored_polygon([tip,base+wing,base-wing],u.ink)
+		u.draw_colored_polygon([tip-dir*3,base+wing*.68,base-wing*.68],u.gold)
+		u.plate(482,224,188,30,u.shade)
+		u.mid("До границы %d м"%ceili(escape.length()),576,245,16,u.gold,u.heavy)
+		u.plate(20,409,220,30,u.red)
+		u.txt("−%d ОЗ каждую секунду"%level.DAMAGE[level.phase],33,430,14,u.ink,u.heavy)
