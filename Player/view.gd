@@ -139,6 +139,36 @@ func event(d):
 	if d[0] in ["out","impact"]:
 		burst(d[1],Color.WHITE if d[0]=="out" else C.color(d[2]),d[0]=="out")
 
+	if d[0]=="out" and d.size()>3 and g.settings.fx:
+		fireworks(d[1]+Vector3.UP*1.1,d[3])
+
+func fireworks(origin,team):
+	for i in [-1,0,1]:
+		var color=Color("ffcc55") if i==0 else [Color("ff544c"),Color("49e6ff")][team]
+		var rocket=burst(origin,color,true)
+		rocket.amount=24
+		rocket.lifetime=.64
+		rocket.explosiveness=.05
+		rocket.spread=12
+		rocket.local_coords=false
+		rocket.gravity=Vector3.DOWN*4
+		rocket.initial_velocity_max=1.8
+		rocket.restart()
+		var apex=origin+Vector3(i*2.7,7-abs(i)*2,i)
+		var tween=rocket.create_tween()
+		tween.tween_property(rocket,"position",apex,.52).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tween.tween_callback(func():
+			var sparks=burst(apex,color,true)
+			if !sparks:return
+			sparks.amount=76
+			sparks.spread=180
+			sparks.lifetime=1.15
+			sparks.initial_velocity_min=4.
+			sparks.initial_velocity_max=7.
+			sparks.gravity=Vector3.DOWN*8
+			sparks.mesh.size=Vector3(.1,.18,.1)
+			sparks.restart())
+
 func burst(pos,col,big):
 	if !g.settings.fx:return
 	var near_factor=clampf(camera.global_position.distance_to(pos)/1.8,.22,1.)
@@ -163,6 +193,7 @@ func burst(pos,col,big):
 	s.position=pos
 	add_child(s)
 	s.finished.connect(s.queue_free)
+	return s
 
 func puff(pos):
 	var node=Node3D.new()

@@ -57,7 +57,7 @@ func bake():
 		prop.free()
 	vp.render_target_update_mode=SubViewport.UPDATE_DISABLED
 	DirAccess.make_dir_recursive_absolute("res://Assets/modes")
-	for i in 5:
+	for i in 6:
 		var poster=SubViewport.new()
 		poster.size=Vector2i(320,408)*3 if i==3 else Vector2i(350,196)*3
 		poster.render_target_update_mode=SubViewport.UPDATE_ALWAYS
@@ -71,7 +71,7 @@ func bake():
 		var img=poster.get_texture().get_image()
 		img.resize(poster.size.x*2/3,poster.size.y*2/3,Image.INTERPOLATE_LANCZOS)
 		img.convert(Image.FORMAT_RGB8)
-		img.save_png("res://Assets/modes/%s.png"%["battle","snowman","freeze","assault","league"][i])
+		img.save_png("res://Assets/modes/%s.png"%["battle","snowman","freeze","assault","league","mega"][i])
 		poster.queue_free()
 	quit()
 
@@ -137,8 +137,8 @@ class Poster extends Node2D:
 
 	func _draw():
 		rng.seed=341+mode
-		sky=Color(["ac235b","028291","1250bd","1443a2","4b229c"][mode])
-		light=Color(["ffca65","89ffcf","6deeff","8bddff","fa9fff"][mode])
+		sky=Color(["ac235b","028291","1250bd","1443a2","4b229c","18507b"][mode])
+		light=Color(["ffca65","89ffcf","6deeff","8bddff","fa9fff","7df3ef"][mode])
 		horizon=245. if mode==3 else 122.
 		draw_polygon([Vector2.ZERO,Vector2(360,0),Vector2(360,horizon),Vector2(0,horizon)],[sky,sky,light,light])
 		draw_rect(Rect2(0,horizon,360,200),light.lightened(.55))
@@ -152,7 +152,7 @@ class Poster extends Node2D:
 			draw_polygon([a,a+Vector2(110,-31),a+Vector2(-28,3)],[c,Color(1,1,1,0),c])
 		for i in 8:
 			var h=rng.randf_range(.54,.91)*horizon
-			var key="flats0" if mode in [0,3] else ("tower" if i%3==0 else "pine")
+			var key="flats0" if mode in [0,3,5] else ("tower" if i%3==0 else "pine")
 			sprite(key,i*55-14,horizon-h*.25,h,-5,Color(.61,.71,.99,.58))
 		draw_rect(Rect2(0,horizon*.34,355,horizon*.79),Color(sky,.16))
 		for i in 8:
@@ -187,6 +187,14 @@ class Poster extends Node2D:
 				sprite("rescuer",265,119,189,-8,Color.WHITE,true)
 				for i in 6:ice(105,175,rng.randf_range(54,91),i*12-40)
 				ball(200,62,20,155)
+			5:
+				sprite("tower",180,102,108,0)
+				sprite("striker",130,98,107,6,Color.WHITE,true)
+				sprite("runner",225,97,100,-8,Color.WHITE,true)
+				sprite("guard",38,130,194,-14,Color.WHITE,true)
+				sprite("rival",304,121,195,9,Color.WHITE,true)
+				ball(178,49,32,-32)
+				ball(199,109,14,164)
 			4:
 				draw_set_transform(Vector2(176,122),-.082,Vector2(1,.21))
 				draw_circle(Vector2.ZERO,146,Color("945eec"))

@@ -62,22 +62,6 @@ func objective(s,i,x,y,inside):
 		var tip=Vector2(x+W*.5,y+39)
 		draw_colored_polygon(PackedVector2Array([tip+Vector2(-8,0),tip+Vector2(8,0),tip+Vector2(0,6)]),WHITE)
 
-func notice(text,seconds=-1,color=GOLD,icon=null):
-	var width=ceilf(game.ui.font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x)
-	var pad=32 if icon else 0
-	var clock=62 if seconds>=0 else 0
-	var w=width+38+clock+pad
-	var x=roundf((size.x-w)*.5)
-	var y=roundf(size.y*.5)-96
-	plate(x-1,y-1,w+2,37,8,Color("08132190"))
-	plate(x,y,w,34,8,PANEL)
-	plate(x,y,12,34,8,color)
-	if icon:draw_texture_rect(icon,Rect2(x+14,y+3,28,28),false)
-	center_text(text,x+21+pad+width*.5,y+23,17,WHITE)
-	if clock:
-		plate(x+w-65,y+3,61,28,6,color)
-		center_text("%d с"%seconds,x+w-34,y+23,16,INK,true)
-
 func reserves(s,y):
 	var color=FIRE if s.lives>5 else GOLD
 	var x=roundf(size.x*.5)-86
@@ -146,13 +130,16 @@ func _draw():
 	if game.ui.radial:return
 	var outside=local.hp>0 and s.level.outside_front(local.position)
 	if player.hp>0 and game.view.aim<.9:pointers(s,shown,inside,outside or s.phase!=s.Phase.NORMAL)
+
+func notices(s,local):
+	var outside=local.hp>0 and s.level.outside_front(local.position)
 	if outside:
-		notice("Вернитесь в зону боевых действий",-1,FIRE)
+		game.ui.feed.banner(game.ui,"Вернитесь в зону боевых действий",FIRE)
 		return
 	var seconds=ceili(s.remaining)
 	match s.phase:
-		s.Phase.PREPARATION:notice("Подготовка",ceili(game.rules.prep))
-		s.Phase.ADVANCE:notice("Переход в сектор "+s.letter(),seconds)
-		s.Phase.RETREAT:notice("Отступление в сектор "+s.letter(),seconds)
+		s.Phase.PREPARATION:game.ui.feed.banner(game.ui,"Подготовка",GOLD,ceili(game.rules.prep))
+		s.Phase.ADVANCE:game.ui.feed.banner(game.ui,"Переход в сектор "+s.letter(),GOLD,seconds)
+		s.Phase.RETREAT:game.ui.feed.banner(game.ui,"Отступление в сектор "+s.letter(),GOLD,seconds)
 		s.Phase.COUNTER:
-			notice("Перелом    "+("Удерживайте позиции" if local.team==s.attack else "Захватывайте позиции"),seconds,ICE)
+			game.ui.feed.banner(game.ui,"Перелом    "+("Удерживайте позиции" if local.team==s.attack else "Захватывайте позиции"),ICE,seconds)

@@ -1,24 +1,26 @@
 extends RefCounted
 
 # The indices are the network mode IDs in GameModes/rules.gd.
-const ORDER=[3,0,1,2,4]
+const ORDER=[3,5,0,1,2,4]
 const COVERS=[
 	preload("res://Assets/modes/battle.png"),
 	preload("res://Assets/modes/snowman.png"),
 	preload("res://Assets/modes/freeze.png"),
 	preload("res://Assets/modes/assault.png"),
-	preload("res://Assets/modes/league.png")
+	preload("res://Assets/modes/league.png"),
+	preload("res://Assets/modes/mega.png")
 ]
-const COLORS=[Color("ff9766"),Color("66f2bd"),Color("77eaff"),Color("ffcc68"),Color("c4a0ff")]
+const COLORS=[Color("ff9766"),Color("66f2bd"),Color("77eaff"),Color("ffcc68"),Color("c4a0ff"),Color("92f7ee")]
 const OBJECTIVES=[
 	"Наберите 25 устранений раньше соперников.",
 	"Принесите вражеского снеговика на свою базу трижды.",
 	"Заморозьте всю команду соперников и спасайте своих.",
 	"Захватывайте сектора по очереди или сдерживайте наступление.",
-	"Удерживайте центр или устраните соперников. Игра до трёх побед."
+	"Удерживайте центр или устраните соперников. Игра до трёх побед.",
+	"Устраните соперников и избегайте метели. У каждого три возрождения."
 ]
 const ARENAS=preload("res://Networking/matchmaking.gd").ARENAS
-const LOCATIONS=["Двор","Снежная крепость","Полярная станция","Микрорайон","Двор"]
+const LOCATIONS=["Двор","Снежная крепость","Полярная станция","Микрорайон","Двор","Окраина"]
 const SCREENS=["modes","matches","search"]
 var u
 var f
@@ -65,6 +67,11 @@ func badge(id,x,y,scale_factor=1.):
 			u.draw_colored_polygon([Vector2(-7,-10),Vector2(7,-10),Vector2(5,1),Vector2(0,6),Vector2(-5,1)],col)
 			u.line(Vector2(0,3),Vector2(0,11),col,3.)
 			u.line(Vector2(-6,11),Vector2(6,11),col,2.5)
+		5:
+			for i in [-1,0,1]:
+				var p=Vector2(i*9,abs(i)*4-4)
+				u.draw_circle(p,3.5,col,true,-1,true)
+				u.line(p+Vector2(-3,6),p+Vector2(3,6),col,3.)
 	u.draw_set_transform(Vector2.ZERO)
 
 func home():
@@ -111,6 +118,7 @@ func cover(id,x,y,w,h,focus=false,marked=false):
 	var uv=PackedVector2Array()
 	for i in points.size():
 		var p=points[i]/Vector2(w,h)
+		if id==3 and !tall:p.y=.27+p.y*.35
 		uv.append((p-Vector2(.5,.5))*(.96 if focus else 1.)+Vector2(.5,.5))
 		points[i]+=Vector2(x,y)
 	u.draw_colored_polygon(points,Color.WHITE,uv,COVERS[id])
@@ -143,10 +151,10 @@ func modes():
 	var focus=selected
 	for n in ORDER.size():
 		var id=ORDER[n]
-		var x=50 if n==0 else 386+((n-1)%2)*366
+		var x=50+n%3*356
 		var y=114 if n<3 else 326
-		var w=320 if n==0 else 350
-		var h=408 if n==0 else 196
+		var w=340
+		var h=196
 		var hot=f.hit("pick/"+str(id),x,y,w,h)
 		if hot:focus=id
 		cover(id,x,y,w,h,hot,selected==id)
@@ -155,7 +163,7 @@ func modes():
 	var location=LOCATIONS[focus].to_upper()
 	var width=u.heavy.get_string_size(location,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x
 	f.label(location,106,571,14,COLORS[focus],true)
-	f.label("5 × 5",106+width+16,571,14,f.WHITE,true)
+	f.label("10 × 10" if focus==5 else "5 × 5",106+width+16,571,14,f.WHITE,true)
 	f.label(OBJECTIVES[focus],106,597,17,f.WHITE)
 	f.plate(929,562,71,29,f.TILE,4)
 	f.mid("ENTER",964,582,13,f.WHITE,true)

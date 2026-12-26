@@ -463,7 +463,9 @@ func damage(p,amount,source_id,headshot=false):
 			other.kills+=1
 			n=other.nick
 		rules.eliminated(p)
-		say(["out",p.position,n+"   ❄   "+p.nick])
+		var out=["out",p.position,n+"   ❄   "+p.nick]
+		if rules.mode==rules.MEGA and p.wait<0:out.append(p.team)
+		say(out)
 
 func accept(id,commands):
 	if !players.has(id) or phase not in ["play","lobby"]:return

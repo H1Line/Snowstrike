@@ -12,10 +12,12 @@ var deadline=0
 var confirm=""
 var target=0
 var profile_target=0
+var page=0
 var gear_open=false
 var gear_kind="weapon"
 
 func reset():
+	page=0
 	profile_open=false
 	field=-1
 	note=""
@@ -78,6 +80,9 @@ func back(ui):
 func choose(ui,action):
 	var g=ui.g
 	if !g.can_manage():return
+	if action=="roster":
+		page=1-page
+		return
 	if action=="cancel":
 		back(ui)
 		return
@@ -141,7 +146,9 @@ func draw(ui):
 	ui.txt("КОМАНДА",502,129,14,ui.soft)
 	ui.right("ПИНГ",748,129,14,ui.soft)
 	var y=141
-	for p in g.players.values():
+	if g.players.size()>10:ui.button("roster","Стр. %d / 2"%(page+1),777,98,143,36)
+	else:page=0
+	for p in g.players.values().slice(page*10,page*10+10):
 		var host=p.uid==g.leader
 		var col=ui.teams[p.team]
 		ui.plate(230,y,692,36,Color("25364d") if host else Color("1d2b40"))

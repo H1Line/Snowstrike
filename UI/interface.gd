@@ -10,6 +10,7 @@ const red=Color("ff8563")
 const teams=[red,blue]
 const shade=Color("101c32ed")
 var play_menu=preload("res://UI/play_menu.gd").new()
+var assault_panel
 var admin=preload("res://UI/host_panel.gd").new()
 var front=preload("res://UI/career_menu.gd").new()
 var font=SystemFont.new()
@@ -35,7 +36,7 @@ var direct_entry=false
 var confirm_internet=false
 var fresh=false
 var binding=-1
-var feed=[]
+var feed=preload("res://UI/match_events.gd").new()
 var active=false
 var suppress_click=false
 var fire_pressed=false
@@ -53,7 +54,7 @@ const HOLD_R=.24
 
 func setup(game):
 	g=game
-	var assault_panel=preload("res://UI/AssaultHUD.tscn").instantiate()
+	assault_panel=preload("res://UI/AssaultHUD.tscn").instantiate()
 	assault_panel.game=g
 	add_child(assault_panel)
 	if OS.has_feature("editor") and (g.has_meta("preview") or OS.get_cmdline_user_args().has("--map-tools")):
@@ -86,9 +87,9 @@ func state_change():
 		show_page("play")
 	else:show_page("home" if g.phase=="menu" else g.phase)
 func event(d):
-	if d[0] in ["text","out"]:
-		feed.push_front([d[1] if d[0]=="text" else d[2],2.65])
-		if feed.size()>3:feed.pop_back()
+	if d[0]=="text":feed.post(d[1],blue)
+	elif d[0]=="out":feed.post(d[2],red)
+	elif d[0]=="horn":feed.post("Сигнал к атаке",gold,true)
 
 func show_page(page):
 	if screen=="matches":play_menu.status.close()
@@ -146,8 +147,7 @@ func _process(dt):
 			if reload_time>=HOLD_R:
 				radial=true
 				aiming=false
-	for entry in feed:entry[1]-=dt
-	if feed.size() and feed.back()[1]<=0:feed.pop_back()
+	if !g.offline_pause():feed.tick(dt)
 	queue_redraw()
 
 func panel(x,y,w,h,c):
@@ -333,11 +333,12 @@ func options():
 		var info="Игроки    %d из %d    UDP  %d"%[g.players.size(),g.capacity,g.net.port]
 		if g.net.discovery.local_ip!="":info+="    "+g.net.discovery.code(g.net.discovery.local_ip+":"+str(g.net.port))
 		txt(info,307,148,16,soft)
-		var y=178
+		var slots=[0,0]
 		for p in g.players.values():
-			txt(p.nick+("    Ведущий" if p.uid==g.leader else ""),314,y,18,gold if p.uid==g.leader else snow)
-			right(Lobby.teams[p.team],826,y,18,teams[p.team])
-			y+=24
+			var x=314+p.team*270
+			var y=174+slots[p.team]*23
+			txt(p.nick+("  ★" if p.uid==g.leader else ""),x,y,16,teams[p.team],null,HORIZONTAL_ALIGNMENT_LEFT,252)
+			slots[p.team]+=1
 		if g.net.server:host_address()
 		button("resume","Вернуться к разминке",304,502,540,43,"",!g.can_start())
 		button("settings","Настройки",304,555,265)
@@ -395,21 +396,20 @@ func board(done):
 	mid(head,576,100,29,snow,heavy)
 	if !done and g.rules.mode==3 and g.phase=="play":
 		mid("Резерв наступающих   %d"%g.rules.assault.lives,576,124,15,red)
-	txt("ИМЯ",259,154,15,soft)
-	right("ОЧКИ",675,154,14,soft)
-	right("ВЫБЫТИЯ",791,154,14,soft)
-	right("ПИНГ",889,154,14,soft)
-	var y=188
 	for t in 2:
+		var x=242+340*t
+		txt(Lobby.teams[t],x+9,150,16,teams[t],heavy)
+		right("Устр.    Выб.    Пинг",x+319,150,14,soft)
+		var y=181
 		for p in g.players.values():
 			if p.team!=t:continue
-			plate(242,y-22,668,29,Color("31445d") if p.uid==g.net.local else Color("1a2c46"))
-			plate(242,y-22,11,29,teams[t],5)
-			txt(p.nick+("   ВЫ" if p.uid==g.net.local else ""),259,y,18,teams[t])
-			right(p.kills,675,y)
-			right(p.deaths,791,y)
-			right("БОТ" if p.uid<0 else str(p.ping),889,y)
-			y+=32
+			plate(x,y-21,329,28,Color("31445d") if p.uid==g.net.local else Color("1a2c46"))
+			plate(x,y-21,10,28,teams[t],4)
+			txt(p.nick,x+14,y,15,teams[t],null,HORIZONTAL_ALIGNMENT_LEFT,173)
+			right(p.kills,x+219,y,15)
+			right(p.deaths,x+267,y,15)
+			right("БОТ" if p.uid<0 else str(p.ping),x+319,y,15)
+			y+=31
 	if done:
 		if g.net.career.last_reward!="":mid(g.net.career.last_reward,576,503,17,gold)
 		var timer="Возврат к разминке через %d с" if g.net.online else "Следующий матч через %d с"
@@ -558,12 +558,9 @@ func hud(local):
 		mid(r.scores[1],652,41,21,ink,heavy)
 		var seconds=ceili(maxf(0,r.time))
 		mid("%02d:%02d"%[floori(seconds/60.),seconds%60],576,40,19,snow,heavy)
-	var i=0
-	for entry in feed:
-		var w=font.get_string_size(entry[0],HORIZONTAL_ALIGNMENT_LEFT,-1,15).x+21
-		plate(1120-w,20+i*26,w+14,23,shade)
-		right(entry[0],1121,37+i*26,15,snow)
-		i+=1
+	if r.mode==r.MEGA and g.phase=="play":feed.mega(self,g.arena.level,local,p)
+	if r.mode==3 and g.phase=="play" and !radial:assault_panel.notices(r.assault,local)
+	feed.draw(self)
 	var team_color=teams[p.team]
 	card(19,565,166,60,snow if p.hp>25 else red)
 	plate(26,569,43,38,team_color)
@@ -604,7 +601,7 @@ func hud(local):
 		plate(24,18,142,24,shade)
 		txt("%.1f м/с    %d мс"%[speed,p.ping],35,35,14,soft)
 	var statuses={"cold":"МОРОЗ","lemon":"ЖЁЛТЫЙ","shield":"ЗАЩИТА"}
-	i=0
+	var i=0
 	for st in p.effects.times:
 		plate(36,522-30*i,168,26,shade)
 		var hue={"cold":C.color(4),"lemon":C.color(3),"shield":blue}[st]
@@ -612,6 +609,7 @@ func hud(local):
 		i+=1
 	if local.hp<=0:
 		var waiting="Возврат через %d с"%ceili(local.wait) if local.wait>0 else ("Заморозка" if r.mode==2 else "До нового раунда")
+		if r.mode==r.MEGA and local.wait<=0:waiting="Вы выбыли"
 		if r.mode==3 and local.team==r.assault.attack and r.assault.lives==0:waiting="Резерв исчерпан"
 		if p!=local:
 			plate(366,557,420,58,shade)
@@ -660,8 +658,7 @@ func hud(local):
 		elif g.arena.level and p.motion.transit.active<0 and p.motion.transit.near_line(p.position,p.motion.grounded)>=0:
 			right(k.key(9)+"   Зиплайн",1112,508,16,snow)
 	if r.prep>0 and r.mode!=3:
-		plate(475,65,194,27,shade)
-		mid("Подготовка    %d с"%ceili(r.prep),576,84,15,gold)
+		feed.banner(self,"Подготовка",gold,ceili(r.prep))
 
 func reset_radial():
 	reload_time=-1.
@@ -752,7 +749,7 @@ func choose(action,dir=1):
 		"quick":
 			g.chosen_mode=play_menu.selected
 			g.chosen_map=play_menu.ARENAS[g.chosen_mode]
-			g.bot_count=9
+			g.bot_count=g.seats(g.chosen_mode)-1
 			Lobby.begin(g,"quick")
 		"quit":g.shutdown()
 		"begin":Lobby.begin(g,screen)
@@ -763,20 +760,22 @@ func choose(action,dir=1):
 			if g.phase=="play":g.start()
 		"leave":g.leave()
 		"map":
-			g.chosen_map=posmod(g.chosen_map+dir,5)
+			g.chosen_map=posmod(g.chosen_map+dir,g.Arena.titles.size())
 			if g.chosen_map==4:g.chosen_mode=3
-			elif g.chosen_mode==3:g.chosen_mode=0
+			elif g.chosen_map==5:g.chosen_mode=5
+			elif g.chosen_mode in [3,5]:g.chosen_mode=0
 		"mode":
-			g.chosen_mode=posmod(g.chosen_mode+dir,5)
-			if g.chosen_mode==3:g.chosen_map=4
-			elif g.chosen_map==4:g.chosen_map=0
+			g.chosen_mode=posmod(g.chosen_mode+dir,g.rules.titles.size())
+			if g.chosen_mode in [3,5]:g.chosen_map=play_menu.ARENAS[g.chosen_mode]
+			elif g.chosen_map>=4:g.chosen_map=0
 		"level":g.difficulty=posmod(g.difficulty+dir,3)
-		"bots":g.bot_count=posmod(g.bot_count+dir,10)
+		"bots":g.bot_count=posmod(g.bot_count+dir,g.seats(g.chosen_mode))
 		"team":s.team=posmod(s.team+1+dir,3)-1
 		"nick","port","ip":
 			editing=action
 			fresh=true
 		"fx","screen","bob":s[action]=!s[action]
+	if action in ["map","mode"]:g.bot_count=mini(g.bot_count,g.seats(g.chosen_mode)-1)
 	if action in SLIDERS:
 		set_slider(action,s[action]+dir*SLIDERS[action].step)
 		g.prefs.write()
