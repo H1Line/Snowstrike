@@ -4,7 +4,7 @@
 [ext_resource type="Shader" path="res://Maps/District/snow.gdshader" id="SnowShader"]
 [ext_resource type="Script" path="res://Maps/outskirts.gd" id="map"]
 [sub_resource type="BoxShape3D" id="SnowFloor"]
-size = Vector3(620,1,620)
+size = Vector3(1400,1,1400)
 
 [sub_resource type="ShaderMaterial" id="Snow"]
 shader = ExtResource("SnowShader")
@@ -12,7 +12,7 @@ shader_parameter/gouache = ExtResource("Ink")
 
 [sub_resource type="BoxMesh" id="Floor"]
 material = SubResource("Snow")
-size = Vector3(620,1,620)
+size = Vector3(1400,1,1400)
 
 [sub_resource type="ShaderMaterial" id="Dusk"]
 shader = ExtResource("SkyShader")

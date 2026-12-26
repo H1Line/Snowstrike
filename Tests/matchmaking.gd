@@ -7,6 +7,7 @@ var status=Status.new()
 var server
 var port
 var target
+var mode=5 if OS.get_cmdline_user_args().has("--mega") else 0
 
 func _initialize():run.call_deferred()
 
@@ -17,8 +18,11 @@ func check(ok,label):
 func game():
 	var g=Game.new()
 	g.name="Instance"+str(root.get_child_count())
-	set_multiplayer(SceneMultiplayer.new(),NodePath("/root/"+g.name))
-	root.add_child(g)
+	var viewport=SubViewport.new()
+	viewport.own_world_3d=true
+	root.add_child(viewport)
+	set_multiplayer(SceneMultiplayer.new(),NodePath(str(viewport.get_path())+"/"+g.name))
+	viewport.add_child(g)
 	return g
 
 func probe():
@@ -55,15 +59,17 @@ func run():
 	await probe()
 	check(status.available,"enable after restart")
 	var clients=[]
-	for i in 11:
+	var seats=server.seats(mode)
+	for i in seats+1:
 		var client=game()
 		clients.append(client)
-		client.connect_server("127.0.0.1",port,2 if i==0 else 0)
+		client.connect_server("127.0.0.1",port,2 if i==0 else mode)
 	for i in 300:
 		await process_frame
-		if clients[1].phase=="play" and clients[0].net.found==1:break
-	check(server.phase=="play" and server.players.size()==10 and server.leader==0,"full roster autostarts without leader")
-	check(clients[1].phase=="play" and clients[1].players.size()==10,"client receives the correct match")
+		if clients[0].net.found==1 and clients.slice(1).all(func(c):return c.phase=="play"):break
+	check(clients.slice(1).all(func(c):return c.phase=="play" and c.rules.mode==mode),"all clients joined the chosen mode")
+	check(server.phase=="play" and server.players.size()==seats and server.leader==0,"full roster autostarts without leader")
+	check(clients[1].phase=="play" and clients[1].players.size()==seats,"client receives the correct match")
 	check(clients[0].net.found==1 and clients[0].players.is_empty() and clients[0].phase=="joining","other mode stays queued")
 	clients[0].leave()
 	for i in 100:
