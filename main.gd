@@ -31,7 +31,7 @@ func _ready():
 	if page!="":ui.show_page(page)
 	if OS.get_cmdline_user_args().has("--demo"):
 		chosen_map=clampi(int(option("--map","0")),0,3)
-		chosen_mode=clampi(int(option("--mode","0")),0,4)
+		chosen_mode=clampi(int(option("--mode","0")),0,5)
 		bot_count=5
 		host(28998,false)
 func offline_pause():

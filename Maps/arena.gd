@@ -3,7 +3,7 @@ var bases=[Vector3(-24,0,0),Vector3(24,0,0)]
 var extents=Vector2i(29,20)
 var index=0
 const Kit=preload("res://Assets/kit.gd")
-const titles=["Courtyard","Frost Station","Snow Fortress","Тренировочный парк","Крепость    прототип"]
+const titles=["Courtyard","Frost Station","Snow Fortress","Тренировочный парк","Крепость    прототип","Окраина"]
 var level
 var front
 var visual=true
@@ -112,6 +112,15 @@ func snowfall():
 func build(i,custom=null):
 	index=i
 	visual=DisplayServer.get_name()!="headless"
+	if i==5:
+		level=preload("res://Maps/Outskirts.tscn").instantiate()
+		add_child(level)
+		extents=Vector2i.ONE*(level.HALF-1)
+		routes=preload("res://Maps/district_grid.gd").new()
+		routes.build(level,grid,extents)
+		for obstacle in routes.obstacles:grid.fill_solid_region(obstacle,true)
+		if visual:snowfall()
+		return
 	if i==4:
 		level=custom.instantiate() if custom else preload("res://Level/map.gd").new()
 		if !level or level.get_script()!=preload("res://Level/map.gd"):

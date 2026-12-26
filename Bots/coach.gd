@@ -226,7 +226,7 @@ func think(p,g):
 		var best=100.0
 		var goal=Vector3.ZERO
 		var chosen=0
-		var closest=100.0
+		var closest=INF if r.mode==r.MEGA else 100.0
 		var rescue=null
 		for other in g.players.values():
 			if other==p:continue
@@ -300,6 +300,8 @@ func think(p,g):
 			else:
 				goal=mark if g.arena.level.within(mark) and index in g.arena.level.occupied(mark) else site
 		elif r.mode==4:goal=r.point(id)+Vector3(cos(id),0,sin(id))*1.6
+		if r.mode==r.MEGA and closest>85:
+			goal=Vector3(id%5*5,0,id%3*5)
 		if !m.planned or m.phase!=phase or goal.distance_squared_to(m.goal)>.9:
 			if m.phase!=phase:
 				m.avoid=0
@@ -349,7 +351,7 @@ func think(p,g):
 			m.foe=0
 		elif throwing:flags|=16
 	elif p.wind_ticks>0:flags|=128
-	if district:
+	if district or r.mode==r.MEGA:
 		var action=district_move(p,g,m,walk,flags,aiming)
 		walk=action[0]
 		flags=action[1] | (flags & (16|128))

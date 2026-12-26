@@ -4,7 +4,7 @@ extends RefCounted
 # player body, no leader permissions and receive only queue status.
 const VPS="31.76.27.247"
 const PORT=28998
-const ARENAS=[0,2,1,4,0]
+const ARENAS=[0,2,1,4,0,5]
 const MAX_PEERS=60
 var waiting={}
 var dirty=false

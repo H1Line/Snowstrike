@@ -75,7 +75,7 @@ func poll():
 func receive(ip:String,data:PackedByteArray,now:int):
 	if !ip.begins_with("26.") or data.size()!=9 or data.decode_u32(0)!=MAGIC:return
 	var port=data.decode_u16(4)
-	if !port or data[6]>4 or data[8]==0 or data[7]>data[8]:return
+	if !port or data[6]>5 or data[8]==0 or data[7]>data[8]:return
 	# Use the actual sender, never an address supplied in the payload.
 	var key=ip+":"+str(port)
 	if !rooms.has(key) and rooms.size()>=MAX_ROOMS:return

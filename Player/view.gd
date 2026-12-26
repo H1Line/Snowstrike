@@ -417,5 +417,6 @@ func update(dt):
 		clouds[id].scale=Vector3.ONE*clampf(a[1]*2,.01,1)
 		clouds[id].rotation.y+=dt*.32
 	if g.arena.flakes:
+		if g.arena.index==5:g.arena.level.weather(camera.global_position,g.arena.flakes)
 		g.arena.flakes.visible=g.settings.fx
 		if g.arena.level:g.arena.flakes.global_position=camera.global_position+Vector3.UP*7

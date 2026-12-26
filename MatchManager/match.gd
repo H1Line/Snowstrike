@@ -43,6 +43,7 @@ signal feedback(data)
 signal changed
 
 func seats(mode):
+	if mode==rules.MEGA:return 20
 	return rules.assault.config.team_size*2 if mode==3 else 10
 
 func _ready():
@@ -79,9 +80,9 @@ func _ready():
 	if dedicated:Engine.max_fps=60
 	var port=int(option("--port",str(Matchmaking.PORT)))
 	if dedicated or args.has("--host"):
-		bot_count=clampi(int(option("--bots","0")),0,9)
+		bot_count=clampi(int(option("--bots","0")),0,19)
 		chosen_map=clampi(int(option("--map","0")),0,3)
-		chosen_mode=clampi(int(option("--mode","0" if args.has("--map") else "3")),0,4)
+		chosen_mode=clampi(int(option("--mode","0" if args.has("--map") else "3")),0,5)
 		if queue_service:bot_count=0
 		host(port,true,args.has("--radmin"),dedicated and !queue_service and !args.has("--port"))
 	elif args.has("--join"):
@@ -122,8 +123,8 @@ func host(port,online,vpn_only=false,auto_port=false):
 			get_tree().quit(1)
 		return
 	if online and net.port!=port:msg="Порт %d недоступен. Выбран UDP %d"%[port,net.port]
-	if chosen_mode==3:chosen_map=4
-	elif chosen_map==4:chosen_map=0
+	if chosen_mode in [3,rules.MEGA]:chosen_map=Matchmaking.ARENAS[chosen_mode]
+	elif chosen_map>=4:chosen_map=0
 	load_map(chosen_map)
 	if arena.level and !arena.level.errors.is_empty():
 		net.close()
@@ -187,6 +188,7 @@ func add_player(id):
 
 func register_player(id,n,t,kit,mode):
 	if queue_service:queue_service.enqueue(self,id,n,kit,mode)
+	elif rules.mode==rules.MEGA and phase!="lobby":net.remove_guest(id,"Мегабитва уже началась")
 	elif mode>=0:net.remove_guest(id,"На этом сервере нет матчмейкинга")
 	else:joined(id,n,t,kit)
 
@@ -358,7 +360,8 @@ func spawn(p):
 	for other in players.values():
 		if other==p:break
 		if other.team==p.team:rank+=1
-	if rules.mode==3:
+	if rules.mode==rules.MEGA:arena.level.deploy(p,rank)
+	elif rules.mode==3:
 		var marker=rules.assault.spawn_marker(p.team,rank)
 		p.spawn(marker.global_position,marker.global_rotation.y)
 		arena.level.safe[p.uid]=p.position
@@ -385,6 +388,7 @@ func warmup():
 	clear_bots()
 	rules.reset(chosen_mode,true)
 	rules.bases=arena.bases
+	if chosen_mode==rules.MEGA:arena.level.shrink(0.)
 	remaining=0.0
 	for p in players.values():
 		p.kills=0
@@ -399,7 +403,10 @@ func start():
 	rules.reset(chosen_mode)
 	rules.bases=arena.bases
 	# Keep selected sides, and balance random teams into the remaining seats.
-	if rules.mode==3 and !players.is_empty():
+	if rules.mode==rules.MEGA:
+		arena.level.side=randi_range(0,3)
+		arena.level.shrink(0.)
+	if rules.mode in [3,rules.MEGA] and !players.is_empty():
 		var totals=[0,0]
 		var random_roster=[]
 		for p in players.values():
@@ -421,7 +428,7 @@ func start():
 		probe_start=tick
 		if rules.mode==3:rules.prep=.25
 	for i in mini(capacity-players.size(),bot_count):
-		joined(-1-i,["Юла","Кедр","Лис","Норд","Плюш","Мох","Фьорд","Вьюга","Шишка","Кедр"][i],-1)
+		joined(-1-i,["Юла","Кедр","Лис","Норд","Плюш","Мох","Фьорд","Вьюга","Шишка","Тайга","Лёд","Сова","Рысь","Буран","Снегирь","Сугроб","Янтарь","Искра","Скат"][i],-1)
 	for p in players.values():
 		p.kills=0
 		p.deaths=0
@@ -450,7 +457,7 @@ func damage(p,amount,source_id,headshot=false):
 			return
 		p.deaths+=1
 		p.wait=rules.assault.config.respawn_seconds if rules.mode==3 else 3.0
-		var n="За пределами сектора" if source_id==0 else "Снег"
+		var n=("Метель" if rules.mode==rules.MEGA else "За пределами сектора") if source_id==0 else "Снег"
 		if players.has(source_id) and source_id!=p.uid:
 			var other=players[source_id]
 			other.kills+=1
@@ -541,7 +548,9 @@ func simulate(p):
 	p.move_local(c)
 	if arena.level:arena.level.restrict(p,prior)
 	if arena.level and arena.level.outside_front(p.position):
-		if p.outside_ticks%60==0:damage(p,rules.assault.config.outside_damage_per_second,0)
+		if p.outside_ticks%60==0:
+			var amount=arena.level.DAMAGE[arena.level.phase] if rules.mode==rules.MEGA else rules.assault.config.outside_damage_per_second
+			damage(p,amount,0)
 		p.outside_ticks+=1
 		if p.hp<=0:return
 	else:p.outside_ticks=0
@@ -569,6 +578,7 @@ func _physics_process(_dt):
 			if players.is_empty():return
 		if phase in ["play","lobby"] and !players.is_empty():
 			if rules.inter<=0 and rules.prep<=0:
+				if rules.mode==rules.MEGA:arena.level.shrink(rules.time)
 				if arena.level:arena.level.tick(1./60)
 			for p in players.values():simulate(p)
 			if rules.inter<=0:snow.step(1.0/60,get_world_3d().direct_space_state,players)
@@ -618,6 +628,7 @@ func receive(d):
 		return
 	var old_round=rules.round_no
 	rules.read(d.r)
+	if rules.mode==rules.MEGA:arena.level.shrink(rules.time)
 	if arena.level:arena.level.read(d.devices)
 	rules.bases=arena.bases
 	snow.field.read(self,d.field)

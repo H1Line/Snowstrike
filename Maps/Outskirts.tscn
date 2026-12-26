@@ -1,0 +1,60 @@
+[gd_scene format=3]
+[ext_resource type="Shader" path="res://Assets/dusk.gdshader" id="SkyShader"]
+[ext_resource type="Texture2D" path="res://Assets/paint/Gouache.png" id="Ink"]
+[ext_resource type="Shader" path="res://Maps/District/snow.gdshader" id="SnowShader"]
+[ext_resource type="Script" path="res://Maps/outskirts.gd" id="map"]
+[sub_resource type="BoxShape3D" id="SnowFloor"]
+size = Vector3(620,1,620)
+
+[sub_resource type="ShaderMaterial" id="Snow"]
+shader = ExtResource("SnowShader")
+shader_parameter/gouache = ExtResource("Ink")
+
+[sub_resource type="BoxMesh" id="Floor"]
+material = SubResource("Snow")
+size = Vector3(620,1,620)
+
+[sub_resource type="ShaderMaterial" id="Dusk"]
+shader = ExtResource("SkyShader")
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("Dusk")
+
+[sub_resource type="Environment" id="Evening"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.72,0.79,1,1)
+ambient_light_energy = 0.32
+fog_enabled = true
+fog_light_color = Color(0.53,0.59,0.78,1)
+fog_density = 0.0036
+fog_sky_affect = 0.04
+
+[node name="Outskirts" type="Node3D"]
+script = ExtResource("map")
+title = "Окраина"
+
+[node name="Environment" type="Node3D" parent="."]
+
+[node name="Twilight" type="WorldEnvironment" parent="Environment"]
+environment = SubResource("Evening")
+
+[node name="Sun" type="DirectionalLight3D" parent="Environment"]
+rotation = Vector3(-0.72, -0.55, 0)
+light_color = Color(1,0.79,0.76,1)
+light_energy = 0.43
+shadow_enabled = true
+directional_shadow_max_distance = 105
+shadow_bias = 0.045
+
+[node name="Geometry" type="Node3D" parent="."]
+
+[node name="Ground" type="StaticBody3D" parent="Geometry"]
+position = Vector3(0, -0.5, 0)
+
+[node name="Floor" type="MeshInstance3D" parent="Geometry/Ground"]
+mesh = SubResource("Floor")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/Ground"]
+shape = SubResource("SnowFloor")
