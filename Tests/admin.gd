@@ -83,7 +83,7 @@ func run():
 	check(!profile.all_unlocked() and g.ui.admin.profile_open,"cancel unlock")
 	await click("unlock")
 	await click("apply")
-	check(profile.all_unlocked() and profile.kit()==[[],[]] and g.players[1].owned==[7],"unlock all without equipping")
+	check(profile.all_unlocked() and profile.kit()==[[],[]] and g.players[1].owned==[7,13],"unlock all without equipping")
 	key(KEY_ESCAPE)
 	check(g.ui.screen=="admin" and !g.ui.admin.profile_open,"return to roster")
 	await click("start")

@@ -1,7 +1,20 @@
 import tempfile
 import unittest
 from pathlib import Path
-from server import Accounts
+from server import Accounts, action, fresh
+
+
+class WheelTest(unittest.TestCase):
+    def test_limit_and_replacement(self):
+        p = fresh()
+        p["crafted"] = [5,6,7,8,9,10]
+        for kind in (5,6,7,8,9):
+            action(p, "snow", kind)
+        with self.assertRaises(ValueError):
+            action(p, "snow", 10)
+        action(p, "snow", 8)
+        action(p, "snow", 10)
+        self.assertEqual(p["kinds"], [5,6,7,9,10])
 
 
 class AccountTest(unittest.IsolatedAsyncioTestCase):

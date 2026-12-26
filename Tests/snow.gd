@@ -11,7 +11,7 @@ func run():
 	root.add_child(p)
 	root.add_child(target)
 	sim.hit.connect(func(v,n,_id,_headshot):v.hp-=n)
-	for k in 6:
+	for k in 5:
 		p.reset_kit()
 		p.kind=k
 		p.spawn(Vector3.ZERO,0)
@@ -26,7 +26,7 @@ func run():
 		sim.balls.clear()
 		var result=target.hp-50
 		print("METRIC ",k," delta=",result," effects=",target.effects.times)
-		check(result==[-36,-44,22,-24,-30,-20][k],"full throw "+str(k))
+		check(result==[-36,-44,22,-24,-30][k],"full throw "+str(k))
 		p.cool=0
 		p.equip([1,Vector2.ZERO,0.,0.,0,7,8])
 		check(p.kind==0 and p.refill==0,"automatic fallback to basic snow")

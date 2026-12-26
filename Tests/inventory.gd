@@ -69,7 +69,7 @@ func run():
 	profile.path=""
 	g.host(0,false)
 	var a=g.players[1]
-	check(a.owned==[7,0] and a.bag[1]==Career.SUPPLY[1],"selected items")
+	check(a.owned==[7,0,13] and a.bag[1]==Career.SUPPLY[1],"selected items")
 	for i in 100:
 		a.cool=0.
 		g.snow.launch(a)
@@ -78,7 +78,7 @@ func run():
 	a.cool=0.
 	g.snow.launch(a)
 	g.spawn(a)
-	check(a.owned==[7,0] and a.bag[1]==Career.SUPPLY[1]-1,"survive respawn without refill")
+	check(a.owned==[7,0,13] and a.bag[1]==Career.SUPPLY[1]-1,"survive respawn without refill")
 	g.respawn_all()
 	check(a.bag[1]==Career.SUPPLY[1]-1,"no refill between rounds")
 	g.start()
@@ -93,7 +93,7 @@ func run():
 	check(a.kind==0 and a.available()==20,"gun falls back to basic")
 	g.joined(3,"peer",1,[[1,1,2,3,7,-4],[0,2,4,8]])
 	var b=g.players[3]
-	check(b.owned==[7,1,2] and 2 not in b.kinds and b.bag[2]==0 and b.bag[4]==Career.SUPPLY[4],"bounded remote kit")
+	check(b.owned==[7,1,2,13] and 2 not in b.kinds and b.bag[2]==0 and b.bag[4]==Career.SUPPLY[4],"bounded remote kit")
 	g.joined(4,"polar",0,[[7,8,7,5],[]])
-	check(g.players[4].owned==[7,8] and g.players[4].stock[8]==4,"keep only the first primary weapon")
+	check(g.players[4].owned==[7,8,13] and g.players[4].stock[8]==4,"keep only the first primary weapon")
 	quit(fails)

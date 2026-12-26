@@ -44,7 +44,7 @@ func run():
 	for kind in [0,1]:
 		for slot in source.C.items.size():
 			# One-shot rockets and deployables have their own checks in deployment.gd.
-			if slot in source.C.SPECIAL_AMMO:continue
+			if slot in source.C.SPECIAL_AMMO or slot==source.C.ICICLE:continue
 			for hold in ([1,48] if slot==7 else [0]):
 				var ticks=measure(slot,kind,hold)
 				var limit=156 if slot==source.C.GUIDED else (135 if slot==7 else 90)

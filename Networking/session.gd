@@ -35,6 +35,7 @@ var found=0
 var needed=10
 var busy=false
 var matchmaking=false
+var draining=false
 
 func _exit_tree():
 	discovery.close()
@@ -71,7 +72,7 @@ func clear_lookup():
 func _ready():
 	multiplayer.peer_connected.connect(func(id):
 		# A status check never registers a player or joins a queue.
-		if server and matchmaking:
+		if server and matchmaking and !draining:
 			multiplayer.send_bytes(match_hello(),id,MultiplayerPeer.TRANSFER_MODE_RELIABLE,STATUS_CHANNEL))
 	multiplayer.connected_to_server.connect(func():
 		if !joining:return
@@ -258,7 +259,8 @@ func submit(commands:Array):
 func deflect(ball:int,key:int):
 	if server:request_deflect.emit(multiplayer.get_remote_sender_id(),ball,key)
 
-const PROTOCOL=10
+const PROTOCOL=11
+const MAX_COMMAND=preload("res://Inventory/catalog.gd").MAX_COMMAND
 const STATUS_CHANNEL=4
 static func match_hello():
 	return ("SNOWSTRIKE/QUEUE/%d"%PROTOCOL).to_ascii_buffer()
@@ -343,4 +345,4 @@ static func valid(c,last,n):
 	for i in [0,4,5,6]:
 		if typeof(c[i])!=TYPE_INT:return false
 	if typeof(c[1])!=TYPE_VECTOR2 or typeof(c[2])!=TYPE_FLOAT or typeof(c[3])!=TYPE_FLOAT:return false
-	return c[0]>last and c[0]-last<600 and c[1].is_finite() and c[1].length_squared()<1.01 and is_finite(c[2]) and absf(c[2])<100 and absf(c[3])<=1.55 and c[4]>=0 and c[4]<4096 and c[5]>=0 and c[5]<n and c[6]>=0 and c[6]<=8
+	return c[0]>last and c[0]-last<600 and c[1].is_finite() and c[1].length_squared()<1.01 and is_finite(c[2]) and absf(c[2])<100 and absf(c[3])<=1.55 and c[4]>=0 and c[4]<4096 and c[5]>=0 and c[5]<n and c[6]>=0 and c[6]<=MAX_COMMAND

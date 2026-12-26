@@ -29,7 +29,7 @@ func run():
 	expect(b.shots==1 and b.wind_ticks==0,"single tap with missing next packet")
 	g.snow.balls.clear()
 	expect(!net.valid([1,Vector2(3,0),0.0,0.0,16,2,0],0,8) and !net.valid([1,Vector2.ZERO,NAN,0.0,16,2,0],0,8) and !net.valid([1,Vector2.ZERO,0.0,0.0,16,8,0],0,8),"reject malformed clients")
-	expect(a.owned==[7] and a.slot==7 and a.kind==0,"start with ordinary snow")
+	expect(a.owned==[7,13] and a.slot==7 and a.kind==0,"start with ordinary snow")
 	a.equip([1,Vector2.ZERO,0,0,0,1,0])
 	expect(a.slot==7,"no equip without ownership")
 	a.equip([2,Vector2.ZERO,0,0,0,7,1])
@@ -71,7 +71,7 @@ func run():
 		g.load_map(map)
 		g.chosen_mode=0
 		g.start()
-		expect(g.players[1].owned==[7] and g.players[-1].owned==[7,1,0] and g.players[-2].owned==[7,3,2],"distinct bot kits on map "+str(map))
+		expect(g.players[1].owned==[7,13] and g.players[-1].owned==[7,1,0,13] and g.players[-2].owned==[7,3,2,13],"distinct bot kits on map "+str(map))
 		await physics_frame
 		var origin=g.players[-1].position
 		var travelled=0.0
@@ -80,7 +80,7 @@ func run():
 			travelled=maxf(travelled,origin.distance_to(g.players[-1].position))
 		var shots=0
 		for p in g.players.values():shots+=p.shots
-		expect(g.players.values().all(func(h):return h.owned.size()<=3),"two gear slots")
+		expect(g.players.values().all(func(h):return h.owned.size()<=4),"two gear slots")
 		expect(shots>20 and travelled>4.0 and g.players.size()==10,"map %d, 9 bots, %d uses, score %s"%[map,shots,str(r.scores)])
 	g.leave()
 	expect(g.players.is_empty() and g.phase=="menu","return")
@@ -110,7 +110,7 @@ func run():
 	g.start_requested(6,0)
 	g.start_requested(6,0)
 	expect(g.serial==1 and g.players.size()==5 and g.phase=="play" and r.prep==5.,"one host start with bots")
-	expect(guest.owned==[7] and is_inf(guest.available()) and guest.bag[4]==0,"fresh kit and supplies")
+	expect(guest.owned==[7,13] and is_inf(guest.available()) and guest.bag[4]==0,"fresh kit and supplies")
 	g.drop(6)
 	g.drop(5)
 	expect(g.phase=="lobby" and g.players.size()==0,"empty dedicated waits")

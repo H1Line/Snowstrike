@@ -165,7 +165,7 @@ func run():
 	r.step(5.,g.players)
 	check(r.winner==0 and s.lives==9,"final victory without bonus")
 	g.start()
-	check(s.lives==30 and s.uses==0 and s.paid.is_empty() and s.sector==0 and a.owned==[7],"reset")
+	check(s.lives==30 and s.uses==0 and s.paid.is_empty() and s.sector==0 and a.owned==[7,13],"reset")
 	r.step(16.,g.players)
 	s.lives=0
 	for p in g.players.values():

@@ -15,7 +15,7 @@ func spawn(id,team,point):
 	root.add_child(p)
 	p.uid=id
 	p.team=team
-	p.configure([[8,5,0,2,9,9,7],[1,3,4,5]])
+	p.configure([[8,5,0,2,9,9,7],[1,3,4,6,7]])
 	p.spawn(point,0.)
 	p.effects.times.clear()
 	players[id]=p
@@ -29,13 +29,13 @@ func run():
 	var target=spawn(2,1,Vector3(0,0,-28))
 	var ally=spawn(3,0,Vector3(0,0,-10))
 	await physics_frame
-	check(source.owned==[7,8,0,9],"only one item per class")
+	check(source.owned==[7,8,0,13,9],"only one item per class")
 	check(source.C.at_slot([7,0,9],2)==-1 and source.C.at_slot([7,0,9],3)==0,"empty primary does not shift other keys")
 	for key in sim.RESPONSE_KEYS:
 		if key in [KEY_W,KEY_A,KEY_S,KEY_D] or key<KEY_A or key>KEY_Z:fails+=1
 	source.slot=9
 	sim.hit.connect(func(p,amount,_owner,_headshot):p.hp-=amount)
-	for k in [0,1,3,4,5]:
+	for k in [0,1,3,4,6,7]:
 		source.kind=k
 		source.cool=0.
 		source.stock[9]=3

@@ -74,7 +74,7 @@ func update(p,dt,t,fired,bob,angles,aim):
 	if eyepiece:eyepiece.set_shader_parameter("eye_relief",smoothstep(.55,.93,aim))
 	gloves.visible=!eyepiece or aim<.89
 	if fired:action=1.0
-	action=move_toward(action,0,dt/(.465 if manual else minf(.28,C.items[p.slot].delay)))
+	action=move_toward(action,0,dt/(.465 if manual else (C.items[p.slot].delay if p.slot==C.ICICLE else minf(.28,C.items[p.slot].delay))))
 	change=maxf(0,change-dt)
 	fill=lerpf(fill,float(p.refill>0),1-exp(-dt*13))
 	var dip=sin(change*PI/.46)*.24+fill*.144
@@ -89,7 +89,17 @@ func update(p,dt,t,fired,bob,angles,aim):
 	var sway=Vector3(sin(stride*.5)*run*.022+turn.x,absf(sin(stride))*.017*run+sin(t*2.75)*.003-jump-dip+turn.y,0)
 	sleeve.transform=Transform3D.IDENTITY
 	if !manual:close_grip(0.)
-	if manual:
+	if p.slot==C.ICICLE:
+		var swing=sin(PI*pow(1.-action,.72))
+		var wrist=Vector3(.39,-.365,-.60).lerp(Vector3(.19,-.24,-.825),swing)
+		pose_throw(wrist,.12,swing*.47,sway)
+		left.position=Vector3(-.413,-.359,-.679)+sway+Vector3(-.044,-.024,.12)*swing
+		left.rotation=Vector3(.52,-.30,-.56)
+		close_grip(1.)
+		var palm=(right.transform*grasp.get_bone_global_pose(1)).orthonormalized()
+		item.position=palm*Vector3(-.072,-.022,-.073)
+		item.rotation=Vector3(-.49-swing*1.04,-.17,.23+swing*.32)
+	elif manual:
 		arc.advance(dt,p.draw_amount(),fired)
 		var wind=arc.lift
 		var cast=arc.sweep()

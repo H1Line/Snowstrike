@@ -6,12 +6,16 @@ var field=preload("res://Snowballs/field.gd").new()
 var serial=0
 signal impact(pos,kind,surface)
 signal hit(target,amount,owner,headshot)
-const multipliers=[1.0,1.22,0.0,0.68,0.82,0.55]
+const multipliers=[1.0,1.22,0.0,0.68,0.82,0.0,1.0]
+const BLAST_RADIUS=5.
+const GRENADE_SPEED=25.
+const GRENADE_GRAVITY=16.
+const REBOUNDS=4
 
 func obscured(a,b):
 	for cloud in clouds.values():
-		var center=cloud[0]+Vector3.UP*.8
-		if center.distance_to(Geometry3D.get_closest_point_to_segment(center,a,b))<2.1:return true
+		var center=cloud[0]
+		if center.distance_to(Geometry3D.get_closest_point_to_segment(center,a,b))<=BLAST_RADIUS:return true
 	return false
 
 const lifetime=3.8
@@ -51,7 +55,7 @@ static func contact(space,origin:Vector3,end:Vector3,ignored,kind,team,targets,r
 		r=space.intersect_ray(q)
 	var fraction=origin.distance_to(r.position)/maxf(.00001,origin.distance_to(end)) if r else 1.00001
 	for target in targets:
-		if target.hp<=0 or (target.team==team and kind!=2) or target.get_rid()==ignored[0]:continue
+		if target.hp<=0 or (target.team==team and kind not in [2,C.TRANSFER,C.BOUNCE]) or target.get_rid()==ignored[0]:continue
 		var now:Vector3=target.position
 		var prev=now
 		var hull=target.get_node("Hull").shape
@@ -92,24 +96,37 @@ static func advance(origin,velocity,gravity,dt):
 func preview(p,space):
 	var it=C.items[p.slot]
 	var pos=p.eye()
-	var v=hand_velocity(p,it.speed)
+	var grenade=p.slot==7 and p.kind in C.GRENADES
+	var v=hand_velocity(p,GRENADE_SPEED if grenade else it.speed)
+	var gravity=GRENADE_GRAVITY if grenade else it.gravity
 	var targets=[] if p.slot in C.PODS else p.get_tree().get_nodes_in_group("snow_targets")
 	var ignored=[p.get_rid()]
 	var remaining=lifetime
 	while remaining>tick_time:
 		remaining-=tick_time
-		var end=advance(pos,v,it.gravity,tick_time)
+		var end=advance(pos,v,gravity,tick_time)
 		var r=contact(space,pos,end,ignored,0 if p.slot in C.PODS else p.kind,p.team,targets)
 		if r:return {"point":r.position,"normal":r.normal}
-		v.y-=it.gravity*tick_time
+		v.y-=gravity*tick_time
 		pos=end
 	return {"point":pos,"normal":Vector3.ZERO}
 
 func launch(p,strength=0.0):
 	var it=C.items[p.slot]
+	if p.slot!=C.ICICLE and p.slot not in C.SPECIAL_AMMO and !C.accepts(p.slot,p.kind):return false
 	if p.cool>0 or p.refill>0 or p.available()<=0 or p.hp<=0:
 		return false
 	p.effects.times.erase("shield")
+	if p.slot==C.ICICLE:
+		p.cool=it.delay
+		p.shots+=1
+		var end=p.eye()+orientation(p)*Vector3.FORWARD*C.MELEE_RANGE
+		var r=contact(p.get_world_3d().direct_space_state,p.eye(),end,[p.get_rid()],0,p.team,p.get_tree().get_nodes_in_group("snow_targets"))
+		if r:
+			impact.emit(r.position,1,"glass")
+			if r.collider is CharacterBody3D:affect(r.collider,0,it.power,p.uid,p.team)
+			elif r.collider.has_meta("placed"):field.damage(r.collider.get_meta("placed"),p.team,it.power)
+		return true
 	if p.slot in [C.GUIDED,C.ROCKET]:p.charges-=1
 	if p.slot!=7 and p.slot not in C.SPECIAL_AMMO:p.stock[p.slot]-=1
 	var kind=0 if p.slot in C.SPECIAL_AMMO else p.kind
@@ -120,10 +137,12 @@ func launch(p,strength=0.0):
 	p.shots+=1
 	var power=it.power
 	if p.slot==7 and p.kind!=2:power+=roundi(18*clampf(strength,0,1))
+	var grenade=kind in C.GRENADES
+	if grenade:p.cool=.85
 	var basis=orientation(p)
 	for n in it.count:
 		var velocity:Vector3
-		if C.throwable(p.slot):velocity=hand_velocity(p,it.speed)
+		if C.throwable(p.slot):velocity=hand_velocity(p,GRENADE_SPEED if grenade else it.speed)
 		else:
 			var dir=Vector3.FORWARD
 			if it.count>1:
@@ -133,7 +152,7 @@ func launch(p,strength=0.0):
 			velocity=basis*dir.normalized()*it.speed
 		serial+=1
 		var rewind=clampi(roundi(p.ping*.0005/tick_time),0,MAX_REWIND)
-		balls[serial]=[p.eye(),velocity,it.gravity,kind,p.uid,p.slot,lifetime,[p.get_rid()],power,rewind,p.cmd[0]]
+		balls[serial]=[p.eye(),velocity,GRENADE_GRAVITY if grenade else it.gravity,kind,p.uid,p.slot,lifetime,[p.get_rid()],power,rewind,p.cmd[0]]
 		if p.slot in C.PODS:balls[serial][9]=0
 		if p.slot==C.GUIDED:
 			var ball=balls[serial]
@@ -145,6 +164,9 @@ func launch(p,strength=0.0):
 				ball[2]=12.
 				lock=null
 			ball.append(lock)
+		if kind==C.BOUNCE:
+			if balls[serial].size()==11:balls[serial].append(null)
+			balls[serial].append(REBOUNDS)
 	return true
 
 const ALERT_RANGE=24.
@@ -246,13 +268,19 @@ func affect(p,k,power,owner,team,headshot=false):
 		p.effects.apply("lemon",owner)
 	if k==4:
 		p.effects.apply("cold")
-	var factor=[1.0,1.22,0.0,0.68,0.82,0.55][k]
+	if k==C.STONE:
+		hit.emit(p,p.hp,owner,headshot)
+		return
+	var factor=multipliers[k]
 	hit.emit(p,maxi(1,roundi(power*factor)),owner,headshot)
 
 func fly(a,dt,space,team,targets,rewind=0,moving=false):
 	a[6]-=dt
+	if a[3]==C.SHARD and a[6]<lifetime-.58:
+		a[1].x=0.
+		a[1].z=0.
 	var end=advance(a[0],a[1],a[2],dt)
-	var r=contact(space,a[0],end,a[7],a[3],team,[] if a[5] in C.PODS else targets,rewind,moving)
+	var r=contact(space,a[0],end,a[7],a[3],team,[] if a[5] in C.PODS or a[3]==C.SHARD else targets,rewind,moving)
 	if r and r.collider is CharacterBody3D:
 		var item=C.items[a[5]]
 		if item.close_power>item.power:
@@ -262,6 +290,78 @@ func fly(a,dt,space,team,targets,rewind=0,moving=false):
 	a[0]=end
 	a[1].y-=a[2]*dt
 	return r
+
+func blast(space,players,center,owner,team,radius,damage):
+	for target in players.values():
+		if target.hp<=0 or target.team==team:continue
+		var closest=target.position
+		closest.y=clampf(center.y,closest.y,target.eye().y)
+		if closest.distance_squared_to(center)>radius*radius:continue
+		if space.intersect_ray(PhysicsRayQueryParameters3D.create(center,chest(target),1)):continue
+		affect(target,0,damage,owner,team)
+
+func detonate(id,a,r,space,players,team):
+	var point=r.position+r.normal*.045
+	if a[3]==C.SMOKE:
+		clouds[id]=[point,3.2]
+		return
+	if a[3]==C.SHARD:
+		blast(space,players,point,a[4],team,1.15,12)
+		return
+	blast(space,players,point,a[4],team,BLAST_RADIUS,50)
+	if a[3]!=C.FRAG:return
+	# A short ballistic fan. Cap horizontal travel even when thrown off a roof.
+	for i in 8:
+		var side=Vector3.RIGHT.rotated(Vector3.UP,i*TAU/8.)
+		var v=side*(2.4 if i%2 else 3.1)+Vector3.UP*(5.6 if i%2 else 5.)
+		serial+=1
+		balls[serial]=[point,v,20.,C.SHARD,a[4],7,lifetime,a[7].duplicate(),12,0,0]
+
+func fits(space,p,at,ignored):
+	if p.has_meta("front"):
+		var level=p.get_meta("front")
+		if level is Node and !level.within(at):return false
+	var q=PhysicsShapeQueryParameters3D.new()
+	q.shape=p.get_node("Hull").shape
+	q.transform=Transform3D(Basis.IDENTITY,at+Vector3.UP*(q.shape.height*.5+.025))
+	q.collision_mask=3
+	q.exclude=ignored
+	return space.intersect_shape(q,1).is_empty()
+
+func warp_to(p,at):
+	p.position=at
+	p.velocity=Vector3.ZERO
+	p.history.clear()
+	p.motion.transit.active=-1
+	p.motion.transit.flight=0
+	p.motion.ledge.frame=0
+	p.motion.slide=0.
+	p.motion.dash_ticks=0
+	p.motion.grounded=false
+	p.motion.grace=0.
+	p.warp+=1
+
+func transfer(space,p,r):
+	if p.hp<=0:return
+	var ignored=[p.get_rid()]
+	if r.collider is CharacterBody3D:
+		var other=r.collider
+		ignored.append(other.get_rid())
+		if !fits(space,p,other.position,ignored) or !fits(space,other,p.position,ignored):return
+		var prior=p.position
+		warp_to(p,other.position)
+		warp_to(other,prior)
+		return
+	if r.normal.is_zero_approx():return
+	# Leave room for the entire upright capsule on the near side of a wall.
+	var hull=p.get_node("Hull").shape
+	var offset=hull.radius+absf(r.normal.y)*(hull.height*.5-hull.radius)
+	var at=r.position+r.normal*(offset+.065)-Vector3.UP*hull.height*.5
+	if fits(space,p,at,ignored):
+		warp_to(p,at)
+	elif r.normal.y>=0.:
+		at=r.position+r.normal*(hull.radius+.08)+Vector3.UP*.05
+		if fits(space,p,at,ignored):warp_to(p,at)
 
 func step(dt,space,players):
 	field.step(dt,space,players,self)
@@ -306,8 +406,18 @@ func step(dt,space,players):
 				shooter.motion.grace=0.
 				shooter.velocity.y=maxf(shooter.velocity.y,16.)
 				shooter.velocity+=Vector3(delta.x,0,delta.z).limit_length(1.)*7.
-		if k==5:
-			clouds[id]=[r.position,3.2]
+		if k in C.GRENADES or k==C.SHARD:
+			detonate(id,a,r,space,players,team)
+			continue
+		if k==C.TRANSFER:
+			transfer(space,players[a[4]],r)
+			continue
+		if k==C.BOUNCE and a[12]>0 and !r.normal.is_zero_approx():
+			a[12]-=1
+			a[11]=null
+			a[0]=r.position+r.normal*.035
+			a[1]=a[1].bounce(r.normal.normalized())*.82
+			balls[id]=a
 		var power=a[8]
 		if r.collider.has_meta("placed"):
 			field.damage(r.collider.get_meta("placed"),team,power)

@@ -5,10 +5,14 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+env:
+  GODOT_VERSION: '4.6.1'
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      server_sha: ${{ steps.pack.outputs.server_sha }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -20,61 +24,153 @@ jobs:
             !/Tools/out/
       - uses: chickensoft-games/setup-godot@v2
         with:
-          version: '4.6.1'
+          version: ${{ env.GODOT_VERSION }}
           use-dotnet: false
           include-templates: true
       - name: Import and test
         run: |
+          python3 -B Tools/update/release.py prepare
+          python3 -B Tools/update/test_update.py
+          godot --headless --path Tools/bootstrap --import
+          godot --headless --path Tools/bootstrap -s res://test_versions.gd
           godot --headless --import
           python3 -B Tools/accounts/test_server.py
-          for suite in ttk physics grip deployment connection matchmaking match bot_aim; do
+          for suite in ttk physics grip deployment connection matchmaking match bot_aim mega arsenal; do
             timeout 90 godot --headless --fixed-fps 60 -s Tests/"$suite".gd -- --volatile 2>&1 | tee "$RUNNER_TEMP/test.log"
             if grep -Eq '^(SCRIPT )?ERROR:|^FAIL ' "$RUNNER_TEMP/test.log"; then exit 1; fi
           done
         shell: bash
       - name: Export and package
+        id: pack
         run: |
           mkdir -p Build/{Windows,Server,LinuxServer}
           for preset in Windows Server LinuxServer macOS; do
             godot --headless --export-release "$preset" 2>&1 | tee "$RUNNER_TEMP/export.log"
             if grep -Eq '^(SCRIPT )?ERROR:' "$RUNNER_TEMP/export.log"; then exit 1; fi
           done
+          godot --headless --path Tools/bootstrap --export-pack Bootstrap "$PWD/Build/Bootstrap.pck"
           cd Build
+          test -s Bootstrap.pck
           test -s Windows/Snowstrike.exe
+          mv Windows/Snowstrike.pck Windows/Game.pck
+          cp Windows/Game.pck Snowstrike-Windows.pck
+          cp Bootstrap.pck Windows/Snowstrike.pck
           test -s Server/SnowstrikeServer.console.exe
           test -s LinuxServer/SnowstrikeServer.x86_64
           unzip -tq Snowstrike-macOS.zip
+          unzip -p Snowstrike-macOS.zip Snowstrike.app/Contents/Resources/Snowstrike.pck > Snowstrike-macOS.pck
           for file in LICENSE COPYRIGHT; do
-            curl -fsSL --retry 3 "https://raw.githubusercontent.com/godotengine/godot/4.6.1-stable/$file.txt" -o "Godot-$file.txt"
+            curl -fsSL --retry 3 "https://raw.githubusercontent.com/godotengine/godot/$GODOT_VERSION-stable/$file.txt" -o "Godot-$file.txt"
           done
           zip -q Snowstrike-macOS.zip Godot-*.txt
           printf '%s\n' '#!/bin/sh' 'cd "$(dirname "$0")" || exit 1' 'chmod +x SnowstrikeServer.x86_64' 'exec ./SnowstrikeServer.x86_64 --headless -- --host-first-client --port "${PORT:-28998}" --mode "${MODE:-3}" --map "${MAP:-0}" --bots "${BOTS:-0}"' > LinuxServer/start-vps.sh
           chmod +x LinuxServer/start-vps.sh
           cp ../Tools/docker/{Dockerfile,compose.yaml} LinuxServer/
           cp ../Tools/accounts/{online.yaml,server.py} LinuxServer/
+          cp ../Tools/update/{server_update.py,snowstrike-update.service,snowstrike-update.timer} LinuxServer/
+          printf 'v%s\n' "$(cat version.txt)" > LinuxServer/version.txt
           for dir in Windows Server LinuxServer; do
             cp Godot-*.txt "$dir/"
             (cd "$dir" && zip -qr "../Snowstrike-$dir.zip" .)
           done
-          sha256sum *.zip > SHA256SUMS
+          echo "server_sha=$(sha256sum Snowstrike-LinuxServer.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          cd ..
+          python3 -B Tools/update/release.py publish
         shell: bash
       - uses: actions/upload-artifact@v4
         with:
-          name: Snowstrike
+          name: exports
           path: |
             Build/*.zip
-            Build/SHA256SUMS
+            Build/*.pck
+            Build/version.txt
+            Build/Snowstrike-update.json
+          if-no-files-found: error
+  windows:
+    runs-on: windows-latest
+    needs: build
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /Tools/bootstrap/setup.iss
+      - uses: actions/download-artifact@v4
+        with:
+          name: exports
+          path: Build
+      - name: Create per-user Windows installer
+        shell: pwsh
+        run: |
+          Expand-Archive Build/Snowstrike-Windows.zip -DestinationPath Build/Windows
+          $compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $compiler)) { choco install innosetup -y --no-progress }
+          $version = (Get-Content Build/version.txt -Raw).Trim()
+          & $compiler "/DVersion=$version" Tools/bootstrap/setup.iss
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer
+          path: Build/Snowstrike-Setup.exe
+          if-no-files-found: error
+  macos:
+    runs-on: macos-15
+    needs: build
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: exports
+          path: Build
+      - name: Install launcher, re-sign app and create macOS package
+        working-directory: Build
+        run: |
+          mkdir client output
+          ditto -x -k Snowstrike-macOS.zip client
+          app=client/Snowstrike.app
+          resources="$app/Contents/Resources"
+          mv "$resources/Snowstrike.pck" "$resources/Game.pck"
+          cp Bootstrap.pck "$resources/Snowstrike.pck"
+          cp client/Godot-*.txt "$resources/"
+          codesign --force --deep --sign - "$app"
+          codesign --verify --deep --strict "$app"
+          ditto -c -k --sequesterRsrc --keepParent "$app" output/Snowstrike-macOS.zip
+          pkgbuild --component "$app" --install-location /Applications --identifier game.snowstrike.client --version "$(cat version.txt)" output/Snowstrike.pkg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: Build/output/
           if-no-files-found: error
   release:
-    needs: build
-    if: github.event_name == 'push'
+    name: Release server ${{ needs.build.outputs.server_sha }}
+    needs: [build, windows, macos]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/download-artifact@v4
         with:
+          name: exports
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: macos
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: installer
+          path: dist
+      - working-directory: dist
+        run: sha256sum Snowstrike* > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
           name: Snowstrike
-      - run: gh release create "$GITHUB_REF_NAME" *.zip SHA256SUMS --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+          path: |
+            dist/Snowstrike*
+            dist/SHA256SUMS
+          if-no-files-found: error
+      - if: github.event_name == 'push'
+        working-directory: dist
+        run: |
+          gh release create "$GITHUB_REF_NAME" Snowstrike* SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes \
+            --notes 'Для Windows скачайте **Snowstrike-Setup.exe**, для macOS — **Snowstrike.pkg**. Также доступны ZIP-архивы. С версии 0.9.12 перейдите вручную один раз. После установки игра сама проверяет обновления. Отдельно скачивать файлы PCK не требуется.'
         env:
           GH_TOKEN: ${{ github.token }}

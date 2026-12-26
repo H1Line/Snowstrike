@@ -13,7 +13,8 @@ from pathlib import Path
 DB = Path("/data/profile.sqlite3")
 KEYS = Path("/keys")
 PRICE = {0:30, 1:60, 2:90, 3:105, 4:120, 5:135, 6:150, 8:180}
-COST = {1:3, 3:6, 4:9, 5:8}
+COST = {1:3, 3:6, 4:9, 5:8, 6:6, 7:12, 8:10, 9:5, 10:10}  # 5 upgrades Powder to smoke
+WHEEL_SIZE = 6  # Includes permanent basic snow
 JOBS = [(1,15,1,0),(1,15,2,0),(15,15,2,3),(7,60,4,4),(4,60,5,0),(50,60,5,5)]
 ERROR = "Действие недоступно"
 
@@ -73,7 +74,9 @@ def action(p, op, n):
         p["guns"].sort(key=lambda i:i in (0,2))
     elif op == "gadget" and 9 <= n <= 12:
         p["gadget"] = -1 if p["gadget"] == n else n
-    elif op == "snow" and n in p["crafted"]:
+    elif op == "snow" and n in COST and n in p["crafted"]:
+        if n not in p["kinds"] and len(p["kinds"]) >= WHEEL_SIZE-1:
+            raise ValueError("Круг заполнен")
         toggle(p["kinds"], n)
     elif op in ("earlier","later") and n in p["kinds"]:
         items = p["kinds"]

@@ -78,7 +78,7 @@ func trace_throw():
 	else:guide={}
 
 func update_aim(p,dt):
-	var allowed=g.ui.active and !g.ui.radial and p and p.hp>0 and !C.throwable(p.slot) and g.phase in ["play","lobby"]
+	var allowed=g.ui.active and !g.ui.radial and p and p.hp>0 and p.slot!=C.ICICLE and !C.throwable(p.slot) and g.phase in ["play","lobby"]
 	if !allowed:
 		g.ui.aiming=false
 		aim_progress=0.0
@@ -139,7 +139,8 @@ func event(d):
 		if d[2]==g.net.local and d[1]!=d[2]:
 			hit_time=.16
 	if d[0] in ["out","impact"]:
-		burst(d[1],Color.WHITE if d[0]=="out" else C.color(d[2]),d[0]=="out")
+		burst(d[1],Color.WHITE if d[0]=="out" else C.color(d[2]),d[0]=="out" or d[2] in C.GRENADES)
+		if d[0]=="impact" and d[2] in C.GRENADES:g.audio.fx("gear6",d[1],1)
 
 	if d[0]=="out" and d.size()>6 and g.settings.fx:
 		fireworks(d[1]+Vector3.UP*1.1,d[6])
@@ -210,11 +211,14 @@ func puff(pos):
 	mesh.radial_segments=9
 	mesh.rings=5
 	mesh.material=mat
-	for i in 15:
+	for i in 22:
 		var m=MeshInstance3D.new()
 		m.mesh=mesh
-		m.position=Vector3(randf_range(-1.65,1.65),randf_range(-.25,1.9),randf_range(-1.65,1.65))
-		m.scale*=randf_range(1.7,3.8)
+		var radius=g.snow.BLAST_RADIUS
+		var axis=Vector3(sin(i*2.4),0,cos(i*2.4))
+		var dy=1.-(i+.5)/11.
+		m.position=(axis*sqrt(1.-dy*dy)+Vector3.UP*dy)*radius*.5 if i else Vector3.ZERO
+		m.scale*=radius if i else radius*1.6
 		node.add_child(m)
 	return node
 
@@ -303,7 +307,8 @@ func display(p,dt):
 	var sound=node.get_meta("feet").sample(p,dt)
 	var launched=g.audio and node.get_meta("actions").sample(g.audio,p,self_view,rendered_position(p))
 	if g.audio and p.hp>0:
-		if fired:g.audio.fx("gear"+str(0 if p.slot==C.GUIDED else (6 if p.slot==C.ROCKET else (7 if p.slot in C.PODS else p.slot))),p.eye())
+		if fired and p.slot==C.ICICLE:g.audio.fx("dash",p.eye(),-4)
+		elif fired:g.audio.fx("gear"+str(0 if p.slot==C.GUIDED else (6 if p.slot==C.ROCKET else (7 if p.slot in C.PODS else p.slot))),p.eye())
 		if sound!="" and !launched:g.audio.fx(sound,p.position,-7 if sound in ["ice","step"] else -4)
 		for st in p.effects.times:
 			if st!="shield" and !node.get_meta("status").has(st):g.audio.fx(st,p.position)
@@ -311,7 +316,7 @@ func display(p,dt):
 	node.set_meta("shots",p.shots)
 	node.visible=!self_view
 	if self_view:
-		if node.get_meta("last_kind",p.kind)!=p.kind:g.audio.fx("kind"+str(p.kind))
+		if node.get_meta("last_kind",p.kind)!=p.kind:g.audio.fx("kind"+str([0,1,2,3,4,5,4,3,1,3,5][p.kind]))
 		node.set_meta("last_kind",p.kind)
 		hand.update(p,dt,timer,fired,g.settings.bob,angles,aim)
 		return
@@ -442,7 +447,7 @@ func update(dt):
 		var delta=point-orb.position
 		if delta.length_squared()>.0001 and absf(delta.normalized().y)<.998:orb.look_at(point)
 		orb.position=point
-		orb.scale=Vector3.ONE*clampf(camera.position.distance_to(orb.position)*.062,1.0,1.8)
+		orb.scale=Vector3.ONE*(.45 if k==C.SHARD else 1.)*clampf(camera.position.distance_to(orb.position)*.062,1.0,1.8)
 	prune(clouds,g.snow.clouds)
 	for id in g.snow.clouds:
 		var a=g.snow.clouds[id]

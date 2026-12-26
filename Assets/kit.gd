@@ -57,6 +57,19 @@ static func costume(team,closeup=false):
 	return mats[id]
 
 static func model(id,parent,pos=Vector3.ZERO,angle=0.0,scale_factor=1.0,closeup=false):
+	var details=preload("res://Assets/arsenal.gd")
+	if id=="icicle":
+		var blade=Node3D.new()
+		parent.add_child(blade)
+		blade.position=pos
+		blade.rotation.y=angle
+		blade.scale*=scale_factor
+		details.add_details(blade,id,material(-2,closeup),closeup)
+		return blade
+	if id.begins_with("orb") and int(id.trim_prefix("orb"))>=5:
+		var snow=model("orb0",parent,pos,angle,scale_factor,closeup)
+		if id!="orb11":details.add_details(snow,id,material(-2,closeup),closeup)
+		return snow
 	var painted=id.begins_with("front/") or id.begins_with("orb") or id in ["drift","crate","bench","lamp","pine","birch0","cover","garage0","garage1","tower","snowman"]
 	if !cache.has(id):
 		var path={"pine":"fir","birch0":"tree","cover":"barrier","garage0":"garage","garage1":"garage"}.get(id,id)

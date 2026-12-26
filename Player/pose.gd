@@ -142,7 +142,14 @@ func pose(dt,t,slot,kind,velocity=Vector3.ZERO,duck=false,sliding=false,air=fals
 		for side in ["L","R"]:
 			reach(side,point("UpperArm."+side)+Vector3(0,.63-climb.y,.86))
 	if !item.visible:return
-	if C.throwable(slot):
+	if slot==C.ICICLE:
+		recoil=1. if fired else maxf(0,recoil-dt/C.items[slot].delay)
+		var swing=sin(PI*pow(1.-recoil,.72))
+		var aim=Basis(Vector3.RIGHT,clampf(pitch,-.85,.85))
+		item.position=rig.transform*point("Chest")+aim*Vector3(.25-swing*.18,-.075,-.29-swing*.32)
+		item.basis=aim*Basis.from_euler(Vector3(-.36-swing*1.19,0,.22))
+		reach("R",rig.transform.affine_inverse()*item.position)
+	elif C.throwable(slot):
 		arc.advance(dt,draw,fired)
 		var weight=smoothstep(.0,.13,arc.lift) if arc.time>=1. else 1.-smoothstep(.72,1.,arc.time)
 		if weight>0:

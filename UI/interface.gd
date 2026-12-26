@@ -331,7 +331,7 @@ func options():
 	elif screen=="controls":
 		for i in g.prefs.keys.size():
 			button("key"+str(i),g.prefs.labels[i],304,89+i*31,540,28,"Нажмите…" if binding==i else g.prefs.key(i))
-		txt("1–4   колесо   Предмет    ПКМ   Прицел    Esc   Меню",308,547,15,soft)
+		txt("1–5   колесо   Предмет    ПКМ   Прицел    Esc   Меню",308,547,15,soft)
 		button("back","Готово",304,562,540)
 	elif screen=="pause":
 		txt("Матч продолжается" if g.net.online else "Пауза",310,121,18,soft)
@@ -497,14 +497,14 @@ func quick_slots(p):
 	draw_colored_polygon(PackedVector2Array([Vector2(385,590),Vector2(767,590),Vector2(824,648),Vector2(328,648)]),Color(ink.lerp(team,.24),.94))
 	line(Vector2(329,648),Vector2(386,590),team,2)
 	line(Vector2(823,648),Vector2(766,590),team,2)
-	for number in range(1,5):
+	for number in range(1,6):
 		var id=C.at_slot(p.owned,number)
-		var x=[411,513,625,748][number-1]
+		var x=[391,479,575,671,781][number-1]
 		var selected=id==p.slot
 		var accent=gold if selected else (blue if id!=-1 else Color("829ab4"))
-		if number!=4 and id!=-1:accent=team.lightened(.18) if selected else team
-		front.slot_icon(number,id,p.kind,x,583,selected,false,false,team)
-		if number==4 and id!=-1:
+		if number!=5 and id!=-1:accent=team.lightened(.18) if selected else team
+		front.slot_icon(number,id,p.hand_kind,x,583,selected,false,false,team)
+		if number==5 and id!=-1:
 			plate(x+32,599,24,20,accent,4)
 			mid(p.charges,x+44,614,14,ink,heavy)
 		if selected:plate(x-17,624,34,22,accent,5)
@@ -638,14 +638,16 @@ func hud(local):
 	var col=C.color(p.kind)
 	card(854,565,279,60,col)
 	plate(858,569,51,52,Color("2a405c"))
-	var special=p.slot in C.SPECIAL_AMMO
+	var special=p.slot in C.SPECIAL_AMMO or p.slot==C.ICICLE
 	front.art(front.icon_model(p.slot) if special else "orb"+str(p.kind),884,594,52,52,true)
 	var desc="Реактивный" if p.slot==C.ROCKET else "Капсула"
-	txt(desc if special else C.names[p.kind],914,587,14,col)
+	if p.slot==C.ICICLE:desc="Ближний бой"
+	txt(desc if special else (C.names[p.kind] if p.slot==7 else C.short_names[p.kind]),914,587,13,col)
 	if p.slot!=7:right(C.SLOT_LABEL[C.slot_for(p.slot)],1117,587,14,soft)
 	txt(C.items[p.slot].title,912,614,14 if p.slot in C.GADGETS else 17,snow,heavy)
 	var reserve="∞" if p.kind==0 else str(p.bag[p.kind])
 	var ammo=reserve if p.slot==7 else "%d   %s"%[p.available(),reserve]
+	if p.slot==C.ICICLE:ammo=""
 	if p.slot in C.GADGETS:
 		ammo="%d из %d"%[p.charges,C.LIMIT[p.slot]]
 		if p.slot==C.GUIDED:ammo="%d | %d"%[p.available(),p.charges]
@@ -722,10 +724,10 @@ func reset_radial():
 
 func draw_radial(p):
 	var origin=Vector2(576,324)
-	front.wheel(origin,173.,p.kinds,choice,p)
+	front.wheel(origin,173.,p.choices(),choice,p)
 	if choice>=0:
-		plate(526,310,100,28,ink)
-		mid(C.names[choice],576,330,16,C.color(choice))
+		plate(504,310,144,28,ink)
+		mid(C.short_names[choice],576,330,14,C.color(choice))
 	var pointer=origin+cursor.limit_length(72.)
 	draw_circle(pointer,5.,ink)
 	draw_circle(pointer,3.5,snow)
@@ -890,20 +892,20 @@ func _input(e):
 		var is_key=e is InputEventKey and !e.echo and e.physical_keycode==g.prefs.keys[8]
 		var is_mouse=e is InputEventMouseButton and e.button_index==1 and g.prefs.keys[8]==0
 		if (is_key or is_mouse) and current and current.hp>0:
-			if current.slot in C.SPECIAL_AMMO:
+			if current.slot in C.SPECIAL_AMMO or current.slot==C.ICICLE:
 				reset_radial()
 				return
 			if e.pressed:
 				if reload_time<0:reload_time=0.
 			elif reload_time>=0:
 				if !radial:
-					if current.slot!=7:g.local_cmd[6]=8
-				elif choice>=0 and current.has_snow(choice):g.local_cmd[6]=choice+2
+					if current.slot!=7:g.local_cmd[6]=C.RELOAD
+				elif choice>=0 and current.has_snow(choice) and C.accepts(current.slot,choice):g.local_cmd[6]=C.select_kind(choice)
 				reset_radial()
 			return
 		if radial and e is InputEventMouseMotion:
 			cursor=(cursor+e.relative).limit_length(127.)
-			choice=front.wheel_pick(current.kinds,cursor)
+			choice=front.wheel_pick(current.choices(),cursor)
 			if choice>=0 and !current.has_snow(choice):choice=-1
 			return
 		if radial and e is InputEventMouseButton:return
@@ -912,7 +914,7 @@ func _input(e):
 		return
 	if active and e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_RIGHT:
 		var local=g.players.get(g.net.local)
-		aiming=e.pressed and local!=null and local.hp>0 and !C.throwable(local.slot)
+		aiming=e.pressed and local!=null and local.hp>0 and local.slot!=C.ICICLE and !C.throwable(local.slot)
 		return
 	var kb=e is InputEventKey and e.pressed
 	var mouse=e is InputEventMouseButton and e.pressed
@@ -937,11 +939,13 @@ func _input(e):
 		if pressed==10 and !radial:use_pressed=true
 		if pressed==7 and !radial:tapped_flags|=p.motion.DASH
 		if pressed==13 and !radial:tapped_flags|=p.HEAL
-		if kb and !e.echo and e.keycode>=KEY_1 and e.keycode<=KEY_4:
+		if kb and !e.echo and e.keycode>=KEY_1 and e.keycode<=KEY_5:
+			reset_radial()
 			var id=C.at_slot(p.owned,e.keycode-KEY_1+1)
 			if id!=-1:g.local_cmd[5]=id
 			return
 		if mouse and e.button_index in [4,5]:
+			reset_radial()
 			var n=p.owned.find(g.local_cmd[5])
 			g.local_cmd[5]=p.owned[posmod(n+(1 if e.button_index==5 else -1),p.owned.size())]
 			return

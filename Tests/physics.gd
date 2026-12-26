@@ -87,11 +87,12 @@ func run():
 	check(other.hp==100 and sim.balls.is_empty(),"cover blocks white")
 	await launch(1,7)
 	check(other.hp<100,"ice crosses snow")
-	await launch(5)
-	check(sim.clouds.size()==1,"powder cloud")
+	await launch(p.C.SMOKE,7)
+	check(sim.clouds.size()==1,"smoke grenade cloud")
 	for i in 210:sim.step(1.0/60,space,players)
 	check(sim.clouds.is_empty(),"cloud expires")
 	p.kind=0
+	p.slot=0
 	p.stock[0]=1
 	p.bag[0]=25
 	p.equip([1,Vector2.ZERO,0,0,32,0,0])

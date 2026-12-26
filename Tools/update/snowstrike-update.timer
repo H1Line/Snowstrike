@@ -1,0 +1,11 @@
+[Unit]
+Description=Check for a stable Snowstrike release
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=5min
+RandomizedDelaySec=15s
+Unit=snowstrike-update.service
+
+[Install]
+WantedBy=timers.target

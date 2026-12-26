@@ -46,7 +46,7 @@ func changed_settings():
 func restore_settings(values):
 	for k in ["fx","bob","screen"]:
 		g.settings[k]=values.get(k,true) if values.get(k,true) is bool else true
-	var limits={"fov":[55,110,77],"sensitivity":[.2,9.,2.4],"volume":[0,100,70],"mode":[0,4,3],"team":[-1,1,-1]}
+	var limits={"fov":[55,110,77],"sensitivity":[.2,9.,2.4],"volume":[0,100,70],"mode":[0,g.Matchmaking.ARENAS.size()-1,3],"team":[-1,1,-1]}
 	for k in limits:
 		var bounds=limits[k]
 		var v=values.get(k,bounds[2])
@@ -124,9 +124,9 @@ func run(op,extra={}):
 			var port=int(g.option("--port",str(g.Matchmaking.PORT)))
 			if args.has("--join"):g.connect_server(g.option("--join","127.0.0.1"),port)
 			elif args.has("--host"):
-				g.chosen_mode=clampi(int(g.option("--mode","3")),0,4)
+				g.chosen_mode=clampi(int(g.option("--mode","3")),0,g.Matchmaking.ARENAS.size()-1)
 				g.chosen_map=clampi(int(g.option("--map","0")),0,3)
-				g.bot_count=clampi(int(g.option("--bots","0")),0,9)
+				g.bot_count=clampi(int(g.option("--bots","0")),0,g.seats(g.chosen_mode)-1)
 				g.host(port,true,args.has("--radmin"))
 	if want_reward and op=="profile":
 		want_reward=false
@@ -154,7 +154,7 @@ func equipment(menu,key):
 			op="gadget"
 			value=menu.device
 		"remove":
-			if menu.selected_slot==4:
+			if menu.selected_slot==5:
 				op="gadget"
 				value=p.gadget
 			else:

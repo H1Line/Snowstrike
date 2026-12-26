@@ -6,9 +6,9 @@ const C=preload("res://Inventory/catalog.gd")
 const FILE="user://career.cfg"
 const PRICE={0:30,1:60,2:90,3:105,4:120,5:135,6:150,8:180}
 # Keep saved and wire IDs stable. Slot 2 is the separate healing action.
-const SPECIAL=[1,3,4,5]
-const COST=[0,3,0,6,9,8]
-const SUPPLY=[0,16,0,16,12,14]
+const SPECIAL=[1,3,4,C.BOUNCE,C.STONE,C.TRANSFER,C.GRENADE,C.SMOKE,C.FRAG]
+const COST=[0,3,0,6,9,8,6,12,10,5,10]
+const SUPPLY=[0,16,0,16,12,3,12,2,4,4,2]
 const CASE_WEAPON=3
 const CASE_RECIPE=7
 const CASE_FAHRENHEIT=25
@@ -47,7 +47,7 @@ static func ids(raw,limit,low,high):
 	return result
 
 static func snow_ids(raw):
-	return ids(raw,5,1,5).filter(func(k):return k in SPECIAL)
+	return ids(raw,C.FRAG,1,C.FRAG).filter(func(k):return k in SPECIAL)
 
 static func weapon_ids(raw,limit):
 	if !(raw is Array):return []
@@ -67,7 +67,7 @@ func open(file=FILE):
 		guns=C.loadout(weapon_ids(cfg.get_value("profile","guns",[]),PRICE.size()).filter(func(i):return i in weapons))
 		gadget=cfg.get_value("profile","gadget",-1)
 		if gadget not in C.GADGETS:gadget=-1
-		kinds=snow_ids(cfg.get_value("profile","kinds",[])).filter(func(i):return i in crafted)
+		kinds=snow_ids(cfg.get_value("profile","kinds",[])).filter(func(i):return i in crafted).slice(0,C.WHEEL_SIZE-1)
 		var values=cfg.get_value("profile","progress",[])
 		if values is Array:
 			for i in mini(progress.size(),values.size()):
@@ -162,7 +162,7 @@ func admin_unlock_snow(id:int):
 	var previous=[recipes.duplicate(),crafted.duplicate(),kinds.duplicate()]
 	if id not in recipes:recipes.append(id)
 	if id not in crafted:crafted.append(id)
-	if id not in kinds:kinds.append(id)
+	if id not in kinds and kinds.size()<C.WHEEL_SIZE-1:kinds.append(id)
 	save()
 	if save_error:
 		recipes=previous[0]
@@ -175,7 +175,7 @@ func admin_equip_gadget(id:int):
 	var previous_gadget=gadget
 	var previous_guns=guns.duplicate()
 	gadget=id
-	var equipped=C.at_slot(guns,4)
+	var equipped=C.at_slot(guns,5)
 	if equipped!=-1:guns.erase(equipped)
 	if id not in guns:guns.append(id)
 	guns=C.loadout(guns)
@@ -251,7 +251,8 @@ func toggle_gadget(id=C.GUIDED):
 func toggle_snow(k):
 	if k not in SPECIAL or k not in crafted:return false
 	if k in kinds:kinds.erase(k)
-	else:kinds.append(k)
+	elif kinds.size()<C.WHEEL_SIZE-1:kinds.append(k)
+	else:return false
 	save()
 	return true
 
@@ -264,4 +265,4 @@ func move_snow(k,step):
 	save()
 
 func kit():
-	return [guns+([gadget] if gadget in C.GADGETS else []),snow_ids(kinds)]
+	return [guns+([gadget] if gadget in C.GADGETS else []),snow_ids(kinds).slice(0,C.WHEEL_SIZE-1)]

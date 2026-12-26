@@ -26,6 +26,10 @@ var heals=HEAL_CHARGES
 var heal_ticks=0
 var slot=7
 var kind=0
+var hand_kind=0
+var ammo_kind=0
+var guided_kind=0
+var warp=0
 var stock=[]
 var charges=0
 var cool=0.0
@@ -69,11 +73,11 @@ func throw_tick(flags,snow):
 	snow.launch(self,strength())
 	cancel_throw()
 
-var bag=[0,0,0,0,0,0]
+var bag=[]
 var using_object=false
 var outside_ticks=0
 var next_kind=0
-var owned=[7]
+var owned=[7,C.ICICLE]
 var guns=[]
 var kinds=[]
 const Career=preload("res://Inventory/career.gd")
@@ -92,6 +96,10 @@ var remote_render_yaw=0.0
 var remote_render_pitch=0.0
 var remote_render_velocity=Vector3.ZERO
 var rescue=0.0
+
+func _init():
+	bag.resize(C.FRAG+1)
+	bag.fill(0)
 
 func push_remote_state(server_tick,delay_ticks,reset=false):
 	if reset:
@@ -148,23 +156,53 @@ func move_local(c):
 func configure(kit):
 	if kit is Array and kit.size()==2:
 		guns=C.loadout(kit[0])
-		kinds=Career.snow_ids(kit[1])
+		kinds=Career.snow_ids(kit[1]).slice(0,C.WHEEL_SIZE-1)
 	reset_kit()
 
 func reset_kit():
-	owned=[7]+guns
-	charges=C.LIMIT.get(C.at_slot(guns,4),0)
+	owned=C.equipped(guns)
+	charges=C.LIMIT.get(C.at_slot(guns,5),0)
 	slot=7
 	kind=0
 	next_kind=0
-	bag=[0,0,0,0,0,0]
+	hand_kind=0
+	ammo_kind=0
+	guided_kind=0
+	bag.fill(0)
 	for k in kinds:bag[k]=Career.SUPPLY[k]
 	stock.clear()
 
 func has_snow(k):
 	return k==0 or (k in Career.SPECIAL and bag[k]>0)
 
+func choices():
+	return kinds.filter(func(k):return C.accepts(slot,k))
+
+func select_ammo(k):
+	kind=k
+	next_kind=k
+	if slot==7:hand_kind=k
+	if C.accepts(0,k):
+		ammo_kind=k
+		guided_kind=k
+	elif k==C.STONE:
+		guided_kind=k
+
+func switch_to(next):
+	slot=next
+	cancel_throw()
+	refill=0.
+	if slot==7:kind=hand_kind
+	elif slot==C.ICICLE or slot in C.SPECIAL_AMMO:kind=0
+	elif slot==C.GUIDED:kind=guided_kind
+	else:kind=ammo_kind
+	if !has_snow(kind):
+		kind=ammo_kind if slot==C.GUIDED and has_snow(ammo_kind) else 0
+		if slot==7:hand_kind=kind
+	next_kind=kind
+
 func available():
+	if slot==C.ICICLE:return INF
 	if slot in C.SPECIAL_AMMO:return charges
 	if slot==C.GUIDED:return mini(charges,mini(stock[slot],bag[kind]) if kind!=0 else stock[slot])
 	if kind==0:return INF if slot==7 else stock[slot]
@@ -181,32 +219,36 @@ func equip(c):
 	cool=maxf(0.,cool-1./60)
 	var next=c[5]
 	if slot!=next and next in owned:
-		slot=next
-		cancel_throw()
-		refill=0.
-		next_kind=kind
+		switch_to(next)
 		cool=maxf(cool,.23)
-	if slot in C.SPECIAL_AMMO or (slot==C.GUIDED and charges==0):return
-	# 2..7 select snow, 8 (or the legacy reload bit) repeats current snow.
-	var requested=c[6]-2 if c[6]>=2 and c[6]<8 else kind
+	if slot==C.ICICLE or slot in C.SPECIAL_AMMO or (slot==C.GUIDED and charges==0):return
+	var selecting=c[6]>=2 and c[6]!=C.RELOAD
+	var requested=c[6]-(3 if c[6]>C.RELOAD else 2) if selecting else kind
+	if selecting and (!C.accepts(slot,requested) or !has_snow(requested)):
+		requested=kind
+		selecting=false
 	if slot==7:
-		if !has_snow(requested):requested=0 if !has_snow(kind) else kind
-		if requested!=kind:
+		if !has_snow(requested):
+			# Running out of grenades must not replace the last gun ammunition.
 			cancel_throw()
-			kind=requested
-			next_kind=kind
+			hand_kind=0
+			kind=0
+			next_kind=0
+		elif selecting:
+			if requested!=kind:cancel_throw()
+			select_ammo(requested)
 		return
 	# A radial selection can override an automatic refill already in progress.
 	if refill>0:
-		if c[6]>=2 and c[6]<8 and has_snow(requested):next_kind=requested
+		if selecting:next_kind=requested
 		refill=maxf(0.,refill-1./60)
 		if refill==0:
-			kind=next_kind
+			select_ammo(next_kind)
 			stock[slot]=C.items[slot].capacity
 		return
 	var empty=stock[slot]==0 or !has_snow(kind)
 	if !has_snow(requested):requested=kind if has_snow(kind) else 0
-	if empty or c[6]>=2 or c[4]&32:
+	if empty or selecting or c[6]==C.RELOAD or c[4]&32:
 		var full=mini(charges,C.items[slot].capacity) if slot==C.GUIDED else C.items[slot].capacity
 		if requested==kind and available()>=(full if kind==0 else mini(bag[kind],full)):return
 		cancel_throw()
@@ -214,7 +256,7 @@ func equip(c):
 		refill=.72+C.items[slot].capacity*.019
 
 func pack():
-	return [position,velocity,yaw,pitch,motion.pack(),hp,slot,kind,stock,refill,effects.times,kills,deaths,wait,shots,bag,owned,ack,ping,nick,team,rescue,wind_ticks,next_kind,kinds,cool,heals,heal_ticks,charges]
+	return [position,velocity,yaw,pitch,motion.pack(),hp,slot,kind,stock,refill,effects.times,kills,deaths,wait,shots,bag,owned,ack,ping,nick,team,rescue,wind_ticks,next_kind,kinds,cool,heals,heal_ticks,charges,hand_kind,ammo_kind,guided_kind,warp]
 
 func receive(a):
 	position=a[0]
@@ -248,3 +290,7 @@ func receive(a):
 	heals=a[26]
 	heal_ticks=a[27]
 	charges=a[28]
+	hand_kind=a[29]
+	ammo_kind=a[30]
+	guided_kind=a[31]
+	warp=a[32]

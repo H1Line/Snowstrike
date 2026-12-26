@@ -224,7 +224,7 @@ func choose_player_profile(ui,action):
 		elif action.begins_with("grant_snow/"):
 			var id=int(action.get_slice("/",1))
 			ui.g.manage("gift/snow/"+str(id),profile_target)
-			note="Снежок открыт и добавлен в радиальное меню"
+			note="Предмет открыт. Если круг заполнен, настрой его в снаряжении."
 		elif action.begins_with("grant_gadget/"):
 			var id=int(action.get_slice("/",1))
 			ui.g.manage("gift/gadget/"+str(id),profile_target)
@@ -312,7 +312,7 @@ func draw_player_gear(ui,player):
 		var y=166+row*58
 		var id=ids[i]
 		var action="grant_weapon/" if gear_kind=="weapon" else ("grant_snow/" if gear_kind=="snow" else "grant_gadget/")
-		ui.button(action+str(id),ui.C.items[id].title,x,y,width,46,"",true)
+		ui.button(action+str(id),ui.C.short_names[id] if gear_kind=="snow" else ui.C.items[id].title,x,y,width,46,"",true)
 	if gear_kind!="gadget":
 		ui.button("all","Открыть всё оружие и снежки",230,395,676,48,"",true)
 	if note!="":ui.txt(note,232,507,16,ui.gold)

@@ -13,6 +13,29 @@ var rpc
 var service=""
 var users={}
 var checking={}
+var next_check=0
+var saving=0
+const DRAIN="/tmp/snowstrike-drain"
+const IDLE="/tmp/snowstrike-idle"
+const FREE="/tmp/snowstrike-free"
+
+func marker(path,enabled):
+	if FileAccess.file_exists(path)==enabled:return
+	if enabled:
+		var file=FileAccess.open(path,FileAccess.WRITE)
+		if file:file.close()
+	else:DirAccess.remove_absolute(path)
+
+# Only the managed Linux containers participate in rolling updates.
+func maintenance(g):
+	if !rpc or OS.get_name()!="Linux" or Time.get_ticks_msec()<next_check:return
+	next_check=Time.get_ticks_msec()+500
+	marker("/tmp/snowstrike-ready",true)
+	var requested=FileAccess.file_exists(DRAIN) and Time.get_unix_time_from_system()-FileAccess.get_modified_time(DRAIN)<90
+	var empty=g.players.is_empty() and waiting.is_empty() and checking.is_empty() and saving==0
+	g.net.draining=requested and empty
+	marker(FREE,empty)
+	marker(IDLE,g.net.draining)
 
 func setup(g):
 	solo=OS.get_environment("SOLO")=="1"
@@ -28,6 +51,9 @@ func setup(g):
 	g.add_child(rpc)
 
 func register(g,id,nick,kit,mode):
+	if g.net.draining:
+		g.net.remove_guest(id,"Обновление сервера. Повторите поиск через минуту")
+		return
 	if !rpc:
 		enqueue(g,id,nick,kit,mode)
 		return
@@ -47,6 +73,7 @@ func register(g,id,nick,kit,mode):
 
 func reward(g):
 	if !rpc:return
+	saving+=1
 	var rows=[]
 	var recipients=users.duplicate()
 	for id in g.players:
@@ -57,10 +84,12 @@ func reward(g):
 	for attempt in 3:
 		var result=await rpc.request(request)
 		if result.has("ok"):
+			saving-=1
 			for id in recipients:
 				if users.get(id)==recipients[id] and g.players.has(id):g.net.notice.rpc_id(id,["reward"])
 			return
 		await g.get_tree().create_timer(1.+attempt).timeout
+	saving-=1
 	push_error("Could not save match results")
 
 func enqueue(g,id,nick,kit,mode):

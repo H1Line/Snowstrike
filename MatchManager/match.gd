@@ -329,7 +329,9 @@ func apply_live_gift(target,kind,value):
 	if kind not in ["weapon","snow","gadget"] or !players.has(target):return
 	var player=players[target]
 	if kind=="snow":
-		if value not in player.kinds:player.kinds.append(value)
+		if value not in player.kinds:
+			if player.kinds.size()>=C.WHEEL_SIZE-1:return
+			player.kinds.append(value)
 		player.bag[value]=maxi(player.bag[value],Career.SUPPLY[value])
 		return
 	var number=C.slot_for(value)
@@ -337,10 +339,10 @@ func apply_live_gift(target,kind,value):
 	if previous!=-1:player.guns.erase(previous)
 	if value not in player.guns:player.guns.append(value)
 	player.guns=C.loadout(player.guns)
-	player.owned=[7]+player.guns
+	player.owned=C.equipped(player.guns)
 	player.cancel_throw()
 	player.refill=0.0
-	player.slot=value
+	player.switch_to(value)
 	if kind=="gadget":player.charges=C.LIMIT.get(value,0)
 
 func drop(id):
@@ -583,6 +585,7 @@ func _physics_process(_dt):
 	if phase in ["menu","joining"]:return
 	if net.server:
 		if queue_service:
+			queue_service.maintenance(self)
 			queue_service.update(self)
 			if players.is_empty():return
 		if phase in ["play","lobby"] and !players.is_empty():
@@ -660,8 +663,10 @@ func receive(d):
 		var p=add_player(id) if fresh else players[id]
 		var old=p.position+p.smooth+p.remote_lead
 		var hp=p.hp
+		var warp=p.warp
 		p.receive(d.p[id])
 		var reset=fresh or old_round!=rules.round_no or serial!=d.i or (d.s=="lobby" and phase!="lobby") or (hp<=0 and p.hp>0)
+		if p.warp!=warp:reset=true
 		if id==net.local:
 			p.remote_lead=Vector3.ZERO
 			while !pending.is_empty() and pending[0][0]<=p.ack:pending.pop_front()

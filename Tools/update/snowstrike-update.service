@@ -1,0 +1,12 @@
+[Unit]
+Description=Update Snowstrike from a verified GitHub Actions release
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -B /opt/snowstrike/server_update.py
+TimeoutStartSec=15min
+PrivateTmp=true
+NoNewPrivileges=true

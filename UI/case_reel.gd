@@ -96,7 +96,7 @@ func card(menu,prize,x,y,scale_factor,fade):
 				var d=Vector2.RIGHT.rotated(j*PI*.5)
 				ui.line(Vector2(0,-14)+d*40,Vector2(0,-14)+d*51,tint,2)
 			menu.art("orb"+str(value),0,-14,69,69)
-			title=C.names[value]
+			title=C.short_names[value]
 		"fahrenheit":
 			for j in 3:
 				ui.draw_circle(Vector2(0,-10-j*3),42,[Color("104741"),tint,Color("136051")][j],true,-1,true)

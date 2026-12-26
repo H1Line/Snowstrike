@@ -33,6 +33,11 @@ func _ready():
 	ui.setup(self)
 	if accounts:
 		accounts.setup(self)
+		var boot_id=option("--boot-ready","")
+		if boot_id.length()==24 and boot_id.is_valid_hex_number(false):
+			await RenderingServer.frame_post_draw
+			var receipt=FileAccess.open("user://updates/"+boot_id+".ready",FileAccess.WRITE)
+			if receipt:receipt.close()
 		return
 	var page=option("--page","")
 	if page!="":ui.show_page(page)

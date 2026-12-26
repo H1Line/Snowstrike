@@ -205,7 +205,7 @@ func run():
 	check(p.kind==1 and p.available()==7,"finite ice")
 	p.configure([[1,0,9],[1]])
 	g.spawn(p)
-	for i in 4:
+	for i in 5:
 		await press(KEY_1+i)
 		await create_timer(.07).timeout
 		check(p.slot==p.owned[i],"slot "+str(i))
@@ -370,7 +370,7 @@ func run():
 	await click("gadgets")
 	await click("use_gadget")
 	await click("loadout")
-	await click("slot/4")
+	await click("slot/5")
 	await click("remove")
 	check(g.net.career.gadget==-1,"remove gadget")
 	await click("pick/9")
@@ -400,7 +400,7 @@ func run():
 	await click("matches")
 	await click("quick")
 	var player=g.players[g.net.local]
-	check(player.owned==[7,0,9] and player.bag[1]==16,"selected launcher and crafted ice in next match")
+	check(player.owned==[7,0,13,9] and player.bag[1]==16,"selected launcher and crafted ice in next match")
 	g.leave()
 	g.queue_free()
 	await create_timer(.3).timeout

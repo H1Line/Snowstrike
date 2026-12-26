@@ -25,7 +25,7 @@ func run():
 		quit(1)
 		return
 	var p=g.players[g.net.local]
-	if p.owned!=[7,8,9] or p.bag[1]!=16 or p.kinds!=[1]:
+	if p.owned!=[7,8,13,9] or p.bag[1]!=16 or p.kinds!=[1]:
 		print("FAIL kit in lobby")
 		quit(1)
 		return
@@ -62,7 +62,7 @@ func run():
 	for i in 180:
 		await physics_frame
 		if g.phase=="play":break
-	var ok=g.phase=="play" and p.bag[1]==16 and p.owned==[7,8,9] and profile.cases==1
+	var ok=g.phase=="play" and p.bag[1]==16 and p.owned==[7,8,13,9] and profile.cases==1
 	print("PASS match kit restored" if ok else "FAIL remote match reset")
 	g.leave()
 	g.queue_free()
