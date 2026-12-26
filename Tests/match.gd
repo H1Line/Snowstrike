@@ -10,6 +10,7 @@ func run():
 	var g=preload("res://MatchManager/match.gd").new()
 	root.add_child(g)
 	g.host(28998,false)
+	g.rules.prep=0
 	g.joined(2,"Лис",1)
 	g.joined(3,"Снег",0)
 	var a=g.players[1]
@@ -70,7 +71,7 @@ func run():
 		g.load_map(map)
 		g.chosen_mode=0
 		g.start()
-		expect(g.players.values().all(func(h):return h.slot==7 and h.owned==[7] and h.kind==0),"restart inventory map "+str(map))
+		expect(g.players[1].owned==[7] and g.players[-1].owned==[7,1,0] and g.players[-2].owned==[7,3,2],"distinct bot kits on map "+str(map))
 		await physics_frame
 		var origin=g.players[-1].position
 		var travelled=0.0

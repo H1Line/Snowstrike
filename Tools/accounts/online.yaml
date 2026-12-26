@@ -1,0 +1,47 @@
+# Official deployment overlay. Use with compose.yaml.
+services:
+  accounts:
+    image: python:3.13-slim
+    user: "10001:10001"
+    command: ["python", "-B", "/app/server.py"]
+    read_only: true
+    restart: unless-stopped
+    volumes:
+      - ./server.py:/app/server.py:ro
+      - /opt/snowstrike-data:/data
+      - /opt/snowstrike-secrets:/keys:ro
+    ports:
+      - "28998:28998/tcp"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1',28998),2).close()"]
+      interval: 20s
+      timeout: 4s
+      retries: 3
+      start_period: 4s
+    logging:
+      driver: local
+  server:
+    image: snowstrike-server:latest
+    environment: &service
+      MATCHMAKING: "1"
+      ACCOUNT_HOST: accounts
+      ACCOUNT_KEY: /run/service.key
+    volumes: &secret
+      - /opt/snowstrike-secrets/service.key:/run/service.key:ro
+    depends_on:
+      accounts:
+        condition: service_healthy
+  bots:
+    image: snowstrike-server:latest
+    restart: unless-stopped
+    environment:
+      <<: *service
+      SOLO: "1"
+    volumes: *secret
+    ports:
+      - "28999:28998/udp"
+    depends_on:
+      accounts:
+        condition: service_healthy
+    logging:
+      driver: local

@@ -11,7 +11,7 @@ const GAP=12.
 var game
 
 func in_assault():
-	return game and game.ui.active and game.rules.mode==3 and game.phase=="play" and is_instance_valid(game.rules.assault.level) and game.players.has(game.net.local)
+	return game and game.ui.active and !game.view.ceremony.flying and game.rules.mode==3 and game.phase=="play" and is_instance_valid(game.rules.assault.level) and game.players.has(game.net.local)
 
 func _process(_dt):
 	visible=in_assault()

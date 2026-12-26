@@ -146,7 +146,7 @@ func draw(ui):
 	ui.txt("КОМАНДА",502,129,14,ui.soft)
 	ui.right("ПИНГ",748,129,14,ui.soft)
 	var y=141
-	if g.players.size()>10:ui.button("roster","Стр. %d / 2"%(page+1),777,98,143,36)
+	if g.players.size()>10:ui.button("roster","%d из 2"%(page+1),777,98,143,36)
 	else:page=0
 	for p in g.players.values().slice(page*10,page*10+10):
 		var host=p.uid==g.leader
@@ -158,12 +158,12 @@ func draw(ui):
 		ui.right("бот" if p.uid<0 else "%d мс"%p.ping,748,y+24,16,ui.soft)
 		if host:ui.right("Ведущий",901,y+24,16,ui.gold)
 		elif p.uid>0:
-			ui.button("player/"+str(p.uid),"Выдать",776,y+2,68,32,"",true)
+			if !g.accounts:ui.button("player/"+str(p.uid),"Выдать",776,y+2,68,32,"",true)
 			ui.button("kick/"+str(p.uid),"Кик",849,y+2,71,32)
 		else:ui.button("kick/"+str(p.uid),"Исключить",776,y+2,144,32)
 		y+=39
 	ui.button("cancel","Закрыть",230,549,156,44)
-	ui.button("profile","Мой профиль",396,549,200,44)
+	if !g.accounts:ui.button("profile","Мой профиль",396,549,200,44)
 	if g.phase=="lobby":ui.button("start","Начать матч",606,549,316,44,"",true)
 	else:ui.button("warmup","Вернуться к разминке",606,549,316,44,"",true)
 	ui.idx=mini(ui.idx,ui.rows.size()-1)

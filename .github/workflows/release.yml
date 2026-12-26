@@ -26,7 +26,8 @@ jobs:
       - name: Import and test
         run: |
           godot --headless --import
-          for suite in ttk physics grip deployment connection matchmaking; do
+          python3 -B Tools/accounts/test_server.py
+          for suite in ttk physics grip deployment connection matchmaking match bot_aim; do
             timeout 90 godot --headless --fixed-fps 60 -s Tests/"$suite".gd -- --volatile 2>&1 | tee "$RUNNER_TEMP/test.log"
             if grep -Eq '^(SCRIPT )?ERROR:|^FAIL ' "$RUNNER_TEMP/test.log"; then exit 1; fi
           done
@@ -50,6 +51,7 @@ jobs:
           printf '%s\n' '#!/bin/sh' 'cd "$(dirname "$0")" || exit 1' 'chmod +x SnowstrikeServer.x86_64' 'exec ./SnowstrikeServer.x86_64 --headless -- --host-first-client --port "${PORT:-28998}" --mode "${MODE:-3}" --map "${MAP:-0}" --bots "${BOTS:-0}"' > LinuxServer/start-vps.sh
           chmod +x LinuxServer/start-vps.sh
           cp ../Tools/docker/{Dockerfile,compose.yaml} LinuxServer/
+          cp ../Tools/accounts/{online.yaml,server.py} LinuxServer/
           for dir in Windows Server LinuxServer; do
             cp Godot-*.txt "$dir/"
             (cd "$dir" && zip -qr "../Snowstrike-$dir.zip" .)

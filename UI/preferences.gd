@@ -3,6 +3,7 @@ const save_path="user://winter.cfg"
 const labels=["Вперёд","Назад","Влево","Вправо","Прыжок","Спринт","Подкат","Рывок","Зарядить, выбор снега","Помощь, стойка зиплайна","Действие, трос","Таблица","Бросить","Лечение"]
 var keys=[KEY_W,KEY_S,KEY_A,KEY_D,KEY_SPACE,KEY_SHIFT,KEY_CTRL,KEY_ALT,KEY_R,KEY_E,KEY_F,KEY_TAB,0,KEY_C]
 var altgr_ctrl=false
+var cloud
 var values={"fx":true,"bob":true,"fov":77.0,"sensitivity":2.4,"volume":70,"screen":true,"nick":"Иней","ip":"127.0.0.1","port":"28998","team":-1,"mode":3}
 func read():
 	var f=ConfigFile.new()
@@ -22,6 +23,9 @@ func read():
 		# Migrate the former default once. Keep custom bindings, including an explicit return to Q.
 		if !f.has_section_key("game","alt_dash") and keys[7]==KEY_Q and !keys.has(KEY_ALT):keys[7]=KEY_ALT
 func write():
+	if cloud:
+		cloud.changed_settings()
+		return
 	if OS.get_cmdline_user_args().has("--volatile"):return
 	var f=ConfigFile.new()
 	for field in values:f.set_value("game",field,values[field])

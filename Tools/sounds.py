@@ -184,3 +184,12 @@ for i in range(int(overlap*rate)):
     angle = math.pi*.5*i/(overlap*rate)
     loop.samples[i] = air.samples[i+len(loop.samples)]*math.cos(angle) + air.samples[i]*math.sin(angle)
 loop.write("cable", .28, fade=False)
+
+contact("land2", .093, .39)
+contact("snow2", .029, .34)
+contact("hit2", .049, .39)
+Sound(.34).brush(0, .12, .48, 410, .002).compress(.02, .29, .45).write("hurt2", .61)
+# Short ice crack with two overlapping metallic resonances.
+s = Sound(.38).brush(0, .043, .43, 4800, .001).layer(.002, .113, .45, 202, .001, 4)
+s.layer(.011, .22, .29, 1620, .002, 3).layer(.013, .34, .18, 2437, .001, 3)
+s.brush(.045, .18, .13, 2050, .006).write("eliminate", .79)

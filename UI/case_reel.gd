@@ -16,8 +16,14 @@ var index=0
 
 func begin(menu):
 	if active or menu.profile.cases<=0:return
+	if menu.u.g.accounts:
+		menu.u.g.accounts.run("case")
+		return
 	var pool=menu.profile.case_pool()
 	var prize=menu.profile.open_case()
+	spin(menu,pool,prize)
+
+func spin(menu,pool,prize):
 	if prize.is_empty():return
 	strip.clear()
 	for j in WIN+5:strip.append(prize if j==WIN else menu.profile.draw_prize(pool,rng))

@@ -187,9 +187,10 @@ func matches():
 			u.draw_multiline_string(u.font,Vector2(142,456),OBJECTIVES[selected],HORIZONTAL_ALIGNMENT_LEFT,345,17,-1,Color("dfecff"))
 	f.box(524,131,484,408)
 	if searching:
-		f.mid("Поиск игроков",766,214,25,f.WHITE,true)
+		var solo=g.accounts and g.accounts.solo
+		f.mid("Матч с ботами" if solo else "Поиск игроков",766,214,25,f.WHITE,true)
 		f.mid(g.rules.titles[selected],766,253,17,COLORS[selected],true)
-		f.mid("%d / %d"%[g.net.found,g.net.needed],766,337,39,f.WHITE,true)
+		f.mid(("10 × 10" if selected==5 else "5 × 5") if solo else "%d из %d"%[g.net.found,g.net.needed],766,337,39,f.WHITE,true)
 		f.bar(594,361,344,float(g.net.found)/g.net.needed,f.ICE)
 		var status="Ждём свободный матч" if g.net.busy else "Собираем команды"
 		f.mid("Подключаемся…" if g.net.joining else status,766,408,16,f.DIM)
@@ -206,7 +207,7 @@ func matches():
 		f.action("create","Создать",556,325,204,49)
 		f.action("connect","Подключиться",772,325,204,49)
 		u.line(Vector2(556,413),Vector2(976,413),f.EDGE,1)
-		f.label("ЛОКАЛЬНАЯ ИГРА",556,446,14,f.DIM,true)
+		f.label("ОДИНОЧНАЯ ИГРА",556,446,14,f.DIM,true)
 		f.action("quick","Матч с ботами",556,460,204,44)
 		f.action("practice","Тренировка",772,460,204,44)
 		back_button()
@@ -219,7 +220,9 @@ func handle(key):
 		"matches":u.show_page(key)
 		"cancel_search":u.back()
 		"queue":
-			if status.available:u.Lobby.begin(u.g,"queue")
+			if status.available:
+				if u.g.accounts:u.g.accounts.join(false)
+				else:u.Lobby.begin(u.g,"queue")
 		_:
 			if !key.begins_with("pick/"):return false
 			selected=int(key.substr(5))

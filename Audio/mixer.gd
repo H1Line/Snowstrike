@@ -161,6 +161,7 @@ func fx(key,spot=null,db=0):
 	if key=="step":
 		last_step=(last_step+variation.randi_range(1,STEPS.size()-1))%STEPS.size()
 		key=STEPS[last_step]
+	elif key in ["land","snow","hit","hurt"] and variation.randi_range(0,1)==1:key+="2"
 	if !bank.has(key):bank[key]=load("res://Assets/audio/"+key+".wav")
 	var player
 	if spot==null:player=AudioStreamPlayer.new()
@@ -171,7 +172,7 @@ func fx(key,spot=null,db=0):
 		player.max_distance=38
 	player.stream=bank[key]
 	player.volume_db=db-8
-	player.pitch_scale=variation.randf_range(.95,1.045)
+	player.pitch_scale=variation.randf_range(.91,1.09) if key.begins_with("gear") else variation.randf_range(.95,1.045)
 	add_child(player)
 	player.finished.connect(player.queue_free)
 	player.play()
@@ -190,4 +191,6 @@ func event(d):
 	if d[0] in ["start","end"]:fx(d[0])
 	if d[0]=="impact":
 		fx(d[3],d[1],-3)
-	if d[0]=="out":fx("land",d[1])
+	if d[0]=="out":
+		if d.size()>3 and d[3]==get_parent().net.local:confirmation=0
+		else:fx("land",d[1])
