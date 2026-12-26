@@ -38,13 +38,14 @@ try {
     }
     Invoke-WinterStep 'import' $Godot @('--headless','--editor','--import','--','--check-map-tools')
     if(!(Select-String -Path 'Tools/out/import.log' -Pattern 'PASS editor map validation')){throw 'Map Tools editor validation did not run'}
-    foreach($name in 'surfaces','hold','medicine','check','grip','climb','ledge','physics','throws','ttk','snow','routes','match','assault','sides','front','transit','inventory','map_tools','district','district_bots','dev_panel','bot_aim','bot_routes'){
+    foreach($name in 'surfaces','hold','matchmaking','check','grip','climb','ledge','physics','throws','ttk','snow','routes','match','assault','sides','front','transit','inventory','map_tools','district','district_bots','dev_panel','bot_aim','bot_routes'){
         Invoke-WinterStep $name $Godot @('--headless','--fixed-fps','60','--script',"res://Tests/$name.gd",'--','--volatile')
     }
     Invoke-WinterStep 'connection' $Godot @('--headless','--script','res://Tests/connection.gd','--','--volatile')
     Invoke-WinterStep 'expressions' $Godot @('--headless','--fixed-fps','60','--script','res://Tests/expressions.gd','--','--volatile')
     Invoke-WinterStep 'winter' $Godot @('--headless','--fixed-fps','60','--script','res://Tests/winter.gd','--','--volatile')
     Invoke-WinterStep 'cases' $Godot @('--fixed-fps','60','--script','res://Tests/cases.gd','--','--volatile')
+    Invoke-WinterStep 'medicine' $Godot @('--script','res://Tests/medicine.gd','--','--volatile')
     Invoke-WinterStep 'ui' $Godot @('--script','res://Tests/ui.gd','--','--volatile')
     Invoke-WinterStep 'admin' $Godot @('--script','res://Tests/admin.gd','--','--volatile')
     Invoke-WinterStep 'wheel' $Godot @('--script','res://Tests/wheel.gd','--','--volatile')

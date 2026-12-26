@@ -34,7 +34,7 @@ func run():
 	for key in sim.RESPONSE_KEYS:
 		if key in [KEY_W,KEY_A,KEY_S,KEY_D] or key<KEY_A or key>KEY_Z:fails+=1
 	source.slot=9
-	sim.hit.connect(func(p,amount,_owner):p.hp-=amount)
+	sim.hit.connect(func(p,amount,_owner,_headshot):p.hp-=amount)
 	for k in [0,1,3,4,5]:
 		source.kind=k
 		source.cool=0.

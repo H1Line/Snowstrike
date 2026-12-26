@@ -213,18 +213,10 @@ func home():
 		art("front/chest",859,455,39,39)
 	plate(34,124,302,38,NAVY)
 	mid(u.g.settings.nick.left(16),185,149,17,WHITE,true)
-	var over=hit("quick",416,505,320,69)
-	plate(418,512,320,69,Color("8e4124"),14)
-	plate(416,505,320,69,Color("ffce70") if over else SUN,14)
-	arrows(466,540,NAVY)
-	arrows(678,540,NAVY)
-	mid("ИГРАТЬ",576,551,31,NAVY,true)
-	action("create","Создать матч",257,592,204,38)
-	action("connect","Подключиться",474,592,204,38)
-	action("practice","Тренировка",691,592,204,38)
+	u.play_menu.home()
 	if hit("quit",1037,592,94,42):plate(1037,592,94,42,TILE)
 	mid("Выход",1084,619,16)
-	# Keep quick play as the initial keyboard focus, before the slot shortcuts.
+	# Keep Play as the initial keyboard focus, before the slot shortcuts.
 	for number in range(1,5):
 		var x=[856,925,997,1072][number-1]
 		var focus=hit("slot/"+str(number),x-34,220,68,87)
@@ -412,7 +404,9 @@ func gear():
 	label(it.title,750,186,32,WHITE,true)
 	u.right("СКМ  2×   4×   6×" if gun==C.SNIPER else "Коллиматор  1×",1080,181 if gun==C.SNIPER else 144,14,DIM)
 	art(it.model,916,259,283,136)
-	stat(752,376,"Урон",str(it.power)+(" × "+str(it.count) if it.count>1 else ""),it.power*it.count/50.)
+	var power_text=str(it.power)
+	if it.close_power>it.power:power_text+="–"+str(it.close_power)
+	stat(752,376,"Урон",power_text+(" × "+str(it.count) if it.count>1 else ""),it.power_at(0.)*it.count/50.)
 	stat(752,416,"Скорострельность","%.1f в с"%(1./it.delay),.08/it.delay)
 	stat(752,456,"Скорость","%d м/с"%it.speed,it.speed/650.)
 	stat(752,496,"Магазин",str(it.capacity),it.capacity/55.)

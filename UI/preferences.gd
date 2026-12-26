@@ -2,7 +2,8 @@ extends RefCounted
 const save_path="user://winter.cfg"
 const labels=["Вперёд","Назад","Влево","Вправо","Прыжок","Спринт","Подкат","Рывок","Зарядить, выбор снега","Помощь, стойка зиплайна","Действие, трос","Таблица","Бросить","Лечение"]
 var keys=[KEY_W,KEY_S,KEY_A,KEY_D,KEY_SPACE,KEY_SHIFT,KEY_CTRL,KEY_ALT,KEY_R,KEY_E,KEY_F,KEY_TAB,0,KEY_C]
-var values={"fx":true,"bob":true,"fov":77.0,"sensitivity":2.4,"volume":70,"screen":true,"nick":"Иней","ip":"127.0.0.1","port":"28998","team":-1}
+var altgr_ctrl=false
+var values={"fx":true,"bob":true,"fov":77.0,"sensitivity":2.4,"volume":70,"screen":true,"nick":"Иней","ip":"127.0.0.1","port":"28998","team":-1,"mode":3}
 func read():
 	var f=ConfigFile.new()
 	if OS.get_cmdline_user_args().has("--volatile"):return
@@ -52,10 +53,18 @@ func rebind(i,k):
 	keys[i]=k
 	write()
 func sample(c,stop):
+	var was_ducking=bool(c[4]&4)
 	c[1]=Vector2.ZERO
 	c[4]=0
-	if stop:return
+	if stop:
+		altgr_ctrl=false
+		return
 	if held(10) and c[6]==0:c[6]=1
 	c[1]=Vector2(int(held(3))-int(held(2)),int(held(1))-int(held(0))).limit_length()
-	for i in [4,5,6,7,12,9]:
+	# Dash is a single press, sampled in interface.gd even between ticks.
+	for i in [4,5,6,12,9]:
 		if held(i):c[4]|=1<<[4,5,6,7,12,8,9].find(i)
+	# On layouts with AltGr the OS may synthesize Ctrl alongside right Alt.
+	# Preserve a crouch that was already held before the dash.
+	if !held(7) or !(c[4]&4):altgr_ctrl=false
+	if altgr_ctrl and !was_ducking:c[4]&=~4

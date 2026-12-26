@@ -23,6 +23,12 @@ Open inbound UDP 28998 on the VPS firewall, then run:
 The first player to connect becomes lobby leader and can start the private match with Esc -> Играть.
 Send invited players the VPS public IPv4 address and UDP port. The game has no password yet, so keep the address private.
 
+For automatic 5v5 matchmaking, run MATCHMAKING=1 ./start-vps.sh or set
+MATCHMAKING=1 in the Compose .env file. This replaces private hosting on
+this port. Queues are separate for each mode and share one active match.
+Clients automatically check the playtest VPS in Play. For another server,
+launch the client with -- --match-host HOST:PORT.
+
 Optional environment settings:
   PORT=28998  MODE=3  MAP=0  BOTS=0
 Example:
@@ -39,7 +45,8 @@ For automatic restart, use the included systemd unit:
   sudo journalctl -u snowstrike -f
 '@ -Encoding UTF8
     $archive='Build/Snowstrike-VPS-Linux.zip'
-    Compress-Archive -LiteralPath 'Build/LinuxServer/SnowstrikeServer.x86_64','Build/LinuxServer/start-vps.sh','Build/LinuxServer/snowstrike.service','Build/LinuxServer/README.txt','Build/LinuxServer/Godot-License.txt','Build/LinuxServer/Godot-Notices.txt' -DestinationPath $archive -Force
+    Copy-Item 'Tools/docker/compose.yaml','Tools/docker/Dockerfile' -Destination 'Build/LinuxServer'
+    Compress-Archive -LiteralPath 'Build/LinuxServer/SnowstrikeServer.x86_64','Build/LinuxServer/start-vps.sh','Build/LinuxServer/snowstrike.service','Build/LinuxServer/README.txt','Build/LinuxServer/Godot-License.txt','Build/LinuxServer/Godot-Notices.txt','Build/LinuxServer/compose.yaml','Build/LinuxServer/Dockerfile' -DestinationPath $archive -Force
     Get-Item $archive | Select-Object Name,Length,LastWriteTime
 } finally {
     Pop-Location

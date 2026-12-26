@@ -37,7 +37,7 @@ func run():
 	p.team=1
 	p.uid=3
 	p.effects.times.clear()
-	sim.hit.connect(func(target,power,_owner):target.hp-=power)
+	sim.hit.connect(func(target,power,_owner,_headshot):target.hp-=power)
 	for i in p.C.items.size():
 		if i in p.C.GADGETS:p.charges=p.C.LIMIT[i]
 		p.slot=i

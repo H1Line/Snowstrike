@@ -19,7 +19,7 @@ func run():
 	var a=people[1]
 	var b=people[2]
 	var space=arena.get_world_3d().direct_space_state
-	snow.hit.connect(func(victim,_amount,from):
+	snow.hit.connect(func(victim,_amount,from,_headshot):
 		if victim==b and from==1:hit_count+=1)
 	var item=a.C.items[7]
 	var chosen=item.speed

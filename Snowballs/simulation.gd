@@ -5,7 +5,7 @@ var clouds={}
 var field=preload("res://Snowballs/field.gd").new()
 var serial=0
 signal impact(pos,kind,surface)
-signal hit(target,amount,owner)
+signal hit(target,amount,owner,headshot)
 const multipliers=[1.0,1.22,0.0,0.68,0.82,0.55]
 
 func obscured(a,b):
@@ -69,9 +69,11 @@ static func contact(space,origin:Vector3,end:Vector3,ignored,kind,team,targets,r
 		if t>1. or t>=fraction:continue
 		var center=origin.lerp(end,t)
 		var axis=prev.lerp(now,t)
+		var head_base=axis.y+height-.44
 		axis.y=clampf(center.y,axis.y+radius,axis.y+height-radius)
 		var normal=(center-axis).normalized()
-		r={"position":center,"normal":normal,"collider":target}
+		# Use the actual contact on the rewound capsule, including crouched targets.
+		r={"position":center,"normal":normal,"collider":target,"head":center.y-normal.y*RADIUS>=head_base}
 		fraction=t
 	return r
 
@@ -231,7 +233,7 @@ func deflect(uid,id,key):
 	a[2]=12.
 	return true
 
-func affect(p,k,power,owner,team):
+func affect(p,k,power,owner,team,headshot=false):
 	if p.hp<=0:
 		return
 	if k==2:
@@ -245,12 +247,18 @@ func affect(p,k,power,owner,team):
 	if k==4:
 		p.effects.apply("cold")
 	var factor=[1.0,1.22,0.0,0.68,0.82,0.55][k]
-	hit.emit(p,maxi(1,roundi(power*factor)),owner)
+	hit.emit(p,maxi(1,roundi(power*factor)),owner,headshot)
 
 func fly(a,dt,space,team,targets,rewind=0,moving=false):
 	a[6]-=dt
 	var end=advance(a[0],a[1],a[2],dt)
 	var r=contact(space,a[0],end,a[7],a[3],team,[] if a[5] in C.PODS else targets,rewind,moving)
+	if r and r.collider is CharacterBody3D:
+		var item=C.items[a[5]]
+		if item.close_power>item.power:
+			# Include the partial last tick. At 260 m/s one tick spans over 4 m.
+			var distance=maxf(0.,lifetime-a[6]-dt)*item.speed+a[0].distance_to(r.position)
+			a[8]=item.power_at(distance)
 	a[0]=end
 	a[1].y-=a[2]*dt
 	return r
@@ -308,7 +316,7 @@ func step(dt,space,players):
 		if object and object.has_method("hit_snow") and object.level and object.section in object.level.allowed:
 			object.hit_snow(power)
 		if r.collider is CharacterBody3D:
-			affect(r.collider,k,power,a[4],team)
+			affect(r.collider,k,power,a[4],team,r.get("head",false))
 		if a[5]==6:
 			for p in players.values():
 				var d=p.eye().distance_to(r.position)

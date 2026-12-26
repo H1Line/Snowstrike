@@ -9,8 +9,7 @@ const blue=Color("85dbff")
 const red=Color("ff8563")
 const teams=[red,blue]
 const shade=Color("101c32ed")
-const VPS_IP="31.76.27.247"
-const VPS_PORT=28998
+var play_menu=preload("res://UI/play_menu.gd").new()
 var admin=preload("res://UI/host_panel.gd").new()
 var front=preload("res://UI/career_menu.gd").new()
 var font=SystemFont.new()
@@ -67,12 +66,16 @@ func setup(game):
 	heavy.font_weight=900
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	front.setup(self)
+	play_menu.setup(self)
 	g.changed.connect(state_change)
 	g.feedback.connect(event)
 	state_change()
 
 func state_change():
 	feed.clear()
+	if g.phase=="menu" and screen=="search":
+		show_page("matches")
+		return
 	if g.phase=="menu" and screen=="joining" and g.msg!="":
 		show_page("connect")
 		return
@@ -88,6 +91,7 @@ func event(d):
 		if feed.size()>3:feed.pop_back()
 
 func show_page(page):
+	if screen=="matches":play_menu.status.close()
 	finish_slider()
 	admin.reset()
 	confirm_internet=false
@@ -118,6 +122,9 @@ func show_page(page):
 	zones.clear()
 	screen=page
 	idx=2+int(g.net.career.cases>0) if page=="home" else 0
+	if page=="modes":idx=play_menu.ORDER.find(play_menu.selected)
+	if page=="matches":idx=1
+	if page=="joining" and g.net.match_mode>=0:screen="search"
 	if page=="admin":idx=maxi(0,g.players.size()-1)
 	binding=-1
 	editing=""
@@ -126,6 +133,7 @@ func show_page(page):
 	queue_redraw()
 
 func _process(dt):
+	if screen=="matches":play_menu.status.poll(g.match_target)
 	if front.reel.active:front.reel.advance(front,dt)
 	if screen=="admin" and !g.can_manage():state_change()
 	if screen=="connect":g.net.discovery.poll()
@@ -258,20 +266,19 @@ func server_browser():
 	var s=g.settings
 	button("nick","Имя",304,101,540,40,s.nick+("▌" if editing=="nick" else ""))
 	button("team","Команда",304,147,540,40,Lobby.teams[posmod(s.team,3)])
-	txt("СЕРВЕР ПЛЕЙТЕСТА",307,214,15,gold,heavy)
-	button("vps","Сервер #1",304,225,540,40,"%s:%d"%[VPS_IP,VPS_PORT],true)
-	txt("RADMIN VPN",307,292,15,blue,heavy)
+	txt("КОМНАТЫ RADMIN VPN",307,228,15,blue,heavy)
 	if pages>1:
-		button("rooms","Ещё",694,270,150,30,"%d из %d"%[room_page+1,pages])
+		button("rooms","Ещё",694,205,150,30,"%d из %d"%[room_page+1,pages])
 	if keys.is_empty():
-		panel(304,304,540,64,Color("1c2a40"))
-		mid(search.status,574,341,15,soft)
+		panel(304,244,540,72,Color("1c2a40"))
+		mid(search.status,574,285,15,soft)
 	for i in mini(2,keys.size()-room_page*2):
 		var key=keys[room_page*2+i]
 		var room=search.rooms[key]
 		var title="Микрорайон" if room.map==4 else g.Arena.titles[room.map]
 		var count="%d из %d    "%[room.people,room.capacity]
-		button("room/"+key,title+"   "+search.code(key),304,304+i*42,540,36,count+("Войти  ›" if room.people<room.capacity else "Мест нет"),true)
+		button("room/"+key,title+"   "+search.code(key),304,244+i*42,540,36,count+("Войти  ›" if room.people<room.capacity else "Мест нет"),true)
+	txt("ПРЯМОЕ ПОДКЛЮЧЕНИЕ",307,376,15,blue,heavy)
 	button("direct","Скрыть адрес" if direct_entry else "Ввести адрес вручную",304,393,540,38,"−" if direct_entry else "+")
 	if direct_entry:
 		button("ip","Адрес",304,439,540,40,s.ip.right(26)+("▌" if editing=="ip" else ""))
@@ -358,9 +365,15 @@ func host_address():
 func yn(b):return "Вкл" if b else "Выкл"
 
 func _draw():
+	# Inserting the search action must not move keyboard focus to a different button.
+	if screen=="matches" and idx>0 and !rows.is_empty():
+		if play_menu.status.available and !rows.has("queue"):idx+=1
+		elif !play_menu.status.available and rows.has("queue"):idx=maxi(1,idx-1)
 	rows.clear()
 	zones.clear()
-	if screen in front.PAGES:front.draw()
+	if screen=="modes":play_menu.modes()
+	elif screen in ["matches","search"]:play_menu.matches()
+	elif screen in front.PAGES:front.draw()
 	elif screen=="admin":admin.draw(self)
 	elif screen=="end":board(true)
 	elif active:
@@ -399,17 +412,43 @@ func board(done):
 			y+=32
 	if done:
 		if g.net.career.last_reward!="":mid(g.net.career.last_reward,576,503,17,gold)
-		mid(("Возврат к разминке через %d с" if g.net.online else "Следующий матч через %d с")%ceili(g.remaining),576,530,18,soft)
+		var timer="Возврат к разминке через %d с" if g.net.online else "Следующий матч через %d с"
+		if g.net.match_mode>=0:timer="Возврат в меню через %d с"
+		mid(timer%ceili(g.remaining),576,530,18,soft)
 		button("leave","В главное меню",443,541,264,37)
 
-func world_tag(pos,s,col):
+func world_tag(pos,s,col,occupied=null):
 	var cam=g.view.camera
 	if cam.is_position_behind(pos):return
 	var pt=cam.unproject_position(pos)
 	if pt.x<20 or pt.x>1132 or pt.y<64 or pt.y>550:return
 	var w=font.get_string_size(str(s),HORIZONTAL_ALIGNMENT_LEFT,-1,14).x+14
+	if occupied!=null:
+		pt.x=clampf(pt.x,w*.5+5,1147-w*.5)
+		var box=Rect2(pt.x-w*.5-4,pt.y-16,w+8,23)
+		for i in 3:
+			if !occupied.any(func(previous):return previous.intersects(box)):break
+			if i==2 or pt.y<88:return
+			pt.y-=24
+			box.position.y-=24
+		occupied.append(box)
 	plate(pt.x-w/2-3,pt.y-15,w+6,21,shade,4)
 	mid(s,pt.x,pt.y+1,14,col)
+
+func player_tags(v,p):
+	var ids=v.visible_players.keys()
+	ids.sort_custom(func(a,b):return v.visible_players[a]<v.visible_players[b])
+	var occupied=[]
+	for id in ids:
+		var other=g.players.get(id)
+		if !other or other==p or other.hp<=0:continue
+		var top=v.rendered_position(other)+Vector3.UP*(other.get_node("Hull").shape.height+.27)
+		if v.visible_players[id]<=v.NAME_RANGE*v.NAME_RANGE:
+			world_tag(top,other.nick,teams[other.team],occupied)
+		elif other.team==p.team and !v.camera.is_position_behind(top):
+			var xy=v.camera.unproject_position(top)
+			if xy.y>62 and xy.y<545:
+				draw_colored_polygon(PackedVector2Array([xy+Vector2(-5,-4),xy+Vector2(5,-4),xy+Vector2(0,3)]),teams[p.team])
 
 func scope_overlay(index):
 	var center=Vector2(576,324)
@@ -446,9 +485,8 @@ func quick_slots(p):
 			mid(p.charges,x+44,614,14,ink,heavy)
 		if selected:plate(x-17,624,34,22,accent,5)
 		mid(number,x,641,16,ink if selected else accent,heavy)
-	var hopping=p.motion.prev&p.motion.HOP
-	var left=0 if hopping else p.motion.dash_cooldown
-	var ready=hopping or (left==0 and (p.motion.air_dash or p.motion.grounded))
+	var left=p.motion.dash_cooldown
+	var ready=left==0 and (p.motion.air_dash or p.motion.grounded)
 	plate(258,584,94,34,shade)
 	mid("Рывок  %.1f"%(ceilf(left/6.)*.1) if left else "Рывок",305,606,14,blue if ready else soft)
 	panel(263,612,84*(1.-float(left)/p.motion.DASH_COOLDOWN_TICKS),3,blue if ready else soft)
@@ -490,18 +528,11 @@ func hud(local):
 		for j in 28:
 			var vec=Vector2(629,0).rotated(j*TAU/28)*Vector2(1,.55)
 			line(Vector2(576,324)+vec,Vector2(576,324)+vec*.79,Color(1,1,1,.27),2)
-	for other in g.players.values():
-		if other.team==p.team and other!=p and (other.hp>0 or (r.mode==2 and g.phase=="play")):
-			var pos=other.position+other.smooth+Vector3.UP*2.26
-			if other.hp<=0:
-				world_tag(pos,k.key(9)+"  "+str(int(other.rescue*66))+"%",teams[p.team])
-			elif !v.camera.is_position_behind(pos):
-				var xy=v.camera.unproject_position(pos)
-				if xy.distance_to(Vector2(576,324))<115 or p.kind==2:
-					world_tag(pos,other.nick+("  +"+str(other.hp) if p.kind==2 else ""),teams[p.team])
-				elif xy.y>62 and xy.y<545:
-					var pts=PackedVector2Array([xy+Vector2(-5,-4),xy+Vector2(5,-4),xy+Vector2(0,3)])
-					draw_colored_polygon(pts,teams[p.team])
+	if p.hp>0:player_tags(v,p)
+	if r.mode==2 and g.phase=="play":
+		for other in g.players.values():
+			if other!=p and other.hp<=0 and other.team==p.team:
+				world_tag(v.rendered_position(other)+Vector3.UP*2.26,k.key(9)+"  "+str(int(other.rescue*66))+"%",teams[p.team])
 	if r.mode==1 and g.phase=="play":
 		if p.uid in r.flags:
 			plate(34,481,147,24,shade)
@@ -659,6 +690,9 @@ func back():
 	elif binding>=0:binding=-1
 	elif screen=="admin":admin.back(self)
 	elif screen=="home":return
+	elif screen=="modes":show_page(play_menu.modes_from)
+	elif screen in ["create","connect","practice"]:show_page("matches")
+	elif screen=="search":g.leave()
 	elif screen=="controls":show_page("settings")
 	elif screen in ["pause","lobby"]:show_page("play")
 	elif screen=="play":show_page("pause")
@@ -673,6 +707,7 @@ func choose(action,dir=1):
 		admin.choose(self,action)
 		return
 	if front.handle(action):return
+	if play_menu.handle(action):return
 	if action in ["settings","controls","practice","create","connect"]:
 		if action=="practice":
 			g.chosen_map=3
@@ -680,8 +715,8 @@ func choose(action,dir=1):
 			g.bot_count=3
 		if action=="create":
 			g.bot_count=0
-			g.chosen_mode=3
-			g.chosen_map=4
+			g.chosen_mode=play_menu.selected
+			g.chosen_map=play_menu.ARENAS[g.chosen_mode]
 		show_page(action)
 		return
 	if action.begins_with("key"):
@@ -698,10 +733,6 @@ func choose(action,dir=1):
 	match action:
 		"direct":direct_entry=!direct_entry
 		"rooms":room_page=posmod(room_page+dir,maxi(1,ceili(g.net.discovery.rooms.size()/2.0)))
-		"vps":
-			s.ip=VPS_IP
-			s.port=str(VPS_PORT)
-			Lobby.begin(g,"connect")
 		"network":vpn_only=!vpn_only
 		"address":address_idx=posmod(address_idx+dir,g.net.addresses.size())
 		"copy","copy_web":
@@ -719,8 +750,8 @@ func choose(action,dir=1):
 			if g.net.server and g.net.online and !g.net.restricted:g.net.internet.start(g.net.port)
 		"close_web":g.net.internet.stop()
 		"quick":
-			g.chosen_map=4
-			g.chosen_mode=3
+			g.chosen_mode=play_menu.selected
+			g.chosen_map=play_menu.ARENAS[g.chosen_mode]
 			g.bot_count=9
 			Lobby.begin(g,"quick")
 		"quit":g.shutdown()
@@ -753,12 +784,17 @@ func choose(action,dir=1):
 		g.prefs.apply(g)
 		g.prefs.write()
 
+func _exit_tree():
+	play_menu.status.close()
+
 func _notification(what):
 	if what==NOTIFICATION_APPLICATION_FOCUS_OUT:finish_slider()
 	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and active and g and !g.probe:
 		show_page("pause")
 
 func _input(e):
+	if e is InputEventKey and !e.echo and e.physical_keycode==KEY_ALT and e.location==KEY_LOCATION_RIGHT:
+		g.prefs.altgr_ctrl=e.pressed and e.ctrl_pressed and g.prefs.keys[7]==KEY_ALT and g.prefs.keys[6]==KEY_CTRL
 	if dragging_slider:
 		if e is InputEventMouseMotion:
 			drag_slider(e.position.x)
@@ -891,12 +927,13 @@ func _input(e):
 					elif primary:choose(rows[i])
 					elif e.button_index in [MOUSE_BUTTON_RIGHT,MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
 						choose(rows[i],1 if e.button_index==MOUSE_BUTTON_WHEEL_UP else -1)
-				elif primary or (screen!="admin" and screen not in front.PAGES and rows[i]!="start_match"):
+				elif primary or (screen!="admin" and screen not in front.PAGES and screen not in play_menu.SCREENS and rows[i]!="start_match"):
 					choose(rows[i],-1 if e.button_index in [2,5] else 1)
 				break
 	if kb:
+		if play_menu.navigation(e.keycode):return
 		if e.keycode in [KEY_UP,KEY_DOWN]:
 			idx=posmod(idx+(1 if e.keycode==KEY_DOWN else -1),rows.size())
 		elif e.keycode in [KEY_ENTER,KEY_LEFT,KEY_RIGHT] and !e.echo:
-			if (screen=="admin" or screen in front.PAGES or rows[idx]=="start_match") and e.keycode!=KEY_ENTER:return
+			if (screen=="admin" or screen in front.PAGES or screen in play_menu.SCREENS or rows[idx]=="start_match") and e.keycode!=KEY_ENTER:return
 			choose(rows[idx],-1 if e.keycode==KEY_LEFT else 1)

@@ -26,9 +26,11 @@ jobs:
       - name: Import and test
         run: |
           godot --headless --import
-          for suite in ttk physics grip deployment; do
-            timeout 90 godot --headless --fixed-fps 60 -s Tests/"$suite".gd
+          for suite in ttk physics grip deployment connection matchmaking; do
+            timeout 90 godot --headless --fixed-fps 60 -s Tests/"$suite".gd -- --volatile 2>&1 | tee "$RUNNER_TEMP/test.log"
+            if grep -Eq '^(SCRIPT )?ERROR:|^FAIL ' "$RUNNER_TEMP/test.log"; then exit 1; fi
           done
+        shell: bash
       - name: Export and package
         run: |
           mkdir -p Build/{Windows,Server,LinuxServer}

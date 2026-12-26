@@ -41,7 +41,7 @@ func run():
 		p.team=id-1
 		root.add_child(p)
 		players[id]=p
-	sim.hit.connect(func(p,hp,_owner):p.hp=maxi(0,p.hp-hp))
+	sim.hit.connect(func(p,hp,_owner,_headshot):p.hp=maxi(0,p.hp-hp))
 	var a=players[1]
 	var b=players[2]
 	setup(a,C.ROCKET)

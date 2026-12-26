@@ -81,7 +81,7 @@ func run():
 	players={1:p,2:other}
 	sim=preload("res://Snowballs/simulation.gd").new()
 	sim.impact.connect(func(pos,_kind,_surface):last_contact=pos)
-	sim.hit.connect(func(target,amount,_id):target.hp-=amount)
+	sim.hit.connect(func(target,amount,_id,_headshot):target.hp-=amount)
 	await physics_frame
 	await launch(0,7)
 	check(other.hp==100 and sim.balls.is_empty(),"cover blocks white")

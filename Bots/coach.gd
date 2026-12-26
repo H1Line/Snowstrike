@@ -1,11 +1,12 @@
 extends RefCounted
 var minds={}
 # Accuracy in metres at close range plus angular error. One sample per throw.
-const REACTION=[25,16,10]
-const TURN_RATE=[3.5,4.8,6.1]
-const SIDE_ERROR=[.72,.53,.38]
-const SPREAD=[.125,.078,.049]
-const LEAD=[.15,.38,.65]
+const REACTION=[36,24,16]
+const TURN_RATE=[3.,4.1,5.4]
+const SIDE_ERROR=[.88,.65,.46]
+const SPREAD=[.14,.09,.057]
+const LEAD=[.10,.28,.50]
+const RECOVER=[10,7,4]
 
 func new_mind(p,tick):
 	return {"path":[],"aim":Vector2.ZERO,"foe":0,"heal":false,"pos":p.position,
@@ -321,8 +322,11 @@ func think(p,g):
 		target+=m.velocity*travel*LEAD[level]
 		target.y+=gear.gravity*travel*travel*.5
 		if m.shots!=p.shots:
+			if m.shots>=0:
+				m.ready=g.tick+ceili(p.cool*60.)+RECOVER[level]+randi_range(0,4)
 			m.shots=p.shots
 			var width=SIDE_ERROR[level]+SPREAD[level]*dist
+			if !p.motion.grounded or p.motion.slide>0:width*=1.25
 			m.aim=Vector2(randf_range(-width,width),randf_range(-width,width)*.62)
 		target+=target.cross(Vector3.UP).normalized()*m.aim.x+Vector3.UP*m.aim.y
 		look=target.normalized()
@@ -339,7 +343,11 @@ func think(p,g):
 	var pitch=move_toward(p.pitch,elevation,rate)
 	if aiming and g.tick>=m.ready and absf(angle_difference(angle,desired))<.055 and absf(elevation-pitch)<.055 and spot.distance_squared_to(rival.position)<1024:
 		var throwing=p.wind_ticks<10+level*14 if item==7 else turn%10<6+level*2
-		if throwing:flags|=16
+		# A target can disappear between the last observation and release.
+		if (item!=7 or !throwing) and (g.snow.obscured(p.eye(),rival.eye()) or space.intersect_ray(PhysicsRayQueryParameters3D.create(p.eye(),rival.eye(),1))):
+			flags|=128
+			m.foe=0
+		elif throwing:flags|=16
 	elif p.wind_ticks>0:flags|=128
 	if district:
 		var action=district_move(p,g,m,walk,flags,aiming)

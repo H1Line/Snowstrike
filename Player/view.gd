@@ -7,6 +7,9 @@ const Pose=preload("res://Player/pose.gd")
 var hero=Pose.new()
 var hand=preload("res://Player/hands.gd").new()
 var actors={}
+var outline=ShaderMaterial.new()
+const NAME_RANGE=24.
+var visible_players={}
 var balls={}
 var clouds={}
 var timer=0.0
@@ -93,6 +96,7 @@ func cycle_scope():
 
 func setup(game):
 	g=game
+	outline.shader=preload("res://Assets/player_ink.gdshader")
 	# Only draw the far side of the sleeve. The original cable and scenery occlude it.
 	var sleeve=CylinderMesh.new()
 	sleeve.height=1.
@@ -118,6 +122,7 @@ func setup(game):
 	g.feedback.connect(event)
 	g.changed.connect(func():
 		guide={}
+		visible_players.clear()
 		watching=0
 		focus=0
 		hand.identity="")
@@ -131,7 +136,6 @@ func event(d):
 				dmg_dir=atan2(delta.x,-delta.z)+camera.rotation.y
 		if d[2]==g.net.local and d[1]!=d[2]:
 			hit_time=.16
-			g.audio.fx("confirm",null,-3)
 	if d[0] in ["out","impact"]:
 		burst(d[1],Color.WHITE if d[0]=="out" else C.color(d[2]),d[0]=="out")
 
@@ -195,6 +199,26 @@ func rendered_velocity(p):
 	if p.uid!=g.net.local and !p.remote_snapshots.is_empty():return p.remote_render_velocity
 	return p.velocity
 
+# Ray tests belong to the physics tick. Project the interpolated position again
+# when drawing so tags follow the visible model between server snapshots.
+func track_names():
+	visible_players.clear()
+	var viewer=g.players.get(focus)
+	if !g.ui.active or !viewer or viewer.hp<=0:return
+	var origin=camera.global_position
+	var space=get_world_3d().direct_space_state
+	for p in g.players.values():
+		if p==viewer or p.hp<=0:continue
+		var feet=rendered_position(p)
+		var head=feet+Vector3.UP*(p.get_node("Hull").shape.height-.23)
+		var distance_sq=origin.distance_squared_to(head)
+		if distance_sq>NAME_RANGE*NAME_RANGE and p.team!=viewer.team:continue
+		if !camera.is_position_in_frustum(head):continue
+		if g.snow.obscured(origin,head):continue
+		var query=PhysicsRayQueryParameters3D.create(origin,head,3,[viewer.get_rid(),p.get_rid()])
+		query.hit_from_inside=true
+		if space.intersect_ray(query).is_empty():visible_players[p.uid]=distance_sq
+
 func advance_remote(p,dt):
 	if p.uid==g.net.local or p.remote_snapshots.is_empty():return
 	var local=g.players.get(g.net.local)
@@ -236,22 +260,20 @@ func display(p,dt):
 		add_child(n)
 		actors[id]=n
 		n.set_meta("shots",p.shots)
-		n.set_meta("refill",false)
+		n.set_meta("actions",preload("res://Audio/mixer.gd").Actions.new())
 		n.set_meta("status",[])
 		n.set_meta("feet",preload("res://Audio/mixer.gd").Footfalls.new())
 	var node=actors[id]
 	var self_view=focus==id
 	var fired=p.shots>node.get_meta("shots")
-	var filled=p.refill>0 and !node.get_meta("refill")
 	var air=!p.motion.grounded
 	var sound=node.get_meta("feet").sample(p,dt)
+	var launched=g.audio and node.get_meta("actions").sample(g.audio,p,self_view,rendered_position(p))
 	if g.audio and p.hp>0:
 		if fired:g.audio.fx("gear"+str(0 if p.slot==C.GUIDED else (6 if p.slot==C.ROCKET else (7 if p.slot in C.PODS else p.slot))),p.eye())
-		if filled:g.audio.fx("fill",p.eye())
-		if sound!="":g.audio.fx(sound,p.position,-7 if sound in ["ice","step"] else -4)
+		if sound!="" and !launched:g.audio.fx(sound,p.position,-7 if sound in ["ice","step"] else -4)
 		for st in p.effects.times:
 			if st!="shield" and !node.get_meta("status").has(st):g.audio.fx(st,p.position)
-	node.set_meta("refill",p.refill>0)
 	node.set_meta("status",p.effects.times.keys())
 	node.set_meta("shots",p.shots)
 	node.visible=!self_view
@@ -269,6 +291,7 @@ func display(p,dt):
 			var figure=Pose.new()
 			node.add_child(figure)
 			figure.setup(p.team)
+			for mesh in figure.meshes.values():mesh.material_overlay=outline
 		else:Kit.model(asset,node)
 		node.set_meta("asset",asset)
 		node.rotation.y=p.yaw

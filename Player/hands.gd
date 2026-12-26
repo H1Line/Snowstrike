@@ -5,7 +5,7 @@ const CUFF=Vector3(0.,-.022,Outfit.CUFF_Z)
 const Kit=preload("res://Assets/kit.gd")
 const C=preload("res://Inventory/catalog.gd")
 # Seat the ball in the padding, in Hand.R space.
-const PALM_CENTER=Vector3(-.140,-.022,-.097)
+const PALM_CENTER=Vector3(-.1425,-.022,-.097)
 const GRIP_TWIST=-.84035
 var sleeve:MeshInstance3D
 var arm:Skeleton3D

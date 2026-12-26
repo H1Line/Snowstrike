@@ -76,6 +76,8 @@ func run():
 		return
 	g=preload("res://main.tscn").instantiate()
 	root.add_child(g)
+	# Never depend on the public server in a UI test.
+	g.match_target="127.0.0.1:32787"
 	await process_frame
 	check(DisplayServer.window_get_mode()==DisplayServer.WINDOW_MODE_FULLSCREEN,"fullscreen default")
 	await click("settings",true)
@@ -110,6 +112,27 @@ func run():
 	await click("back",true)
 	await click("back")
 	check(g.ui.screen=="home","settings done")
+	await click("matches")
+	var host=preload("res://Networking/session.gd").new()
+	host.name="QueueTest"
+	set_multiplayer(SceneMultiplayer.new(),NodePath("/root/QueueTest"))
+	root.add_child(host)
+	host.matchmaking=true
+	check(host.open(true,"",32787,true),"local status server")
+	var status=g.ui.play_menu.status
+	status.next_check=0
+	for i in 120:
+		await process_frame
+		if g.ui.rows.has("queue"):break
+	check(g.ui.rows.has("queue") and g.ui.rows[g.ui.idx]=="create","enable queue without moving focus")
+	host.close()
+	host.queue_free()
+	status.next_check=0
+	await process_frame
+	status.deadline=Time.get_ticks_msec()
+	await process_frame
+	await RenderingServer.frame_post_draw
+	check(!g.ui.rows.has("queue") and g.ui.rows[g.ui.idx]=="create","disable queue without moving focus")
 	await click("connect")
 	if !g.ui.direct_entry:await click("direct")
 	g.settings.ip="127.0.0.1:32789"
@@ -123,6 +146,7 @@ func run():
 	await click("leave")
 	check(g.ui.screen=="home" and !g.net.online,"cancel retry")
 	g.settings.port="32789"
+	await click("matches")
 	await click("create")
 	check(g.ui.rows.has("team"),"private assault side selector")
 	await click("bots")
@@ -179,7 +203,8 @@ func run():
 	await create_timer(.08).timeout
 	check(!g.ui.radial and p.refill==0 and p.kind==1,"select on release without reloading")
 	check(p.kind==1 and p.available()==7,"finite ice")
-	p.owned=[7,1,0,9]
+	p.configure([[1,0,9],[1]])
+	g.spawn(p)
 	for i in 4:
 		await press(KEY_1+i)
 		await create_timer(.07).timeout
@@ -281,6 +306,7 @@ func run():
 	check(g.ui.screen=="lobby","return to host menu")
 	await click("leave")
 	check(g.phase=="menu" and !g.net.online,"return from LAN")
+	await click("matches")
 	await click("practice")
 	await click("begin")
 	check(g.phase=="play" and g.arena.index==3,"practice")
@@ -294,7 +320,17 @@ func run():
 	check(g.phase=="end","results")
 	check(g.net.career.cases==1,"practice awards no cases")
 	await click("leave")
-	check(g.ui.rows.has("quick") and !g.ui.rows.has("defend"),"single play button")
+	check(g.ui.rows.has("matches") and g.ui.rows.has("modes"),"separate mode and play buttons")
+	await click("modes")
+	await click("pick/2")
+	check(g.ui.screen=="home" and g.ui.play_menu.selected==2,"mode selection returns to home")
+	await click("matches")
+	await click("create")
+	check(g.chosen_mode==2 and g.chosen_map==1,"private lobby defaults to selected mode")
+	await press(KEY_ESCAPE)
+	await click("modes")
+	await click("pick/3")
+	check(g.ui.screen=="matches","switching mode from Play returns to Play")
 	var lobby=preload("res://Lobby/lobby.gd")
 	g.chosen_mode=3
 	g.bot_count=0
@@ -326,6 +362,7 @@ func run():
 	await RenderingServer.frame_post_draw
 	g.net.career.finish(15,true)
 	await click("slot/1")
+	await RenderingServer.frame_post_draw
 	check(g.ui.screen=="loadout" and g.ui.rows.has("snow/0"),"home mitten opens wheel editor")
 	await click("gear")
 	await click("use_gun")
@@ -360,6 +397,7 @@ func run():
 	await click("use_snow")
 	check(g.net.career.kinds==[1],"wheel contracts when unequipping")
 	await click("home")
+	await click("matches")
 	await click("quick")
 	var player=g.players[g.net.local]
 	check(player.owned==[7,0,9] and player.bag[1]==16,"selected launcher and crafted ice in next match")

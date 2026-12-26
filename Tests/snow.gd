@@ -10,7 +10,7 @@ func run():
 	var target=preload("res://Player/player.tscn").instantiate()
 	root.add_child(p)
 	root.add_child(target)
-	sim.hit.connect(func(v,n,_id):v.hp-=n)
+	sim.hit.connect(func(v,n,_id,_headshot):v.hp-=n)
 	for k in 6:
 		p.reset_kit()
 		p.kind=k

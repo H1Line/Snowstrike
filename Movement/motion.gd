@@ -7,7 +7,6 @@ const DASH = 8
 const FIRE = 16
 const FILL = 32
 const HELP = 64
-const HOP = 4096
 const dt = 1.0 / 60
 const tuning = preload("res://Movement/tuning.gd")
 var ledge=preload("res://Movement/ledge.gd").new()
@@ -89,6 +88,10 @@ func tick(body:CharacterBody3D, cmd, slow:float):
 	wall_cd=maxf(0,wall_cd-dt)
 	jumped=false
 	if grounded:
+		# Chaining jumps must not bank the extra dash speed indefinitely.
+		# Keep the momentum a normal slide jump can reach.
+		if landed and !air_dash and !ice and flags&JUMP and !down:
+			h=h.limit_length((cfg.sprint+cfg.slide_boost)*1.08)
 		air_dash=true
 		grace=0.085
 		var buffered=sprint_ticks>0 and !wish.is_zero_approx() and h.length()>1.
@@ -138,7 +141,7 @@ func tick(body:CharacterBody3D, cmd, slow:float):
 		var add=speed*slow-h.dot(wish)
 		if add>0:
 			h+=wish*minf(add,cfg.air_accel*dt*(accel if grounded else 1.))
-	if (!grounded or jumped) and edge & DASH and (flags & HOP or (air_dash and dash_cooldown==0)):
+	if (!grounded or jumped) and edge & DASH and air_dash and dash_cooldown==0:
 		transit.flight=0
 		h+=(wish if wish.length()>0 else Vector3.FORWARD.rotated(Vector3.UP,cmd[2]))*cfg.dash
 		v.y=maxf(0,v.y)

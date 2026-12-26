@@ -11,8 +11,11 @@ var predicted=preload("res://Snowballs/simulation.gd").new()
 @export var assault_map:PackedScene
 var arena
 var probe_start=0
+const Matchmaking=preload("res://Networking/matchmaking.gd")
+var queue_service
+var match_target=""
 var capacity:int:
-	get:return rules.assault.config.team_size*2 if rules.mode==3 else 10
+	get:return seats(rules.mode)
 var players={}
 var phase="menu"
 var dedicated=false
@@ -39,10 +42,13 @@ var practice=false
 signal feedback(data)
 signal changed
 
+func seats(mode):
+	return rules.assault.config.team_size*2 if mode==3 else 10
+
 func _ready():
 	net.name="Net"
 	add_child(net)
-	net.request_join.connect(joined)
+	net.request_join.connect(register_player)
 	net.request_start.connect(start_requested)
 	net.request_deflect.connect(deflect_requested)
 	net.request_admin.connect(admin_requested)
@@ -65,13 +71,19 @@ func _ready():
 	probe=OS.has_feature("editor") and args.has("--probe")
 	if OS.has_feature("editor") and args.has("--level"):assault_map=load(option("--level",""))
 	dedicated=args.has("--server") or OS.has_feature("dedicated_server")
+	if dedicated and (args.has("--matchmaking") or OS.get_environment("MATCHMAKING")=="1"):
+		queue_service=Matchmaking.new()
+		net.matchmaking=true
+	elif !dedicated:
+		match_target=option("--match-host",Matchmaking.VPS)
 	if dedicated:Engine.max_fps=60
-	var port=int(option("--port","28998"))
+	var port=int(option("--port",str(Matchmaking.PORT)))
 	if dedicated or args.has("--host"):
 		bot_count=clampi(int(option("--bots","0")),0,9)
 		chosen_map=clampi(int(option("--map","0")),0,3)
 		chosen_mode=clampi(int(option("--mode","0" if args.has("--map") else "3")),0,4)
-		host(port,true,args.has("--radmin"),dedicated and !args.has("--port"))
+		if queue_service:bot_count=0
+		host(port,true,args.has("--radmin"),dedicated and !queue_service and !args.has("--port"))
 	elif args.has("--join"):
 		connect_server(option("--join","127.0.0.1"),port)
 
@@ -103,7 +115,7 @@ func change(to):
 	print("STATE ",phase," #",serial," peers=",players.size()," tick=",tick)
 
 func host(port,online,vpn_only=false,auto_port=false):
-	if online and !net.open(true,"",port,dedicated,vpn_only,auto_port,rules.assault.config.team_size*2 if chosen_mode==3 else 10):
+	if online and !net.open(true,"",port,dedicated,vpn_only,auto_port,Matchmaking.MAX_PEERS if queue_service else seats(chosen_mode)):
 		msg="Проверьте Radmin VPN и порт" if vpn_only else "Порт занят или недоступен"
 		if dedicated:
 			print("NET ",msg,". Укажите свободный UDP-порт через -- --port 28999 или запустите без --port.")
@@ -119,6 +131,9 @@ func host(port,online,vpn_only=false,auto_port=false):
 		return
 	leader=0 if dedicated else 1
 	warmup()
+	if queue_service:
+		print("Матчмейкинг готов. Автостарт по заполнению команд, UDP ",net.port)
+		return
 	if online and (dedicated or vpn_only):
 		net.discovery.advertise(net.Address.radmin(),net.port)
 	if dedicated:
@@ -131,9 +146,11 @@ func host(port,online,vpn_only=false,auto_port=false):
 	if !dedicated:joined(1,net.nick,net.team,net.career.kit())
 	if !online:start()
 
-func connect_server(ip,port):
+func connect_server(ip,port,mode=-1):
 	practice=false
 	if net.open(false,ip,port):
+		net.match_mode=mode
+		net.needed=seats(mode)
 		last_packet=-1
 		change("joining")
 	else:msg="Проверьте адрес и порт"
@@ -167,6 +184,11 @@ func add_player(id):
 	add_child(p)
 	players[id]=p
 	return p
+
+func register_player(id,n,t,kit,mode):
+	if queue_service:queue_service.enqueue(self,id,n,kit,mode)
+	elif mode>=0:net.remove_guest(id,"На этом сервере нет матчмейкинга")
+	else:joined(id,n,t,kit)
 
 func joined(id,n,t,kit=[]):
 	if players.has(id):return
@@ -203,7 +225,7 @@ func joined(id,n,t,kit=[]):
 		p.wait=-1
 	say(["text",p.nick+" входит в игру"])
 	print("JOIN ",id," team=",t)
-	if dedicated and leader==0 and id>0:pick_leader()
+	if dedicated and !queue_service and leader==0 and id>0:pick_leader()
 	if probe and id>0 and phase=="lobby" and totals[0]+totals[1]>=1:start()
 
 func pick_leader():
@@ -315,6 +337,7 @@ func apply_live_gift(target,kind,value):
 	if kind=="gadget":player.charges=C.LIMIT.get(value,0)
 
 func drop(id):
+	if queue_service:queue_service.remove(id)
 	if bot_brain:bot_brain.minds.erase(id)
 	team_requests.erase(id)
 	if arena.level:arena.level.safe.erase(id)
@@ -327,6 +350,7 @@ func drop(id):
 	if dedicated and id==leader:pick_leader()
 	if dedicated and !probe and players.keys().all(func(k):return k<0):
 		warmup()
+		if queue_service:queue_service.dirty=true
 
 func spawn(p):
 	if p.uid<0 and bot_brain:bot_brain.minds.erase(p.uid)
@@ -407,14 +431,18 @@ func start():
 
 func say(data):
 	if net.online and net.server:
-		if data[0]=="impact":net.impact_fx.rpc(data)
+		if queue_service:
+			for id in players:
+				if data[0]=="impact":net.impact_fx.rpc_id(id,data)
+				else:net.notice.rpc_id(id,data)
+		elif data[0]=="impact":net.impact_fx.rpc(data)
 		else:net.notice.rpc(data)
 	feedback.emit(data)
 
-func damage(p,amount,source_id):
+func damage(p,amount,source_id,headshot=false):
 	if p.hp<=0:return
 	p.hp=maxi(0,p.hp-amount)
-	say(["hurt",p.uid,source_id])
+	say(["hurt",p.uid,source_id,headshot])
 	if p.hp==0:
 		p.cancel_throw()
 		if phase=="lobby":
@@ -484,7 +512,7 @@ func simulate(p):
 		p.cmd=p.queue.pop_front()
 		p.idle_ticks=0
 	else:
-		p.cmd[4]&=~(p.motion.ledge.PRESS|p.HEAL)
+		p.cmd[4]&=~(p.motion.ledge.PRESS|p.HEAL|p.motion.DASH)
 		if p.cmd[4]&p.TAP:p.cmd[4]&=~(p.TAP|16)
 		if p.cmd[6]!=1:p.cmd[6]=0
 		p.idle_ticks+=1
@@ -536,6 +564,9 @@ func _physics_process(_dt):
 			get_tree().quit(2)
 	if phase in ["menu","joining"]:return
 	if net.server:
+		if queue_service:
+			queue_service.update(self)
+			if players.is_empty():return
 		if phase in ["play","lobby"] and !players.is_empty():
 			if rules.inter<=0 and rules.prep<=0:
 				if arena.level:arena.level.tick(1./60)
@@ -549,7 +580,10 @@ func _physics_process(_dt):
 		elif phase=="end":
 			remaining-=1.0/60
 			if remaining<=0:
-				if net.online and !probe:warmup()
+				if queue_service:
+					queue_service.finish(self)
+					return
+				elif net.online and !probe:warmup()
 				else:start()
 		if net.online and (tick%2==0 or important):
 			var states={}

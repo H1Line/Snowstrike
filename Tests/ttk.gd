@@ -39,7 +39,7 @@ func run():
 	source.uid=1
 	source.team=0
 	target.team=1
-	sim.hit.connect(func(p,amount,_owner):p.hp-=amount)
+	sim.hit.connect(func(p,amount,_owner,_headshot):p.hp-=amount)
 	var failures=0
 	for kind in [0,1]:
 		for slot in source.C.items.size():

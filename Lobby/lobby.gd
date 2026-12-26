@@ -35,8 +35,12 @@ static func begin(g,screen,room=null):
 	g.prefs.apply(g)
 	g.prefs.write()
 	g.practice=screen=="practice"
-	g.net.team=-1 if screen=="quick" else s.team
-	if room!=null:g.connect_server(room.ip,room.port)
+	g.net.team=-1 if screen in ["quick","queue"] else s.team
+	if screen=="queue":
+		var server=Address.parse(g.match_target,str(g.Matchmaking.PORT))
+		if server.is_empty():g.msg="Проверьте адрес сервера матчмейкинга"
+		else:g.connect_server(server.ip,server.port,g.ui.play_menu.selected)
+	elif room!=null:g.connect_server(room.ip,room.port)
 	elif screen=="connect":g.connect_server(s.ip.strip_edges(),int(s.port))
 	elif screen=="create":g.host(int(s.port),true,g.ui.vpn_only,true)
 	else:g.host(int(s.port),false)

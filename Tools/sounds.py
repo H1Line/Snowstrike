@@ -59,11 +59,12 @@ class Sound:
                            band, flakes.uniform(.003, .007), 1.7, True, 550, flakes)
         return self
 
-    def write(self, name, peak=.45):
+    def write(self, name, peak=.45, fade=True):
         gain = 32767 * peak / max(map(abs, self.samples))
         pcm = bytearray()
         for i, v in enumerate(self.samples):
-            pcm.extend(struct.pack('<h', int(v * gain * min(1., (len(self.samples) - i) / 180))))
+            tail = min(1., (len(self.samples) - i) / 180) if fade else 1.
+            pcm.extend(struct.pack('<h', int(v * gain * tail)))
         with wave.open(str(folder / (name + '.wav')), 'wb') as f:
             f.setparams((1, 2, rate, 0, 'NONE', 'NONE'))
             f.writeframes(pcm)
@@ -110,7 +111,6 @@ chime('cold', [(0, 494), (.105, 740)], .73, .24)
 chime('lemon', [(0, 330), (.13, 247)], .6, .23)
 chime('glass', [(0, 660), (.043, 880)], .43, .3)
 chime('click', [(0, 370)], .14, .2)
-chime('confirm', [(0, 587)], .19, .29)
 chime('start', [(0, 294), (.16, 440), (.33, 587)], 1.35, .37)
 chime('end', [(0, 440), (.2, 370), (.43, 220), (.45, 294)], 2.24, .38)
 wind = Sound(12.)
@@ -127,3 +127,60 @@ s.brush(.43,.11,.14,1430,.003).layer(.5,.18,.08,355).write("gear8",.54)
 Sound(.07).layer(0,.048,.12,760,.001).brush(.001,.036,.13,2650,.001).write("detent",.14)
 chime("unseal",[(0,392),(.085,587),(.19,784),(.23,988)],1.2,.30)
 chime("rare",[(0,392),(.085,587),(.19,784),(.28,988),(.4,1175),(.48,1568)],1.68,.34)
+
+# Dry contact and a short ice crack for a hit on the head.
+for head in (False, True):
+    s = Sound(.32 if head else .19)
+    s.brush(0, .057, .32, 3100, .0015).layer(.002, .105, .52, 396, .002)
+    s.layer(.008, .135, .23, 612, .003).compress(.005, .125, .38)
+    if head:
+        s.brush(.04, .044, .24, 4900, .002)
+        for hz, amp in [(1170, .32), (1210, .15), (2720, .07)]:
+            s.layer(.034, .27, amp, hz, .003, 2.8)
+    s.write("headshot" if head else "confirm", .59 if head else .50)
+s = Sound(.39).layer(.003, .26, .53, 86, .004).layer(.01, .15, .31, 136)
+s.brush(0, .13, .57, 580, .002).brush(.032, .31, .18, 990, .027).powder(.006, .75).write("hurt", .64)
+
+# The game plays the closing catch only when the magazine is ready.
+def catch(at, s, hz, gain=1.):
+    s.brush(at, .046, .29*gain, 4100, .001).layer(at, .082, .32*gain, hz, .0018)
+    s.layer(at+.004, .076, .11*gain, hz*2.35, .0015)
+    return s
+
+s = catch(0., Sound(.55), 470)
+catch(.045, s, 238, .72).brush(.061, .31, .19, 1350, .07)
+s.compress(.145, .32, .39).brush(.245, .21, .22, 540, .045).write("mag_out", .47)
+s = Sound(.22).brush(0., .095, .31, 530, .006)
+catch(.007, s, 202).brush(.038, .084, .2, 2550, .009)
+catch(.085, s, 630, .7).write("mag_lock", .53)
+# A single gate closure. The glove and the metal share one attack.
+s = catch(.005, Sound(.22), 562, .82).brush(0, .22, .12, 790, .007)
+s.layer(.005, .102, .23, 268, .003, 2.8).write("clip", .49)
+
+s = Sound(.72).brush(.008, .21, .44, 500, .004).layer(.001, .24, .38, 101, .006)
+s.compress(0., .17, .45).brush(.032, .54, .23, 1800, .069).brush(.12, .58, .25, 460, .11)
+catch(.019, s, 318, .7).write("pad", .62)
+s = Sound(.36).brush(0, .23, .42, 540, .038).brush(.032, .30, .18, 2150, .045)
+s.layer(0., .31, .15, 290, .065, 2., True, 110).write("dash", .38)
+s = Sound(.54).compress(.0, .32, .55).brush(.07, .42, .12, 1320, .08)
+s.layer(.07, .39, .14, 491, .021).layer(.129, .397, .09, 732, .019).write("heal", .39)
+
+# On release the unloaded gate opens with a lighter, brighter snap.
+s = catch(.006, Sound(.32), 988, .8)
+s.layer(.011, .12, .09, 1615, .003, 3.).brush(.021, .25, .16, 1250, .035)
+s.brush(.065, .25, .13, 480, .016).write("unclip", .46)
+
+# Continuous air and rope friction. Crossfade two uncorrelated ends at
+# equal power so the seam has neither a tick nor a dip in volume.
+duration, overlap = 3.2, .25
+loop = Sound(duration)
+air = Sound(duration + overlap)
+for band, highpass, gain in [(560, 210, .19), (1380, 620, .14), (3150, 1600, .042)]:
+    air.layer(0, duration+overlap, gain, band, .002, 0., True, highpass)
+for at, length, band in [(.22, 1.43, 970), (1.14, 1.78, 1590), (2.31, .82, 1100)]:
+    air.layer(at, length, .044, band, length*.41, 1.18, True, 490)
+loop.samples[:] = air.samples[:len(loop.samples)]
+for i in range(int(overlap*rate)):
+    angle = math.pi*.5*i/(overlap*rate)
+    loop.samples[i] = air.samples[i+len(loop.samples)]*math.cos(angle) + air.samples[i]*math.sin(angle)
+loop.write("cable", .28, fade=False)

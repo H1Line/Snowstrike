@@ -5,6 +5,7 @@ script = ExtResource("1")
 title = "Avalanche"
 delay = 0.59
 power = 8
+close_power = 11
 speed = 260
 gravity = 10
 count = 7

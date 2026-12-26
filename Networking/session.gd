@@ -1,6 +1,6 @@
 extends Node
 signal lost(reason)
-signal request_join(id,nick,team,kit)
+signal request_join(id,nick,team,kit,mode)
 signal request_deflect(id,ball,key)
 signal request_start(id,serial)
 signal request_admin(id,serial,action,target)
@@ -29,6 +29,11 @@ var internet=preload("res://Networking/internet.gd").new()
 var discovery=preload("res://Networking/discovery.gd").new()
 var restricted=false
 var removing={}
+var match_mode=-1
+var found=0
+var needed=10
+var busy=false
+var matchmaking=false
 
 func _exit_tree():
 	discovery.close()
@@ -63,12 +68,17 @@ func clear_lookup():
 		lookup=IP.RESOLVER_INVALID_ID
 
 func _ready():
+	multiplayer.peer_connected.connect(func(id):
+		# A status check never registers a player or joins a queue.
+		if server and matchmaking:
+			multiplayer.send_bytes(match_hello(),id,MultiplayerPeer.TRANSFER_MODE_RELIABLE,STATUS_CHANNEL))
 	multiplayer.connected_to_server.connect(func():
 		if !joining:return
 		local=multiplayer.get_unique_id()
 		stage="Вход в матч"
 		print("NET connected, registering")
-		register.rpc_id(1,nick,team,career.kit()))
+		if match_mode>=0:register.rpc_id(1,nick,-1,career.kit(),match_mode)
+		else:register.rpc_id(1,nick,team,career.kit()))
 	multiplayer.server_disconnected.connect(func():fail("Связь с сервером потеряна"))
 	multiplayer.connection_failed.connect(func():fail("Нет ответа. Проверьте адрес и UDP-порт хоста"))
 	multiplayer.peer_disconnected.connect(func(id):
@@ -108,7 +118,7 @@ func open(host,ip,requested_port,dedicated=false,vpn_only=false,auto_port=false,
 		addresses.resize(1)
 	var bind_ip=addresses[0][1] if vpn_only else "*"
 	# Check occupied ports before ENet logs a host creation error.
-	if dedicated:
+	if dedicated or auto_port:
 		var socket=PacketPeerUDP.new()
 		if socket.bind(port,bind_ip)!=OK:
 			print("NET UDP ",port," занят или недоступен. Возможно, сервер уже запущен.")
@@ -116,10 +126,11 @@ func open(host,ip,requested_port,dedicated=false,vpn_only=false,auto_port=false,
 				close()
 				return false
 			port=0
-			for candidate in range(requested_port+1,mini(requested_port+10,65536)):
-				if socket.bind(candidate,bind_ip)==OK:
-					port=candidate
-					break
+			if dedicated:
+				for candidate in range(requested_port+1,mini(requested_port+10,65536)):
+					if socket.bind(candidate,bind_ip)==OK:
+						port=candidate
+						break
 		socket.close()
 	var max_peers=slots if dedicated else slots-1
 	peer=ENetMultiplayerPeer.new()
@@ -168,6 +179,10 @@ func attach_peer():
 
 func close():
 	generation+=1
+	match_mode=-1
+	found=0
+	needed=10
+	busy=false
 	discovery.close()
 	internet.stop()
 	restricted=false
@@ -186,18 +201,18 @@ func close():
 	local=1
 
 @rpc("any_peer","call_remote","reliable")
-func register(n:String,t:int,kit:Array):
+func register(n:String,t:int,kit:Array,mode:int=-1):
 	var id=multiplayer.get_remote_sender_id()
 	if server and !removing.has(id):
-		request_join.emit(id,n.left(16).strip_edges(),clampi(t,-1,1),kit)
+		request_join.emit(id,n.left(16).strip_edges(),clampi(t,-1,1),kit,mode)
 
-func remove_guest(id):
+func remove_guest(id,reason="Ведущий исключил вас из матча"):
 	if !server or !online or !multiplayer.get_peers().has(id):return
 	# The roster changes immediately. Allow the client to read the reason and leave
 	# before force-closing a transport that did not respond.
 	var connection=peer.get_peer(id)
 	removing[id]=connection
-	notice.rpc_id(id,["removed"])
+	notice.rpc_id(id,["removed",reason])
 	peer.host.flush()
 	await get_tree().create_timer(.75).timeout
 	if removing.get(id)!=connection:return
@@ -241,6 +256,10 @@ func deflect(ball:int,key:int):
 	if server:request_deflect.emit(multiplayer.get_remote_sender_id(),ball,key)
 
 const PROTOCOL=9
+const STATUS_CHANNEL=4
+static func match_hello():
+	return ("SNOWSTRIKE/QUEUE/%d"%PROTOCOL).to_ascii_buffer()
+
 var chunks={}
 @rpc("authority","call_remote","reliable",3)
 func transition(data:PackedByteArray):
@@ -253,18 +272,27 @@ func snapshot(data):
 	if packet.get("protocol",1)!=PROTOCOL:
 		fail("Версии игры не совпадают. Обновите игру и сервер")
 		return
+	if match_mode>=0 and packet.get("queue_mode",-1)!=match_mode:
+		fail("Сервер не поддерживает выбранный режим поиска")
+		return
 	joining=false
 	synced.emit(packet)
 
 func publish(packet,important):
 	packet.protocol=PROTOCOL
+	if matchmaking:packet.queue_mode=packet.r[0]
 	var data=var_to_bytes(packet).compress(FileAccess.COMPRESSION_DEFLATE)
 	if important:
-		transition.rpc(data)
+		if matchmaking:
+			for id in packet.p:transition.rpc_id(id,data)
+		else:transition.rpc(data)
 		return
 	var n=ceili(data.size()/1120.0)
 	for i in n:
-		state.rpc(packet.t,i,n,data.slice(1120*i,1120*(i+1)))
+		var part=data.slice(1120*i,1120*(i+1))
+		if matchmaking:
+			for id in packet.p:state.rpc_id(id,packet.t,i,n,part)
+		else:state.rpc(packet.t,i,n,part)
 
 @rpc("authority","call_remote","unreliable",2)
 func state(stamp:int,i:int,n:int,data:PackedByteArray):
@@ -283,7 +311,13 @@ func state(stamp:int,i:int,n:int,data:PackedByteArray):
 
 @rpc("authority","call_remote","reliable")
 func notice(data:Array):
-	if data[0]=="removed":fail("Ведущий исключил вас из матча")
+	if data[0]=="removed":fail(data[1] if data.size()>1 else "Ведущий исключил вас из матча")
+	elif data[0]=="queue":
+		if match_mode<0 or match_mode!=data[1]:return
+		joining=false
+		found=data[2]
+		needed=data[3]
+		busy=data[4]
 	else:event.emit(data)
 
 # Cosmetic bursts should never hold up damage and elimination confirmations.
@@ -304,4 +338,4 @@ static func valid(c,last,n):
 	for i in [0,4,5,6]:
 		if typeof(c[i])!=TYPE_INT:return false
 	if typeof(c[1])!=TYPE_VECTOR2 or typeof(c[2])!=TYPE_FLOAT or typeof(c[3])!=TYPE_FLOAT:return false
-	return c[0]>last and c[0]-last<600 and c[1].is_finite() and c[1].length_squared()<1.01 and is_finite(c[2]) and absf(c[2])<100 and absf(c[3])<=1.55 and c[4]>=0 and c[4]<8192 and c[5]>=0 and c[5]<n and c[6]>=0 and c[6]<=8
+	return c[0]>last and c[0]-last<600 and c[1].is_finite() and c[1].length_squared()<1.01 and is_finite(c[2]) and absf(c[2])<100 and absf(c[3])<=1.55 and c[4]>=0 and c[4]<4096 and c[5]>=0 and c[5]<n and c[6]>=0 and c[6]<=8
