@@ -598,8 +598,9 @@ func hud(local):
 		if p.slot==C.GUIDED:ammo="%d | %d"%[p.available(),p.charges]
 	right(ammo,1116,612,17,snow,heavy)
 	if g.net.online or g.arena.index==3:
-		plate(24,18,142,24,shade)
-		txt("%.1f м/с    %d мс"%[speed,p.ping],35,35,14,soft)
+		var top=57 if r.mode==r.MEGA else 18
+		plate(20,top,142,24,shade)
+		txt("%.1f м/с    %d мс"%[speed,p.ping],31,top+17,14,soft)
 	var statuses={"cold":"МОРОЗ","lemon":"ЖЁЛТЫЙ","shield":"ЗАЩИТА"}
 	var i=0
 	for st in p.effects.times:
