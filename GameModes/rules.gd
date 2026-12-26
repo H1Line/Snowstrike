@@ -1,5 +1,8 @@
 extends RefCounted
-const titles=["Снежное превосходство","Захват снеговика","Заморозка","Наступление и оборона","Лига 5×5"]
+const titles=["Снежное превосходство","Захват снеговика","Заморозка","Наступление и оборона","Лига 5×5","Мегабитва"]
+const MEGA=5
+const RESPAWNS=3
+var contested=false
 var mode=0
 var scores=[0,0]
 const MATCH_SECONDS=15*60.0
@@ -18,6 +21,7 @@ signal announce(text)
 
 func reset(which,waiting=false):
 	mode=which
+	contested=false
 	scores=[0,0]
 	time=90.0 if mode==4 else MATCH_SECONDS
 	prep=0.0
@@ -26,6 +30,7 @@ func reset(which,waiting=false):
 	winner=-1
 	round_no=1
 	inter=0
+	if mode==MEGA:time=0.
 	if mode==3:assault.begin(self,waiting)
 
 func pack():
@@ -49,7 +54,7 @@ func point(id=0):
 
 func eliminated(p):
 	if mode==0:scores[1-p.team]+=1
-	if mode in [2,4]:p.wait=-1.0
+	if mode in [2,4] or (mode==MEGA and p.deaths>RESPAWNS):p.wait=-1.0
 	for i in 2:
 		if flags[i]==p.uid:flags[i]=0
 
@@ -70,7 +75,7 @@ func step(dt,players):
 		prep=maxf(0.,prep-dt)
 		if prep<.000001:prep=0.
 		return
-	time-=dt
+	time+=dt if mode==MEGA else -dt
 	var live=[0,0]
 	var all_count=[0,0]
 	var nearby=[0,0]
@@ -78,6 +83,7 @@ func step(dt,players):
 		var t=p.team
 		all_count[t]+=1
 		if p.hp<=0:
+			if mode==MEGA and p.wait>0:live[t]+=1
 			if mode==2:
 				var helped=false
 				for mate in players.values():
@@ -98,7 +104,12 @@ func step(dt,players):
 				flags[1-t]=0
 				scores[t]+=1
 				announce.emit(p.nick+" принёс очко")
-	if mode==4:
+	if mode==MEGA:
+		scores=live
+		contested=contested or all_count.min()>0
+		if contested and live.min()==0:
+			winner=live.find(live.max()) if live[0]!=live[1] else 2
+	elif mode==4:
 		if nearby[0]*nearby[1]==0:
 			zone+=clampi(nearby[0]-nearby[1],-1,1)*dt/12
 		if time<=0 or (all_count.min()>0 and (live.min()==0 or absf(zone)>=1)):
