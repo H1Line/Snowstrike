@@ -74,9 +74,13 @@ func mega(u,level,local,watched):
 		u.panel(x,85,79,3,u.soft if i>=level.phase else u.blue)
 		if i==level.phase-1 and level.moving:
 			u.panel(x,85,79*(1.-level.countdown/level.TRAVEL),3,u.gold)
-	u.plate(21,62,195,31,u.shade)
-	u.txt("Возрождения",34,83,15,u.snow)
-	for i in u.g.rules.RESPAWNS:u.plate(152+16*i,71,13,13,u.blue if i<remaining else Color("42536b"),3)
+	u.plate(367,15,104,36,u.shade)
+	for i in u.g.rules.RESPAWNS:
+		var color=u.red if i<remaining else Color("45556f")
+		var at=Vector2(390+i*29,32)
+		u.draw_circle(at+Vector2(-5,-3),6,color,true,-1,true)
+		u.draw_circle(at+Vector2(5,-3),6,color,true,-1,true)
+		u.draw_colored_polygon([at+Vector2(-10,-.1),at+Vector2(10,-.1),at+Vector2(0,11)],color)
 	if watched.hp>0 and level.outside_front(watched.position):
 		var distance=ceili(maxf(absf(watched.position.x),absf(watched.position.z))-level.radius)
 		banner(u,"Метель   −%d ОЗ/с    ·    До границы %d м"%[level.DAMAGE[level.phase],distance],u.red)
