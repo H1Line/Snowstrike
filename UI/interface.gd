@@ -10,6 +10,7 @@ const red=Color("ff8563")
 const teams=[red,blue]
 const shade=Color("101c32ed")
 var play_menu=preload("res://UI/play_menu.gd").new()
+var account_menu
 var admin=preload("res://UI/host_panel.gd").new()
 var front=preload("res://UI/career_menu.gd").new()
 var font=SystemFont.new()
@@ -36,6 +37,7 @@ var confirm_internet=false
 var fresh=false
 var binding=-1
 var feed=[]
+var eliminations=[]
 var active=false
 var suppress_click=false
 var fire_pressed=false
@@ -67,12 +69,17 @@ func setup(game):
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	front.setup(self)
 	play_menu.setup(self)
+	if g.accounts:
+		account_menu=preload("res://UI/account_menu.gd").new()
+		add_child(account_menu)
+		account_menu.setup(self)
 	g.changed.connect(state_change)
 	g.feedback.connect(event)
 	state_change()
 
 func state_change():
 	feed.clear()
+	eliminations.clear()
 	if g.phase=="menu" and screen=="search":
 		show_page("matches")
 		return
@@ -86,11 +93,19 @@ func state_change():
 		show_page("play")
 	else:show_page("home" if g.phase=="menu" else g.phase)
 func event(d):
+	if d[0]=="out" and d.size()>=6 and d[3]==g.net.local and d[5]!=d[3]:
+		eliminations.push_front([d[4],0.])
+		if eliminations.size()>3:eliminations.pop_back()
+		g.audio.fx("eliminate",null,3)
 	if d[0] in ["text","out"]:
 		feed.push_front([d[1] if d[0]=="text" else d[2],2.65])
 		if feed.size()>3:feed.pop_back()
 
 func show_page(page):
+	if account_menu:
+		if !g.accounts.ready_for_play:page="account"
+		if page=="account":account_menu.open()
+		else:account_menu.hide()
 	if screen=="matches":play_menu.status.close()
 	finish_slider()
 	admin.reset()
@@ -123,6 +138,7 @@ func show_page(page):
 	screen=page
 	idx=2+int(g.net.career.cases>0) if page=="home" else 0
 	if page=="modes":idx=play_menu.ORDER.find(play_menu.selected)
+	if page=="home" and g.accounts:idx+=1
 	if page=="matches":idx=1
 	if page=="joining" and g.net.match_mode>=0:screen="search"
 	if page=="admin":idx=maxi(0,g.players.size()-1)
@@ -147,6 +163,8 @@ func _process(dt):
 				radial=true
 				aiming=false
 	for entry in feed:entry[1]-=dt
+	for entry in eliminations:entry[1]+=dt
+	if eliminations.size() and eliminations.back()[1]>2.:eliminations.pop_back()
 	if feed.size() and feed.back()[1]<=0:feed.pop_back()
 	queue_redraw()
 
@@ -371,11 +389,15 @@ func _draw():
 		elif !play_menu.status.available and rows.has("queue"):idx=maxi(1,idx-1)
 	rows.clear()
 	zones.clear()
-	if screen=="modes":play_menu.modes()
+	if screen=="account":account_menu.draw_form()
+	elif screen=="modes":play_menu.modes()
 	elif screen in ["matches","search"]:play_menu.matches()
 	elif screen in front.PAGES:front.draw()
 	elif screen=="admin":admin.draw(self)
-	elif screen=="end":board(true)
+	elif screen=="end":
+		if g.view.ceremony.stage and !g.prefs.held(11):g.view.ceremony.results(self)
+		else:board(true)
+	elif active and g.view.ceremony.flying and !g.prefs.held(11):g.view.ceremony.intro(self)
 	elif active:
 		var p=g.players.get(g.net.local)
 		if p:
@@ -471,15 +493,17 @@ func scope_overlay(index):
 
 func quick_slots(p):
 	# A shared base keeps the keys aligned, including empty slots.
-	draw_colored_polygon(PackedVector2Array([Vector2(385,590),Vector2(767,590),Vector2(824,648),Vector2(328,648)]),Color("0c172bea"))
-	line(Vector2(329,648),Vector2(386,590),soft,2)
-	line(Vector2(823,648),Vector2(766,590),soft,2)
+	var team=teams[p.team]
+	draw_colored_polygon(PackedVector2Array([Vector2(385,590),Vector2(767,590),Vector2(824,648),Vector2(328,648)]),Color(ink.lerp(team,.24),.94))
+	line(Vector2(329,648),Vector2(386,590),team,2)
+	line(Vector2(823,648),Vector2(766,590),team,2)
 	for number in range(1,5):
 		var id=C.at_slot(p.owned,number)
 		var x=[411,513,625,748][number-1]
 		var selected=id==p.slot
 		var accent=gold if selected else (blue if id!=-1 else Color("829ab4"))
-		front.slot_icon(number,id,p.kind,x,583,selected)
+		if number!=4 and id!=-1:accent=team.lightened(.18) if selected else team
+		front.slot_icon(number,id,p.kind,x,583,selected,false,false,team)
 		if number==4 and id!=-1:
 			plate(x+32,599,24,20,accent,4)
 			mid(p.charges,x+44,614,14,ink,heavy)
@@ -511,19 +535,47 @@ func incoming(p):
 	plate(682,425,48,38,gold,5)
 	mid(OS.get_keycode_string(key),706,452,23,ink,heavy)
 
+func combat_feedback(p,v):
+	var center=Vector2(576,324)
+	if g.settings.fx and p.hp<=30:
+		var alpha=(.13+.045*sin(v.timer*4.5))*(1.-p.hp/45.)
+		for i in 4:
+			var a=[Vector2.ZERO,Vector2(1152,0),Vector2(1152,648),Vector2(0,648)]
+			var b=a[(i+1)%4]
+			var edge=Color(1.,.12,.16,alpha*2.)
+			var clear=Color(edge,0.)
+			draw_polygon([a[i],b,b.lerp(center,.32),a[i].lerp(center,.32)],[edge,edge,clear,clear])
+	if v.hurt_time>0:
+		var angle=v.dmg_dir+v.camera.rotation.y-PI*.5
+		var forward=Vector2.from_angle(angle)
+		var a=minf(1.,v.hurt_time*3.)
+		var col=Color("ff684d",a)
+		draw_arc(center,62,angle-.44,angle+.44,22,Color(ink,a),7,true)
+		draw_arc(center,62,angle-.44,angle+.44,22,col,4,true)
+		var base=center+forward*67
+		var side=forward.orthogonal()*8
+		draw_colored_polygon([base+side,base+forward*11,base-side],col)
+	for i in eliminations.size():
+		var row=eliminations[i]
+		var t=smoothstep(0.,.16,row[1])*(1.-smoothstep(1.7,2.,row[1]))
+		var y=526-i*38+24*(1.-t)
+		var w=heavy.get_string_size(row[0],HORIZONTAL_ALIGNMENT_LEFT,-1,16).x+64
+		var x=576-w*.5
+		plate(x,y-20,w,33,Color(ink,t*.96),6)
+		var skull=Vector2(x+21,y-6)
+		draw_circle(skull,9,Color(gold,t),true,-1,true)
+		panel(x+16,y-1,10,7,Color(gold,t))
+		for side in [-1,1]:
+			draw_circle(skull+Vector2(3.5*side,1),2.3,Color(ink,t))
+			panel(x+20+side*2,y+3,1,3,Color(ink,t))
+		txt(row[0],x+41,y+2,16,Color(snow,t),heavy)
+
 func hud(local):
 	var r=g.rules
 	var v=g.view
 	var p=g.players.get(v.watching,local)
 	var k=g.prefs
 	var speed=Vector2(p.velocity.x,p.velocity.z).length()
-	if v.hurt_time>0:
-		var forward=Vector2.UP.rotated(v.dmg_dir)
-		var base=Vector2(576,324)+forward*66
-		var cross=forward.orthogonal()*11
-		draw_colored_polygon(PackedVector2Array([base+cross,base+forward*13,base-cross]),red)
-		for j in 2:
-			panel(0,j*640,1152,8,Color(1,.15,.19,v.hurt_time*2))
 	if g.settings.fx and speed>11:
 		for j in 28:
 			var vec=Vector2(629,0).rotated(j*TAU/28)*Vector2(1,.55)
@@ -543,6 +595,7 @@ func hud(local):
 			world_tag(at,"СНЕГОВИК",teams[t])
 	var scoped=p.slot==C.SNIPER and v.aim>.96 and local.hp>0
 	if scoped:scope_overlay(v.scope_index)
+	if local.hp>0:combat_feedback(local,v)
 	if g.phase=="lobby":
 		card(404,15,344,34,gold)
 		mid("Разминка    %d из %d    "%[g.players.size(),g.capacity]+("Esc → Играть" if g.can_start() else "Ждём ведущего"),576,38,16,snow)
@@ -680,6 +733,7 @@ func draw_radial(p):
 	draw_circle(pointer,3.5,snow)
 
 func back():
+	if screen=="account":return
 	if front.reel.active:
 		front.reel.handle(front,"close")
 		return
@@ -701,8 +755,19 @@ func back():
 	else:show_page("home")
 
 func choose(action,dir=1):
+	if g.accounts and g.accounts.busy and action not in ["quit","cancel_search","leave","resume","back"]:return
 	g.msg=""
 	g.audio.fx("click")
+	if action=="submit":
+		account_menu.submit()
+		return
+	if action=="switch_account":
+		account_menu.create=!account_menu.create
+		account_menu.open()
+		return
+	if action=="logout":
+		g.accounts.run("logout")
+		return
 	if screen=="admin":
 		admin.choose(self,action)
 		return
@@ -750,6 +815,9 @@ func choose(action,dir=1):
 			if g.net.server and g.net.online and !g.net.restricted:g.net.internet.start(g.net.port)
 		"close_web":g.net.internet.stop()
 		"quick":
+			if g.accounts:
+				g.accounts.join(true)
+				return
 			g.chosen_mode=play_menu.selected
 			g.chosen_map=play_menu.ARENAS[g.chosen_mode]
 			g.bot_count=9
@@ -793,6 +861,7 @@ func _notification(what):
 		show_page("pause")
 
 func _input(e):
+	if screen=="account" and e is InputEventKey:return
 	if e is InputEventKey and !e.echo and e.physical_keycode==KEY_ALT and e.location==KEY_LOCATION_RIGHT:
 		g.prefs.altgr_ctrl=e.pressed and e.ctrl_pressed and g.prefs.keys[7]==KEY_ALT and g.prefs.keys[6]==KEY_CTRL
 	if dragging_slider:

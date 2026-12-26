@@ -1,6 +1,7 @@
 extends RefCounted
 
-# Local profile. Network matches send only the selected items, never the wallet.
+# In-memory view of the account. Local transactions are used by isolated tests.
+var remote=false
 const C=preload("res://Inventory/catalog.gd")
 const FILE="user://career.cfg"
 const PRICE={0:30,1:60,2:90,3:105,4:120,5:135,6:150,8:180}
@@ -82,6 +83,7 @@ func save():
 	if save_error:push_error("Не удалось сохранить профиль")
 
 func refresh(today=-1):
+	if remote:return
 	if today<0:
 		today=floori(Time.get_unix_time_from_datetime_dict(Time.get_date_dict_from_system())/86400.0)
 	var monday=floori((today+3)/7.0)

@@ -90,7 +90,7 @@ func tick(body:CharacterBody3D, cmd, slow:float):
 	if grounded:
 		# Chaining jumps must not bank the extra dash speed indefinitely.
 		# Keep the momentum a normal slide jump can reach.
-		if landed and !air_dash and !ice and flags&JUMP and !down:
+		if landed and !ice and flags&JUMP:
 			h=h.limit_length((cfg.sprint+cfg.slide_boost)*1.08)
 		air_dash=true
 		grace=0.085
@@ -99,16 +99,17 @@ func tick(body:CharacterBody3D, cmd, slow:float):
 		if landing_slide or (edge & DUCK and (h.length()>cfg.slide_min or buffered)):
 			slide=cfg.slide_time
 			var carry=maxf(h.length(),cfg.sprint*slow) if buffered else h.length()
-			h=h.normalized()*(carry+cfg.slide_boost)
+			# Repeated duck presses cannot add another boost to existing slide speed.
+			h=h.normalized()*maxf(carry,minf(carry+cfg.slide_boost,(cfg.sprint+cfg.slide_boost)*slow))
 			sprint_ticks=0
 	else:
 		grace=maxf(0,grace-dt)
 	sprint_ticks=maxi(0,sprint_ticks-1)
 	# Held jump repeats hops until crouch takes priority. A fresh jump can still exit a slide.
-	if flags & JUMP and !ledge.release and grace>0 and (!duck or (edge & JUMP and !landed)):
+	if flags & JUMP and !ledge.release and grace>0 and (!duck or edge & JUMP or flags & ledge.PRESS):
 		v.y=cfg.jump
 		if slide>0:
-			h*=1.08
+			h=h.normalized()*maxf(h.length(),minf(h.length()*1.08,(cfg.sprint+cfg.slide_boost)*1.08*slow))
 			v.y+=0.7
 		grace=0
 		slide=0

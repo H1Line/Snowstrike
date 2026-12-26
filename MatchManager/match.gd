@@ -13,6 +13,7 @@ var arena
 var probe_start=0
 const Matchmaking=preload("res://Networking/matchmaking.gd")
 var queue_service
+var accounts
 var match_target=""
 var capacity:int:
 	get:return seats(rules.mode)
@@ -73,10 +74,12 @@ func _ready():
 	dedicated=args.has("--server") or OS.has_feature("dedicated_server")
 	if dedicated and (args.has("--matchmaking") or OS.get_environment("MATCHMAKING")=="1"):
 		queue_service=Matchmaking.new()
+		queue_service.setup(self)
 		net.matchmaking=true
 	elif !dedicated:
 		match_target=option("--match-host",Matchmaking.VPS)
 	if dedicated:Engine.max_fps=60
+	if accounts:return
 	var port=int(option("--port",str(Matchmaking.PORT)))
 	if dedicated or args.has("--host"):
 		bot_count=clampi(int(option("--bots","0")),0,9)
@@ -105,7 +108,8 @@ func load_map(i):
 	rules.assault.bind(arena.level)
 
 func change(to):
-	if to=="end" and phase=="play" and !practice and players.has(net.local):
+	if to=="end" and phase=="play" and queue_service:queue_service.reward(self)
+	if to=="end" and phase=="play" and !practice and players.has(net.local) and !accounts:
 		var player=players[net.local]
 		net.career.finish(player.kills,rules.winner==player.team)
 	if to!="end":net.career.last_reward=""
@@ -186,7 +190,7 @@ func add_player(id):
 	return p
 
 func register_player(id,n,t,kit,mode):
-	if queue_service:queue_service.enqueue(self,id,n,kit,mode)
+	if queue_service:queue_service.register(self,id,n,kit,mode)
 	elif mode>=0:net.remove_guest(id,"На этом сервере нет матчмейкинга")
 	else:joined(id,n,t,kit)
 
@@ -310,6 +314,7 @@ func admin_gift(target,action):
 	important=true
 
 func apply_local_gift(kind,value,amount):
+	if accounts:return false
 	match kind:
 		"resource":return net.career.grant(["fahrenheit","ice","cases"][value],amount)
 		"all":return net.career.unlock_all()
@@ -397,6 +402,7 @@ func start():
 	clear_bots()
 	serial+=1
 	rules.reset(chosen_mode)
+	if chosen_mode!=3 and !practice and !probe:rules.prep=3.5
 	rules.bases=arena.bases
 	# Keep selected sides, and balance random teams into the remaining seats.
 	if rules.mode==3 and !players.is_empty():
@@ -421,7 +427,7 @@ func start():
 		probe_start=tick
 		if rules.mode==3:rules.prep=.25
 	for i in mini(capacity-players.size(),bot_count):
-		joined(-1-i,["Юла","Кедр","Лис","Норд","Плюш","Мох","Фьорд","Вьюга","Шишка","Кедр"][i],-1)
+		joined(-1-i,["Юла","Кедр","Лис","Норд","Плюш","Мох","Фьорд","Вьюга","Шишка","Север"][i],-1,bot_brain.loadout(i))
 	for p in players.values():
 		p.kills=0
 		p.deaths=0
@@ -433,6 +439,7 @@ func say(data):
 	if net.online and net.server:
 		if queue_service:
 			for id in players:
+				if id<0:continue
 				if data[0]=="impact":net.impact_fx.rpc_id(id,data)
 				else:net.notice.rpc_id(id,data)
 		elif data[0]=="impact":net.impact_fx.rpc(data)
@@ -456,7 +463,7 @@ func damage(p,amount,source_id,headshot=false):
 			other.kills+=1
 			n=other.nick
 		rules.eliminated(p)
-		say(["out",p.position,n+"   ❄   "+p.nick])
+		say(["out",p.position,n+"   ❄   "+p.nick,source_id,p.nick,p.uid])
 
 func accept(id,commands):
 	if !players.has(id) or phase not in ["play","lobby"]:return

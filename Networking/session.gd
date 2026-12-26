@@ -30,6 +30,7 @@ var discovery=preload("res://Networking/discovery.gd").new()
 var restricted=false
 var removing={}
 var match_mode=-1
+var ticket=""
 var found=0
 var needed=10
 var busy=false
@@ -77,7 +78,7 @@ func _ready():
 		local=multiplayer.get_unique_id()
 		stage="Вход в матч"
 		print("NET connected, registering")
-		if match_mode>=0:register.rpc_id(1,nick,-1,career.kit(),match_mode)
+		if match_mode>=0:register.rpc_id(1,nick,-1,[ticket] if ticket!="" else career.kit(),match_mode)
 		else:register.rpc_id(1,nick,team,career.kit()))
 	multiplayer.server_disconnected.connect(func():fail("Связь с сервером потеряна"))
 	multiplayer.connection_failed.connect(func():fail("Нет ответа. Проверьте адрес и UDP-порт хоста"))
@@ -180,6 +181,7 @@ func attach_peer():
 func close():
 	generation+=1
 	match_mode=-1
+	ticket=""
 	found=0
 	needed=10
 	busy=false
@@ -235,6 +237,7 @@ func manage(serial:int,action:String,target:int):
 
 @rpc("authority","call_remote","reliable")
 func admin_profile_grant(kind:String,value:int,amount:int):
+	if career.remote:return
 	if server or !online or multiplayer.get_remote_sender_id()!=1:return
 	var applied=false
 	match kind:
@@ -255,7 +258,7 @@ func submit(commands:Array):
 func deflect(ball:int,key:int):
 	if server:request_deflect.emit(multiplayer.get_remote_sender_id(),ball,key)
 
-const PROTOCOL=9
+const PROTOCOL=10
 const STATUS_CHANNEL=4
 static func match_hello():
 	return ("SNOWSTRIKE/QUEUE/%d"%PROTOCOL).to_ascii_buffer()
@@ -284,14 +287,16 @@ func publish(packet,important):
 	var data=var_to_bytes(packet).compress(FileAccess.COMPRESSION_DEFLATE)
 	if important:
 		if matchmaking:
-			for id in packet.p:transition.rpc_id(id,data)
+			for id in packet.p:
+				if id>0:transition.rpc_id(id,data)
 		else:transition.rpc(data)
 		return
 	var n=ceili(data.size()/1120.0)
 	for i in n:
 		var part=data.slice(1120*i,1120*(i+1))
 		if matchmaking:
-			for id in packet.p:state.rpc_id(id,packet.t,i,n,part)
+			for id in packet.p:
+				if id>0:state.rpc_id(id,packet.t,i,n,part)
 		else:state.rpc(packet.t,i,n,part)
 
 @rpc("authority","call_remote","unreliable",2)

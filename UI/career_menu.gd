@@ -213,6 +213,10 @@ func home():
 		art("front/chest",859,455,39,39)
 	plate(34,124,302,38,NAVY)
 	mid(u.g.settings.nick.left(16),185,149,17,WHITE,true)
+	if u.g.accounts:
+		var over=hit("logout",34,426,186,38)
+		plate(34,426,186,38,TILE if over else NAVY)
+		mid("Сменить аккаунт",127,451,15,ICE if over else DIM,true)
 	u.play_menu.home()
 	if hit("quit",1037,592,94,42):plate(1037,592,94,42,TILE)
 	mid("Выход",1084,619,16)
@@ -284,16 +288,20 @@ func preview_hand(k):
 	camera.size=.515
 
 # The editor and in-match bar share the same silhouettes and optical centres.
-func slot_icon(number,id,k,x,y,selected,focus=false,large=false):
+func slot_icon(number,id,k,x,y,selected,focus=false,large=false,team=null):
 	var accent=SUN if selected else (WHITE if focus else (Color("bcafff") if number==4 else ICE))
 	var edge=accent if selected or focus or number==4 else Color("829ebf")
 	var fill=Color("314d69") if selected or focus else (Color("302f54") if number==4 else Color("1a304b"))
+	if team!=null and number!=4:
+		accent=team
+		fill=NAVY.lerp(team,.38 if selected else .18)
+		edge=team.lightened(.18) if selected else NAVY.lerp(team,.7)
 	var center=Vector2(x,y)
 	if number==1:
 		var radius=54 if large else 38
 		u.draw_circle(center,radius+2,NAVY,true,-1,true)
 		u.draw_circle(center,radius,edge,true,-1,true)
-		u.draw_circle(center,radius-2,Color("58769c"),true,-1,true)
+		u.draw_circle(center,radius-2,fill if team!=null else Color("58769c"),true,-1,true)
 		art("hand"+str(k),x,y,radius*2,radius*2)
 		return
 	if number==4:
@@ -550,6 +558,7 @@ func flash(text):
 	until=Time.get_ticks_msec()+2300
 func handle(key):
 	if u.screen not in PAGES:return false
+	if u.g.accounts and u.g.accounts.equipment(self,key):return true
 	if reel.active:
 		reel.handle(self,key)
 		return true

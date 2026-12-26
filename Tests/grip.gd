@@ -96,5 +96,15 @@ func run():
 			await move(1,0)
 			await move(1,8)
 			check(p.motion.dash_ticks==8,"another press respects cooldown")
+	a.box(Vector3(110,-1,0),Vector3(15,2,160))
+	p.spawn(Vector3(110,.01,65),0)
+	await move(30)
+	var peak=0.
+	var hops=0
+	for tick in 240:
+		await move(1,7 if tick%4<2 else 2)
+		peak=maxf(peak,-p.velocity.z)
+		if p.motion.jumped:hops+=1
+	check(hops>=4 and peak<=11.67,"Ctrl+Space spam preserves hops without stacking slide boosts")
 	print("FAILURES ",fails)
 	quit(fails)

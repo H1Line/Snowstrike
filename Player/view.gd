@@ -22,6 +22,7 @@ var sample_age=0.0
 var hit_time=0.0
 var hurt_time=0.0
 var dmg_dir=0.0
+var ceremony=preload("res://Player/ceremony.gd").new()
 var objectives=preload("res://Maps/objectives.gd").new()
 var focus=0
 var watching=0
@@ -113,6 +114,8 @@ func setup(game):
 	add_child(wire_outline)
 	add_child(objectives)
 	add_child(camera)
+	add_child(ceremony)
+	ceremony.setup(g)
 	camera.near=.04
 	camera.add_child(hand)
 	add_child(hero)
@@ -129,11 +132,10 @@ func setup(game):
 
 func event(d):
 	if d[0]=="hurt":
-		if d[1]==g.net.local and d[2]!=0:
-			hurt_time=.46
-			if g.players.has(d[2]):
-				var delta=g.players[d[2]].position-camera.position
-				dmg_dir=atan2(delta.x,-delta.z)+camera.rotation.y
+		if d[1]==g.net.local and d[2]!=d[1] and g.players.has(d[2]):
+			hurt_time=.72
+			var delta=g.players[d[2]].position-g.players[d[1]].position
+			dmg_dir=atan2(delta.x,-delta.z)
 		if d[2]==g.net.local and d[1]!=d[2]:
 			hit_time=.16
 	if d[0] in ["out","impact"]:
@@ -416,6 +418,7 @@ func update(dt):
 		if !clouds.has(id):clouds[id]=puff(a[0])
 		clouds[id].scale=Vector3.ONE*clampf(a[1]*2,.01,1)
 		clouds[id].rotation.y+=dt*.32
+	ceremony.update(dt,camera)
 	if g.arena.flakes:
 		g.arena.flakes.visible=g.settings.fx
 		if g.arena.level:g.arena.flakes.global_position=camera.global_position+Vector3.UP*7

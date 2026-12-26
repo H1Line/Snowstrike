@@ -1,5 +1,22 @@
 extends RefCounted
 var minds={}
+const PRIMARY=[1,3,4,5,6,8]
+
+func loadout(index):
+	return [[PRIMARY[index%PRIMARY.size()],0 if index%2==0 else 2],[]]
+
+func weapon(p,distance):
+	var primary=p.C.at_slot(p.owned,2)
+	var backup=p.C.at_slot(p.owned,3)
+	if primary<0:return backup if backup>=0 else 7
+	if backup<0:return primary
+	# Don't interrupt a reload. Use hysteresis when a target crosses the range boundary.
+	if p.refill>0:return p.slot
+	if p.stock[primary]==0 and p.stock[backup]>0:return backup
+	if p.stock[backup]>0:
+		if primary==3 and distance>(13 if p.slot==backup else 16):return backup
+		if primary!=3 and distance<(8 if p.slot==backup else 6):return backup
+	return primary
 # Accuracy in metres at close range plus angular error. One sample per throw.
 const REACTION=[36,24,16]
 const TURN_RATE=[3.,4.1,5.4]
@@ -218,7 +235,7 @@ func think(p,g):
 	var team=p.team
 	var spot=p.position
 	var flags=2
-	var item=p.owned.back()
+	var item=p.slot
 	var request=0
 	var district=r.mode==3 and g.arena.level.has_meta("district")
 	var phase=r.assault.phase if r.mode==3 else 0
@@ -315,6 +332,7 @@ func think(p,g):
 	var rival=g.players.get(m.foe)
 	var aiming=rival and rival.hp>0 and m.heal==(p.kind==2)
 	if aiming:
+		item=weapon(p,spot.distance_to(rival.position))
 		var gear=p.C.items[item]
 		var target=m.tracking-p.eye()
 		var dist=target.length()
@@ -332,7 +350,9 @@ func think(p,g):
 		look=target.normalized()
 		if r.mode==0 and dist<9:
 			walk=look.cross(Vector3.UP).normalized()*sin(turn*.032)+walk*(.3 if dist>5 else -.6)
-	elif p.wind_ticks>0:flags|=128
+	else:
+		if p.wind_ticks>0:flags|=128
+		if item!=7 and p.refill<=0 and p.stock[item]<p.C.items[item].capacity*.45:request=8
 	if r.mode==2:
 		flags|=64
 		if spot.distance_to(m.goal)<1.9:walk=Vector3.ZERO

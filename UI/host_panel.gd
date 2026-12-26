@@ -151,12 +151,12 @@ func draw(ui):
 		ui.right("бот" if p.uid<0 else "%d мс"%p.ping,748,y+24,16,ui.soft)
 		if host:ui.right("Ведущий",901,y+24,16,ui.gold)
 		elif p.uid>0:
-			ui.button("player/"+str(p.uid),"Выдать",776,y+2,68,32,"",true)
+			if !g.accounts:ui.button("player/"+str(p.uid),"Выдать",776,y+2,68,32,"",true)
 			ui.button("kick/"+str(p.uid),"Кик",849,y+2,71,32)
 		else:ui.button("kick/"+str(p.uid),"Исключить",776,y+2,144,32)
 		y+=39
 	ui.button("cancel","Закрыть",230,549,156,44)
-	ui.button("profile","Мой профиль",396,549,200,44)
+	if !g.accounts:ui.button("profile","Мой профиль",396,549,200,44)
 	if g.phase=="lobby":ui.button("start","Начать матч",606,549,316,44,"",true)
 	else:ui.button("warmup","Вернуться к разминке",606,549,316,44,"",true)
 	ui.idx=mini(ui.idx,ui.rows.size()-1)

@@ -1,0 +1,56 @@
+import tempfile
+import unittest
+from pathlib import Path
+from server import Accounts
+
+
+class AccountTest(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.db = Path(folder.name)/"data.db"
+        self.api = Accounts(self.db,"test-service")
+        self.addCleanup(self.api.db.close)
+        self.credentials = {"name":"Снежок", "password":"TestOnly123"}
+        self.user = await self.request("register",**self.credentials)
+        self.token = self.user["token"]
+
+    async def request(self, op, **args):
+        return await self.api.handle(dict(op=op,token=getattr(self,"token",""),**args),"test")
+
+    async def test_login(self):
+        self.assertIn("error",await self.request("register",**self.credentials))
+        self.assertIn("error",await self.request("login",name="Снежок",password="invalidPass"))
+        self.assertEqual(self.user["profile"]["fahrenheit"],0)
+        await self.request("gadget",value=10)
+        await self.request("logout")
+        self.assertTrue((await self.request("profile"))["expired"])
+        self.assertEqual((await self.request("login",**self.credentials))["profile"]["gadget"],10)
+
+    async def test_economy(self):
+        ticket = (await self.request("ticket"))["ticket"]
+        redeem = {"op":"redeem","service":"test-service","token":ticket}
+        uid = (await self.api.handle(redeem,"test"))["uid"]
+        self.assertTrue((await self.api.handle(redeem,"test"))["expired"])
+        result = dict(game="1",rows=[[uid,16,True]])
+        self.assertIn("error",await self.request("results",**result))
+        with self.assertRaises(ValueError):
+            await self.request("buy", value=0)
+        for _ in range(2):
+            await self.request("results",service="test-service",**result)
+        profile = (await self.request("profile"))["profile"]
+        self.assertEqual((profile["cases"],profile["fahrenheit"],profile["ice"]),(1,45,5))
+        await self.request("buy",value=0)
+        await self.request("weapon",value=0)
+        await self.request("craft",value=1)
+        await self.request("snow",value=1)
+        p = (await self.request("case"))["profile"]
+        self.assertEqual((p["guns"],p["kinds"],p["cases"]),([0],[1],0))
+        with self.assertRaises(ValueError):
+            await self.request("case")
+        await self.request("settings",settings={"volume":45,"fahrenheit":1000})
+        self.assertEqual((await self.request("profile"))["profile"]["settings"],{"volume":45})
+
+
+if __name__=="__main__":
+    unittest.main()

@@ -8,11 +8,15 @@ var frames=0
 
 func _ready():
 	get_tree().auto_accept_quit=false
-	prefs.read()
 	var args=OS.get_cmdline_user_args()
 	if !OS.has_feature("dedicated_server") and !args.has("--server"):
-		net.career.open("" if args.has("--volatile") or has_meta("preview") or args.has("--demo") else net.career.FILE)
-		practice=has_meta("preview") or args.has("--demo")
+		var testing=OS.has_feature("editor") and (args.has("--volatile") or has_meta("preview") or args.has("--demo"))
+		if !testing:
+			accounts=preload("res://Networking/accounts.gd").new()
+			add_child(accounts)
+			net.career.remote=true
+		else:net.career.open("")
+		practice=testing and (has_meta("preview") or args.has("--demo"))
 	super()
 	if DisplayServer.get_name()=="headless":return
 	prefs.apply(self)
@@ -27,6 +31,9 @@ func _ready():
 	ui=preload("res://UI/interface.gd").new()
 	layer.add_child(ui)
 	ui.setup(self)
+	if accounts:
+		accounts.setup(self)
+		return
 	var page=option("--page","")
 	if page!="":ui.show_page(page)
 	if OS.get_cmdline_user_args().has("--demo"):
