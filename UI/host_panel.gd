@@ -140,9 +140,10 @@ func draw(ui):
 	ui.txt("Управление матчем",230,86,28,ui.snow,ui.heavy)
 	var status="РАЗМИНКА"
 	if g.phase=="play":
-		status="СЕКТОР  "+String.chr(65+g.rules.assault.sector) if g.rules.mode==3 else "МАТЧ   %02d:%02d"%[int(g.rules.time)/60,int(g.rules.time)%60]
+		status="Сектор "+String.chr(65+g.rules.assault.sector) if g.rules.mode==3 else "%02d:%02d"%[int(g.rules.time)/60,int(g.rules.time)%60]
 	ui.right(status,920,84,17,ui.gold,ui.heavy)
-	ui.txt("ИГРОКИ    %d из %d"%[g.players.size(),g.capacity],234,129,14,ui.soft)
+	ui.txt("ИГРОКИ",234,129,14,ui.soft)
+	ui.txt("%d из %d"%[g.players.size(),g.capacity],308,129,14,ui.blue,ui.heavy)
 	ui.txt("КОМАНДА",502,129,14,ui.soft)
 	ui.right("ПИНГ",748,129,14,ui.soft)
 	var y=141
@@ -191,7 +192,7 @@ func choose_profile(ui,action):
 		if amount<1:
 			note="Введите количество от 1 до 999 999"
 		elif profile.grant(RESOURCES[i],amount):
-			note="%s   +%d"%[LABELS[i],amount]
+			note="%s +%d"%[LABELS[i],amount]
 		else:note="Не удалось выдать ресурсы"
 
 func choose_player_profile(ui,action):
@@ -246,7 +247,7 @@ func choose_player_profile(ui,action):
 			note="Введите количество от 1 до 999 999"
 		else:
 			ui.g.manage("gift/resource/"+str(i)+"/"+str(amount),profile_target)
-			note="%s   +%d игроку"%[LABELS[i],amount]
+			note="Игрок получил %s ×%d"%[LABELS[i].to_lower(),amount]
 
 func draw_player_profile(ui,id):
 	if !ui.g.players.has(id):
@@ -271,7 +272,7 @@ func draw_player_profile(ui,id):
 		ui.txt(LABELS[i],247,y+33,19,ui.snow)
 		ui.right("В профиль",546,y+33,18,tint,ui.heavy)
 		var selected=field==i
-		ui.button("amount/"+str(i),amounts[i]+("▌" if selected else ""),580,y+5,158,42)
+		ui.button("amount/"+str(i),amounts[i]+("|" if selected else ""),580,y+5,158,42)
 		if selected:ui.inset(580,y+5,158,42,ui.gold,ui.gold)
 		ui.button("give/"+str(i),"Выдать",750,y+5,164,42,"",true)
 	ui.txt("СНАРЯЖЕНИЕ",246,358,14,ui.soft)
@@ -342,7 +343,7 @@ func draw_profile(ui,profile):
 		ui.txt(LABELS[i],247,y+33,19,ui.snow)
 		ui.right(str(profile.get(RESOURCES[i]))+(" °F" if i==0 else ""),546,y+33,19,tint,ui.heavy)
 		var selected=field==i
-		var value=amounts[i]+("▌" if selected else "")
+		var value=amounts[i]+("|" if selected else "")
 		ui.button("amount/"+str(i),value,580,y+5,158,42)
 		if selected:ui.inset(580,y+5,158,42,ui.gold,ui.gold)
 		ui.button("give/"+str(i),"Выдать",750,y+5,164,42,"",true)

@@ -137,13 +137,13 @@ func run(op,extra={}):
 	if want_reward and op=="profile":
 		want_reward=false
 		career.last_reward="+1 кейс"
-		if career.fahrenheit>previous:career.last_reward+="    +%d °F за задания"%(career.fahrenheit-previous)
+		if career.fahrenheit>previous:career.last_reward+=" и %d °F за задания"%(career.fahrenheit-previous)
 	if op=="case" and reply.has("prize"):
 		var prize=reply.prize
 		prize[1]=int(prize[1])
 		g.ui.front.reel.spin(g.ui.front,pool,prize)
-	elif op=="buy":g.ui.front.flash("Куплено навсегда    "+g.C.items[extra.value].title)
-	elif op=="craft":g.ui.front.flash("Открыто навсегда    "+g.C.names[extra.value])
+	elif op=="buy":g.ui.front.flash("Оружие «%s» куплено навсегда"%g.C.items[extra.value].title)
+	elif op=="craft":g.ui.front.flash("Открыто навсегда — «%s»"%g.C.names[extra.value])
 
 const SessionAddress=preload("res://Networking/address.gd")
 

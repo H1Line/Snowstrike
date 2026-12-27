@@ -495,7 +495,7 @@ func damage(p,amount,source_id,headshot=false,cause=""):
 			other.kills+=1
 			n=other.nick
 		rules.eliminated(p)
-		var out=["out",p.position,n+"   ❄   "+p.nick,source_id,p.nick,p.uid]
+		var out=["out",p.position,n+" → "+p.nick,source_id,p.nick,p.uid]
 		if rules.mode==rules.MEGA and p.wait<0:
 			arena.level.loot.drop(p)
 			out.append(p.team)

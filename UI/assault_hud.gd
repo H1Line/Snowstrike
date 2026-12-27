@@ -142,4 +142,4 @@ func notices(s,local):
 		s.Phase.ADVANCE:game.ui.feed.banner(game.ui,"Переход в сектор "+s.letter(),GOLD,seconds)
 		s.Phase.RETREAT:game.ui.feed.banner(game.ui,"Отступление в сектор "+s.letter(),GOLD,seconds)
 		s.Phase.COUNTER:
-			game.ui.feed.banner(game.ui,"Перелом    "+("Удерживайте позиции" if local.team==s.attack else "Захватывайте позиции"),ICE,seconds)
+			game.ui.feed.banner(game.ui,"Перелом! "+("Удерживайте позиции" if local.team==s.attack else "Захватывайте позиции"),ICE,seconds)

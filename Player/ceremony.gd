@@ -137,10 +137,13 @@ func results(u):
 		var size=16
 		while size>10 and u.heavy.get_string_size(p[0],HORIZONTAL_ALIGNMENT_LEFT,-1,size).x>164:size-=1
 		u.txt(p[0],x-83,y+22,size,u.snow,u.heavy,HORIZONTAL_ALIGNMENT_CENTER,166)
-		u.mid("%d устран.   %d выб."%[p[1],p[2]],x,y+43,14,accent)
+		u.mid("%d устр."%p[1],x-40,y+43,14,accent)
+		u.panel(x,y+31,1,14,u.soft)
+		u.mid("%d выб."%p[2],x+40,y+43,14,u.soft)
 	u.panel(0,557,1152,91,Color("171717ef"))
-	u.txt(g.prefs.key(11)+"   Таблица",36,610,16,u.soft,u.heavy)
+	u.key_hint(g.prefs.key(11),"Таблица",36,610)
 	u.mid(g.net.career.last_reward,576,583,16,u.gold)
 	u.button("leave","В главное меню",445,593,262,39)
-	u.right("Осталось   %d с"%ceili(g.remaining),1110,611,16,u.soft)
+	u.right("Осталось",1038,611,16,u.soft)
+	u.right("%d с"%ceili(g.remaining),1110,611,18,u.gold,u.heavy)
 	u.panel(0,0,1152,648,Color(.07,.07,.07,1.-smoothstep(.04,.55,time)))

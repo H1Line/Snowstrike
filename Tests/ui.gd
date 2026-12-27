@@ -76,6 +76,9 @@ func run():
 		return
 	g=preload("res://main.tscn").instantiate()
 	root.add_child(g)
+	check(g.ui.font.base_font==g.ui.INTER and g.ui.heavy.base_font==g.ui.INTER,"bundled UI font")
+	for glyph in "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя0123456789°×∞→★✓":
+		if !g.ui.INTER.has_char(glyph.unicode_at(0)):check(false,"missing UI glyph "+glyph)
 	# Never depend on the public server in a UI test.
 	g.match_target="127.0.0.1:32787"
 	await process_frame

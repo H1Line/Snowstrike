@@ -117,7 +117,8 @@ func hud(u,p):
 	for shot in s.shots.values():
 		if shot[3]!=p.team and Vector2(shot[1].x-p.position.x,shot[1].z-p.position.z).length()<12:
 			u.plate(414,125,324,37,u.red)
-			u.mid("САЛЮТ   %d с"%maxi(0,ceili(shot[2]+s.FUSE-now)),576,151,21,u.ink,u.heavy)
+			u.txt("Удар Салюта",438,151,20,u.ink,u.heavy)
+			u.right("%d с"%maxi(0,ceili(shot[2]+s.FUSE-now)),714,151,21,u.ink,u.heavy)
 			break
 	var timers=[]
 	for package in s.flights(p.uid):timers.append(maxi(0,ceili(package.time-now)))
@@ -125,7 +126,8 @@ func hud(u,p):
 	for j in timers.size():
 		var x=22+j*115
 		u.plate(x,57,110,29,u.shade)
-		u.mid("Дрон  %d с"%timers[j],x+55,77,15,u.gold,u.heavy)
+		u.txt("Дрон",x+10,77,15,u.soft)
+		u.right("%d с"%timers[j],x+99,77,15,u.gold,u.heavy)
 	var loot=u.g.arena.level.loot
 	var id=loot.aimed(p,u.g.local_cmd[2],u.g.local_cmd[3])
 	if id and !(box_at and s.near(p,box_at)):
@@ -139,21 +141,24 @@ func hud(u,p):
 		return
 	if !order:return
 	var hint=""
+	var key=u.g.prefs.key(10)
 	match order.state:
 		s.BOX,s.READY:
 			var box=order.state==s.BOX
 			var label="Груз" if box else "Салют"
 			if s.near(p,order):
-				hint=u.g.prefs.key(10)+("   Распаковать груз" if box else "   Открыть карту наведения")
+				hint="Распаковать груз" if box else "Открыть карту наведения"
 			else:
-				u.world_tag(order.pos+Vector3.UP*(1.55 if box else 2.8),label+"  %d м"%roundi(p.position.distance_to(order.pos)),u.gold)
+				u.world_tag(order.pos+Vector3.UP*(1.55 if box else 2.8),label+" [%d м]"%roundi(p.position.distance_to(order.pos)),u.gold)
 				var dir=Vector2(order.pos.x-p.position.x,order.pos.z-p.position.z).normalized().rotated(u.g.view.camera.rotation.y)
 				var a=Vector2(576,324)+dir*88
 				u.draw_colored_polygon([a+dir*11,a+dir.orthogonal()*7,a-dir.orthogonal()*7],u.gold)
-		s.BAG:hint="ЛКМ   Установить Салют" if placing else "6   Выбрать Салют"
+		s.BAG:
+			key="ЛКМ" if placing else "6"
+			hint="Установить Салют" if placing else "Выбрать Салют"
 	if hint!="":
-		u.plate(422,449,308,32,u.shade)
-		u.mid(hint,576,471,16,u.gold,u.heavy)
+		u.plate(394,449,364,32,u.shade)
+		u.key_hint(key,hint,414,471)
 
 func draw(u):
 	var p=u.g.players.get(u.g.net.local)

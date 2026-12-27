@@ -41,7 +41,7 @@ func banner(u,text,color,seconds=-1,y=225,age=1.,left=1.):
 	var exit=1.-smoothstep(0.,.21,left)
 	var alpha=enter*(1.-exit)
 	if alpha<=0.:return
-	var label=text+("    %d с"%seconds if seconds>=0 else "")
+	var shift=42 if seconds>=0 else 0
 	var half=576.*enter*(1.-smoothstep(.16,.88,exit))
 	var fill=Color(u.ink,.89*alpha)
 	var edge=Color(u.ink,.24*alpha)
@@ -64,13 +64,17 @@ func banner(u,text,color,seconds=-1,y=225,age=1.,left=1.):
 				u.draw_rect(Rect2(pos,Vector2.ONE*size),Color(color if i%3==0 else u.snow,sin(PI*exit)))
 	var zoom=1.-.35*exp(-age*23.)*cos(age*34.)
 	u.draw_set_transform(Vector2(576,y+25-12.*exit),0,Vector2(1.+exit*.18,1.-exit)*zoom)
-	u.draw_string(u.heavy,Vector2(-540,9),label,HORIZONTAL_ALIGNMENT_CENTER,1080,26,Color(color.lerp(u.snow,.32),alpha))
+	u.draw_string(u.heavy,Vector2(-540-shift,9),text,HORIZONTAL_ALIGNMENT_CENTER,1080,26,Color(color.lerp(u.snow,.32),alpha))
+	if seconds>=0:
+		var x=u.heavy.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,26).x*.5-29
+		u.plate(x,-17,72,34,Color(color,alpha),6)
+		u.mid("%d с"%seconds,x+36,7,18,Color(u.ink,alpha),u.heavy)
 	u.draw_set_transform(Vector2.ZERO)
 
 func draw(u):
 	for item in items:
 		var alpha=smoothstep(0.,.13,item.age)*smoothstep(0.,.15,item.duration-item.age)
-		var text=item.text+("  ×%d"%item.count if item.count>1 else "")
+		var text=item.text+(" ×%d"%item.count if item.count>1 else "")
 		if item.major:
 			banner(u,text,item.color,-1,roundf(167-item.y),item.age,item.duration-item.age)
 		else:

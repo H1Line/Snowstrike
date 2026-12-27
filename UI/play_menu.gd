@@ -163,7 +163,8 @@ func modes():
 	var location=LOCATIONS[focus].to_upper()
 	var width=u.heavy.get_string_size(location,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x
 	f.label(location,106,571,14,COLORS[focus],true)
-	f.label("10 × 10" if focus==5 else "5 × 5",106+width+16,571,14,f.WHITE,true)
+	f.plate(118+width,553,74,24,f.TILE,4)
+	f.mid("10 × 10" if focus==5 else "5 × 5",155+width,571,14,f.WHITE,true)
 	f.label(OBJECTIVES[focus],106,597,17,f.WHITE)
 	f.plate(929,562,71,29,f.TILE,4)
 	f.mid("ENTER",964,582,13,f.WHITE,true)

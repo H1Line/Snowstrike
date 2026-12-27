@@ -17,8 +17,9 @@ var assault_panel
 var account_menu
 var admin=preload("res://UI/host_panel.gd").new()
 var front=preload("res://UI/career_menu.gd").new()
-var font=SystemFont.new()
-var heavy=SystemFont.new()
+const INTER=preload("res://Assets/fonts/Inter.ttf")
+var font=FontVariation.new()
+var heavy=FontVariation.new()
 var g
 var screen="home"
 var rows=[]
@@ -63,10 +64,10 @@ func setup(game):
 		var debug=load("res://Level/debug.gd").new()
 		debug.game=g
 		add_child(debug)
-	font.font_names=["Arial","DejaVu Sans"]
-	font.font_weight=650
-	heavy.font_names=["Arial Black","DejaVu Sans"]
-	heavy.font_weight=900
+	font.base_font=INTER
+	font.variation_opentype={"weight":650}
+	heavy.base_font=INTER
+	heavy.variation_opentype={"weight":900}
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	front.setup(self)
 	play_menu.setup(self)
@@ -194,6 +195,14 @@ func right(s,x,y,px=18,col=snow,f=null):
 	txt(s,x-405,y,px,col,f,HORIZONTAL_ALIGNMENT_RIGHT,405)
 func line(a,b,c,width=2):draw_line(a,b,c,width)
 
+func key_hint(key,label,x,y):
+	var size=14
+	while size>10 and heavy.get_string_size(key,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x>100:size-=1
+	var w=maxf(30,heavy.get_string_size(key,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x+16)
+	plate(x,y-18,w,24,snow,4)
+	mid(key,x+w*.5,y,size,ink,heavy)
+	txt(label,x+w+8,y,15,snow)
+
 func slider_track(row):
 	return Rect2(row.position.x+218,row.get_center().y-4,row.size.x-304,8)
 
@@ -236,7 +245,8 @@ func button(key,label,x,y,w,h=41,value="",accent=false):
 	var fg=ink if chosen else snow
 	var hue=gold if chosen else (blue if accent else Color("717171"))
 	card(x,y,w,h,snow if chosen else hue,hue if chosen else (Color("434343") if accent else Color("2e2e2e")))
-	txt(label,x+18,y+h*.5+6,19 if h>=39 else 16,fg,heavy if accent else font)
+	if w<100:mid(label,x+w*.5,y+h*.5+5,14,fg,heavy if accent else font)
+	else:txt(label,x+18,y+h*.5+6,19 if h>=39 else 16,fg,heavy if accent else font)
 	if screen=="settings" and key in SLIDERS:
 		draw_slider(key,value,zones.back(),chosen)
 	elif screen=="settings" and value!="":
@@ -248,7 +258,7 @@ func button(key,label,x,y,w,h=41,value="",accent=false):
 			draw_polyline(PackedVector2Array([at+Vector2(-dir*3,-6),at+Vector2(dir*3,0),at+Vector2(-dir*3,6)]),color,2.5,true)
 	elif value!="":
 		right(value,x+w-15,y+h*.5+6,18 if h>=39 else 16,fg if chosen else blue)
-	elif accent or chosen:
+	elif w>=100 and (accent or chosen):
 		right("›",x+w-15,y+h*.5+7,22,fg,heavy)
 
 # Original block letters on a seven-row grid, drawn at integral scale.
@@ -291,7 +301,7 @@ func options():
 	if screen in ["connect","create","practice"]:
 		var i=0
 		for row in Lobby.rows(g,screen):
-			button(row[2],row[0],304,108+i*47,540,40,str(row[1]).right(26)+("▌" if editing==row[2] else ""))
+			button(row[2],row[0],304,108+i*47,540,40,str(row[1]).right(26)+("|" if editing==row[2] else ""))
 			if row[2]=="team" and g.settings.team>=0:
 				draw_circle(Vector2(725,128+i*47),7,teams[g.settings.team])
 			i+=1
@@ -311,7 +321,9 @@ func options():
 	elif screen=="controls":
 		for i in g.prefs.keys.size():
 			button("key"+str(i),g.prefs.labels[i],304,89+i*31,540,28,"Нажмите…" if binding==i else g.prefs.key(i))
-		txt("1–5   колесо   Предмет    ПКМ   Прицел    Esc   Меню",308,547,15,soft)
+		key_hint("1–5 / колесо","Смена предмета",305,545)
+		key_hint("ПКМ","Прицел",570,545)
+		key_hint("Esc","Меню",731,545)
 		button("back","Готово",304,562,540)
 	elif screen=="pause":
 		txt("Матч продолжается" if g.net.online else "Пауза",310,121,18,soft)
@@ -322,7 +334,8 @@ func options():
 	elif screen=="joining":
 		txt(g.net.destination.left(46),306,159,20,blue)
 		var seconds=ceili(maxi(0,g.net.deadline-Time.get_ticks_msec())/1000.)
-		txt("%s    %d с"%[g.net.stage,seconds],306,202,18,soft)
+		txt(g.net.stage,306,202,18,soft)
+		right("%d с"%seconds,842,202,18,gold,heavy)
 		button("leave","Отмена",304,555,540)
 	elif screen=="lobby":
 		if g.can_start():button("start_match","Начать матч",644,46,200,43,"",true)
@@ -346,7 +359,7 @@ func host_address():
 	var web=g.net.internet
 	var current=g.net.addresses[address_idx]
 	var addr=Lobby.Address.format(current[1],g.net.port)
-	var label=current[0]+("   ›" if g.net.addresses.size()>1 else "")
+	var label=current[0]+(" ›" if g.net.addresses.size()>1 else "")
 	button("address",label,304,406,355,36,addr if addr.length()<23 else addr.left(10)+"…"+addr.right(10))
 	button("copy","Копировать",665,406,179,36)
 	if web.active:
@@ -358,7 +371,7 @@ func host_address():
 		button("cancel_web","Отмена",304,450,151,36)
 		button("allow_web","Открыть UDP в интернет на 1 час",461,450,383,36)
 	else:
-		button("internet",web.error if web.error!="" else "Игра через интернет    UPnP",304,450,540,36)
+		button("internet",web.error if web.error!="" else "Игра через интернет",304,450,540,36,"UPnP" if web.error=="" else "")
 
 func yn(b):return "Вкл" if b else "Выкл"
 
@@ -389,7 +402,8 @@ func _draw():
 	else:options()
 	if g.net.invite!="" and g.leader==g.net.local and g.phase=="lobby" and screen=="play":
 		plate(475,55,202,30,shade)
-		mid("Код матча   "+g.net.invite,576,76,17,gold,heavy)
+		txt("Код матча",486,76,15,soft)
+		right(g.net.invite,665,76,17,gold,heavy)
 	if g.msg!="":
 		plate(278,1,595,33,ink)
 		mid(g.msg,576,24,17,gold)
@@ -397,14 +411,19 @@ func _draw():
 func board(done):
 	card(217,54,718,537,Color("878787"),Color("181818f9"),18)
 	var head="ТАБЛИЦА"
-	if done:head="ПОБЕДА   "+Lobby.teams[g.rules.winner].to_upper() if g.rules.winner<2 else "НИЧЬЯ"
+	if done:
+		head="ПОБЕДА" if g.rules.winner<2 else "НИЧЬЯ"
+		if g.rules.winner<2:mid(Lobby.teams[g.rules.winner],576,124,17,teams[g.rules.winner],heavy)
 	mid(head,576,100,29,snow,heavy)
 	if !done and g.rules.mode==3 and g.phase=="play":
-		mid("Резерв наступающих   %d"%g.rules.assault.lives,576,124,15,red)
+		mid("Резерв наступающих",556,124,15,soft)
+		mid(g.rules.assault.lives,666,124,16,red,heavy)
 	for t in 2:
 		var x=242+340*t
 		txt(Lobby.teams[t],x+9,150,16,teams[t],heavy)
-		right("Устр.    Выб.    Пинг",x+319,150,14,soft)
+		right("Устр.",x+219,150,14,soft)
+		right("Выб.",x+267,150,14,soft)
+		right("Пинг",x+319,150,14,soft)
 		var y=181
 		for p in g.players.values():
 			if p.team!=t:continue
@@ -495,7 +514,10 @@ func quick_slots(p):
 	var left=p.motion.dash_cooldown
 	var ready=left==0 and (p.motion.air_dash or p.motion.grounded)
 	plate(258,584,94,34,shade)
-	mid("Рывок  %.1f"%(ceilf(left/6.)*.1) if left else "Рывок",305,606,14,blue if ready else soft)
+	if left:
+		txt("Рывок",265,606,13,soft)
+		right("%.1f"%(ceilf(left/6.)*.1),344,606,14,snow,heavy)
+	else:mid("Рывок",305,606,14,blue if ready else soft)
 	panel(263,612,84*(1.-float(left)/p.motion.DASH_COOLDOWN_TICKS),3,blue if ready else soft)
 
 func free_key(challenge):
@@ -568,7 +590,7 @@ func hud(local):
 	if r.mode==2 and g.phase=="play":
 		for other in g.players.values():
 			if other!=p and other.hp<=0 and other.team==p.team:
-				world_tag(v.rendered_position(other)+Vector3.UP*2.26,k.key(9)+"  "+str(int(other.rescue*66))+"%",teams[p.team])
+				world_tag(v.rendered_position(other)+Vector3.UP*2.26,"[%s] %d%%"%[k.key(9),int(other.rescue*66)],teams[p.team])
 	if r.mode==1 and g.phase=="play":
 		if p.uid in r.flags:
 			plate(34,481,147,24,shade)
@@ -582,7 +604,11 @@ func hud(local):
 	if local.hp>0:combat_feedback(local,v)
 	if g.phase=="lobby":
 		card(371,15,410,34,gold)
-		mid("Разминка    %d из %d    "%[g.players.size(),g.capacity]+("Esc → Начать матч" if g.can_start() else "Ждём ведущего"),576,38,16,snow)
+		txt("Разминка",389,38,16,gold,heavy)
+		txt("%d из %d"%[g.players.size(),g.capacity],495,38,16,snow)
+		panel(574,22,1,20,soft)
+		if g.can_start():key_hint("Esc","Начать матч",598,38)
+		else:mid("Ждём ведущего",677,38,15,soft)
 	elif r.mode!=3:
 		if r.mode==4 and r.prep<=0:
 			world_tag(r.point()+Vector3.UP*2,"ЦЕНТР",gold)
@@ -638,32 +664,37 @@ func hud(local):
 	if p.slot!=7:right(C.SLOT_LABEL[C.slot_for(p.slot)],1117,587,14,soft)
 	txt(C.items[p.slot].title,912,614,14 if p.slot in C.GADGETS else 17,snow,heavy)
 	var reserve="∞" if p.kind==0 else str(p.bag[p.kind])
-	var ammo=reserve if p.slot==7 else "%d   %s"%[p.available(),reserve]
-	if p.slot==C.ICICLE:ammo=""
-	if p.slot in C.GADGETS:
-		ammo="%d из %d"%[p.charges,C.LIMIT[p.slot]]
-		if p.slot==C.GUIDED:ammo="%d | %d"%[p.available(),p.charges]
-	right(ammo,1116,612,17,snow,heavy)
+	if p.slot==7:right(reserve,1116,614,20,snow,heavy)
+	elif p.slot!=C.ICICLE:
+		if p.slot in C.GADGETS:reserve=str(p.charges if p.slot==C.GUIDED else C.LIMIT[p.slot])
+		right(p.available(),1070,614,21,snow,heavy)
+		panel(1078,598,1,16,soft)
+		right(reserve,1116,613,16,soft)
 	if g.net.online or g.arena.index==3:
-		var top=57 if r.mode==r.MEGA else 18
-		plate(20,top,142,24,shade)
-		txt("%.1f м/с    %d мс"%[speed,p.ping],31,top+17,14,soft)
+		var top=93 if r.mode==r.MEGA else 18
+		plate(20,top,166,24,shade)
+		txt("%.1f м/с"%speed,31,top+17,14,snow)
+		panel(109,top+5,1,14,soft)
+		right("%d мс"%p.ping,176,top+17,14,soft)
 	var statuses={"cold":"МОРОЗ","lemon":"ЖЁЛТЫЙ","shield":"ЗАЩИТА"}
 	var i=0
 	for st in p.effects.times:
 		plate(36,522-30*i,168,26,shade)
 		var hue={"cold":C.color(4),"lemon":C.color(3),"shield":blue}[st]
-		txt(statuses[st]+"  %.1f"%p.effects.times[st],47,541-i*30,15,hue)
+		txt(statuses[st],47,541-i*30,15,hue)
+		right("%.1f с"%p.effects.times[st],192,541-i*30,15,snow)
 		i+=1
 	if local.hp<=0:
 		var waiting="Возврат через %d с"%ceili(local.wait) if local.wait>0 else ("Заморозка" if r.mode==2 else "До нового раунда")
 		if r.mode==r.MEGA and local.wait<=0:waiting="Вы выбыли"
 		if r.mode==3 and local.team==r.assault.attack and r.assault.lives==0:waiting="Резерв исчерпан"
 		if p!=local:
-			plate(366,557,420,58,shade)
-			mid("Наблюдение    "+p.nick,576,579,17,gold)
+			plate(328,552,496,68,shade)
+			txt("Наблюдение",349,577,15,soft)
+			txt(p.nick,469,577,17,gold,heavy)
 			var can_switch=g.players.values().any(func(mate):return mate!=p and mate.hp>0 and mate.team==local.team)
-			mid(waiting+("    ЛКМ   ПКМ   сменить" if can_switch else ""),576,602,15,snow)
+			txt(waiting,349,605,15,snow)
+			if can_switch:key_hint("ЛКМ / ПКМ","Сменить",609,605)
 		else:
 			plate(457,499,238,32,shade)
 			mid(waiting,576,521,16,snow)
@@ -704,7 +735,8 @@ func hud(local):
 			panel(578-width*.5,352,width-4.,22,ink)
 			mid(key,576,369,16,Color.WHITE,heavy)
 		elif g.arena.level and p.motion.transit.active<0 and p.motion.transit.near_line(p.position,p.motion.grounded)>=0:
-			right(k.key(9)+"   Зиплайн",1112,508,16,snow)
+			plate(905,485,226,32,shade)
+			key_hint(k.key(9),"Зиплайн",920,508)
 	if r.prep>0 and r.mode!=3:
 		feed.banner(self,"Подготовка",gold,ceili(r.prep))
 
