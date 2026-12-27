@@ -111,7 +111,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: installer
-          path: Build/Snowstrike-Setup.exe
+          path: Build/SETUP-SnowStrike-Windows.exe
           if-no-files-found: error
   macos:
     runs-on: macos-26-intel
@@ -136,7 +136,7 @@ jobs:
           lipo "$app/Contents/MacOS/Snowstrike" -verify_arch x86_64 arm64
           python3 -c 'import subprocess; subprocess.run(["client/Snowstrike.app/Contents/MacOS/Snowstrike", "--headless", "--", "--boot-test"], check=True, timeout=60)'
           ditto -c -k --sequesterRsrc --keepParent "$app" output/Snowstrike-macOS.zip
-          pkgbuild --component "$app" --install-location /Applications --identifier game.snowstrike.client --version "$(cat version.txt)" output/Snowstrike.pkg
+          pkgbuild --component "$app" --install-location /Applications --identifier game.snowstrike.client --version "$(cat version.txt)" output/SETUP-SnowStrike-macOS.pkg
       - uses: actions/upload-artifact@v4
         with:
           name: macos
@@ -162,19 +162,27 @@ jobs:
           name: installer
           path: dist
       - working-directory: dist
-        run: sha256sum Snowstrike* > SHA256SUMS
+        run: |
+          sha256sum SETUP-* Snowstrike-{Windows,macOS}.pck Snowstrike-update.json Snowstrike-LinuxServer.zip > SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
           name: Snowstrike
           path: |
+            dist/SETUP-*
             dist/Snowstrike*
             dist/SHA256SUMS
           if-no-files-found: error
       - if: github.event_name == 'push'
         working-directory: dist
         run: |
-          gh release create "$GITHUB_REF_NAME" Snowstrike* SHA256SUMS \
+          base="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME"
+          gh release create "$GITHUB_REF_NAME" SETUP-* Snowstrike-{Windows,macOS}.pck \
+            Snowstrike-update.json Snowstrike-LinuxServer.zip SHA256SUMS \
             --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes \
-            --notes 'Для Windows скачайте **Snowstrike-Setup.exe**, для macOS — **Snowstrike.pkg**. Также доступны ZIP-архивы. С версий 0.9.12 и 0.9.13 перейдите вручную один раз. После установки игра сама проверяет обновления. Отдельно скачивать файлы PCK не требуется.'
+            --notes "**[Скачать для Windows]($base/SETUP-SnowStrike-Windows.exe)
+
+          [Скачать для macOS]($base/SETUP-SnowStrike-macOS.pkg)**
+
+          Для перехода с 0.9.12 и 0.9.13 установите игру вручную один раз. Дальше игра обновляется сама. Файлы PCK и JSON скачивать отдельно не нужно."
         env:
           GH_TOKEN: ${{ github.token }}

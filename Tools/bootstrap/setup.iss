@@ -17,7 +17,7 @@ WizardStyle=modern
 Compression=lzma2/fast
 SolidCompression=yes
 OutputDir=..\..\Build
-OutputBaseFilename=Snowstrike-Setup
+OutputBaseFilename=SETUP-SnowStrike-Windows
 CloseApplications=yes
 RestartApplications=no
 

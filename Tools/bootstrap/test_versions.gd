@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Versions=preload("res://versions.gd")
+const Launch=preload("res://launch.gd")
 const ASSET="Snowstrike-Windows.pck"
 var failures=0
 
@@ -10,6 +11,11 @@ func check(ok,label):
 		push_error(label)
 
 func _initialize():
+	check(Launch.launcher_size(Vector2i(3840,2250))==Vector2i(504,672),"30% of usable height")
+	check(Launch.launcher_size(Vector2i(600,3000))==Vector2i(600,800),"fit portrait screen")
+	check(Launch.request_error(HTTPRequest.RESULT_SUCCESS,200)=="","successful request")
+	check("404" in Launch.request_error(HTTPRequest.RESULT_SUCCESS,404),"missing release file")
+	check(Launch.request_error(HTTPRequest.RESULT_TIMEOUT,0)!="","timeout")
 	check(Versions.newer("v0.10.0","v0.9.99"),"numeric versions")
 	check(!Versions.newer("v1.0.0","v1.0.0"),"reinstall")
 	check(!Versions.newer("v0.9.9","v0.9.13"),"downgrade")
