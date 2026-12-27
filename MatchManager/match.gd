@@ -52,6 +52,8 @@ func _ready():
 	add_child(net)
 	net.request_join.connect(register_player)
 	net.request_start.connect(start_requested)
+	net.request_build.connect(build_requested)
+	net.request_supply.connect(supply_requested)
 	net.request_deflect.connect(deflect_requested)
 	net.request_admin.connect(admin_requested)
 	net.left.connect(drop)
@@ -186,6 +188,7 @@ func add_player(id):
 	var p=Body.instantiate()
 	p.uid=id
 	if arena.level:p.set_meta("front",arena.level)
+	if arena.index==5:p.floor_max_angle=deg_to_rad(46.)
 	add_child(p)
 	players[id]=p
 	return p
@@ -251,6 +254,17 @@ func request_start():
 	if !can_start():return
 	if net.server:start_requested(net.local,serial)
 	else:net.start_match.rpc_id(1,serial)
+
+func supply_requested(id,match_serial,action,target):
+	if !net.server or phase!="play" or serial!=match_serial or rules.mode!=rules.MEGA or rules.prep>0:return
+	if !players.has(id) or players[id].hp<=0 or !target.is_finite() or action not in range(6):return
+	arena.level.supply.request(self,players[id],action,target)
+
+func build_requested(id,match_serial,action,yaw,pitch):
+	if !net.server or phase!="play" or serial!=match_serial or rules.mode!=rules.MEGA or rules.prep>0:return
+	if !players.has(id) or players[id].hp<=0 or action not in range(5):return
+	if !is_finite(yaw) or !is_finite(pitch) or absf(yaw)>100 or absf(pitch)>1.55:return
+	arena.level.timber.act(players[id],action,yaw,pitch,tick)
 
 func deflect_requested(id,ball,key):
 	if net.server and phase in ["play","lobby"] and players.has(id) and players[id].hp>0:
@@ -339,7 +353,9 @@ func apply_live_gift(target,kind,value):
 	if previous!=-1:player.guns.erase(previous)
 	if value not in player.guns:player.guns.append(value)
 	player.guns=C.loadout(player.guns)
-	player.owned=C.equipped(player.guns)
+	var current=C.at_slot(player.owned,number)
+	player.owned.erase(current)
+	player.owned=C.equipped(player.owned+[value])
 	player.cancel_throw()
 	player.refill=0.0
 	player.switch_to(value)
@@ -377,6 +393,10 @@ func spawn(p):
 		local_cmd=[seq,Vector2.ZERO,p.yaw,0.0,0,p.slot,0]
 
 func respawn_all(new_match=false):
+	if new_match and rules.mode==rules.MEGA:
+		arena.level.timber.clear()
+		arena.level.supply.clear()
+		arena.level.loot.clear()
 	snow.balls.clear()
 	snow.clouds.clear()
 	snow.field.clear()
@@ -455,9 +475,11 @@ func say(data):
 		else:net.notice.rpc(data)
 	feedback.emit(data)
 
-func damage(p,amount,source_id,headshot=false):
+func damage(p,amount,source_id,headshot=false,cause=""):
 	if p.hp<=0:return
+	amount=mini(amount,p.hp)
 	p.hp=maxi(0,p.hp-amount)
+	if rules.mode==rules.MEGA and phase=="play":arena.level.supply.hit(self,p,source_id,amount)
 	say(["hurt",p.uid,source_id,headshot])
 	if p.hp==0:
 		p.cancel_throw()
@@ -467,13 +489,16 @@ func damage(p,amount,source_id,headshot=false):
 		p.deaths+=1
 		p.wait=rules.assault.config.respawn_seconds if rules.mode==3 else 3.0
 		var n=("Метель" if rules.mode==rules.MEGA else "За пределами сектора") if source_id==0 else "Снег"
+		if cause!="":n=cause
 		if players.has(source_id) and source_id!=p.uid:
 			var other=players[source_id]
 			other.kills+=1
 			n=other.nick
 		rules.eliminated(p)
 		var out=["out",p.position,n+"   ❄   "+p.nick,source_id,p.nick,p.uid]
-		if rules.mode==rules.MEGA and p.wait<0:out.append(p.team)
+		if rules.mode==rules.MEGA and p.wait<0:
+			arena.level.loot.drop(p)
+			out.append(p.team)
 		say(out)
 
 func accept(id,commands):
@@ -558,6 +583,11 @@ func simulate(p):
 	var prior=p.position
 	p.move_local(c)
 	if arena.level:arena.level.restrict(p,prior)
+	if rules.mode==rules.MEGA and p.motion.landing_speed>0:
+		var fall=p.motion.landing_speed*p.motion.landing_speed/(2.*p.motion.cfg.gravity)
+		if fall>6.:
+			damage(p,ceili((fall-6.)*7.),0,false,"Падение")
+			if p.hp<=0:return
 	if arena.level and arena.level.outside_front(p.position):
 		if p.outside_ticks%60==0:
 			var amount=arena.level.DAMAGE[arena.level.phase] if rules.mode==rules.MEGA else rules.assault.config.outside_damage_per_second
@@ -590,7 +620,11 @@ func _physics_process(_dt):
 			if players.is_empty():return
 		if phase in ["play","lobby"] and !players.is_empty():
 			if rules.inter<=0 and rules.prep<=0:
-				if rules.mode==rules.MEGA:arena.level.shrink(rules.time)
+				if rules.mode==rules.MEGA:
+					arena.level.shrink(rules.time)
+					if phase=="play":
+						arena.level.supply.step(self)
+						arena.level.loot.step(tick)
 				if arena.level:arena.level.tick(1./60)
 			for p in players.values():simulate(p)
 			if rules.inter<=0:snow.step(1.0/60,get_world_3d().direct_space_state,players)
@@ -665,6 +699,8 @@ func receive(d):
 		var hp=p.hp
 		var warp=p.warp
 		p.receive(d.p[id])
+		if id==net.local and rules.mode==rules.MEGA and local_cmd[5] not in p.owned:
+			local_cmd[5]=p.slot
 		var reset=fresh or old_round!=rules.round_no or serial!=d.i or (d.s=="lobby" and phase!="lobby") or (hp<=0 and p.hp>0)
 		if p.warp!=warp:reset=true
 		if id==net.local:

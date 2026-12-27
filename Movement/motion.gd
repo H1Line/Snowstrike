@@ -28,6 +28,7 @@ var accel=1.
 var braking=1.
 var ice := false
 var landed := false
+var landing_speed=0.
 var jumped := false
 var grounded := false
 var slope := Vector3.UP
@@ -58,6 +59,7 @@ func restore(a):
 	ledge.restore(a[18] if a.size()>18 else [0,0,false])
 
 func tick(body:CharacterBody3D, cmd, slow:float):
+	landing_speed=0.
 	dash_ticks=maxi(0,dash_ticks-1)
 	dash_cooldown=maxi(0,dash_cooldown-1)
 	if ledge.frame:
@@ -71,7 +73,7 @@ func tick(body:CharacterBody3D, cmd, slow:float):
 	var edge=flags & ~prev
 	prev=flags
 	var twice=ledge.request(flags,edge)
-	if twice and !duck and !(flags & DUCK) and transit.flight==0 and ledge.begin(body,cmd[2]):
+	if twice and !transit.gliding and !duck and !(flags & DUCK) and transit.flight==0 and ledge.begin(body,cmd[2]):
 		ledge.advance(body,self,flags)
 		return
 	var wish=Vector3(cmd[1].x,0,cmd[1].y).limit_length().rotated(Vector3.UP,cmd[2])
@@ -114,7 +116,7 @@ func tick(body:CharacterBody3D, cmd, slow:float):
 		grace=0
 		slide=0
 		jumped=true
-	elif !grounded and edge & JUMP and wall_cd<=0 and wall.length()>0.5 and transit.flight==0:
+	elif !grounded and !transit.gliding and edge & JUMP and wall_cd<=0 and wall.length()>0.5 and transit.flight==0:
 		h=h.slide(wall)+wall*cfg.wall_push
 		wall_cd=0.33
 		v.y=cfg.jump
@@ -142,7 +144,7 @@ func tick(body:CharacterBody3D, cmd, slow:float):
 		var add=speed*slow-h.dot(wish)
 		if add>0:
 			h+=wish*minf(add,cfg.air_accel*dt*(accel if grounded else 1.))
-	if (!grounded or jumped) and edge & DASH and air_dash and dash_cooldown==0:
+	if (!grounded or jumped) and !transit.gliding and edge & DASH and air_dash and dash_cooldown==0:
 		transit.flight=0
 		h+=(wish if wish.length()>0 else Vector3.FORWARD.rotated(Vector3.UP,cmd[2]))*cfg.dash
 		v.y=maxf(0,v.y)
@@ -151,6 +153,10 @@ func tick(body:CharacterBody3D, cmd, slow:float):
 		dash_cooldown=DASH_COOLDOWN_TICKS
 	if transit.flight==0:h=h.limit_length(cfg.cap*slow)
 	v.y=maxf(-40,v.y-cfg.gravity*dt)
+	if transit.gliding:
+		var dive=flags&DUCK
+		h=Vector3(body.velocity.x,0,body.velocity.z).move_toward(wish*20.,dt*42.)
+		v.y=maxf(v.y,-11. if dive else -2.)
 	body.velocity=h+Vector3.UP*v.y
 	if grounded and !jumped and h.length_squared()>1:
 		var step=Vector3.UP*cfg.step_height
@@ -164,6 +170,8 @@ func tick(body:CharacterBody3D, cmd, slow:float):
 	body.move_and_slide()
 	landed=!grounded and body.is_on_floor()
 	grounded=body.is_on_floor()
+	if landed and !transit.gliding and !transit.flight:landing_speed=maxf(0.,-v.y)
+	if grounded:transit.gliding=false
 	if grounded and flags&RUN and !duck and !wish.is_zero_approx() and h.length()>cfg.slide_min:
 		sprint_ticks=SLIDE_WINDOW_TICKS
 	elif grounded and (duck or body.velocity.slide(Vector3.UP).length_squared()<.01):

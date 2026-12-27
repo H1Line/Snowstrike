@@ -10,6 +10,9 @@ const red=Color("ff8563")
 const teams=[red,blue]
 const shade=Color("101c32ed")
 var play_menu=preload("res://UI/play_menu.gd").new()
+const BuildHUD=preload("res://UI/build_hud.gd")
+var delivery=preload("res://UI/delivery.gd").new()
+var build_action=-1
 var assault_panel
 var account_menu
 var admin=preload("res://UI/host_panel.gd").new()
@@ -79,6 +82,8 @@ func setup(game):
 	state_change()
 
 func state_change():
+	delivery.stage=-1
+	delivery.placing=false
 	feed.clear()
 	eliminations.clear()
 	if g.phase=="menu" and screen=="search":
@@ -103,6 +108,7 @@ func event(d):
 		g.audio.fx("eliminate",null,3)
 
 func show_page(page):
+	build_action=-1
 	if account_menu:
 		if !g.accounts.ready_for_play:page="account"
 		if page=="account":account_menu.open()
@@ -137,6 +143,8 @@ func show_page(page):
 	rows.clear()
 	zones.clear()
 	screen=page
+	if page=="delivery":delivery.tablet.open(self)
+	else:delivery.tablet.hide()
 	idx=2+int(g.net.career.cases>0) if page=="home" else 0
 	if page=="modes":idx=play_menu.ORDER.find(play_menu.selected)
 	if page=="home" and g.accounts:idx+=1
@@ -150,6 +158,7 @@ func show_page(page):
 	queue_redraw()
 
 func _process(dt):
+	delivery.process(self)
 	if screen=="matches":play_menu.status.poll(g.match_target)
 	if front.reel.active:front.reel.advance(front,dt)
 	if screen=="admin" and !g.can_manage():state_change()
@@ -394,6 +403,7 @@ func _draw():
 	elif screen=="modes":play_menu.modes()
 	elif screen in ["matches","search"]:play_menu.matches()
 	elif screen in front.PAGES:front.draw()
+	elif screen in ["delivery","salvo"]:delivery.draw(self)
 	elif screen=="admin":admin.draw(self)
 	elif screen=="end":
 		if g.view.ceremony.stage and !g.prefs.held(11):g.view.ceremony.results(self)
@@ -521,6 +531,7 @@ func free_key(challenge):
 	var start=keys.find(challenge)
 	for i in keys.size():
 		var code=keys[(start+i)%keys.size()]
+		if g.rules.mode==g.rules.MEGA and code in BuildHUD.KEYS:continue
 		if code not in g.prefs.keys:return code
 	return challenge
 
@@ -635,6 +646,14 @@ func hud(local):
 			panel(192,624-56*remaining,56,56*remaining,Color("0913269a"))
 		draw_string_outline(heavy,Vector2(195,621),str(p.heals),HORIZONTAL_ALIGNMENT_LEFT,-1,16,4,ink)
 		txt(p.heals,195,621,16,snow,heavy)
+		var heal_key=k.key(13)
+		var width=heavy.get_string_size(heal_key,HORIZONTAL_ALIGNMENT_LEFT,-1,13).x+10
+		plate(248-width,568,width,19,snow,4)
+		mid(heal_key,248-width*.5,582,13,ink,heavy)
+		if r.mode==r.MEGA and g.phase=="play" and !radial:
+			BuildHUD.draw(self,p)
+			delivery.hud(self,p)
+
 	var col=C.color(p.kind)
 	card(854,565,279,60,col)
 	plate(858,569,51,52,Color("2a405c"))
@@ -863,6 +882,7 @@ func _notification(what):
 		show_page("pause")
 
 func _input(e):
+	if delivery.input(self,e):return
 	if screen=="account" and e is InputEventKey:return
 	if e is InputEventKey and !e.echo and e.physical_keycode==KEY_ALT and e.location==KEY_LOCATION_RIGHT:
 		g.prefs.altgr_ctrl=e.pressed and e.ctrl_pressed and g.prefs.keys[7]==KEY_ALT and g.prefs.keys[6]==KEY_CTRL
@@ -883,6 +903,16 @@ func _input(e):
 				g.view.select_ally(1 if e.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_WHEEL_DOWN] else -1)
 				if e.button_index==MOUSE_BUTTON_LEFT:suppress_click=true
 			return
+		if current and current.hp>0 and g.rules.mode==g.rules.MEGA and g.phase=="play" and !radial:
+			if e is InputEventKey and e.pressed and !e.echo:
+				var action=BuildHUD.KEYS.find(e.physical_keycode)
+				if action>=0:
+					if action<4:build_action=action
+					return
+			if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT and Input.is_physical_key_pressed(KEY_G):
+				build_action=4
+				suppress_click=true
+				return
 		if current and current.hp>0 and e is InputEventKey and e.pressed and !e.echo:
 			var alert=g.snow.warning(current)
 			if alert and (e.physical_keycode if e.physical_keycode else e.keycode)==free_key(alert.key):

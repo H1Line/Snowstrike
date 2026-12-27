@@ -64,6 +64,12 @@ func _physics_process(dt):
 		view.trace_throw()
 		view.highlight_wire()
 		view.track_names()
+		if arena.index==5:
+			var timber=arena.level.timber
+			var p=players.get(net.local)
+			if p and p.hp>0 and phase=="play" and ui.active and !ui.radial and Input.is_physical_key_pressed(KEY_G):
+				timber.select(timber.aim(p.eye(),Vector3.FORWARD.rotated(Vector3.RIGHT,local_cmd[3]).rotated(Vector3.UP,local_cmd[2])))
+			else:timber.select([])
 
 func capture(p):
 	if ui and !probe:
@@ -96,7 +102,12 @@ func capture(p):
 				local_cmd[6]=0
 			elif arena.level.device_at(p.position):
 				ui.wire_tap_ticks=0
-		if !ui.active or p.hp<=0 or ui.suppress_click or ui.radial:
+		var editing=rules.mode==rules.MEGA and phase=="play" and Input.is_physical_key_pressed(KEY_G)
+		if ui.build_action>=0:
+			if net.server:build_requested(p.uid,serial,ui.build_action,local_cmd[2],local_cmd[3])
+			else:net.build.rpc_id(1,serial,ui.build_action,local_cmd[2],local_cmd[3])
+			ui.build_action=-1
+		if editing or ui.delivery.placing or !ui.active or p.hp<=0 or ui.suppress_click or ui.radial:
 			local_cmd[4]=(local_cmd[4]& ~(16|p.TAP))|128
 	return super(p)
 func _process(dt):

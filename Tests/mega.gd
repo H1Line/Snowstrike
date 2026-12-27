@@ -20,6 +20,14 @@ func run():
 	var p=g.players[1]
 	for team in 2:
 		check(g.players.values().filter(func(player):return player.team==team).size()==10,"teams")
+	# Non-solid props such as pennants can obstruct a pad without blocking a launch.
+	for visual in level.get_node("Geometry").find_children("Visual","MeshInstance3D",true,false):
+		if visual.get_parent().scene_file_path.ends_with("/Boost.tscn"):continue
+		var bounds=visual.global_transform*visual.get_aabb()
+		for jump in level.pads:
+			if jump.global_position.y>1:continue
+			var zone=AABB(jump.global_position-Vector3(1.7,0,1.7),Vector3(3.4,2,3.4))
+			check(!zone.intersects(bounds),"blocked pad "+str(jump.global_position)+" "+visual.get_parent().scene_file_path)
 	for line in level.lines:
 		var pts=line.points()
 		for j in 2:
@@ -29,6 +37,13 @@ func run():
 				await physics_frame
 			check(p.motion.grounded and p.position.distance_to(pts[1-j])<.7,"wire "+str(pts[j])+" to "+str(pts[1-j])+" got "+str(p.position))
 	for jump in level.pads:
+		if jump.has_meta("glider"):
+			p.spawn(jump.global_position+Vector3.UP*.08,0)
+			for tick in 125:
+				p.move_local([0,Vector2.ZERO,0.,0.,0,7,0])
+				await physics_frame
+			check(p.motion.transit.gliding and p.position.y>38,"trampoline "+str(jump.global_position))
+			continue
 		p.spawn(jump.global_position+Vector3.UP*.08,0)
 		var launched=false
 		for tick in 245:

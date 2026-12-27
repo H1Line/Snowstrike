@@ -105,6 +105,7 @@ func mega(u,level,local,watched):
 		if i==level.phase-1:
 			u.plate(x-2,83,58,15,hue,4)
 			u.mid(str(level.phase),x+27,96,13,u.ink,u.heavy)
+	u.delivery.counter(u,local)
 	u.plate(18,15,104,36,u.shade)
 	for i in u.g.rules.RESPAWNS:
 		var color=u.red if i<remaining else Color("45556f")

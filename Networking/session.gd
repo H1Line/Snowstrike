@@ -1,6 +1,8 @@
 extends Node
 signal lost(reason)
 signal request_join(id,nick,team,kit,mode)
+signal request_supply(id,serial,action,target)
+signal request_build(id,serial,action,yaw,pitch)
 signal request_deflect(id,ball,key)
 signal request_start(id,serial)
 signal request_admin(id,serial,action,target)
@@ -231,6 +233,14 @@ func from_host_machine(id,host_ip):
 @rpc("any_peer","call_remote","reliable")
 func start_match(serial:int):
 	if server:request_start.emit(multiplayer.get_remote_sender_id(),serial)
+
+@rpc("any_peer","call_remote","reliable")
+func supply(serial:int,action:int,target:Vector2):
+	if server:request_supply.emit(multiplayer.get_remote_sender_id(),serial,action,target)
+
+@rpc("any_peer","call_remote","reliable")
+func build(serial:int,action:int,yaw:float,pitch:float):
+	if server:request_build.emit(multiplayer.get_remote_sender_id(),serial,action,yaw,pitch)
 
 @rpc("any_peer","call_remote","reliable")
 func manage(serial:int,action:String,target:int):

@@ -1,6 +1,18 @@
 extends "res://Level/map.gd"
 
 const HALF=210
+var loot=preload("res://Maps/loot.gd").new()
+var supply=preload("res://Maps/supply.gd").new()
+var timber=preload("res://Maps/timber.gd").new()
+
+func pack():
+	return [timber.pack(),supply.pack(),loot.items]
+
+func read(states):
+	timber.read(states[0])
+	supply.read(states[1])
+	loot.items=states[2]
+
 var side=0
 const STOPS=[210.,162.,99.,49.,20.]
 const STARTS=[100.,210.,300.,375.]
@@ -102,6 +114,36 @@ func pad(parent,at,target):
 	prop(jump,"Boost",Vector3.ZERO,Vector3.FORWARD.signed_angle_to((target-at)*Vector3(1,0,1),Vector3.UP))
 	pads.append(jump)
 
+func trampoline(parent,at):
+	var jump=preload("res://Level/pad.gd").new()
+	jump.set_meta("glider",true)
+	jump.position=at+Vector3.UP*.04
+	jump.force=44.
+	jump.radius=1.6
+	jump.section=0
+	parent.add_child(jump)
+	pads.append(jump)
+	if DisplayServer.get_name()=="headless":return
+	for ring in 3:
+		var art=MeshInstance3D.new()
+		var disc=CylinderMesh.new()
+		disc.top_radius=[1.65,1.48,1.32][ring]
+		disc.bottom_radius=disc.top_radius
+		disc.height=.06
+		disc.radial_segments=16
+		art.mesh=disc
+		var material=StandardMaterial3D.new()
+		material.albedo_color=[Color("152038"),Color("6cfff8"),Color("26548a")][ring]
+		material.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+		art.material_override=material
+		art.position.y=ring*.04
+		jump.add_child(art)
+	for j in 3:
+		for side_x in [-1,1]:
+			var bar=preload("res://Assets/kit.gd").block(jump,Vector3(.78,.03,.17),40)
+			bar.rotation.y=-side_x*.52
+			bar.position=Vector3(side_x*.32,.12,j*.48-.64)
+
 func zip(parent,a,b,speed):
 	var line=preload("res://Level/zip.gd").new()
 	line.section=0
@@ -132,7 +174,11 @@ func hill(parent,x,z,r,h):
 
 func _ready():
 	allowed=[0]
-	signature="outskirts-1"
+	signature="outskirts-5"
+	add_child(timber)
+	add_child(supply)
+	add_child(loot)
+	timber.destroyed.connect(supply.destroyed)
 	for i in 4:
 		var town=Node3D.new()
 		town.rotation.y=i*PI/2
@@ -165,7 +211,7 @@ func _ready():
 				prop(town,"Slide515",Vector3(-31,0,143.9))
 			2:
 				flats(town,0,124)
-				prop(town,"Pavilion",Vector3(-32,0,138))
+				prop(town,"Pavilion",Vector3(-24,0,140))
 				pad(town,Vector3(0,0,147),Vector3(5,high,126))
 				for j in 5:prop(town,"Seat",Vector3(-9+j*5,0,135))
 			3:
@@ -175,7 +221,7 @@ func _ready():
 				for j in 4:prop(town,"Floe",Vector3(-28+j*7,0,149))
 		prop(town,["Boiler","HeatExchange","School","Tower"][i],Vector3(43,0,115),-PI/2)
 		prop(town,"Annex",Vector3(-38,0,113),PI/2)
-		prop(town,"Van",Vector3(9,0,103))
+		prop(town,"Van",Vector3(16,0,101))
 		prop(town,"Lamp",Vector3(-16,0,117))
 		prop(town,"Cover2",Vector3(25,0,131))
 		prop(town,"Drums",Vector3(37,0,98))
@@ -191,13 +237,13 @@ func _ready():
 		prop(town,"Cover3",Vector3(11,0,10),PI/4)
 		prop(town,"Lamp",Vector3(-12,0,24))
 		prop(town,"Van",Vector3(-17,0,53),PI/4)
-		prop(town,"Cover2",Vector3(9,0,82))
+		prop(town,"Cover2",Vector3(13,0,82))
 		pad(town,Vector3(-18,0,78),Vector3(-4,3.41,30))
 		hill(town,25,61,17,5)
 		hill(town,80,85,29,9)
-		hill(town,111,155+i*6,22-i,6+i)
-		hill(town,159+i*3,116,14,4+i)
-		hill(town,-41,173,15,4+i)
+		hill(town,107,158+i*5,14 if i!=3 else 10,6+i)
+		hill(town,159+i*3,112,8 if i==2 else 13,4+i)
+		if i!=0:hill(town,-43,180,11,4+i)
 		for point in [Vector2(52,54),Vector2(59,115),Vector2(94,187),Vector2(110,196) if i==2 else Vector2(134,157),Vector2(198,107),Vector2(66,193),Vector2(-30,84),Vector2(-31,32),Vector2(18,144)]:
 			for j in 7:
 				var pos=Vector3(point.x+sin(j*2.4+i)*j*1.6,0,point.y+cos(j*2.4+i)*j*1.6)
@@ -210,11 +256,21 @@ func _ready():
 			2:rink(town)
 			3:forest(town)
 		landmarks(town,i)
+		experiments(town,i)
+		neighborhood(town,i)
+		for at in [Vector3(0,0,160),Vector3(-9,0,64),Vector3(121,0,25),Vector3(116,0,134)]:
+			trampoline(town,at)
 		border(town)
 	if DisplayServer.get_name()!="headless":build_storm()
 	shrink(0.)
-	prop($Geometry,"Pavilion",Vector3.ZERO)
-	prop($Geometry,"Snowman",Vector3(0,0,1))
+	solid($Geometry,Vector3(0,9,0),Vector3(2.24,18,2.24))
+	for j in 4:
+		var angle=j*PI/2
+		prop($Geometry,"Cover1",Vector3(0,0,5).rotated(Vector3.UP,angle),angle)
+		prop($Geometry,"Drums",Vector3(3,0,3).rotated(Vector3.UP,angle))
+	arrange_decor()
+	if DisplayServer.get_name()!="headless":
+		Art.new().radar($Geometry,Vector3.ZERO,9)
 
 func solid(parent,at,size):
 	var body=StaticBody3D.new()
@@ -274,19 +330,19 @@ func factory(town):
 	pad(town,Vector3(196,0,84),Vector3(194,7.16,66))
 	zip(town,Vector3(197,7.16,65),Vector3(184,7.22,144),30.)
 	for z in [144,168]:
-		for x in [148,172]:
+		for x in [144,168]:
 			prop(town,"Boiler",Vector3(x,0,z))
-			prop(town,"Lamp",Vector3(x-9,0,z+8))
+			prop(town,"Lamp",Vector3(x-9,0,z+11))
 			prop(town,"Drums",Vector3(x,0,z+10))
 	prop(town,"Tower",Vector3(184,0,144))
 	for j in 6:
 		prop(town,"Pipe24",Vector3(56+24*j,0,188))
-		prop(town,"Van",Vector3(57+j*24,0,196),PI/2)
+		prop(town,"Van",Vector3(54+j*23,0,198),PI/2)
 	prop(town,"Steps515",Vector3(63,0,180.1),PI)
 	prop(town,"Slide515",Vector3(176,0,195.9))
 	zip(town,Vector3(82,5.16,188),Vector3(80,16.22,87),33.)
 	pad(town,Vector3(96,5.16,188),Vector3(136,5.16,188))
-	pad(town,Vector3(158,0,185),Vector3(170,7.16,169))
+	pad(town,Vector3(158,0,182),Vector3(170,7.16,169))
 	for j in 6:
 		prop(town,"HeatExchange",Vector3(60+j%3*13,0,134+int(j/3)*22))
 		prop(town,"Stock",Vector3(59+j%3*13,0,143+int(j/3)*22))
@@ -310,17 +366,17 @@ func landmarks(town,i):
 	prop(town,"Floe",Vector3(16,0,43))
 	prop(town,"Floe",Vector3(16,0,52))
 	prop(town,["Lookout","Garage5","Fir","Play1"][i],Vector3(25,5,61))
-	prop(town,"Cover2",Vector3(25,5,58))
+	if i!=1:prop(town,"Cover2",Vector3(25,5,57.5))
 	prop(town,"Stock",Vector3(4,0,52))
 	prop(town,"Tyres",Vector3(5,0,56))
-	prop(town,"Snowbank",Vector3(10,0,68))
-	prop(town,["Pavilion","Boiler","Annex","Spruce"][i],Vector3(44,0,84))
+	prop(town,"Snowbank",Vector3(5,0,70))
+	prop(town,["Pavilion","Boiler","Annex","Spruce"][i],Vector3(38,0,86))
 	prop(town,"Van",Vector3(106,0,119),PI/4)
 	prop(town,"Lamp",Vector3(114,0,124))
 	prop(town,"Drums",Vector3(119,0,120))
 	prop(town,"Stock",Vector3(100,0,126))
 	# Roadside furniture and snowbanks break up the long sightlines.
-	for j in 10:
+	for j in [0,4,5,6,8,9]:
 		var x=-18 if j%2 else 18
 		var z=42+j*12
 		prop(town,["Lamp","Snowbank","Stock","Seat","Snowman"][(j+i)%5],Vector3(x,0,z),PI/2)
@@ -330,8 +386,8 @@ func landmarks(town,i):
 		prop(town,"Snowbank",Vector3(x,0,205),j)
 		prop(town,"Spruce",Vector3(x+5,0,203))
 		prop(town,"Lamp",Vector3(x-2,0,205))
-	for j in 5:
-		prop(town,"Cover2",Vector3(12+j*3,0,16+j*3),PI/4)
+	for j in 4:
+		prop(town,"Cover2",Vector3(12+j*4,0,16+j*4),PI/4)
 		prop(town,["Tyres","Stock","Seat","Drums"][(i+j)%4],Vector3(61+j*12,0,33+3*sin(j)))
 		prop(town,"Lamp",Vector3(61+j*12,0,29))
 
@@ -346,7 +402,7 @@ func rink(town):
 	for x in [125,191]:
 		prop(town,"Tower",Vector3(x,0,155))
 		for z in [135,176]:prop(town,"Pavilion",Vector3(x,0,z))
-		for z in [143,167]:prop(town,"Fence12",Vector3(x,0,z),PI/2)
+		for z in [144,166]:prop(town,"Fence8",Vector3(x,0,z),PI/2)
 		pad(town,Vector3(x+5,0,145),Vector3(x,7.22,155))
 	zip(town,Vector3(125,7.22,155),Vector3(191,7.22,155),30.)
 	zip(town,Vector3(125,7.22,152),Vector3(78,16.22,85),28.)
@@ -380,7 +436,7 @@ func forest(town):
 			prop(town,"Birch",Vector3(x+9,0,133-k*6),k)
 	zip(town,Vector3(130,15.22,156),Vector3(81,16.22,85),31.)
 	for j in 5:
-		var x=62+j*12
+		var x=60+j*12
 		prop(town,"Pavilion",Vector3(x,0,127))
 		prop(town,"Snowman",Vector3(x-4,0,133))
 		prop(town,"Lamp",Vector3(x+5,0,134))
@@ -411,8 +467,8 @@ func fort(town):
 		prop(town,"Arch",Vector3(x,0,164),PI/2)
 		prop(town,"Arch",Vector3(164,0,x))
 	prop(town,"Pavilion",Vector3(164,0,164))
-	prop(town,"Stock",Vector3(158,0,160))
-	prop(town,"Snowman",Vector3(169,0,168))
+	prop(town,"Stock",Vector3(156,0,159))
+	prop(town,"Snowman",Vector3(171,0,169))
 	pad(town,Vector3(156,0,167),Vector3(144,7.22,184))
 	pad(town,Vector3(172,0,161),Vector3(184,7.22,144))
 	zip(town,Vector3(144,7.22,184),Vector3(184,7.22,184),22.)
@@ -438,3 +494,238 @@ func border(town):
 		else:prop(town,"Boiler",Vector3(j*34,0,254),PI)
 		for k in 5:prop(town,"Spruce",Vector3(j*34+k*6,0,265+sin(k+j)*4),k)
 		prop(town,"Flats",Vector3(j*37+12,0,287),PI/2 if j%2 else 0)
+
+const Art=preload("res://Maps/polygon_art.gd")
+
+func experiments(town,i):
+	# A different test course on each radial route to the centre.
+	match i:
+		0:
+			# Slalom and a launch tower with a low shortcut under the pipes.
+			for j in 5:
+				prop(town,"Marker",Vector3(2*sin(j*1.7),0,44+10*j))
+				prop(town,"Floe",Vector3(2*sin(j*1.7),0,44+10*j))
+			prop(town,"Pipe24",Vector3(-1,0,96))
+			prop(town,"Steps515",Vector3(-10,0,103.9))
+			prop(town,"Slide515",Vector3(7,0,88.1),PI)
+			prop(town,"Pennant",Vector3(-5,5.16,96))
+			prop(town,"Lookout",Vector3(-26,0,96))
+			for j in 4:prop(town,"Seat",Vector3(-15,0,37+4*j),PI/2)
+		1:
+			# Storage yard and maintenance walkways.
+			for j in 4:
+				prop(town,"Garage"+str(j),Vector3(-21,0,87+j*6),PI/2)
+				prop(town,"Drums",Vector3(-7,0,89+j*6))
+			prop(town,"PloughBank",Vector3(-13.53,0,99),PI/2)
+			prop(town,"Pipe16",Vector3(1,0,75))
+			prop(town,"Steps515",Vector3(6,0,82.9))
+			for j in 3:
+				prop(town,"Stock",Vector3(12,0,34+j*6),PI/2)
+				prop(town,"Tyres",Vector3(8,0,41+j*5))
+			prop(town,"Fence16",Vector3(-12,0,43),PI/2)
+		2:
+			# Training yard with opposing stands and tunnels.
+			for j in [-1,1]:
+				prop(town,"Arch",Vector3(j*7,0,86))
+				prop(town,"Lookout",Vector3(j*10,0,99))
+				prop(town,"Steps300",Vector3(j*10,0,104.55))
+				prop(town,"Snowman",Vector3(j*5,0,64))
+			prop(town,"Target",Vector3(0,0,54))
+			for j in 5:prop(town,"Cover1",Vector3(-12+j*5,0,46+5*(j%2)))
+		3:
+			# Snowplough staging area and a switchback up to the observation deck.
+			prop(town,"HeatExchange",Vector3(-12,0,98))
+			prop(town,"Steps716",Vector3(-12,0,110.2))
+			prop(town,"Slide716",Vector3(-12,0,85.8),PI)
+			for j in 4:
+				prop(town,"Van",Vector3(-9+j*5,0,47+(j%2)*7),PI/4)
+				prop(town,"Snowbank",Vector3(-9+j*5,0,51+(j%2)*7))
+			prop(town,"Stock",Vector3(7,0,109))
+			prop(town,"Drums",Vector3(4,0,110))
+	# Outlying field camps. Keep pad approaches and long aerial routes open.
+	var camp=[Vector3(81,0,33),Vector3(149,0,39),Vector3(86,0,41),Vector3(174,0,42)][i]
+	prop(town,["HeatExchange","Annex","Pavilion","School"][i],camp)
+	for j in [-1,1]:
+		prop(town,"Fence12",camp+Vector3(j*19,0,0),PI/2)
+		prop(town,"Lamp",camp+Vector3(j*10,0,-8)).set_meta("fixed",true)
+		prop(town,"Stock",camp+Vector3(j*14,0,-10))
+		prop(town,"Van",camp+Vector3(j*10,0,12),PI/2)
+		prop(town,"Pennant",camp+Vector3(j*17,0,9))
+	if i==0:prop(town,"Steps716",camp+Vector3(0,0,12.2))
+	if i==3:prop(town,"FireEscape",camp+Vector3(-8.9,0,6.18),-PI/2)
+	var side=Vector3(-27,0,155)
+	prop(town,"Stock",side)
+	prop(town,"Drums",side+Vector3(3,0,-2))
+	prop(town,"Fence8",side+Vector3(0,0,3))
+	for j in [-1,1]:
+		prop(town,"Marker",Vector3(j*8,0,165))
+		prop(town,"Pennant",Vector3(j*17,0,187))
+		prop(town,"Lamp",Vector3(j*10,0,180))
+		prop(town,"Snowbank",Vector3(j*22,0,185))
+		prop(town,"Birch",Vector3(j*29,0,189))
+		prop(town,"Cover2",Vector3(j*30,0,181),PI/2)
+	if DisplayServer.get_name()=="headless":return
+	var color=[Color("f55e36"),Color("45b4e8"),Color("40c792"),Color("b78cf3")][i]
+	Art.new().garland(town,Vector3(-11.21,4.2,165),Vector3(22.42,0,0),color)
+	Art.new().garland(town,camp+Vector3(-10,4,-8),Vector3(20,0,0),color)
+	var sign=Label3D.new()
+	sign.text=["ЛЕДОВАЯ ТРАССА","ЦЕХ СБОРКИ","ПОЛИГОН ХУА","МЕТЕОСТАНЦИЯ"][i]
+	sign.font_size=54
+	sign.pixel_size=.012
+	sign.outline_size=14
+	sign.modulate=color.lightened(.42)
+	sign.outline_modulate=Color("142443")
+	sign.position=Vector3(0,4.52,165)
+	sign.visibility_range_end=65
+	town.add_child(sign)
+	for j in 8:
+		var at=Vector3(j*66-225,0,347+16*sin(j*3.))
+		var ridge=MeshInstance3D.new()
+		var cone=CylinderMesh.new()
+		cone.radial_segments=9
+		cone.top_radius=13
+		cone.bottom_radius=87
+		cone.height=63+26*sin(j*2.7+i)
+		ridge.mesh=cone
+		ridge.material_override=$Geometry/Ground/Floor.mesh.material
+		ridge.position=at+Vector3.UP*(cone.height*.5-.3)
+		town.add_child(ridge)
+
+func neighborhood(town,i):
+	match i:
+		0:
+			# Winter market, with a walkable back row and two open aisles.
+			for j in 4:
+				var x=180+j*6
+				prop(town,"Garage"+str(j),Vector3(x,0,110))
+				prop(town,"Stock",Vector3(x,0,116))
+				prop(town,"Seat",Vector3(x,0,132),PI)
+			prop(town,"Steps340",Vector3(198,0,117.47))
+			for x in [180,191]:
+				prop(town,"Pavilion",Vector3(x,0,124))
+				prop(town,"Snowman",Vector3(x+6,0,126))
+			for x in [174,202]:
+				prop(town,"Lamp",Vector3(x,0,119)).set_meta("fixed",true)
+				prop(town,"Fence12",Vector3(x,0,127),PI/2)
+			if DisplayServer.get_name()!="headless":
+				Art.new().garland(town,Vector3(174,4,119),Vector3(28,0,0),Color("e14332"))
+			# Bus layover behind the flats.
+			for j in 4:
+				prop(town,"Van",Vector3(99+j*6,0,190))
+				prop(town,"Seat",Vector3(99+j*6,0,196))
+				prop(town,"Lamp",Vector3(101+j*6,0,197))
+			prop(town,"Fence24",Vector3(108,0,199))
+		1:
+			# Elevated loading dock. Both ends are accessible from the ground.
+			for j in 3:
+				prop(town,"Pipe16",Vector3(60+j*16,0,38))
+				prop(town,"Van",Vector3(60+j*16,0,30),PI/2)
+				prop(town,"Drums",Vector3(60+j*16,0,43))
+			prop(town,"Steps515",Vector3(55,0,45.9))
+			prop(town,"Slide515",Vector3(97,0,30.1),PI)
+			for j in 4:
+				prop(town,"Stock",Vector3(65+j*7,0,46))
+				prop(town,"Tyres",Vector3(68+j*7,0,49))
+			for j in 5:
+				prop(town,"Garage"+str(j),Vector3(132,0,82+j*6),PI/2)
+				prop(town,"Drums",Vector3(123,0,82+j*6))
+			prop(town,"PloughBank",Vector3(124.53,0,106),-PI/2)
+			prop(town,"Fence16",Vector3(117,0,91),PI/2)
+		2:
+			# Basketball court and a separate warm-up area by the ice rink.
+			prop(town,"Court",Vector3(66,0,129))
+			for side_x in [-1,1]:
+				prop(town,"Hoop",Vector3(66,0,129+side_x*11),PI if side_x>0 else 0)
+				for j in 5:prop(town,"Seat",Vector3(66+side_x*10,0,119+j*5),-side_x*PI/2)
+				prop(town,"Fence24",Vector3(66+side_x*12,0,129),PI/2)
+				prop(town,"Lamp",Vector3(66+side_x*12,0,115))
+			for j in 3:
+				prop(town,"Floe",Vector3(189,0,102+j*9.12))
+				prop(town,"Marker",Vector3(189,0,102+j*9.12))
+				prop(town,"Cover3",Vector3(182,0,102+j*8))
+				prop(town,"Seat",Vector3(196,0,102+j*8),-PI/2)
+			prop(town,"Lookout",Vector3(124,0,108))
+			prop(town,"Steps300",Vector3(124,0,113.55))
+		3:
+			# Vehicle depot and an outdoor range at the edge of the forest.
+			for j in 6:
+				prop(town,"Garage"+str(j),Vector3(157+j*6,0,93),PI)
+				prop(town,"Tyres",Vector3(157+j*6,0,87))
+				prop(town,"Van",Vector3(157+j*6,0,78))
+				prop(town,"Drums",Vector3(160+j*6,0,73))
+			prop(town,"Steps340",Vector3(187,0,85.53),PI)
+			prop(town,"Target",Vector3(60,0,37))
+			for j in 3:
+				prop(town,"Cover1",Vector3(71,0,30+j*7),PI/2)
+				prop(town,"Snowman",Vector3(51,0,30+j*7))
+				prop(town,"Fence8",Vector3(48,0,29+j*8),PI/2)
+			prop(town,"Lookout",Vector3(85,0,43))
+			prop(town,"Slide300",Vector3(85,0,48.55))
+	if i in [0,3]:
+		var antenna=Vector3(119,0,53) if i==0 else Vector3(195,0,111)
+		solid(town,antenna+Vector3.UP*(4+i),Vector3(2.24,8+i*2,2.24))
+		for dx in [-5,5]:
+			prop(town,"Fence8",antenna+Vector3(dx,0,0),PI/2)
+			prop(town,"Lamp",antenna+Vector3(dx,0,5))
+			prop(town,"Drums",antenna+Vector3(dx*.6,0,-2))
+		if DisplayServer.get_name()!="headless":
+			Art.new().radar(town,antenna,4+i).rotation.y=i
+	# Shelter belts and small groups of roadside cover.
+	for center in [[Vector2(151,57),Vector2(135,116),Vector2(36,193),Vector2(69,195),Vector2(199,36),Vector2(119,86),Vector2(27,119)],
+			[Vector2(193,162),Vector2(45,176),Vector2(121,56),Vector2(131,124),Vector2(43,133),Vector2(191,126),Vector2(31,196)],
+			[Vector2(102,194),Vector2(35,166),Vector2(133,26),Vector2(141,109),Vector2(55,43),Vector2(123,196),Vector2(193,68)],
+			[Vector2(50,181),Vector2(123,109),Vector2(88,145),Vector2(30,90),Vector2(96,195),Vector2(192,190),Vector2(57,151)]][i]:
+		for j in 16:
+			var offset=Vector2.from_angle(j*2.4+i)*sqrt(j)*2.9
+			prop(town,["Spruce","Fir","Spruce","Birch"][j%4],Vector3(center.x+offset.x,0,center.y+offset.y),j)
+		for j in 4:
+			prop(town,["Stock","Drums","Snowbank","Tyres"][(i+j)%4],Vector3(center.x-6+j*4,0,center.y+12))
+
+# Resolve loose scenery only after all four rotated districts share one world footprint.
+func arrange_decor():
+	var taken:Array[Rect2]=[Rect2(-7,-7,14,14)]
+	var loose=[]
+	for j in 4:
+		var at=Vector3(0,0,194).rotated(Vector3.UP,j*PI/2)
+		var size=Vector2(52,12) if j%2==0 else Vector2(12,52)
+		taken.append(Rect2(Vector2(at.x,at.z)-size*.5,size))
+	for jump in pads:
+		var at=jump.global_position
+		taken.append(Rect2(at.x-3,at.z-3,6,6))
+		if jump.landing:
+			at=jump.landing.global_position
+			taken.append(Rect2(at.x-2,at.z-2,4,4))
+	for town in $Geometry.get_children():
+		if town.get_class()!="Node3D":continue
+		for node in town.get_children():
+			if node is StaticBody3D and node.scene_file_path.is_empty():
+				var at=node.global_position
+				taken.append(Rect2(at.x-2,at.z-2,4,4))
+			var visual=node.get_node_or_null("Visual")
+			if node is MeshInstance3D and node.mesh is CylinderMesh:visual=node
+			if !visual:continue
+			var box=visual.global_transform*visual.get_aabb()
+			var area=Rect2(box.position.x,box.position.z,box.size.x,box.size.z)
+			if !area.intersects(Rect2(-210,-210,420,420)):continue
+			var id=node.scene_file_path.get_file().get_basename()
+			if !node.has_meta("fixed") and node.position.y==0 and id in ["Birch","Fir","Spruce","Lamp","Stock","Drums","Seat","Tyres","Snowbank","Snowman","Cover1","Pennant"]:
+				loose.append([node,area])
+			else:taken.append(area)
+	for item in loose:
+		var node=item[0]
+		var area:Rect2=item[1]
+		var placed=false
+		for offset in [Vector2.ZERO,Vector2(3,0),Vector2(-3,0),Vector2(0,3),Vector2(0,-3),Vector2(5,5),Vector2(-5,-5),Vector2(5,-5),Vector2(-5,5)]:
+			var slot:Rect2=Rect2(area.position+offset,area.size).grow(.36)
+			if !Rect2(-209,-209,418,418).encloses(slot):continue
+			var clear=true
+			for other in taken:
+				if slot.intersects(other):
+					clear=false
+					break
+			if clear:
+				node.global_position+=Vector3(offset.x,0,offset.y)
+				taken.append(slot)
+				placed=true
+				break
+		if !placed:node.free()

@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode specular_disabled;
 #include "res://Assets/gouache.gdshaderinc"
+uniform bool build_grid=false;
 varying vec2 world;
 float hash(vec2 p){
 	vec3 q=fract(p.xyx*.1031);
@@ -27,5 +28,12 @@ void fragment(){
 	snow*=mix(vec3(.79,.81,.88),vec3(1.),smoothstep(1.3,3.65,path+n*.37));
 	snow*=1.-.12*(1.-smoothstep(.06,.18,abs(trail-.8)))*smoothstep(.85,1.4,n);
 	snow=lay_paint(snow,stroke,n*.23-.13,.65);
+	if(build_grid){
+		vec2 edge=abs(mod(p,2.7)-1.35);
+		float fade=1.-smoothstep(8.,23.,distance(CAMERA_POSITION_WORLD,vec3(p.x,0.,p.y)));
+		float grid=1.-smoothstep(.012,.036,min(edge.x,edge.y));
+		float joint=1.-smoothstep(.065,.105,max(edge.x,edge.y));
+		snow*=1.-fade*(.135*grid+.17*joint);
+	}
 	ALBEDO=OUTPUT_IS_SRGB?snow:pow(snow,vec3(2.2));
 }

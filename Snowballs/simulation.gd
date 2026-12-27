@@ -125,6 +125,7 @@ func launch(p,strength=0.0):
 		if r:
 			impact.emit(r.position,1,"glass")
 			if r.collider is CharacterBody3D:affect(r.collider,0,it.power,p.uid,p.team)
+			elif r.collider.has_meta("timber"):r.collider.get_parent().damage(r.collider.get_meta("timber"),it.power,p)
 			elif r.collider.has_meta("placed"):field.damage(r.collider.get_meta("placed"),p.team,it.power)
 		return true
 	if p.slot in [C.GUIDED,C.ROCKET]:p.charges-=1
@@ -334,6 +335,7 @@ func warp_to(p,at):
 	p.history.clear()
 	p.motion.transit.active=-1
 	p.motion.transit.flight=0
+	p.motion.transit.gliding=false
 	p.motion.ledge.frame=0
 	p.motion.slide=0.
 	p.motion.dash_ticks=0
@@ -407,6 +409,8 @@ func step(dt,space,players):
 				shooter.velocity.y=maxf(shooter.velocity.y,16.)
 				shooter.velocity+=Vector3(delta.x,0,delta.z).limit_length(1.)*7.
 		if k in C.GRENADES or k==C.SHARD:
+			if k!=C.SMOKE and r.collider.has_meta("timber"):
+				r.collider.get_parent().damage(r.collider.get_meta("timber"),12 if k==C.SHARD else 50,players[a[4]])
 			detonate(id,a,r,space,players,team)
 			continue
 		if k==C.TRANSFER:
@@ -419,6 +423,9 @@ func step(dt,space,players):
 			a[1]=a[1].bounce(r.normal.normalized())*.82
 			balls[id]=a
 		var power=a[8]
+		if r.collider.has_meta("timber"):
+			r.collider.get_parent().damage(r.collider.get_meta("timber"),power,players[a[4]])
+			continue
 		if r.collider.has_meta("placed"):
 			field.damage(r.collider.get_meta("placed"),team,power)
 			continue

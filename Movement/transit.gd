@@ -15,6 +15,7 @@ var release_required=false
 enum Ride { BOARD, CROSS, LOWER, LIFT }
 var stage=Ride.CROSS
 var flight=0
+var gliding=false
 var last_pad=-1
 const GRAB=512
 var mount_fraction=0.
@@ -126,6 +127,7 @@ func tick(body,cmd,slow):
 			stage=Ride.BOARD if custom else Ride.CROSS
 			if grab.get("lift",false):stage=Ride.LIFT
 			flight=0
+			gliding=false
 			use_ticks=0
 			release_required=true
 			if custom:level.lines[active].play()
@@ -139,6 +141,7 @@ func tick(body,cmd,slow):
 					cooldown=1.5
 					if pad:
 						body.velocity=pad.launch_velocity(body.global_position,state.cfg.gravity,state.dt,state.cfg.cap)
+						gliding=pad.has_meta("glider")
 						if pad.landing:
 							flight=ceili(2.*body.velocity.y/state.cfg.gravity/state.dt)+3
 							state.sprint_ticks=0
@@ -206,7 +209,7 @@ func tick(body,cmd,slow):
 	return true
 
 func pack():
-	return [active,target,cooldown,release_required,last_pad,ride_delay,use_ticks,stage,flight,mount_fraction]
+	return [active,target,cooldown,release_required,last_pad,ride_delay,use_ticks,stage,flight,mount_fraction,gliding]
 func restore(data):
 	active=data[0]
 	target=data[1]
@@ -219,3 +222,4 @@ func restore(data):
 		stage=data[7]
 		flight=data[8]
 		mount_fraction=data[9] if data.size()>9 else float(1-target)
+		gliding=data.size()>10 and data[10]

@@ -131,6 +131,11 @@ func setup(game):
 		hand.identity="")
 
 func event(d):
+	if d[0]=="salvo":
+		g.audio.fx("gear6",d[1],3)
+		if g.settings.fx:
+			fireworks(d[1],d[2])
+			for offset in g.arena.level.supply.OFFSETS:burst(d[1]+offset,Color("ffbb52"),true)
 	if d[0]=="hurt":
 		if d[1]==g.net.local and d[2]!=d[1] and g.players.has(d[2]):
 			hurt_time=.72
@@ -333,6 +338,15 @@ func display(p,dt):
 		else:Kit.model(asset,node)
 		node.set_meta("asset",asset)
 		node.rotation.y=p.yaw
+	if p.hp>0 and p.motion.transit.gliding and !node.has_node("Glider"):
+		var wing=preload("res://Player/glider.gd").new(p.team)
+		wing.name="Glider"
+		node.add_child(wing)
+	if node.has_node("Glider"):
+		var wing=node.get_node("Glider")
+		wing.visible=p.motion.transit.gliding
+		wing.scale=Vector3.ONE*clampf(1.-p.velocity.y/44.,.01,1.)
+		wing.rotation.z=lerpf(wing.rotation.z,-p.velocity.rotated(Vector3.UP,-p.yaw).x*.013,dt*6.)
 	node.position=rendered_position(p)
 	var shown_yaw=p.remote_render_yaw if p.uid!=g.net.local and !p.remote_snapshots.is_empty() else p.yaw
 	var shown_pitch=p.remote_render_pitch if p.uid!=g.net.local and !p.remote_snapshots.is_empty() else p.pitch
@@ -342,6 +356,9 @@ func display(p,dt):
 		node.get_child(0).pose(dt,timer+id%10,p.slot,p.kind,shown_velocity.rotated(Vector3.UP,-node.rotation.y),p.motion.duck,p.motion.slide>0,air,shown_pitch,fired,p.refill>0,false,p.draw_amount(),p.motion.ledge.pose(),p.motion.transit.active>=0,p.motion.dash_ticks>0,p.hp)
 
 func update(dt):
+	if g.phase=="play" and g.rules.mode==g.rules.MEGA:
+		g.arena.level.supply.art.update(g)
+		g.arena.level.loot.display(timer)
 	objectives.update(g)
 	timer+=dt
 	for remote in g.players.values():advance_remote(remote,dt)
