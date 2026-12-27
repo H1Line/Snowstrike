@@ -22,6 +22,7 @@ jobs:
             !/Build/*
             /Build/.gdignore
             !/Tools/out/
+            !/addons/
       - uses: chickensoft-games/setup-godot@v2
         with:
           version: ${{ env.GODOT_VERSION }}
@@ -29,6 +30,7 @@ jobs:
           include-templates: true
       - name: Import and test
         run: |
+          sed -i '/^\[editor_plugins\]$/,/^$/d' project.godot
           python3 -B Tools/update/release.py prepare
           python3 -B Tools/update/test_update.py
           godot --headless --path Tools/bootstrap --import
@@ -45,8 +47,11 @@ jobs:
         run: |
           mkdir -p Build/{Windows,Server,LinuxServer}
           for preset in Windows Server LinuxServer macOS; do
-            godot --headless --export-release "$preset" 2>&1 | tee "$RUNNER_TEMP/export.log"
-            if grep -Eq '^(SCRIPT )?ERROR:' "$RUNNER_TEMP/export.log"; then exit 1; fi
+            godot --headless --verbose --export-release "$preset" > "$RUNNER_TEMP/export.log" 2>&1 || { tail -100 "$RUNNER_TEMP/export.log"; exit 1; }
+            if grep -E '^(SCRIPT )?ERROR:' "$RUNNER_TEMP/export.log"; then
+              grep -E 'Leaked instance|Resource still in use' "$RUNNER_TEMP/export.log" || true
+              exit 1
+            fi
           done
           godot --headless --path Tools/bootstrap --export-pack Bootstrap "$PWD/Build/Bootstrap.pck"
           cd Build
