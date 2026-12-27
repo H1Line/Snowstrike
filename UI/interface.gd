@@ -364,7 +364,8 @@ func options():
 	elif screen=="controls":
 		for i in g.prefs.keys.size():
 			button("key"+str(i),g.prefs.labels[i],304,89+i*31,540,28,"Нажмите…" if binding==i else g.prefs.key(i))
-		key_hint("1–5 / колесо","Смена предмета",305,545)
+		badge("1–5",305,527,45,24,snow)
+		key_hint("Колесо","Предмет",355,545)
 		key_hint("ПКМ","Прицел",570,545)
 		key_hint("Esc","Меню",731,545)
 		button("back","Готово",304,562,540)
@@ -781,7 +782,9 @@ func hud(local):
 			txt(p.nick,469,577,17,gold,heavy)
 			var can_switch=g.players.values().any(func(mate):return mate!=p and mate.hp>0 and mate.team==local.team)
 			txt(waiting,349,605,15,snow)
-			if can_switch:key_hint("ЛКМ / ПКМ","Сменить",609,605)
+			if can_switch:
+				badge("ЛКМ",604,587,50,24,snow)
+				key_hint("ПКМ","Сменить",659,605)
 		else:
 			plate(457,499,238,32,shade)
 			mid(waiting,576,521,16,snow)

@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import sys
 import zipfile
 from pathlib import Path
@@ -33,6 +34,18 @@ def prepare():
     path.write_text(data, encoding="utf-8")
     Path("Tools/bootstrap/bundle.json").write_text(json.dumps(info), encoding="utf-8")
     (BUILD/"version.txt").write_text(version, encoding="ascii")
+    # Keep the updatable stage in the same verified game PCK, away from the installed launcher.
+    source = Path("Tools/bootstrap")
+    stage = Path("Launcher")
+    stage.mkdir(exist_ok=True)
+    for name in ("launch.tscn", "launch.gd", "versions.gd", "PixelifySans.ttf", "PixelifySans-OFL.txt"):
+        shutil.copyfile(source/name, stage/name)
+    for name in ("launch.tscn", "launch.gd"):
+        script = stage/name
+        text = script.read_text(encoding="utf-8")
+        for dep in ("launch.gd", "versions.gd", "PixelifySans.ttf"):
+            text = text.replace("res://"+dep, "res://Launcher/"+dep)
+        script.write_text(text, encoding="utf-8")
 
 
 def publish():

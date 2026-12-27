@@ -1,7 +1,8 @@
 extends Control
 
 const Versions=preload("res://versions.gd")
-const RELEASES="https://github.com/H1Line/Snowstrike/releases/"
+const SOURCES=["https://github.com/H1Line/Snowstrike/releases/","https://31.76.27.247:8443/releases/"]
+const NEXT="res://Launcher/launch.tscn"
 const CACHE="user://updates/"
 const BLUE=Color("508aff")
 const PIXEL=preload("res://PixelifySans.ttf")
@@ -48,16 +49,18 @@ func _draw():
 		var inset=[2,1,0,0,0,1,2][row]
 		draw_rect(Rect2(202+inset*5,112+row*5,35-inset*10,5),WHITE if row<5 else BLUE)
 	stamp("STRIKE",32,158,5)
-	draw_multiline_string(PIXEL,Vector2(10,250),status,HORIZONTAL_ALIGNMENT_CENTER,250,16,-1,BLUE)
 	if loading or (waiting and total>0):
+		draw_string(PIXEL,Vector2(32,250),status,HORIZONTAL_ALIGNMENT_LEFT,155,16,BLUE)
+		draw_string(PIXEL,Vector2(178,250),"%d%%"%roundi(progress*100),HORIZONTAL_ALIGNMENT_RIGHT,59,16,WHITE)
 		draw_rect(Rect2(32,271,205,5),Color("142450"))
 		draw_rect(Rect2(32,271,round(205*progress),5),BLUE)
+	else:draw_multiline_string(PIXEL,Vector2(10,250),status,HORIZONTAL_ALIGNMENT_CENTER,250,16,-1,BLUE)
 
 func _process(_dt):
 	if waiting and total>0 and request:
 		var count=request.get_downloaded_bytes()
 		progress=clampf(float(count)/total,0.,1.)
-		status="Загрузка   %d%%"%roundi(progress*100)
+		status="Загрузка"
 		queue_redraw()
 
 func _input(event):
@@ -81,21 +84,22 @@ func report(reason):
 	await get_tree().create_timer(3.).timeout
 
 static func request_error(result,code):
-	if code==404:return "GitHub не нашёл файл (404)"
+	if code==404:return "Файл не найден (404)"
 	if code>=400:
-		return "GitHub HTTP %d"%code
+		return "HTTP %d"%code
 	elif result==HTTPRequest.RESULT_TIMEOUT:
-		return "GitHub не ответил вовремя"
+		return "Сервер не ответил вовремя"
 	elif result in [HTTPRequest.RESULT_DOWNLOAD_FILE_CANT_OPEN,HTTPRequest.RESULT_DOWNLOAD_FILE_WRITE_ERROR]:
 		return "Не удалось записать файл"
 	elif result!=HTTPRequest.RESULT_SUCCESS:
-		return "Ошибка связи с GitHub (%d)"%result
-	if code!=200:return "GitHub HTTP %d"%code
+		return "Ошибка связи (%d)"%result
+	if code!=200:return "HTTP %d"%code
 	return ""
 
 func fetch(url,path="",size=0):
 	failure=""
 	total=size
+	progress=0.
 	request=HTTPRequest.new()
 	add_child(request)
 	request.timeout=6. if path=="" else 180.
@@ -105,7 +109,7 @@ func fetch(url,path="",size=0):
 	request.use_threads=true
 	var error=request.request(url)
 	if error!=OK:
-		failure="GitHub "+error_string(error)
+		failure=error_string(error)
 		request.queue_free()
 		return null
 	waiting=true
@@ -158,9 +162,16 @@ func prune(version,previous):
 			dir.remove(ver+".json")
 
 func update(current):
-	var manifest=await fetch(RELEASES+"latest/download/Snowstrike-update.json")
-	var item=Versions.entry(manifest,asset)
-	if skip:return {}
+	var manifest
+	var item={}
+	var sources=SOURCES.duplicate()
+	for source in SOURCES:
+		manifest=await fetch(source+"latest/download/Snowstrike-update.json")
+		if skip:return {}
+		item=Versions.entry(manifest,asset)
+		if !item.is_empty():
+			if source!=sources[0]:sources.reverse()
+			break
 	if item.is_empty():
 		await report(failure if failure!="" else "Неверные данные обновления")
 		return {}
@@ -172,16 +183,17 @@ func update(current):
 	var path=cache+item.version+".pck"
 	var temp=path+"."+str(OS.get_process_id())+".part"
 	if !(await valid(path,item)):
-		var ok=await fetch(RELEASES+"download/"+item.version+"/"+asset,temp,item.size)
-		if ok:
-			if !(await valid(temp,item)):
-				failure="Файл обновления повреждён"
-			elif DirAccess.rename_absolute(temp,path)!=OK:
-				failure="Не удалось сохранить файл"
-		if skip or failure!="":
+		for source in sources:
+			var ok=await fetch(source+"download/"+item.version+"/"+asset,temp,item.size)
+			if ok and await valid(temp,item):
+				if DirAccess.rename_absolute(temp,path)!=OK:failure="Не удалось сохранить файл"
+				break
+			if ok:failure="Файл обновления повреждён"
 			if FileAccess.file_exists(temp):DirAccess.remove_absolute(temp)
-			if !skip:
-				await report(failure)
+			if skip:return {}
+		if failure!="":
+			if FileAccess.file_exists(temp):DirAccess.remove_absolute(temp)
+			await report(failure)
 			return {}
 	item.path=path
 	item.manifest=manifest
@@ -235,7 +247,7 @@ func enter_game(version):
 	var amount=[]
 	while ResourceLoader.load_threaded_get_status(MAIN,amount)==ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 		progress=amount[0] if !amount.is_empty() else 0.
-		message("Загрузка игры   %d%%"%roundi(progress*100))
+		message("Загрузка игры")
 		await get_tree().process_frame
 	var scene=ResourceLoader.load_threaded_get(MAIN)
 	if !scene:
@@ -259,6 +271,9 @@ static func launcher_size(available:Vector2i) -> Vector2i:
 	return Vector2i(3,4)*unit
 
 func _ready():
+	launch.call_deferred()
+
+func launch():
 	if DisplayServer.get_name()!="headless":
 		var window=get_window()
 		var area=DisplayServer.screen_get_usable_rect(window.current_screen)
@@ -285,11 +300,26 @@ func _ready():
 			return
 		enter_game.call_deferred(args[2])
 		return
+	var tree=get_tree()
+	var current
+	if tree.has_meta("verified_game"):
+		current=tree.get_meta("verified_game")
+		tree.remove_meta("verified_game")
+	else:
+		current=bundled if smoke else await installed()
+		# Only hand off to a verified pack that has already started successfully.
+		if smoke or current.version!=bundled.version:
+			if ProjectSettings.load_resource_pack(current.path) and ResourceLoader.exists(NEXT):
+				tree.set_meta("verified_game",current)
+				if tree.change_scene_to_file(NEXT)==OK:return
+				tree.remove_meta("verified_game")
+			if smoke:
+				tree.quit(1)
+				return
 	if smoke:
 		var passed=await start_game(bundled)
 		get_tree().quit(0 if passed else 1)
 		return
-	var current=await installed()
 	if !writable:
 		await report("Нет доступа к папке обновлений")
 	elif bundled.version!="v0.0.0":
