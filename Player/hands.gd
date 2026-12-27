@@ -26,6 +26,10 @@ var turn=Vector2.ZERO
 var last_angles=Vector2.ZERO
 var jump=0.0
 var run=0.0
+var obstruction=0.
+var tucked=0.
+# Fore-end position, in model space. Both character rigs use the same anchors.
+const FORE_END=[.112,.206,.162,.183,.254,.212,.159,0.,.273,.115,.214]
 
 func update(p,dt,t,fired,bob,angles,aim):
 	if team!=p.team:
@@ -53,7 +57,7 @@ func update(p,dt,t,fired,bob,angles,aim):
 		for limb in gloves.find_children("*","MeshInstance3D",true,false):
 			limb.material_override=Kit.winter(str(limb.name),team,true)
 	var manual=C.throwable(p.slot)
-	var id=str(p.slot,"/",p.kind)
+	var id=str(p.slot,"/",p.kind if p.slot==7 else 0)
 	if identity!=id:
 		if item:item.queue_free()
 		item=Kit.model("orb"+str(p.kind) if p.slot==7 else C.items[p.slot].model,self,Vector3.ZERO,0,.81 if manual else (.60 if p.slot in [3,5,6,C.ROCKET] else .72),true)
@@ -77,7 +81,8 @@ func update(p,dt,t,fired,bob,angles,aim):
 	action=move_toward(action,0,dt/(.465 if manual else (C.items[p.slot].delay if p.slot==C.ICICLE else minf(.28,C.items[p.slot].delay))))
 	change=maxf(0,change-dt)
 	fill=lerpf(fill,float(p.refill>0),1-exp(-dt*13))
-	var dip=sin(change*PI/.46)*.24+fill*.144
+	var dip=sin(change*PI/.46)*.21+fill*.065
+	tucked=lerpf(tucked,obstruction,1.-exp(-dt*13.))
 	var speed=Vector2(p.velocity.x,p.velocity.z).length()
 	var step=clampf(speed/9,0,1) if p.motion.grounded and p.motion.slide<=0 and bob else .0
 	stride+=dt*clampf(speed*1.82,3,17)
@@ -88,17 +93,21 @@ func update(p,dt,t,fired,bob,angles,aim):
 	turn=turn.lerp((v/maxf(.001,dt)).limit_length(5)*.004 if bob else Vector2.ZERO,1-exp(-dt*15))
 	var sway=Vector3(sin(stride*.5)*run*.022+turn.x,absf(sin(stride))*.017*run+sin(t*2.75)*.003-jump-dip+turn.y,0)
 	sleeve.transform=Transform3D.IDENTITY
-	if !manual:close_grip(0.)
 	if p.slot==C.ICICLE:
 		var swing=sin(PI*pow(1.-action,.72))
-		var wrist=Vector3(.39,-.365,-.60).lerp(Vector3(.19,-.24,-.825),swing)
-		pose_throw(wrist,.12,swing*.47,sway)
-		left.position=Vector3(-.413,-.359,-.679)+sway+Vector3(-.044,-.024,.12)*swing
-		left.rotation=Vector3(.52,-.30,-.56)
-		close_grip(1.)
+		var wrist=Vector3(.548,-.297,-.691).lerp(Vector3(.129,-.236,-.84),swing)
+		var blade=Vector3(-1.,.145,-.225).lerp(Vector3(-.41,-.24,-.88),swing).normalized()
+		# The handle crosses the palm from the little finger to the thumb.
+		# Keep the knuckles facing forward independently of the blade angle.
+		var back=Vector3(0,-.71,1).slide(blade).normalized()
+		var grip=Basis(blade.cross(back),blade,back).rotated(Vector3.FORWARD,deg_to_rad(5.)*(1.-swing))
+		pose_throw(wrist,0.,swing,sway,grip)
+		left.position=Vector3(-.419,-.343,-.815)+sway+Vector3(-.091,-.04,.097)*swing
+		left.rotation=Vector3(.43,-.55,-.39-PI*.5)
+		close_fist()
 		var palm=(right.transform*grasp.get_bone_global_pose(1)).orthonormalized()
-		item.position=palm*Vector3(-.072,-.022,-.073)
-		item.rotation=Vector3(-.49-swing*1.04,-.17,.23+swing*.32)
+		item.position=palm*Vector3(-.056,.109,-.115)
+		item.basis=grip.scaled_local(Vector3(.90,1.08,.90))
 	elif manual:
 		arc.advance(dt,p.draw_amount(),fired)
 		var wind=arc.lift
@@ -106,20 +115,31 @@ func update(p,dt,t,fired,bob,angles,aim):
 		# The ball sits between the curled tips and opposing thumb in hand space.
 		var squeeze=smoothstep(.55,.79,arc.time)
 		close_grip(squeeze,wind)
-		var wrist=arc.position(Vector3(.418,-.452,-.705),Vector3(.568,.01,-.54),Vector3(.504,-.057,-.713),Vector3(.186,-.38,-.72))
+		var wrist=arc.position(Vector3(.452,-.395,-.724),Vector3(.568,.01,-.54),Vector3(.504,-.057,-.713),Vector3(.186,-.38,-.72))
 		pose_throw(wrist,wind,cast,sway)
-		left.position=Vector3(-.413,-.359,-.679)+sway+Vector3(.04,.043+.033*run,-.104)*wind
+		left.position=Vector3(-.455,-.398,-.732)+sway+Vector3(.04,.043+.033*run,-.104)*wind
 		left.rotation=Vector3(.52,-.30,-.56)
 		var palm=(right.transform*grasp.get_bone_global_pose(1)).orthonormalized()
 		item.position=palm*PALM_CENTER
 		item.basis=palm.basis*Basis(Vector3.UP,GRIP_TWIST).scaled(Vector3.ONE*.81)
+		if p.slot==7 and p.kind in C.GRENADES:
+			# Keep the fuse and safety lever above the fingers throughout the wind-up.
+			item.basis=Basis.from_euler(Vector3(-.16-.46*wind,.32+wind*.3,-.13)).scaled(Vector3.ONE*.81)
 		item.visible=arc.time>.82 and p.refill<=0 and p.available()>0
 	else:
+		close_grip(.46)
 		arc.advance(1.0,0,false)
-		var kick=sin(action*PI)
+		var kick=sin(PI*pow(1.-action,.55))
 		var wide=p.slot in [3,5,6,C.ROCKET]
-		item.position=Vector3(.225,-.203 if !wide else -.225,-.483)+sway+Vector3(0,kick*.014,.041*kick)
-		item.rotation=Vector3(.034+kick*.063-.21*fill,.167+fill*.27,-.054-.47*fill)
+		var compact=p.slot in [0,C.GUIDED]
+		var tuck=tucked*(1.-aim)
+		var reload_progress=clampf(1.-p.refill/(.72+C.items[p.slot].capacity*.019),0.,1.)
+		var insert=sin(PI*reload_progress)*fill
+		# Keep the sights clear of the reticle at the hip. The support hand
+		# follows the barrel and moves under the receiver during a reload.
+		item.position=Vector3(.255,-.255 if wide else -.236,-.561 if compact else -.598)+sway
+		item.position+=Vector3(-.041*fill,.012*kick-.069*tuck,.046*kick+.116*tuck)
+		item.rotation=Vector3(.018+kick*(.104 if compact else .068)-.53*tuck+.1*fill,.164+fill*.31,-.076-.44*fill-.16*tuck+.028*kick)
 		# Centre each Blender sight aperture on the projectile axis.
 		var rest_y=.237*.60 if wide else (.201 if p.slot in [1,4] else (.226 if p.slot==C.SNIPER else .186))*.72
 		var depth=.324 if eyepiece else (.56 if wide else .48)
@@ -127,11 +147,11 @@ func update(p,dt,t,fired,bob,angles,aim):
 		item.rotation=item.rotation.lerp(Vector3.ZERO,aim)
 		var frame=item.transform
 		right.position=frame*Vector3(.049,-.152,.105)
-		right.rotation=Vector3(.71,.554,1.24+fill*.48)
+		right.basis=frame.basis.orthonormalized()*Basis.from_euler(Vector3(.71,.43,1.22))
 		var side=.149 if wide else .093
-		left.position=frame*Vector3(-side,-.11 if !wide else -.176,-[.132,.217,.167,.178,.285,.233,.18,0.,.31,.132,.24][p.slot])
-		left.rotation=Vector3(.115,-.38,-.88)
-		left.position+=Vector3(-.097,-.033,.136)*fill
+		var support=Vector3(-side,-.11 if !wide else -.176,-FORE_END[p.slot])
+		left.position=frame*support.lerp(Vector3(-.064,-.22,.024),insert)+Vector3(-.044,-.066,.022)*sin(PI*insert)
+		left.basis=frame.basis.orthonormalized()*Basis.from_euler(Vector3(.115+.54*insert,-.38,-.88+insert*.52))
 		arm.set_bone_pose_rotation(1,Quaternion.IDENTITY)
 	var climb=p.motion.ledge.pose()
 	if climb.x>0.:
@@ -141,7 +161,7 @@ func update(p,dt,t,fired,bob,angles,aim):
 
 # Two rigid links from shoulder to cuff. The pole holds the right elbow
 # outside the shoulder-wrist line during both the throw and recovery.
-func pose_throw(wrist,wind,cast,sway):
+func pose_throw(wrist,wind,cast,sway,grip=null):
 	var reach=wrist-SHOULDER
 	var axis=reach.normalized()
 	var pole=Vector3(.64,-1.,.15).lerp(Vector3(1.,-1.10,-.95),wind)
@@ -149,10 +169,10 @@ func pose_throw(wrist,wind,cast,sway):
 	var along=(reach.length_squared()+Outfit.UPPER_ARM**2-Outfit.FOREARM**2)/(2.*reach.length())
 	var elbow=SHOULDER+axis*along+outward*sqrt(maxf(0.,Outfit.UPPER_ARM**2-along**2))
 	var back=(elbow-wrist).normalized()
-	var hand=overhand(wind,cast)
+	var hand=overhand(wind,cast) if grip==null else grip
 	var bend=Quaternion(hand.z,back)
 	var limit=deg_to_rad(20.)
-	if bend.get_angle()>limit:
+	if grip==null and bend.get_angle()>limit:
 		hand=Basis(bend.slerp(Quaternion.IDENTITY,limit/bend.get_angle()))*hand
 	right.basis=hand
 	right.position=wrist+sway-hand*CUFF
@@ -160,6 +180,18 @@ func pose_throw(wrist,wind,cast,sway):
 	sleeve.position=CUFF-sleeve.basis*CUFF
 	var upper=(hand*sleeve.basis).inverse()*(SHOULDER-elbow).normalized()
 	arm.set_bone_pose_rotation(1,Quaternion(Vector3.BACK,upper))
+
+# A narrow handle needs a tighter curl and shorter fingers than a snowball.
+func close_fist():
+	grasp.set_bone_pose_rotation(1,Quaternion.IDENTITY)
+	grasp.set_bone_pose_rotation(2,Quaternion(Vector3.UP,.66))
+	grasp.set_bone_pose_rotation(3,Quaternion(Vector3.UP,1.56))
+	grasp.set_bone_pose_rotation(4,Quaternion(Vector3.RIGHT,-.42)*Quaternion(Vector3.BACK,1.16))
+	grasp.set_bone_pose_rotation(5,Quaternion(Vector3.BACK,.68))
+	grasp.set_bone_pose_scale(1,Vector3(1.09,1.05,1.16))
+	grasp.set_bone_pose_scale(2,Vector3(.92,1.,1.16))
+	grasp.set_bone_pose_scale(3,Vector3(.88,1.,1.3))
+	grasp.set_bone_pose_scale(4,Vector3(1.,1.12,1.))
 
 func close_grip(amount,wind=0.):
 	apply_grip(grasp,amount,wind)

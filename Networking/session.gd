@@ -36,6 +36,7 @@ var ticket=""
 var found=0
 var needed=10
 var busy=false
+var fill_at=0
 var matchmaking=false
 var draining=false
 
@@ -188,6 +189,7 @@ func close():
 	found=0
 	needed=10
 	busy=false
+	fill_at=0
 	discovery.close()
 	internet.stop()
 	restricted=false
@@ -269,7 +271,7 @@ func submit(commands:Array):
 func deflect(ball:int,key:int):
 	if server:request_deflect.emit(multiplayer.get_remote_sender_id(),ball,key)
 
-const PROTOCOL=12
+const PROTOCOL=13
 const MAX_COMMAND=preload("res://Inventory/catalog.gd").MAX_COMMAND
 const STATUS_CHANNEL=4
 static func match_hello():
@@ -293,6 +295,17 @@ func snapshot(data):
 	joining=false
 	synced.emit(packet)
 
+# All rooms share the same ENet host. Flush once after all physics callbacks.
+var flush_pending=false
+func flush_rooms():
+	if flush_pending:return
+	flush_pending=true
+	flush_server.call_deferred()
+
+func flush_server():
+	flush_pending=false
+	if online and server and peer:peer.host.flush()
+
 func publish(packet,important):
 	packet.protocol=PROTOCOL
 	if matchmaking:packet.queue_mode=packet.r[0]
@@ -314,9 +327,10 @@ func publish(packet,important):
 @rpc("authority","call_remote","unreliable",2)
 func state(stamp:int,i:int,n:int,data:PackedByteArray):
 	if n<1 or n>240 or i<0 or i>=n or data.size()>1120:return
-	for k in chunks.keys():
-		if k<stamp-9:chunks.erase(k)
-	if !chunks.has(stamp):chunks[stamp]={}
+	if !chunks.has(stamp):
+		for k in chunks.keys():
+			if k<stamp-9:chunks.erase(k)
+		chunks[stamp]={}
 	chunks[stamp][i]=data
 	if chunks[stamp].size()!=n:return
 	var all_bytes=PackedByteArray()
@@ -335,6 +349,7 @@ func notice(data:Array):
 		found=data[2]
 		needed=data[3]
 		busy=data[4]
+		fill_at=Time.get_ticks_msec()+data[5] if data.size()>5 else 0
 	else:event.emit(data)
 
 # Cosmetic bursts should never hold up damage and elimination confirmations.

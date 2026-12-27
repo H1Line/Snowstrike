@@ -1,6 +1,13 @@
 extends RefCounted
 
 const RESOURCES=["fahrenheit","ice","cases"]
+func amount_label(index,amount):
+	if index==0:return "%d °F"%amount
+	var forms=["льдинка","льдинки","льдинок"] if index==1 else ["кейс","кейса","кейсов"]
+	var single=amount%10
+	var form=2 if amount%100 in range(11,15) else (0 if single==1 else (1 if single in [2,3,4] else 2))
+	return "%d %s"%[amount,forms[form]]
+
 const LABELS=["Фаренгейты","Льдинки","Кейсы"]
 var profile_open=false
 var amounts=["100","10","1"]
@@ -140,9 +147,10 @@ func draw(ui):
 	ui.txt("Управление матчем",230,86,28,ui.snow,ui.heavy)
 	var status="РАЗМИНКА"
 	if g.phase=="play":
-		status="СЕКТОР  "+String.chr(65+g.rules.assault.sector) if g.rules.mode==3 else "МАТЧ   %02d:%02d"%[int(g.rules.time)/60,int(g.rules.time)%60]
+		status="СЕКТОР "+String.chr(65+g.rules.assault.sector) if g.rules.mode==3 else "%02d:%02d"%[int(g.rules.time)/60,int(g.rules.time)%60]
 	ui.right(status,920,84,17,ui.gold,ui.heavy)
-	ui.txt("ИГРОКИ    %d из %d"%[g.players.size(),g.capacity],234,129,14,ui.soft)
+	ui.txt("ИГРОКИ",234,129,14,ui.soft)
+	ui.right("%d из %d"%[g.players.size(),g.capacity],435,129,14,ui.blue,ui.heavy)
 	ui.txt("КОМАНДА",502,129,14,ui.soft)
 	ui.right("ПИНГ",748,129,14,ui.soft)
 	var y=141
@@ -191,7 +199,7 @@ func choose_profile(ui,action):
 		if amount<1:
 			note="Введите количество от 1 до 999 999"
 		elif profile.grant(RESOURCES[i],amount):
-			note="%s   +%d"%[LABELS[i],amount]
+			note="+"+amount_label(i,amount)
 		else:note="Не удалось выдать ресурсы"
 
 func choose_player_profile(ui,action):
@@ -246,7 +254,7 @@ func choose_player_profile(ui,action):
 			note="Введите количество от 1 до 999 999"
 		else:
 			ui.g.manage("gift/resource/"+str(i)+"/"+str(amount),profile_target)
-			note="%s   +%d игроку"%[LABELS[i],amount]
+			note="+"+amount_label(i,amount)
 
 func draw_player_profile(ui,id):
 	if !ui.g.players.has(id):
@@ -316,8 +324,6 @@ func draw_player_gear(ui,player):
 	if gear_kind!="gadget":
 		ui.button("all","Открыть всё оружие и снежки",230,395,676,48,"",true)
 	if note!="":ui.txt(note,232,507,16,ui.gold)
-	elif gear_kind!="gadget":ui.txt("Оружие заменит тот же класс; снежок добавится в колесо.",232,507,15,ui.soft)
-	else:ui.txt("Гаджет сразу экипируется и сохраняется в профиле.",232,507,15,ui.soft)
 	ui.button("gear_back","Назад к игроку",230,549,220,44)
 	ui.idx=clampi(ui.idx,0,ui.rows.size()-1)
 

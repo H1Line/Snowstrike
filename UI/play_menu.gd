@@ -129,9 +129,7 @@ func cover(id,x,y,w,h,focus=false,marked=false):
 	u.draw_polygon([Vector2(x,bottom-depth),Vector2(x+w,bottom-depth),Vector2(x+w,bottom-cut),Vector2(x+w-cut,bottom),Vector2(x,bottom)],[Color(shade,0),Color(shade,0),base,base,base])
 	f.plate(x,bottom-(91 if tall else 51),w,91 if tall else 51,Color("0a162ae6"),cut)
 	if tall:
-		var title_at=Vector2(x+w-139,y+32)
-		u.draw_string_outline(u.heavy,title_at,"SNOWSTRIKE",HORIZONTAL_ALIGNMENT_LEFT,-1,16,5,Color("102a58"))
-		u.draw_string(u.heavy,title_at,"SNOWSTRIKE",HORIZONTAL_ALIGNMENT_LEFT,-1,16,f.WHITE)
+		f.Logo.draw(u,x+w-99,y+14,2)
 		badge(id,x+37,bottom-45,1.27)
 		f.label("НАСТУПЛЕНИЕ",x+75,bottom-49,22,accent,true)
 		f.label("И ОБОРОНА",x+75,bottom-23,22,f.WHITE,true)
@@ -163,11 +161,9 @@ func modes():
 	var location=LOCATIONS[focus].to_upper()
 	var width=u.heavy.get_string_size(location,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x
 	f.label(location,106,571,14,COLORS[focus],true)
-	f.label("10 × 10" if focus==5 else "5 × 5",106+width+16,571,14,f.WHITE,true)
+	f.plate(119+width,551,78,27,f.TILE,4)
+	f.mid("10 × 10" if focus==5 else "5 × 5",158+width,570,14,f.WHITE,true)
 	f.label(OBJECTIVES[focus],106,597,17,f.WHITE)
-	f.plate(929,562,71,29,f.TILE,4)
-	f.mid("ENTER",964,582,13,f.WHITE,true)
-	f.label("Выбрать",1012,582,16,f.DIM,true)
 
 func matches():
 	var searching=u.screen=="search"
@@ -192,7 +188,10 @@ func matches():
 		f.mid(g.rules.titles[selected],766,253,17,COLORS[selected],true)
 		f.mid(("10 × 10" if selected==5 else "5 × 5") if solo else "%d из %d"%[g.net.found,g.net.needed],766,337,39,f.WHITE,true)
 		f.bar(594,361,344,float(g.net.found)/g.net.needed,f.ICE)
-		var status="Ждём свободный матч" if g.net.busy else "Собираем команды"
+		var status="Готовим матч" if solo else "Собираем команды"
+		if !solo and g.net.fill_at:
+			var left=maxi(0,ceili((g.net.fill_at-Time.get_ticks_msec())/1000.))
+			status="Добавим ботов через %d с"%left if left else "Готовим матч"
 		f.mid("Подключаемся…" if g.net.joining else status,766,408,16,f.DIM)
 		f.action("cancel_search","Отменить поиск",556,458,420,48)
 	else:

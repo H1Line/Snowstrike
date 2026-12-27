@@ -60,20 +60,24 @@ func grenade(k):
 			bar(pos+Vector3(sin(a),0,cos(a))*.011,Vector3(.031,.014,.006),accent,rot)
 	if k==C.SMOKE:ring(Vector3.UP*.062,.091,.009,"76eaff")
 
-func ice_blade():
-	cone(-.006,.032,.039,.18,STEEL)
-	for i in 6:cone(-.081+i*.028,.037,.04,.012,"70cbdc")
-	cone(-.106,.013,.048,.036,"89d8ff")
+func ice_blade(closeup):
+	# The view mitten needs a longer grip behind the fist.
+	var wraps=15 if closeup else 6
+	var extra=(wraps-6)*.028
+	cone(-.006-extra*.5,.032,.039,.18+extra,STEEL)
+	for i in wraps:cone(.059-i*.028,.037,.04,.012,"70cbdc")
+	cone(-.106-extra,.013,.048,.036,"89d8ff")
 	cone(.088,.064,.071,.036,"3887b3")
 	cone(.126,.071,.051,.042,"d8f8ff")
-	cone(.30,.051,.002,.31,"8ee4ff")
+	var length=.345 if closeup else .31
+	cone(.145+length*.5,.051,.002,length,"8ee4ff")
 	for i in 4:
-		var rot=Vector3(-.145,i*PI*.5,0)
-		bar(Vector3(0,.229,.036).rotated(Vector3.UP,i*PI*.5),Vector3(.009,.17,.009),"eaffff",rot)
+		var rot=Vector3(-atan(.045/length),i*PI*.5,0)
+		bar(Vector3(0,.145+length*.27,.036).rotated(Vector3.UP,i*PI*.5),Vector3(.009,length*.55,.009),"eaffff",rot)
 
-func build(id):
+func build(id,closeup=false):
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	if id=="icicle":ice_blade()
+	if id=="icicle":ice_blade(closeup)
 	else:
 		var k=int(id.trim_prefix("orb"))
 		if k in C.GRENADES:grenade(k)
@@ -99,9 +103,10 @@ func build(id):
 	return surface.commit()
 
 static func add_details(root,id,material,closeup):
-	if !meshes.has(id):meshes[id]=new().build(id)
+	var key="icicle_view" if id=="icicle" and closeup else id
+	if !meshes.has(key):meshes[key]=new().build(id,closeup)
 	var mesh=MeshInstance3D.new()
-	mesh.mesh=meshes[id]
+	mesh.mesh=meshes[key]
 	mesh.material_override=material
 	if closeup:mesh.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(mesh)

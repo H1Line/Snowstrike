@@ -26,14 +26,18 @@ func run():
 		sim.balls.clear()
 		var result=target.hp-50
 		print("METRIC ",k," delta=",result," effects=",target.effects.times)
-		check(result==[-36,-44,22,-24,-30][k],"full throw "+str(k))
+		check(result==[-36,-44,0,-24,-30][k],"full throw "+str(k))
 		p.cool=0
 		p.equip([1,Vector2.ZERO,0.,0.,0,7,8])
 		check(p.kind==0 and p.refill==0,"automatic fallback to basic snow")
 		if k==2:
+			check(target.recovery_left==180,"ally starts gradual recovery")
+			for i in 180:target.recover()
+			check(target.hp==100,"ally reaches full health")
+			target.hp=50
 			target.team=1
 			sim.affect(target,k,18,1,0)
-			check(target.hp==72,"no healing opponent")
+			check(target.hp==50 and target.recovery_left==0,"no healing opponent")
 		if k==3:check(target.effects.times.has("lemon"),"periodic")
 		if k==4:check(target.effects.times.has("cold"),"slow")
 	print("FAILURES ",fails)

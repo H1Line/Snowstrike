@@ -127,7 +127,7 @@ func draw(menu):
 		ui.draw_circle(p,1.+(j%3)*.35,Color(menu.ICE,.13+(j%4)*.06))
 	menu.art("front/chest",62,51,61,55)
 	menu.label("ЗИМНИЙ КЕЙС",106,58,18,menu.WHITE,true)
-	ui.right("Осталось   × %d"%menu.profile.cases,1106,58,18,menu.DIM)
+	ui.right("Осталось %d"%menu.profile.cases,1106,58,18,menu.DIM)
 	ui.panel(42,91,1068,1,menu.EDGE)
 	menu.mid("Ваша награда" if done else "Открытие кейса",576,146,32,menu.WHITE,true)
 	ui.panel(0,180,1152,250,Color("061025ba"))
@@ -163,5 +163,6 @@ func draw(menu):
 		for j in NAMES.size():
 			var id=NAMES.keys()[j]
 			var x=249+218*j
-			menu.mid(NAMES[id]+"   %d%%"%odds[j],x,493,16,TINT[id] if odds[j] else menu.DIM,true)
+			menu.mid(NAMES[id],x,477,15,menu.DIM)
+			menu.mid("%d%%"%odds[j],x,505,21,TINT[id] if odds[j] else menu.DIM,true)
 		menu.action("skip","Пропустить",458,541,236,52)

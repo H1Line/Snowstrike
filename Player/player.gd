@@ -5,6 +5,7 @@ var motion=preload("res://Movement/motion.gd").new()
 func _ready():
 	$Hull.shape=$Hull.shape.duplicate()
 	add_to_group("snow_targets")
+	wall_min_slide_angle=0.
 	floor_snap_length=0.34
 	floor_constant_speed=true
 
@@ -21,7 +22,9 @@ var hp=100
 const HEAL=2048
 const HEAL_CHARGES=10
 const HEAL_TICKS=5*60
-const HEAL_HP=22 # Previous hand-thrown heal, 18 + 4
+const RECOVERY_TICKS=3*60
+var recovery_left=0
+var recovery_fraction=0.
 var heals=HEAL_CHARGES
 var heal_ticks=0
 var slot=7
@@ -113,6 +116,12 @@ func push_remote_state(server_tick,delay_ticks,reset=false):
 	remote_snapshots.append([float(server_tick),position,yaw,pitch,velocity])
 	while remote_snapshots.size()>24:remote_snapshots.pop_front()
 
+func targets():
+	var match_node=get_parent()
+	if match_node.has_method("room_for"):return match_node.players.values()
+	var arena_world=get_world_3d()
+	return get_tree().get_nodes_in_group("snow_targets").filter(func(other):return other.get_world_3d()==arena_world)
+
 func eye():
 	return position+Vector3.UP*(0.98 if motion.duck else 1.57)
 
@@ -131,6 +140,7 @@ func spawn(at,angle):
 	hp=100
 	heals=HEAL_CHARGES
 	heal_ticks=0
+	stop_recovery()
 	velocity=Vector3.ZERO
 	smooth=Vector3.ZERO
 	motion=preload("res://Movement/motion.gd").new()
@@ -204,16 +214,43 @@ func switch_to(next):
 func available():
 	if slot==C.ICICLE:return INF
 	if slot in C.SPECIAL_AMMO:return charges
-	if slot==C.GUIDED:return mini(charges,mini(stock[slot],bag[kind]) if kind!=0 else stock[slot])
 	if kind==0:return INF if slot==7 else stock[slot]
 	if slot==7:return bag[kind]
 	return mini(stock[slot],bag[kind])
 
+func begin_recovery():
+	if hp<=0 or hp>=100 or recovery_left>0:return false
+	recovery_left=RECOVERY_TICKS
+	recovery_fraction=0.
+	return true
+
+func stop_recovery():
+	recovery_left=0
+	recovery_fraction=0.
+
+func recover():
+	if hp<=0 or hp>=100:
+		stop_recovery()
+		return
+	if recovery_left==1:
+		hp=100
+		stop_recovery()
+		return
+	# Distribute missing HP over the remaining part of t². Damage is applied
+	# normally, then the remaining ticks adapt without an instant jump.
+	var t=RECOVERY_TICKS-recovery_left
+	var weight=float(2*t+1)/(RECOVERY_TICKS*RECOVERY_TICKS-t*t)
+	recovery_fraction+=(100.-hp-recovery_fraction)*weight
+	var gain=floori(recovery_fraction+.000001)
+	hp+=gain
+	recovery_fraction-=gain
+	recovery_left-=1
+
 func equip(c):
 	if hp<=0:return
 	heal_ticks=maxi(0,heal_ticks-1)
-	if c[4]&HEAL and heal_ticks==0 and heals>0 and hp<100:
-		hp=mini(100,hp+HEAL_HP)
+	if recovery_left>0:recover()
+	if c[4]&HEAL and heal_ticks==0 and heals>0 and begin_recovery():
 		heals-=1
 		heal_ticks=HEAL_TICKS
 	cool=maxf(0.,cool-1./60)
@@ -221,7 +258,7 @@ func equip(c):
 	if slot!=next and next in owned:
 		switch_to(next)
 		cool=maxf(cool,.23)
-	if slot==C.ICICLE or slot in C.SPECIAL_AMMO or (slot==C.GUIDED and charges==0):return
+	if slot==C.ICICLE or slot in C.SPECIAL_AMMO:return
 	var selecting=c[6]>=2 and c[6]!=C.RELOAD
 	var requested=c[6]-(3 if c[6]>C.RELOAD else 2) if selecting else kind
 	if selecting and (!C.accepts(slot,requested) or !has_snow(requested)):
@@ -249,14 +286,14 @@ func equip(c):
 	var empty=stock[slot]==0 or !has_snow(kind)
 	if !has_snow(requested):requested=kind if has_snow(kind) else 0
 	if empty or selecting or c[6]==C.RELOAD or c[4]&32:
-		var full=mini(charges,C.items[slot].capacity) if slot==C.GUIDED else C.items[slot].capacity
+		var full=C.items[slot].capacity
 		if requested==kind and available()>=(full if kind==0 else mini(bag[kind],full)):return
 		cancel_throw()
 		next_kind=requested
 		refill=.72+C.items[slot].capacity*.019
 
 func pack():
-	return [position,velocity,yaw,pitch,motion.pack(),hp,slot,kind,stock,refill,effects.times,kills,deaths,wait,shots,bag,owned,ack,ping,nick,team,rescue,wind_ticks,next_kind,kinds,cool,heals,heal_ticks,charges,hand_kind,ammo_kind,guided_kind,warp]
+	return [position,velocity,yaw,pitch,motion.pack(),hp,slot,kind,stock,refill,effects.times,kills,deaths,wait,shots,bag,owned,ack,ping,nick,team,rescue,wind_ticks,next_kind,kinds,cool,heals,heal_ticks,charges,hand_kind,ammo_kind,guided_kind,warp,recovery_left,recovery_fraction]
 
 func receive(a):
 	position=a[0]
@@ -294,3 +331,5 @@ func receive(a):
 	ammo_kind=a[30]
 	guided_kind=a[31]
 	warp=a[32]
+	recovery_left=a[33] if a.size()>33 else 0
+	recovery_fraction=a[34] if a.size()>34 else 0.

@@ -9,14 +9,14 @@ func clear():
 	storm_state=""
 	deaths=0
 
-func post(text,color,major=false,seconds=1.98):
+func post(text,color,major=false,seconds=1.98,victim=""):
 	var count=1
 	for item in items:
-		if item.text==text and item.major==major:
+		if item.text==text and item.major==major and item.victim==victim:
 			count=item.count+1
 			items.erase(item)
 			break
-	items.push_front({"text":text,"color":color,"major":major,"count":count,"age":0.,"duration":seconds,"y":0.})
+	items.push_front({"text":text,"victim":victim,"color":color,"major":major,"count":count,"age":0.,"duration":seconds,"y":0.})
 	var limit=2 if major else 4
 	for item in items:
 		if item.major==major:
@@ -41,7 +41,6 @@ func banner(u,text,color,seconds=-1,y=225,age=1.,left=1.):
 	var exit=1.-smoothstep(0.,.21,left)
 	var alpha=enter*(1.-exit)
 	if alpha<=0.:return
-	var label=text+("    %d с"%seconds if seconds>=0 else "")
 	var half=576.*enter*(1.-smoothstep(.16,.88,exit))
 	var fill=Color(u.ink,.89*alpha)
 	var edge=Color(u.ink,.24*alpha)
@@ -64,21 +63,40 @@ func banner(u,text,color,seconds=-1,y=225,age=1.,left=1.):
 				u.draw_rect(Rect2(pos,Vector2.ONE*size),Color(color if i%3==0 else u.snow,sin(PI*exit)))
 	var zoom=1.-.35*exp(-age*23.)*cos(age*34.)
 	u.draw_set_transform(Vector2(576,y+25-12.*exit),0,Vector2(1.+exit*.18,1.-exit)*zoom)
-	u.draw_string(u.heavy,Vector2(-540,9),label,HORIZONTAL_ALIGNMENT_CENTER,1080,26,Color(color.lerp(u.snow,.32),alpha))
+	var tint=Color(color.lerp(u.snow,.32),alpha)
+	var offset=0.
+	if seconds>=0:
+		var timer="%d с"%seconds
+		var width=u.heavy.get_string_size(timer,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+24
+		var edge_x=(u.heavy.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,26).x+width+16)*.5
+		offset=(width+16)*.5
+		u.plate(edge_x-width,-16,width,32,tint,6)
+		u.mid(timer,edge_x-width*.5,6,18,Color(u.ink,alpha),u.heavy)
+	u.draw_string(u.heavy,Vector2(-540-offset,9),text,HORIZONTAL_ALIGNMENT_CENTER,1080,26,tint)
 	u.draw_set_transform(Vector2.ZERO)
 
 func draw(u):
 	for item in items:
 		var alpha=smoothstep(0.,.13,item.age)*smoothstep(0.,.15,item.duration-item.age)
-		var text=item.text+("  ×%d"%item.count if item.count>1 else "")
+		var text=item.text
 		if item.major:
 			banner(u,text,item.color,-1,roundf(167-item.y),item.age,item.duration-item.age)
 		else:
 			var y=roundf(17+item.y)
 			var w=ceilf(u.font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x)+32
-			var x=1136-w+roundf((1.-alpha)*48)
+			var edge_x=1136+roundf((1.-alpha)*48)
+			if item.count>1:
+				u.plate(edge_x-44,y,44,30,Color(item.color,alpha),5)
+				u.mid("×%d"%item.count,edge_x-22,y+20,14,Color(u.ink,alpha),u.heavy)
+				edge_x-=48
+			if item.victim!="":
+				var width=ceilf(u.font.get_string_size(item.victim,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x)+32
+				u.plate(edge_x-width,y,width,30,Color(u.ink.lerp(u.red,.28),alpha))
+				u.right(item.victim,edge_x-16,y+21,16,Color(u.snow,alpha))
+				edge_x-=width+3
+			var x=edge_x-w
 			u.plate(x,y,w,30,Color(u.shade,.93*alpha))
-			u.txt(text,x+16,y+21,16,Color(item.color.lerp(u.snow,.63),alpha))
+			u.txt(text,x+16,y+21,16,Color(u.blue if item.victim!="" else item.color.lerp(u.snow,.63),alpha))
 
 func mega(u,level,local,watched):
 	var state=str(level.phase)+str(level.moving)

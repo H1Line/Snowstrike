@@ -99,7 +99,7 @@ func preview(p,space):
 	var grenade=p.slot==7 and p.kind in C.GRENADES
 	var v=hand_velocity(p,GRENADE_SPEED if grenade else it.speed)
 	var gravity=GRENADE_GRAVITY if grenade else it.gravity
-	var targets=[] if p.slot in C.PODS else p.get_tree().get_nodes_in_group("snow_targets")
+	var targets=[] if p.slot in C.PODS else p.targets()
 	var ignored=[p.get_rid()]
 	var remaining=lifetime
 	while remaining>tick_time:
@@ -121,14 +121,14 @@ func launch(p,strength=0.0):
 		p.cool=it.delay
 		p.shots+=1
 		var end=p.eye()+orientation(p)*Vector3.FORWARD*C.MELEE_RANGE
-		var r=contact(p.get_world_3d().direct_space_state,p.eye(),end,[p.get_rid()],0,p.team,p.get_tree().get_nodes_in_group("snow_targets"))
+		var r=contact(p.get_world_3d().direct_space_state,p.eye(),end,[p.get_rid()],0,p.team,p.targets())
 		if r:
 			impact.emit(r.position,1,"glass")
 			if r.collider is CharacterBody3D:affect(r.collider,0,it.power,p.uid,p.team)
 			elif r.collider.has_meta("timber"):r.collider.get_parent().damage(r.collider.get_meta("timber"),it.power,p)
 			elif r.collider.has_meta("placed"):field.damage(r.collider.get_meta("placed"),p.team,it.power)
 		return true
-	if p.slot in [C.GUIDED,C.ROCKET]:p.charges-=1
+	if p.slot==C.ROCKET:p.charges-=1
 	if p.slot!=7 and p.slot not in C.SPECIAL_AMMO:p.stock[p.slot]-=1
 	var kind=0 if p.slot in C.SPECIAL_AMMO else p.kind
 	if kind!=0:p.bag[kind]-=1
@@ -192,7 +192,7 @@ func acquire(p,velocity):
 	var space=p.get_world_3d().direct_space_state
 	var best=cos(deg_to_rad(11.))
 	var lock=null
-	for other in p.get_tree().get_nodes_in_group("snow_targets"):
+	for other in p.targets():
 		if other.team==p.team or other.hp<=0:continue
 		var point=chest(other)
 		var offset=point-start
@@ -261,7 +261,7 @@ func affect(p,k,power,owner,team,headshot=false):
 		return
 	if k==2:
 		if p.team==team:
-			p.hp=mini(100,p.hp+power+4)
+			p.begin_recovery()
 		return
 	if p.team==team or p.effects.times.has("shield"):
 		return

@@ -59,7 +59,7 @@ func browse(ip:String):
 	socket=PacketPeerUDP.new()
 	if socket.bind(PORT,"0.0.0.0")!=OK:
 		close()
-		status="Поиск недоступен    UDP %d занят"%PORT
+		status="Порт UDP %d занят"%PORT
 		return
 	status="Ищем серверы в вашей сети…"
 

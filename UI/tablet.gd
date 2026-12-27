@@ -196,7 +196,7 @@ func draw(u,s,p):
 	var dy=48 if selected else 0
 	u.front.art("salvo"+str(selected),888,257-dy*.48,218-dy*.5,264-dy*.5)
 	u.txt(TITLES[selected],744,416-dy,29,PALE,u.heavy)
-	u.txt("Восстанавливает %d ОЗ"%p.HEAL_HP if selected else "Два залпа по пять фейерверков",744,447-dy,16,MUTED)
+	u.txt("До 100 ОЗ за 3 секунды" if selected else "Два залпа по пять фейерверков",744,447-dy,16,MUTED)
 	if selected:
 		count=mini(count,maxi(1,s.heal_limit(p)))
 		for rect in [LESS,MORE]:

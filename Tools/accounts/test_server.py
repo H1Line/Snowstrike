@@ -1,10 +1,27 @@
 import tempfile
 import unittest
 from pathlib import Path
-from server import Accounts, action, fresh
+from unittest.mock import patch
+from server import Accounts, COST, PRICE, action, digest, fresh, refresh
 
 
 class WheelTest(unittest.TestCase):
+    def test_guided_sidearm(self):
+        p = fresh()
+        p.update(weapons=[0, 1], guns=[1], gadget=9)
+        refresh(p)
+        self.assertEqual((p["guns"], p["gadget"]), ([1, 9], -1))
+        action(p, "gadget", 10)
+        action(p, "weapon", 0)
+        self.assertEqual(p["guns"], [1, 0])
+        action(p, "weapon", 9)
+        self.assertEqual((p["guns"], p["gadget"]), ([1, 9], 10))
+        with self.assertRaises(ValueError):
+            action(p, "gadget", 9)
+        p.update(guns=[1, 0], gadget=9)
+        refresh(p)
+        self.assertEqual((p["guns"], p["gadget"]), ([1, 0], -1))
+
     def test_limit_and_replacement(self):
         p = fresh()
         p["crafted"] = [5,6,7,8,9,10]
@@ -39,6 +56,27 @@ class AccountTest(unittest.IsolatedAsyncioTestCase):
         await self.request("logout")
         self.assertTrue((await self.request("profile"))["expired"])
         self.assertEqual((await self.request("login",**self.credentials))["profile"]["gadget"],10)
+
+    @patch("server.ARSENAL_PROMO", digest("TEST42").hex())
+    async def test_promo(self):
+        await self.request("weapon", value=9)
+        await self.request("gadget", value=11)
+        before = (await self.request("profile"))["profile"]
+        for code in ("", "NOPE", "test42", "ТЕSТ42", "TEST42 ", "A"*17, None):
+            self.assertIn("error", await self.request("promo", code=code))
+        self.assertEqual((await self.request("profile"))["profile"], before)
+        reply = await self.request("promo", code="TEST42")
+        self.assertTrue(reply["unlocked"])
+        p = reply["profile"]
+        self.assertCountEqual(p["weapons"], [9, *PRICE])
+        for key in ("recipes", "crafted"):
+            self.assertCountEqual(p[key], COST.keys())
+        for key in before.keys() - {"weapons","recipes","crafted"}:
+            self.assertEqual(p[key], before[key])
+        again = await self.request("promo", code="TEST42")
+        self.assertFalse(again["unlocked"])
+        self.assertEqual(again["profile"], p)
+        self.assertEqual((await self.request("login", **self.credentials))["profile"], p)
 
     async def test_economy(self):
         ticket = (await self.request("ticket"))["ticket"]

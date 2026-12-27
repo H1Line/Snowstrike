@@ -27,14 +27,29 @@ func run():
 	check(p.heals==10 and p.heal_ticks==0,"no use at full HP")
 	p.hp=37
 	p.equip(cmd)
-	check(p.hp==59 and p.heals==9 and p.heal_ticks==300,"first heal")
-	for i in 299:p.equip(cmd)
-	check(p.hp==59 and p.heals==9 and p.heal_ticks==1,"locked for 299 more ticks")
+	check(p.hp==37 and p.heals==9 and p.heal_ticks==300,"first heal starts without instant HP")
+	for i in 60:p.equip(cmd)
+	check(p.hp==44,"first second restores 7")
+	for i in 60:p.equip(cmd)
+	check(p.hp==65,"second second restores 21")
+	for i in 59:p.equip(cmd)
+	check(p.hp<100,"not full before 3 seconds")
 	p.equip(cmd)
-	check(p.hp==81 and p.heals==8,"ready on 300th tick")
+	check(p.hp==100 and p.recovery_left==0,"third second restores 35")
+	p.hp=50
+	for i in 119:p.equip(cmd)
+	check(p.hp==50 and p.heals==9 and p.heal_ticks==1,"cooldown retained")
+	p.equip(cmd)
+	check(p.recovery_left==180 and p.heals==8,"ready on 300th tick")
+	for i in 60:p.equip(cmd)
+	p.hp-=25
+	check(p.hp==30 and !p.begin_recovery(),"damage applies and healing does not stack")
+	for i in 120:p.equip(cmd)
+	check(p.hp==100,"remaining recovery adapts to damage")
 	for use in 8:
 		p.hp=70
 		for i in 300:p.equip(cmd)
+	for i in 180:p.equip(cmd)
 	p.hp=70
 	for i in 301:p.equip(cmd)
 	check(p.heals==0 and p.hp==70,"10 charges and no passive refill")
@@ -50,12 +65,17 @@ func run():
 	cmd[6]=4
 	game.accept(3,[cmd,cmd])
 	game.simulate(peer)
-	check(peer.kind==0 and peer.kinds==[4] and peer.hp==100 and peer.heals==9,"remote command and old loadout")
+	check(peer.kind==0 and peer.kinds==[4] and peer.hp==97 and peer.heals==9 and peer.recovery_left==180,"remote command and old loadout")
 	game.simulate(peer)
 	check(!(peer.cmd[4]&peer.HEAL),"no replay on missing input")
 	p.receive(bytes_to_var(var_to_bytes(peer.pack())))
-	check(p.heals==9 and p.heal_ticks==299 and p.hp==100,"snapshot roundtrip")
+	check(p.heals==9 and p.heal_ticks==299 and p.hp==97 and p.recovery_left==179 and is_equal_approx(p.recovery_fraction,peer.recovery_fraction),"snapshot roundtrip")
+	peer.effects.times.clear()
+	game.damage(peer,100,1)
+	check(peer.hp==0 and peer.recovery_left==0,"elimination cancels treatment")
 	game.leave()
+	if game.audio:game.audio.queue_free()
+	await create_timer(.2).timeout
 	game.queue_free()
 	await process_frame
 	quit(fails)

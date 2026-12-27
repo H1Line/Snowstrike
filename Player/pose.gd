@@ -14,6 +14,8 @@ var player:AnimationPlayer
 var bones={}
 var clip=""
 var recoil=0.
+var reload_weight=0.
+const Hands=preload("res://Player/hands.gd")
 var arc=preload("res://Player/throw_pose.gd").new()
 var throw_tracks={}
 var original={}
@@ -74,6 +76,12 @@ func reach(side,goal):
 	aim_bone("Forearm."+side,goal)
 	aim_bone("Hand."+side,goal)
 
+func turn_hand(side,orientation,weight):
+	var hand=bones["Hand."+side]
+	var parent=skeleton.get_bone_global_pose(skeleton.get_bone_parent(hand))
+	var local=(parent.basis.inverse()*orientation).orthonormalized().get_rotation_quaternion()
+	adjust(hand,skeleton.get_bone_pose_rotation(hand).slerp(local,weight))
+
 # Keep the boots planted while retargeting the high crouch to the existing hull.
 func crouch_pose(amount):
 	var ankles=[]
@@ -130,10 +138,12 @@ func pose(dt,t,slot,kind,velocity=Vector3.ZERO,duck=false,sliding=false,air=fals
 	if clip=="Slide" and player.current_animation_position>.46:player.seek(.46,true)
 	lower=move_toward(lower,float(clip in ["CrouchWalk","CrouchIdle"]),dt*8.)
 	if lower>0:crouch_pose(lower)
-	var key=str(slot,"/",kind)
+	var key=str(slot,"/",kind if slot==7 else 0)
 	if identity!=key:
 		if item:item.queue_free()
 		identity=key
+		reload_weight=0.
+		recoil=0.
 		item=Kit.model("orb"+str(kind) if slot==7 else C.items[slot].model,self)
 		item.scale*=1.08 if C.throwable(slot) else .74
 		arc.advance(1.,0.,false)
@@ -146,7 +156,10 @@ func pose(dt,t,slot,kind,velocity=Vector3.ZERO,duck=false,sliding=false,air=fals
 		recoil=1. if fired else maxf(0,recoil-dt/C.items[slot].delay)
 		var swing=sin(PI*pow(1.-recoil,.72))
 		var aim=Basis(Vector3.RIGHT,clampf(pitch,-.85,.85))
-		item.position=rig.transform*point("Chest")+aim*Vector3(.25-swing*.18,-.075,-.29-swing*.32)
+		aim_bone("Clavicle.R",point("Clavicle.R")+Vector3(-.53,-.04,.21+.23*swing))
+		var shoulder=rig.transform*point("UpperArm.R")
+		var target=rig.transform*point("Chest")+Vector3(.254-.12*swing,.018,-.226)+aim*Vector3(0,0,-.082-.205*swing)
+		item.position=shoulder+(target-shoulder).limit_length(1.11*SCALE)
 		item.basis=aim*Basis.from_euler(Vector3(-.36-swing*1.19,0,.22))
 		reach("R",rig.transform.affine_inverse()*item.position)
 	elif C.throwable(slot):
@@ -159,17 +172,42 @@ func pose(dt,t,slot,kind,velocity=Vector3.ZERO,duck=false,sliding=false,air=fals
 				adjust(i,skeleton.get_bone_pose_rotation(i).slerp(target,weight))
 		if menu:
 			reach("R",Vector3(-1.32,2.77,1.03))
-		var palm=point("Fingers.R")
-		var thumb=point("ThumbTip.R")
-		var centre=palm+(thumb-palm).normalized()*.33+Vector3(0,.14,.12)
+		elif weight<1.:
+			# Lift the resting mitten clear of the jacket and blend into the throw.
+			var chest=point("Chest")
+			var ready=chest+Vector3(-.77,-.32+pitch*.23,.84)
+			reach("R",ready.lerp(point("Fingers.R"),weight))
+		# In the Winter rig local Y follows the fingers, -Z is the palm normal.
+		# Cup the mitten under the object and let the throw animation take over.
+		var ready_hand=Basis(Vector3.RIGHT,PI*.5+.09)
+		turn_hand("R",ready_hand,1.-weight)
+		var hand=skeleton.get_bone_global_pose(bones["Hand.R"])
+		var centre=hand*Vector3(0,.27,-.427)
 		item.position=rig.transform*centre
+		if slot==7 and kind in C.GRENADES:item.rotation=Vector3(.16-.5*arc.lift,-.32,.1)
 		item.visible=arc.time>.67 and !filling
 	else:
 		recoil=1. if fired else maxf(0,recoil-dt*6.)
-		var aim=Basis(Vector3.RIGHT,clampf(pitch,-.85,.85)-float(filling)*.4+recoil*.08)
+		reload_weight=lerpf(reload_weight,float(filling),1.-exp(-dt*12.))
+		var compact=slot in [0,2,C.GUIDED]
+		var wide=slot in [3,5,6,C.ROCKET]
+		# Roll the shoulders forward so both wrists stay clear of the coat.
+		aim_bone("Clavicle.L",point("Clavicle.L")+Vector3(.48,-.04,.36))
+		aim_bone("Clavicle.R",point("Clavicle.R")+Vector3(-.56,-.04,.18))
+		var tilt=clampf(pitch-reload_weight*.24+recoil*.09,-.85,.85)
+		var aim=Basis.from_euler(Vector3(tilt,.16,-.05-.42*reload_weight))
 		var chest=rig.transform*point("Chest")
-		item.basis=aim.scaled_local(Vector3.ONE*.74)
-		item.position=chest+Vector3(.034,.074,0)+aim*Vector3(0,0,-.294+.045*recoil)
+		item.basis=aim.scaled_local(Vector3.ONE*(.71 if compact else .60))
+		# Pitch around the receiver. Swinging from the chest folds the trigger
+		# hand into the jacket when looking down or loading a magazine.
+		item.position=chest+Vector3(.046,.113+.102*sin(tilt)-.025*reload_weight,(-.346 if compact else -.38)+.018*recoil)
+		item.position.z+=sin(tilt)*(.078 if tilt<0. else .051)
 		var inv=rig.transform.affine_inverse()
-		reach("R",inv*(item.position+aim*Vector3(.084,-.116,.095)))
-		reach("L",inv*(item.position+aim*Vector3(-.14,-.098,-.066)))
+		# The short arms of the Winter rig brace the near end of the fore-end.
+		var grip=Vector3(-.112 if !wide else -.149,-.125 if !wide else -.158,-Hands.FORE_END[slot]*.44)
+		grip=grip.lerp(Vector3(-.088,-.195,.021),reload_weight)
+		var shoulder=rig.transform*point("UpperArm.L")
+		var delta=item.transform*grip-shoulder
+		item.position+=delta.limit_length(1.11*SCALE)-delta
+		reach("R",inv*(item.transform*Vector3(.068,-.16,.135)))
+		reach("L",inv*(item.transform*grip))

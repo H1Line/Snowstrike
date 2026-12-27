@@ -13,7 +13,7 @@ func run():
 	profile.fahrenheit+=180
 	profile.buy(8)
 	profile.toggle_weapon(8)
-	profile.toggle_gadget()
+	profile.toggle_weapon(9)
 	profile.craft(1)
 	profile.toggle_snow(1)
 	g.connect_server("127.0.0.1",int(g.option("--port","28998")))
@@ -25,7 +25,7 @@ func run():
 		quit(1)
 		return
 	var p=g.players[g.net.local]
-	if p.owned!=[7,8,13,9] or p.bag[1]!=16 or p.kinds!=[1]:
+	if p.owned!=[7,8,9,13] or p.bag[1]!=16 or p.kinds!=[1]:
 		print("FAIL kit in lobby")
 		quit(1)
 		return
@@ -62,7 +62,7 @@ func run():
 	for i in 180:
 		await physics_frame
 		if g.phase=="play":break
-	var ok=g.phase=="play" and p.bag[1]==16 and p.owned==[7,8,13,9] and profile.cases==1
+	var ok=g.phase=="play" and p.bag[1]==16 and p.owned==[7,8,9,13] and profile.cases==1
 	print("PASS match kit restored" if ok else "FAIL remote match reset")
 	g.leave()
 	g.queue_free()

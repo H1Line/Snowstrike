@@ -60,7 +60,19 @@ func run():
 	a.throw_tick(16,sim)
 	step(4)
 	check(a.velocity.y>=14. and a.hp==100,"rocket jump")
-	for id in [C.GUIDED,C.ROCKET]:
+	a.configure([[C.GUIDED,C.ROCKET],[]])
+	a.spawn(Vector3.ZERO,0.)
+	a.switch_to(C.GUIDED)
+	check(a.owned==[7,9,13,10] and a.available()==6,"guided secondary and separate gadget")
+	for magazine in 2:
+		for j in 6:
+			a.cool=0.
+			check(sim.launch(a),"guided magazine %d round %d"%[magazine,j])
+			sim.balls.clear()
+		check(a.available()==0 and a.charges==3,"guided leaves rocket charges intact")
+		for k in 60:a.equip([0,Vector2.ZERO,0.,0.,0,C.GUIDED,0])
+		check(a.available()==6,"full automatic guided reload")
+	for id in [C.ROCKET]:
 		setup(a,id)
 		for j in C.LIMIT[id]:
 			a.cool=0.

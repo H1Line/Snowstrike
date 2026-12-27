@@ -9,6 +9,7 @@ var solo=false
 var prefs_dirty=false
 var sync_after=0
 var refresh_pending=false
+var refresh_after=0
 var ready_for_play=false
 var want_reward=false
 var launch_pending=true
@@ -29,7 +30,7 @@ func setup(game):
 
 func _process(_dt):
 	if !ready_for_play or busy:return
-	if refresh_pending:
+	if refresh_pending and Time.get_ticks_msec()>=refresh_after:
 		refresh_pending=false
 		run("profile")
 	elif prefs_dirty and Time.get_ticks_msec()>=sync_after:
@@ -67,6 +68,7 @@ func sign_out():
 	ready_for_play=false
 	prefs_dirty=false
 	refresh_pending=false
+	refresh_after=0
 	want_reward=false
 	g.settings.ip="127.0.0.1"
 	g.settings.port="28998"
@@ -81,16 +83,31 @@ func run(op,extra={}):
 	data.op=op
 	if token!="":data.token=token
 	var reply=await request(data)
+	# A reply can be lost after a purchase or toggle was already committed.
+	# Retry reads and idempotent writes only. Reconcile other operations by reading.
+	if reply==DOWN and op in ["profile","settings","promo"]:
+		await get_tree().create_timer(.6).timeout
+		reply=await request(data)
 	busy=false
+	if reply!=DOWN and g.msg==DOWN.error:g.msg=""
 	if op=="logout":
 		sign_out()
 		return
 	if reply.has("error"):
 		if reply.get("expired",false):sign_out()
+		if op=="promo" and ready_for_play:
+			g.ui.promo_result(reply.error,false)
+			return
 		if op=="settings" and ready_for_play:
 			prefs_dirty=true
 			sync_after=Time.get_ticks_msec()+15000
-		g.msg=reply.error
+		if reply==DOWN and ready_for_play:
+			if op!="settings":
+				refresh_pending=true
+				refresh_after=Time.get_ticks_msec()+5000
+			if g.ui.screen in g.ui.front.PAGES:g.ui.front.flash(reply.error)
+			else:g.msg=reply.error
+		else:g.msg=reply.error
 		return
 	if op=="ticket":
 		if g.ui.screen!="matches":return
@@ -130,14 +147,15 @@ func run(op,extra={}):
 				g.host(port,true,args.has("--radmin"))
 	if want_reward and op=="profile":
 		want_reward=false
-		career.last_reward="+1 кейс"
-		if career.fahrenheit>previous:career.last_reward+="    +%d °F за задания"%(career.fahrenheit-previous)
-	if op=="case" and reply.has("prize"):
+		career.record_reward(previous)
+	if op=="promo":
+		g.ui.promo_result("Вся экипировка открыта" if reply.unlocked else "Вся экипировка уже открыта",true)
+	elif op=="case" and reply.has("prize"):
 		var prize=reply.prize
 		prize[1]=int(prize[1])
 		g.ui.front.reel.spin(g.ui.front,pool,prize)
-	elif op=="buy":g.ui.front.flash("Куплено навсегда    "+g.C.items[extra.value].title)
-	elif op=="craft":g.ui.front.flash("Открыто навсегда    "+g.C.names[extra.value])
+	elif op=="buy":g.ui.front.flash("Оружие «%s» куплено"%g.C.items[extra.value].title)
+	elif op=="craft":g.ui.front.flash("Предмет «%s» открыт"%g.C.names[extra.value])
 
 const SessionAddress=preload("res://Networking/address.gd")
 

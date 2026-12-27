@@ -53,7 +53,7 @@ func run():
 	polar.toggle_gadget()
 	var saved=Career.new()
 	saved.open(filename)
-	check(saved.kit()[0]==[5,2,9] and 8 in saved.weapons and 0 in saved.weapons,"replace within classes and persist gadget")
+	check(saved.kit()[0]==[5,2,10] and 8 in saved.weapons and 0 in saved.weapons,"replace within classes and persist gadget")
 	for i in 5:loaded.finish(15,true)
 	check(loaded.fahrenheit==195 and 4 in loaded.recipes and 5 in loaded.recipes,"weekly rewards")
 	loaded.refresh(20003)

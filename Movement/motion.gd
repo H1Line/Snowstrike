@@ -22,6 +22,9 @@ const DASH_COOLDOWN_TICKS=75
 var dash_cooldown:=0
 var prev := 0
 var grace := 0.0
+var jump_buffer:=0
+var step_hit=KinematicCollision3D.new()
+var step_floor=KinematicCollision3D.new()
 var wall_cd := 0.0
 var friction=1.
 var accel=1.
@@ -35,7 +38,7 @@ var slope := Vector3.UP
 var wall := Vector3.ZERO
 
 func pack():
-	return [slide,duck,air_dash,prev,grace,wall_cd,ice,grounded,slope,wall,transit.pack(),friction,accel,braking,sprint_ticks,dash_ticks,dash_cooldown,landed,ledge.pack()]
+	return [slide,duck,air_dash,prev,grace,wall_cd,ice,grounded,slope,wall,transit.pack(),friction,accel,braking,sprint_ticks,dash_ticks,dash_cooldown,landed,ledge.pack(),jump_buffer]
 
 func restore(a):
 	slide=a[0]
@@ -56,16 +59,20 @@ func restore(a):
 	dash_ticks=a[15] if a.size()>15 else 0
 	dash_cooldown=a[16] if a.size()>16 else 0
 	landed=a[17] if a.size()>17 else false
+	jump_buffer=a[19] if a.size()>19 else 0
 	ledge.restore(a[18] if a.size()>18 else [0,0,false])
 
 func tick(body:CharacterBody3D, cmd, slow:float):
 	landing_speed=0.
 	dash_ticks=maxi(0,dash_ticks-1)
 	dash_cooldown=maxi(0,dash_cooldown-1)
+	jump_buffer=maxi(0,jump_buffer-1)
 	if ledge.frame:
+		jump_buffer=0
 		ledge.advance(body,self,cmd[4])
 		return
 	if body.has_meta("front") and transit.tick(body,cmd,slow):
+		jump_buffer=0
 		ledge.window=0
 		sprint_ticks=0
 		return
@@ -73,6 +80,9 @@ func tick(body:CharacterBody3D, cmd, slow:float):
 	var edge=flags & ~prev
 	prev=flags
 	var twice=ledge.request(flags,edge)
+	# Keep a short tap made just before touchdown. Holding crouch alone never repeats it.
+	if flags&128:jump_buffer=0
+	elif flags&JUMP and (edge&JUMP or flags&ledge.PRESS) and !ledge.release:jump_buffer=6
 	if twice and !transit.gliding and !duck and !(flags & DUCK) and transit.flight==0 and ledge.begin(body,cmd[2]):
 		ledge.advance(body,self,flags)
 		return
@@ -108,7 +118,7 @@ func tick(body:CharacterBody3D, cmd, slow:float):
 		grace=maxf(0,grace-dt)
 	sprint_ticks=maxi(0,sprint_ticks-1)
 	# Held jump repeats hops until crouch takes priority. A fresh jump can still exit a slide.
-	if flags & JUMP and !ledge.release and grace>0 and (!duck or edge & JUMP or flags & ledge.PRESS):
+	if !ledge.release and grace>0 and (jump_buffer>0 or (flags&JUMP and !duck)):
 		v.y=cfg.jump
 		if slide>0:
 			h=h.normalized()*maxf(h.length(),minf(h.length()*1.08,(cfg.sprint+cfg.slide_boost)*1.08*slow))
@@ -121,6 +131,7 @@ func tick(body:CharacterBody3D, cmd, slow:float):
 		wall_cd=0.33
 		v.y=cfg.jump
 		jumped=true
+	if jumped:jump_buffer=0
 	# Let a player walking uphill steer across the slope. Applying downhill
 	# acceleration every tick here builds sideways speed even with W held.
 	var uphill=ice and wish.dot(slope)<-.001
@@ -129,7 +140,7 @@ func tick(body:CharacterBody3D, cmd, slow:float):
 		# Preserve forward carry when leaving ice, a jump or a slide.
 		var rate=cfg.ground_accel*accel
 		if wish.is_zero_approx():rate=cfg.ground_brake*braking
-		elif h.dot(wish)>target.length()+.01 and !duck and flags&RUN:rate=cfg.carry_drag
+		elif !duck and h.dot(wish)>target.length()+.01 and h.normalized().dot(wish)>.96:rate=cfg.carry_drag
 		h=h.move_toward(target,rate*dt)
 	elif transit.flight==0:
 		if grounded and !jumped:
@@ -161,12 +172,21 @@ func tick(body:CharacterBody3D, cmd, slow:float):
 	if grounded and !jumped and h.length_squared()>1:
 		var step=Vector3.UP*cfg.step_height
 		var advance=h.normalized()*maxf(0.17,h.length()*dt)
-		var hit=KinematicCollision3D.new()
-		if body.test_move(body.global_transform,advance,hit) and absf(hit.get_normal().y)<0.2 and !body.test_move(body.global_transform,step) and !body.test_move(body.global_transform.translated(step),advance):
-			var landing=KinematicCollision3D.new()
-			if body.test_move(body.global_transform.translated(step+h.normalized()*.38),-step,landing) and landing.get_normal().y>.72:
-				var rise=cfg.step_height+landing.get_travel().y
-				if rise>.015:body.global_position.y+=rise+.002
+		if body.test_move(body.global_transform,advance,step_hit):
+			var normal=step_hit.get_normal()
+			if normal.y>-.2 and normal.y<.7:
+				var probe=h.normalized()*maxf(.38,advance.length())
+				var raised=body.global_transform.translated(step)
+				var climbed=false
+				if !body.test_move(body.global_transform,step) and !body.test_move(raised,probe) and body.test_move(raised.translated(probe),-step,step_floor) and step_floor.get_normal().y>.72:
+					var rise=cfg.step_height+step_floor.get_travel().y
+					if rise>.015:
+						body.global_position.y+=rise+.002
+						climbed=true
+				# At a wall keep the component parallel to it, including shallow approaches.
+				if !climbed and absf(normal.y)<.2 and step_hit.get_travel().length()<.012:
+					var side=normal.slide(Vector3.UP).normalized()
+					if h.dot(side)<0:body.velocity-=side*h.dot(side)
 	body.move_and_slide()
 	landed=!grounded and body.is_on_floor()
 	grounded=body.is_on_floor()

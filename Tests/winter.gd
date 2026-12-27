@@ -29,6 +29,20 @@ func run():
 		if i==2 and hand.y<.95:failed=true
 		if i in [4,5] and head.y>.8:failed=true
 		if i==7 and figure.item.visible:failed=true
+		if i in [0,1,2,4,5]:
+			var palm=figure.rig.transform*figure.skeleton.get_bone_global_pose(figure.bones["Hand.R"])
+			var ball=palm.affine_inverse()*figure.item.position
+			if absf(ball.x)>.02 or absf(ball.y-.27)>.03 or absf(ball.z+.427)>.03:failed=true
+		if i in [3,6]:
+			for pitch in [0.,-.85,.85]:
+				for f in 24:figure.pose(1./60.,f/60.,8,0,Vector3.ZERO,false,false,false,pitch,false,i==6)
+				var wrist=figure.rig.transform.basis*(figure.point("Hand.R")-figure.point("Chest"))
+				var trigger=figure.rig.transform*figure.point("Fingers.R")
+				var support=figure.item.transform.affine_inverse()*(figure.rig.transform*figure.point("Fingers.L"))
+				if Vector2(wrist.x,wrist.z).length()<.20:failed=true
+				if trigger.distance_to(figure.item.transform*Vector3(.068,-.16,.135))>.015:failed=true
+				if support.x<-.14 or support.x>-.06 or absf(support.z)>.15:failed=true
+			figure.pose(1.,0.,8,0)
 	for i in 4:await process_frame
 	if DisplayServer.get_name()!="headless":
 		await RenderingServer.frame_post_draw

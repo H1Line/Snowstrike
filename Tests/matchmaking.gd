@@ -76,6 +76,34 @@ func run():
 		await process_frame
 		if server.queue_service.waiting.is_empty():break
 	check(server.queue_service.waiting.is_empty(),"cancel removes queue entry")
+	# Start a second instance of the same mode without advancing wall time.
+	var extra=game()
+	clients.append(extra)
+	extra.connect_server("127.0.0.1",port,mode)
+	for i in 200:
+		await process_frame
+		if extra.net.found==1:break
+	var queue=server.queue_service
+	var peer=extra.net.local
+	if !queue.waiting.has(peer):
+		check(false,"second match can queue")
+		quit(failures)
+		return
+	var deadline=queue.waiting[peer][3]+queue.WAIT_MS
+	queue.update(server,deadline-1)
+	check(queue.waiting.has(peer) and extra.net.fill_at>0,"countdown before bot fill")
+	queue.update(server,deadline)
+	for i in 200:
+		await process_frame
+		if extra.phase=="play":break
+	var room=queue.assigned.get(peer)
+	check(room!=null and room!=server and room.players.size()==seats and extra.players.size()==seats and room.players.has(-1),"bot fill at 30 seconds")
+	check(room!=null and room.get_world_3d()!=server.get_world_3d() and room.players[peer].targets().size()==seats and !clients[1].players.has(peer),"separate worlds and rosters")
+	extra.leave()
+	for i in 100:
+		await process_frame
+		if !is_instance_valid(room):break
+	check(!is_instance_valid(room) and !queue.assigned.has(peer) and server.players.size()==seats,"empty room freed independently")
 	server.rules.winner=0
 	await physics_frame
 	await physics_frame

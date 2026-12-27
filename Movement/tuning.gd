@@ -9,7 +9,7 @@ extends Resource
 @export var air_accel := 21.0
 ## Maximum steering rate in radians per second while hopping.
 @export var air_turn := 5.5
-@export var ground_brake := 168.0
+@export var ground_brake := 120.0
 @export var carry_drag := 20.0
 @export var slide_min := 5.5
 @export var slide_drag := 4.0

@@ -184,6 +184,16 @@ func restrict(p,prior):
 		safe[p.uid]=p.position
 		return
 	if safe.has(p.uid) or within(prior):
+		# At a sector boundary let the player run along the edge.
+		if p.position.distance_squared_to(prior)<1. and p.motion.transit.active<0 and within(prior):
+			for axis in [Vector3.AXIS_X,Vector3.AXIS_Z]:
+				var candidate=p.position
+				candidate[axis]=prior[axis]
+				if within(candidate):
+					p.position=candidate
+					p.velocity[axis]=0.
+					safe[p.uid]=candidate
+					return
 		p.position=safe.get(p.uid,prior)
 		p.velocity=Vector3.ZERO
 		p.motion.transit.active=-1

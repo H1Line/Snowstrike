@@ -257,9 +257,9 @@ func think(p,g):
 				closest=d
 			if ally and (other.hp>80 or p.kind!=2):continue
 			if !ally and p.kind==2:continue
-			if g.snow.obscured(p.eye(),other.eye()):continue
 			var cost=d*(.77 if other.uid==m.foe else 1.)
-			if cost<best and d<36 and !space.intersect_ray(PhysicsRayQueryParameters3D.create(p.eye(),other.eye(),1)):
+			if d>=36 or cost>=best or g.snow.obscured(p.eye(),other.eye()):continue
+			if !space.intersect_ray(PhysicsRayQueryParameters3D.create(p.eye(),other.eye(),1)):
 				chosen=other.uid
 				best=cost
 		if chosen!=m.foe:
@@ -319,7 +319,9 @@ func think(p,g):
 		elif r.mode==4:goal=r.point(id)+Vector3(cos(id),0,sin(id))*1.6
 		if r.mode==r.MEGA and closest>85:
 			goal=Vector3(id%5*5,0,id%3*5)
-		if !m.planned or m.phase!=phase or goal.distance_squared_to(m.goal)>.9:
+		# Far targets do not need a full path search for every one-metre change.
+		var repath=16. if r.mode==r.MEGA and spot.distance_squared_to(goal)>900. else .9
+		if !m.planned or m.phase!=phase or goal.distance_squared_to(m.goal)>repath:
 			if m.phase!=phase:
 				m.avoid=0
 				m.last_move=g.tick

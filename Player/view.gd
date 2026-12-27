@@ -66,6 +66,8 @@ func select_ally(direction=0):
 	var index=allies.find(watching)
 	watching=0 if allies.is_empty() else allies[posmod(index+direction,allies.size()) if index>=0 else 0]
 var guide={}
+var guide_tick=-1
+var guide_kind=-1
 var scope_index=0
 var aim=0.0
 var zoom=1.0
@@ -74,6 +76,9 @@ var aim_progress=0.0
 func trace_throw():
 	var p=g.players.get(g.net.local)
 	if g.phase in ["play","lobby"] and g.ui.active and p and p.hp>0 and C.throwable(p.slot) and p.wind_ticks>=p.WIND_MIN and p.refill<=0:
+		if !guide.is_empty() and guide_kind==p.kind and g.tick-guide_tick<2:return
+		guide_tick=g.tick
+		guide_kind=p.kind
 		guide=g.snow.preview(p,get_world_3d().direct_space_state)
 	else:guide={}
 
@@ -125,6 +130,7 @@ func setup(game):
 	g.feedback.connect(event)
 	g.changed.connect(func():
 		guide={}
+		hand.obstruction=0.
 		visible_players.clear()
 		watching=0
 		focus=0
@@ -244,11 +250,18 @@ func rendered_velocity(p):
 # Ray tests belong to the physics tick. Project the interpolated position again
 # when drawing so tags follow the visible model between server snapshots.
 func track_names():
+	if g.ui.active and !ceremony.flying and g.tick%2==1:return
 	visible_players.clear()
+	if ceremony.flying:return
 	var viewer=g.players.get(focus)
 	if !g.ui.active or !viewer or viewer.hp<=0:return
 	var origin=camera.global_position
 	var space=get_world_3d().direct_space_state
+	hand.obstruction=0.
+	if viewer.slot!=7 and !C.throwable(viewer.slot):
+		var query=PhysicsRayQueryParameters3D.create(origin,origin-camera.global_basis.z*.94,1)
+		var hit=space.intersect_ray(query)
+		if hit:hand.obstruction=1.-smoothstep(.24,.94,origin.distance_to(hit.position))
 	for p in g.players.values():
 		if p==viewer or p.hp<=0:continue
 		var feet=rendered_position(p)
@@ -295,9 +308,13 @@ func advance_remote(p,dt):
 	p.remote_render_pitch=last[3]
 	p.remote_render_velocity=last[4]
 
+var created_this_frame=0
 func display(p,dt):
 	var id=p.uid
 	if !actors.has(id):
+		if id!=focus and ceremony.flying and g.rules.prep>.65:
+			if created_this_frame>=1:return
+			created_this_frame+=1
 		var n=Node3D.new()
 		add_child(n)
 		actors[id]=n
@@ -326,7 +343,8 @@ func display(p,dt):
 		hand.update(p,dt,timer,fired,g.settings.bob,angles,aim)
 		return
 	var asset=("frozen" if g.rules.mode==2 else "snowman") if p.hp<=0 else "skater"+str(p.team)
-	if node.get_meta("asset","")!=asset:
+	var changed_asset=node.get_meta("asset","")!=asset
+	if changed_asset:
 		for o in node.get_children():
 			node.remove_child(o)
 			o.queue_free()
@@ -353,7 +371,17 @@ func display(p,dt):
 	var shown_velocity=rendered_velocity(p)
 	node.rotation.y=lerp_angle(node.rotation.y,shown_yaw,1-exp(-dt*22))
 	if p.hp>0:
-		node.get_child(0).pose(dt,timer+id%10,p.slot,p.kind,shown_velocity.rotated(Vector3.UP,-node.rotation.y),p.motion.duck,p.motion.slide>0,air,shown_pitch,fired,p.refill>0,false,p.draw_amount(),p.motion.ledge.pose(),p.motion.transit.active>=0,p.motion.dash_ticks>0,p.hp)
+		# Keep transforms and shot events current. Distant and off-camera skeletons
+		# can advance less frequently without slowing their animation clocks.
+		var age=node.get_meta("pose_age",0.)+dt
+		var distance=camera.position.distance_squared_to(node.position)
+		var interval=.075 if distance>8100. else (.04 if distance>2025. else 0.)
+		if distance>16. and !camera.is_position_in_frustum(node.position+Vector3.UP):interval=.12
+		if !changed_asset and !fired and age<interval:
+			node.set_meta("pose_age",age)
+			return
+		node.set_meta("pose_age",0.)
+		node.get_child(0).pose(age,timer+id%10,p.slot,p.kind,shown_velocity.rotated(Vector3.UP,-node.rotation.y),p.motion.duck,p.motion.slide>0,air,shown_pitch,fired,p.refill>0,false,p.draw_amount(),p.motion.ledge.pose(),p.motion.transit.active>=0,p.motion.dash_ticks>0,p.hp)
 
 func update(dt):
 	if g.phase=="play" and g.rules.mode==g.rules.MEGA:
@@ -373,12 +401,13 @@ func update(dt):
 	hand.visible=false
 	focus=0
 	if hero.visible:
+		hero.visible=g.ui.screen not in g.ui.front.EQUIPMENT
 		hero.setup(maxi(0,g.settings.team))
 		camera.fov=57
 		camera.position=Vector3(-3.38,1.1,1.12)
 		camera.look_at(Vector3(-3.38,.88,-2.1))
 		hero.rotation.y=2.953+sin(timer*.58)*.095
-		hero.pose(dt,timer,7,0,Vector3.ZERO,false,false,false,.0,false,false,true)
+		if hero.visible:hero.pose(dt,timer,7,0,Vector3.ZERO,false,false,false,.0,false,false,true)
 	elif g.phase=="joining" or !p:
 		camera.fov=70
 		camera.position=Vector3(-18,10,16)
@@ -428,6 +457,8 @@ func update(dt):
 			camera.position.y=p.position.y+2.35
 			camera.rotation.x=-.24
 		hand.visible=p.hp>0
+	ceremony.update(dt,camera)
+	created_this_frame=0
 	prune(actors,g.players)
 	for other in g.players.values():display(other,dt)
 	if snapshot_tick!=g.last_packet:
@@ -471,7 +502,6 @@ func update(dt):
 		if !clouds.has(id):clouds[id]=puff(a[0])
 		clouds[id].scale=Vector3.ONE*clampf(a[1]*2,.01,1)
 		clouds[id].rotation.y+=dt*.32
-	ceremony.update(dt,camera)
 	if g.arena.flakes:
 		if g.arena.index==5:g.arena.level.weather(camera.global_position,g.arena.flakes)
 		g.arena.flakes.visible=g.settings.fx
