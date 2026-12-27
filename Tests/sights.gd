@@ -49,7 +49,7 @@ func stage():
 	g.view.trace_throw()
 	check(g.view.guide.is_empty(),"guide removed on release")
 	# End on Polar for the zoom and scoped movement checks below.
-	for i in [p.C.GUIDED]+g.net.career.PRICE.keys():
+	for i in g.net.career.PRICE.keys():
 		p.slot=i
 		right(true)
 		await shot("aim"+str(i))

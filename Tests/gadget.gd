@@ -29,7 +29,7 @@ func run():
 	var target=spawn(2,1,Vector3(0,0,-28))
 	var ally=spawn(3,0,Vector3(0,0,-10))
 	await physics_frame
-	check(source.owned==[7,8,0,13,9],"only one item per class")
+	check(source.owned==[7,8,0,13],"only one item per class")
 	check(source.C.at_slot([7,0,9],2)==-1 and source.C.at_slot([7,0,9],3)==0,"empty primary does not shift other keys")
 	for key in sim.RESPONSE_KEYS:
 		if key in [KEY_W,KEY_A,KEY_S,KEY_D] or key<KEY_A or key>KEY_Z:fails+=1
@@ -38,10 +38,10 @@ func run():
 	for k in [0,1,3,4,6,7]:
 		source.kind=k
 		source.cool=0.
-		source.stock[9]=3
-		source.charges=source.C.LIMIT[9]
+		source.stock[9]=6
+		source.charges=0
 		var amount=source.bag[k]
-		check(sim.launch(source) and source.stock[9]==2 and source.bag[k]==amount-int(k!=0),"guided ammo "+str(k))
+		check(sim.launch(source) and source.stock[9]==5 and source.bag[k]==amount-int(k!=0),"guided ammo "+str(k))
 		sim.balls.clear()
 	source.kind=4
 	source.cool=0.
@@ -70,8 +70,8 @@ func run():
 		check(!sim.warning(target) and target.hp==100 and absf(sim.balls[alert.id][0].x)>8.,"deflected shot cannot reacquire")
 	sim.balls.clear()
 	# Launch against a stationary target, then repeat with a sudden sidestep.
-	source.stock[9]=3
-	source.charges=source.C.LIMIT[9]
+	source.stock[9]=6
+	source.charges=0
 	source.cool=0.
 	target.spawn(Vector3(0,0,-28),0)
 	target.effects.times.clear()
@@ -105,8 +105,8 @@ func run():
 	seed(9817)
 	var dives=0
 	for i in 200:
-		source.stock[9]=3
-		source.charges=source.C.LIMIT[9]
+		source.stock[9]=6
+		source.charges=0
 		source.cool=0.
 		sim.launch(source)
 		var launched=sim.balls[sim.serial]
@@ -125,8 +125,8 @@ func run():
 	root.add_child(wall)
 	await physics_frame
 	await physics_frame
-	source.stock[9]=3
-	source.charges=source.C.LIMIT[9]
+	source.stock[9]=6
+	source.charges=0
 	source.cool=0.
 	sim.launch(source)
 	advance()

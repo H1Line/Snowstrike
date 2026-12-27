@@ -8,6 +8,7 @@ var winners=[]
 var time=0.
 var flying=false
 var fly=0.
+var elapsed=0.
 var duration=0.
 var shown_serial=-1
 
@@ -26,6 +27,8 @@ func changed():
 	if g.phase=="play" and g.serial!=shown_serial:
 		shown_serial=g.serial
 		duration=minf(4.5,g.rules.prep)
+		elapsed=duration-g.rules.prep
+		fly=0.
 		flying=duration>1. and g.rules.round_no==1 and !g.practice
 	if g.phase!="end" or g.rules.winner not in [0,1]:return
 	var team=g.rules.winner
@@ -86,7 +89,10 @@ func update(dt,camera):
 	if flying:
 		flying=g.rules.prep>.28 and g.rules.round_no==1
 		if flying:
-			fly=clampf(1.-(g.rules.prep-.28)/(duration-.28),0.,1.)
+			# Integrate every rendered frame. Correct clock drift gradually between snapshots.
+			var drift=duration-g.rules.prep-elapsed
+			elapsed+=dt*clampf(1.+drift*3.,.75,1.3)
+			fly=clampf(elapsed/(duration-.28),0.,1.)
 			var t=smoothstep(0.,1.,fly)
 			var center=Vector3.ZERO
 			if g.rules.mode==3:
@@ -137,13 +143,16 @@ func results(u):
 		var size=16
 		while size>10 and u.heavy.get_string_size(p[0],HORIZONTAL_ALIGNMENT_LEFT,-1,size).x>164:size-=1
 		u.txt(p[0],x-83,y+22,size,u.snow,u.heavy,HORIZONTAL_ALIGNMENT_CENTER,166)
-		u.mid("%d устр."%p[1],x-40,y+43,14,accent)
-		u.panel(x,y+31,1,14,u.soft)
-		u.mid("%d выб."%p[2],x+40,y+43,14,u.soft)
+		u.txt("Устр",x-76,y+43,13,u.soft)
+		u.right(p[1],x-9,y+43,14,accent,u.heavy)
+		u.txt("Выб",x+10,y+43,13,u.soft)
+		u.right(p[2],x+74,y+43,14,u.snow,u.heavy)
 	u.panel(0,557,1152,91,Color("171717ef"))
-	u.key_hint(g.prefs.key(11),"Таблица",36,610)
-	u.mid(g.net.career.last_reward,576,583,16,u.gold)
+	var key=g.prefs.key(11)
+	var width=u.heavy.get_string_size(key,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x+22
+	u.badge(key,36,590,width,28,u.soft)
+	u.txt("Таблица",48+width,610,16,u.snow,u.heavy)
+	u.rewards(583)
 	u.button("leave","В главное меню",445,593,262,39)
-	u.right("Осталось",1038,611,16,u.soft)
-	u.right("%d с"%ceili(g.remaining),1110,611,18,u.gold,u.heavy)
+	u.right("Осталось %d с"%ceili(g.remaining),1110,611,16,u.soft)
 	u.panel(0,0,1152,648,Color(.07,.07,.07,1.-smoothstep(.04,.55,time)))

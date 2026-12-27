@@ -12,7 +12,7 @@ func run():
 	root.add_child(g)
 	var host=args.has("--host")
 	if !host:
-		g.net.career.toggle_gadget()
+		g.net.career.toggle_weapon(9)
 		g.connect_server("127.0.0.1",int(g.option("--port","28998")))
 	var sent=false
 	var shot=0
@@ -23,7 +23,7 @@ func run():
 			var p=g.players[1]
 			var guest=g.players.values().filter(func(other):return other.uid!=1)[0]
 			if !shot:
-				if guest.ack<6 or guest.owned!=[7,13,9]:continue
+				if guest.ack<6 or guest.owned!=[7,9,13]:continue
 				guest.spawn(Vector3(-8,.04,0),0.)
 				guest.effects.times.clear()
 				p.configure([[9],[4]])
@@ -48,7 +48,7 @@ func run():
 				e.keycode=e.physical_keycode
 				g.ui._input(e)
 				sent=true
-			elif sent and !alert and p.hp==100 and p.owned==[7,13,9]:
+			elif sent and !alert and p.hp==100 and p.owned==[7,9,13]:
 				print("PASS guest saw warning and cleared lock")
 				quit()
 				return

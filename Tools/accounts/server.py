@@ -15,17 +15,26 @@ DB = Path("/data/profile.sqlite3")
 KEYS = Path("/keys")
 PRICE = {0:30, 1:60, 2:90, 3:105, 4:120, 5:135, 6:150, 8:180}
 COST = {1:3, 3:6, 4:9, 5:8, 6:6, 7:12, 8:10, 9:5, 10:10}  # 5 upgrades Powder to smoke
+SECONDARY = (0, 2, 9)
 WHEEL_SIZE = 6  # Includes permanent basic snow
 JOBS = [(1,15,1,0),(1,15,2,0),(15,15,2,3),(7,60,4,4),(4,60,5,0),(50,60,5,5)]
 ERROR = "Действие недоступно"
+ARSENAL_PROMO = "59492a15dc6d9d2c2a6f8127a1ea62bc5f4b2523d5dadf9e1d9e061c8267749d"
 
 
 def fresh():
-    return dict(fahrenheit=0, ice=0, cases=0, weapons=[], guns=[], gadget=-1, recipes=[1],
+    return dict(fahrenheit=0, ice=0, cases=0, weapons=[9], guns=[], gadget=-1, recipes=[1],
                 crafted=[], kinds=[], day=-1, week=-1, progress=[0]*6, settings={}, matches=0, wins=0, kills=0)
 
 
 def refresh(p):
+    # The former guided gadget is a free sidearm. Keep any selected sidearm.
+    if 9 not in p["weapons"]:
+        p["weapons"].append(9)
+    if p["gadget"] == 9:
+        p["gadget"] = -1
+        if not any(i in SECONDARY for i in p["guns"]):
+            p["guns"].append(9)
     day = int(time.time()) // 86400
     week = (day+3)//7
     if day != p["day"]:
@@ -70,10 +79,10 @@ def action(p, op, n):
         p["crafted"].append(n)
         p["ice"] -= COST[n]
     elif op == "weapon" and n in p["weapons"]:
-        p["guns"] = [i for i in p["guns"] if i == n or (i in (0,2)) != (n in (0,2))]
+        p["guns"] = [i for i in p["guns"] if i == n or (i in SECONDARY) != (n in SECONDARY)]
         toggle(p["guns"], n)
-        p["guns"].sort(key=lambda i:i in (0,2))
-    elif op == "gadget" and 9 <= n <= 12:
+        p["guns"].sort(key=lambda i:i in SECONDARY)
+    elif op == "gadget" and 10 <= n <= 12:
         p["gadget"] = -1 if p["gadget"] == n else n
     elif op == "snow" and n in COST and n in p["crafted"]:
         if n not in p["kinds"] and len(p["kinds"]) >= WHEEL_SIZE-1:
@@ -283,7 +292,19 @@ class Accounts:
             if op=="redeem":
                 guns = p["guns"]+([p["gadget"]] if p["gadget"]>=0 else [])
                 return {"uid":uid,"name":out["name"],"kit":[guns,p["kinds"]]}
-            if op=="settings":
+            if op=="promo":
+                code = data.get("code")
+                if (not isinstance(code, str) or not re.fullmatch(r"[A-Z0-9]{1,16}", code)
+                        or not hmac.compare_digest(digest(code).hex(), ARSENAL_PROMO)):
+                    return {"error":"Неверный промокод"}
+                # Grant ownership only. Loadout, wallet and progression stay intact.
+                out["unlocked"] = False
+                for field, catalog in (("weapons", PRICE), ("recipes", COST), ("crafted", COST)):
+                    missing = [item for item in catalog if item not in p[field]]
+                    if missing:
+                        p[field].extend(missing)
+                        out["unlocked"] = True
+            elif op=="settings":
                 s = data["settings"]
                 if not isinstance(s,dict) or len(json.dumps(s))>2048:
                     raise ValueError

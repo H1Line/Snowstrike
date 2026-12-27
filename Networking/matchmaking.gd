@@ -1,11 +1,13 @@
 extends RefCounted
 
-# One dedicated instance hosts one game at a time. Waiting peers have no
-# player body, no leader permissions and receive only queue status.
+# A single ENet host routes each participant to one isolated physics world.
 const VPS="31.76.27.247"
 const PORT=28998
 const ARENAS=[0,2,1,4,0,5]
-const MAX_PEERS=60
+const MAX_PEERS=4095 # ENet transport ceiling, shared across modes
+const WAIT_MS=30000
+var assigned={}
+var wake_at=0
 var waiting={}
 var dirty=false
 var solo=false
@@ -46,7 +48,7 @@ func maintenance(g):
 		return
 	marker("/tmp/snowstrike-ready",true)
 	var requested=FileAccess.file_exists(DRAIN) and Time.get_unix_time_from_system()-FileAccess.get_modified_time(DRAIN)<90
-	var empty=g.players.is_empty() and waiting.is_empty() and checking.is_empty() and saving==0
+	var empty=assigned.is_empty() and g.players.is_empty() and waiting.is_empty() and checking.is_empty() and saving==0
 	g.net.draining=requested and empty
 	marker(FREE,empty)
 	marker(IDLE,g.net.draining)
@@ -68,6 +70,7 @@ func setup(g):
 	g.add_child(rpc)
 
 func register(g,id,nick,kit,mode):
+	if assigned.has(id) or waiting.has(id):return
 	if g.net.draining:
 		g.net.remove_guest(id,"Обновление сервера. Повторите поиск через минуту")
 		return
@@ -134,10 +137,13 @@ func reward(g):
 	if !rpc:return
 	saving+=1
 	var rows=[]
-	var recipients=users.duplicate()
+	var recipients={}
+	var tree=g.get_tree()
+	var net=g.net
 	for id in g.players:
 		if !users.has(id):continue
 		var p=g.players[id]
+		recipients[id]=users[id]
 		rows.append([users[id],p.kills,p.team==g.rules.winner])
 	var request={"op":"results","service":service,"game":Crypto.new().generate_random_bytes(16).hex_encode(),"rows":rows}
 	for attempt in 3:
@@ -145,9 +151,9 @@ func reward(g):
 		if result.has("ok"):
 			saving-=1
 			for id in recipients:
-				if users.get(id)==recipients[id] and g.players.has(id):g.net.notice.rpc_id(id,["reward"])
+				if users.get(id)==recipients[id] and assigned.get(id)==g:net.notice.rpc_id(id,["reward"])
 			return
-		await g.get_tree().create_timer(1.+attempt).timeout
+		await tree.create_timer(1.+attempt).timeout
 	saving-=1
 	push_error("Could not save match results")
 
@@ -156,50 +162,75 @@ func enqueue(g,id,nick,kit,mode):
 	if mode<0 or mode>=ARENAS.size():
 		g.net.remove_guest(id,"Это сервер матчмейкинга. Используйте поиск игры")
 		return
-	waiting[id]=[mode,nick,kit]
+	waiting[id]=[mode,nick,kit,Time.get_ticks_msec()]
 	dirty=true
 
 func remove(id):
+	assigned.erase(id)
 	users.erase(id)
 	checking.erase(id)
 	if waiting.erase(id):dirty=true
 
-func update(g):
-	if !dirty:return
+func new_room(host):
+	var world=SubViewport.new()
+	world.own_world_3d=true
+	world.render_target_update_mode=SubViewport.UPDATE_DISABLED
+	host.add_child(world)
+	var room=load("res://MatchManager/match.gd").new()
+	room.net.free()
+	room.net=host.net
+	room.submatch=true
+	room.queue_service=self
+	room.dedicated=true
+	room.assault_map=host.assault_map
+	room.difficulty=host.difficulty
+	world.add_child(room)
+	return room
+
+func launch(host,mode,roster):
+	var room=host if host.phase=="lobby" and host.players.is_empty() else new_room(host)
+	room.chosen_mode=mode
+	room.chosen_map=ARENAS[mode]
+	room.load_map(room.chosen_map)
+	if room.arena.level and !room.arena.level.errors.is_empty():
+		for id in roster:
+			remove(id)
+			host.net.remove_guest(id,"Сервер не смог загрузить карту")
+		if room.submatch:room.get_parent().queue_free()
+		return
+	room.warmup()
+	for id in roster:
+		var entry=waiting[id]
+		waiting.erase(id)
+		assigned[id]=room
+		room.joined(id,entry[1],-1,entry[2])
+	room.bot_count=room.seats(mode)-roster.size()
+	room.start()
+
+func update(g,now=Time.get_ticks_msec()):
+	if !dirty and (wake_at==0 or now<wake_at):return
 	dirty=false
+	wake_at=0
 	var groups={}
-	var ready=-1
-	# Dictionary iteration preserves arrival order. The first team pair
-	# that fills its roster is next, even when another match is running.
 	for id in waiting:
 		var mode=waiting[id][0]
 		if !groups.has(mode):groups[mode]=[]
 		groups[mode].append(id)
-		if ready<0 and groups[mode].size()==(1 if solo else g.seats(mode)):ready=mode
-	if ready>=0 and g.phase=="lobby" and g.players.is_empty():
-		g.chosen_mode=ready
-		g.chosen_map=ARENAS[ready]
-		g.load_map(g.chosen_map)
-		var roster=groups[ready].slice(0,1 if solo else g.seats(ready))
-		if g.arena.level and !g.arena.level.errors.is_empty():
-			for id in roster:
-				remove(id)
-				g.net.remove_guest(id,"Сервер не смог загрузить карту")
+	# Start at most one world per tick. The oldest remaining peer owns the deadline.
+	for mode in groups:
+		var ids=groups[mode]
+		var count=1 if solo else g.seats(mode)
+		var deadline=waiting[ids[0]][3]+WAIT_MS
+		if ids.size()>=count or now>=deadline:
+			launch(g,mode,ids.slice(0,count))
+			dirty=true
 			return
-		g.warmup()
-		for id in roster:
-			var entry=waiting[id]
-			waiting.erase(id)
-			g.joined(id,entry[1],-1,entry[2])
-		if solo:g.bot_count=g.seats(ready)-1
-		g.start()
-		dirty=true
-		return
-	for id in waiting:
-		var mode=waiting[id][0]
-		var need=1 if solo else g.seats(mode)
-		var count=groups[mode].size()
-		g.net.notice.rpc_id(id,["queue",mode,mini(count,need),need,count>=need and g.phase!="lobby"])
+		if wake_at==0 or deadline<wake_at:wake_at=deadline
+	for mode in groups:
+		var ids=groups[mode]
+		var left=waiting[ids[0]][3]+WAIT_MS-now
+		for id in ids:
+			g.net.notice.rpc_id(id,["queue",mode,ids.size(),g.seats(mode),false,left])
 
 func finish(g):
 	for id in g.players.keys():

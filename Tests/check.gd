@@ -63,7 +63,9 @@ func run():
 	sim.affect(p,1,10,2,0)
 	check(p.hp==88,"ice damage")
 	sim.affect(p,2,15,4,1)
-	check(p.hp==100,"heal")
+	check(p.hp==88 and p.recovery_left==180,"heal starts without a burst")
+	for i in 180:p.equip([i,Vector2.ZERO,0.,0.,0,7,0])
+	check(p.hp==100 and !p.recovery_left,"complete healing")
 	for k in [3,4,4]:
 		sim.affect(p,k,5,2,0)
 	check(p.effects.times.cold==4.0,"cold cap")

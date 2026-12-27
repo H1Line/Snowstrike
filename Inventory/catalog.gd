@@ -17,10 +17,10 @@ const WHEEL_SIZE=6
 const RELOAD=8
 const MAX_COMMAND=FRAG+3
 const MELEE_RANGE=2.1
-const GADGETS=[GUIDED,ROCKET,TURRET,FORT]
+const GADGETS=[ROCKET,TURRET,FORT]
 const PODS=[TURRET,FORT]
 const SPECIAL_AMMO=[ROCKET,TURRET,FORT]
-const LIMIT={GUIDED:6,ROCKET:3,TURRET:2,FORT:3}
+const LIMIT={ROCKET:3,TURRET:2,FORT:3}
 static func throwable(id):
 	return id==7 or id in PODS
 
@@ -69,9 +69,9 @@ static func slot_for(id):
 	match id:
 		7:return 1
 		1,3,4,5,6,SNIPER:return 2
-		0,2:return 3
+		0,2,GUIDED:return 3
 		ICICLE:return 4
-		GUIDED,ROCKET,TURRET,FORT:return 5
+		ROCKET,TURRET,FORT:return 5
 	return -1
 
 static func at_slot(ids,number):

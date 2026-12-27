@@ -9,5 +9,5 @@ speed = 24
 gravity = 0
 count = 1
 scatter = 0
-capacity = 3
+capacity = 6
 model = "front/seeker"

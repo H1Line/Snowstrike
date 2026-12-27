@@ -93,8 +93,47 @@ func deploy(p,rank):
 	else:at=at.rotated(Vector3.UP,angle)
 	p.spawn(at,angle)
 
+const DISTRICT="res://Maps/District/"
+static var prefabs={}
+static var loading_props={}
+static var task=-1
+static var prepared=false
+
+# The district scenes share materials. Load them in one background task so
+# independent requests do not race to import the same dependency.
+static func prepare_props():
+	if prepared:return true
+	if task<0:
+		var files=ResourceLoader.list_directory(DISTRICT)
+		var output={}
+		loading_props=output
+		task=WorkerThreadPool.add_task(func():
+			for entry in files:
+				if entry.ends_with(".tscn"):
+					output[entry.get_basename()]=ResourceLoader.load(DISTRICT+entry)
+		)
+	if !WorkerThreadPool.is_task_completed(task):return false
+	finish_props()
+	return true
+
+static func finish_props():
+	if task<0:return
+	WorkerThreadPool.wait_for_task_completion(task)
+	task=-1
+	prefabs.merge(loading_props)
+	loading_props={}
+	prepared=true
+
+static func release_props():
+	finish_props()
+	prefabs.clear()
+	prepared=false
+
 func prop(parent,id,at,angle=0.):
-	var node=load("res://Maps/District/"+id+".tscn").instantiate()
+	if !prefabs.has(id):
+		finish_props()
+		if !prefabs.has(id):prefabs[id]=load(DISTRICT+id+".tscn")
+	var node=prefabs[id].instantiate()
 	node.position=at
 	node.rotation.y=angle
 	if id in ["Flats","Boiler","School","Tower"]:
@@ -179,88 +218,106 @@ func _ready():
 	add_child(supply)
 	add_child(loot)
 	timber.destroyed.connect(supply.destroyed)
-	for i in 4:
-		var town=Node3D.new()
-		town.rotation.y=i*PI/2
-		$Geometry.add_child(town)
-		# Sheltered spawn, two fast exits and a walkable garage bank.
-		for sign_x in [-1,1]:
-			var x=sign_x*[17,22,14,19][i]
-			if i==1:
-				prop(town,"Annex",Vector3(x,0,172),PI)
-			else:
-				for j in range(-1,1 if i==2 else 2):prop(town,"Garage"+str(j+i+1),Vector3(x+6*j,0,172),PI)
-			if i!=1:prop(town,"Steps340" if i==3 else "PloughBank",Vector3(x,0,179.47))
-			var roof=3.81 if i==1 else 3.41
-			prop(town,"Van",Vector3(x*2,0,151),PI/2)
-			prop(town,"Lamp",Vector3(x+10,0,168))
-			pad(town,Vector3(x*.41,0,185),Vector3(x,roof,172))
-			zip(town,Vector3(x,roof,170),Vector3(sign_x*[11,12,11,10][i],[7.16,7.16,17.21,7.22][i],125),26.)
-		prop(town,"Cover3",Vector3(0,0,179))
-		var high=[7.16,7.16,17.21,7.22][i]
-		match i:
-			0:
-				prop(town,"School",Vector3(0,0,124))
-				prop(town,"FireEscape",Vector3(-8.9,0,130.18),-PI/2)
-				prop(town,"Court",Vector3(-39,0,137))
-				prop(town,"Swing",Vector3(-21,0,140))
-			1:
-				for x in [-12,0,12]:prop(town,"HeatExchange",Vector3(x,0,124))
-				prop(town,"Steps716",Vector3(0,0,136.2))
-				prop(town,"Pipe24",Vector3(-32,0,136))
-				prop(town,"Slide515",Vector3(-31,0,143.9))
-			2:
-				flats(town,0,124)
-				prop(town,"Pavilion",Vector3(-24,0,140))
-				pad(town,Vector3(0,0,147),Vector3(5,high,126))
-				for j in 5:prop(town,"Seat",Vector3(-9+j*5,0,135))
-			3:
-				for x in [-10,0,10]:prop(town,"Tower",Vector3(x,0,124))
-				prop(town,"Slide716",Vector3(0,0,135.4))
-				prop(town,"Steps716",Vector3(10,0,135.4))
-				for j in 4:prop(town,"Floe",Vector3(-28+j*7,0,149))
-		prop(town,["Boiler","HeatExchange","School","Tower"][i],Vector3(43,0,115),-PI/2)
-		prop(town,"Annex",Vector3(-38,0,113),PI/2)
-		prop(town,"Van",Vector3(16,0,101))
-		prop(town,"Lamp",Vector3(-16,0,117))
-		prop(town,"Cover2",Vector3(25,0,131))
-		prop(town,"Drums",Vector3(37,0,98))
-		pad(town,Vector3(22,0,107),Vector3(42,7.16,115))
-		pad(town,Vector3(-10,high,123),Vector3(-38,3.81,113))
-		zip(town,Vector3(0,high,122),Vector3(0,3.41,29),32.)
-		zip(town,Vector3(44,7.16,114),Vector3(112,3.81,38),29.)
-		# The inner ring has gaps between roofs and four ground approaches.
-		for j in range(-1,2):prop(town,"Garage"+str(2+j),Vector3(j*6,0,28))
-		prop(town,"PloughBank",Vector3(6,0,35.47))
-		prop(town,"Cover1",Vector3(-6,3.41,28))
-		pad(town,Vector3(6,3.41,26),Vector3(28,3.41,0))
-		prop(town,"Cover3",Vector3(11,0,10),PI/4)
-		prop(town,"Lamp",Vector3(-12,0,24))
-		prop(town,"Van",Vector3(-17,0,53),PI/4)
-		prop(town,"Cover2",Vector3(13,0,82))
-		pad(town,Vector3(-18,0,78),Vector3(-4,3.41,30))
-		hill(town,25,61,17,5)
-		hill(town,80,85,29,9)
-		hill(town,107,158+i*5,14 if i!=3 else 10,6+i)
-		hill(town,159+i*3,112,8 if i==2 else 13,4+i)
-		if i!=0:hill(town,-43,180,11,4+i)
-		for point in [Vector2(52,54),Vector2(59,115),Vector2(94,187),Vector2(110,196) if i==2 else Vector2(134,157),Vector2(198,107),Vector2(66,193),Vector2(-30,84),Vector2(-31,32),Vector2(18,144)]:
-			for j in 7:
-				var pos=Vector3(point.x+sin(j*2.4+i)*j*1.6,0,point.y+cos(j*2.4+i)*j*1.6)
-				prop(town,["Spruce","Birch","Fir"][j%3],pos,j)
-		match i:
-			0:
-				estate(town)
-				fort(town)
-			1:factory(town)
-			2:rink(town)
-			3:forest(town)
-		landmarks(town,i)
-		experiments(town,i)
-		neighborhood(town,i)
-		for at in [Vector3(0,0,160),Vector3(-9,0,64),Vector3(121,0,25),Vector3(116,0,134)]:
-			trampoline(town,at)
-		border(town)
+	if !staged:
+		for i in 4:build_quarter(i)
+		finish_map()
+
+# The visual client builds one district at a time while the queue is open.
+# All scene tree operations stay on the main thread.
+var staged=false
+var quarter=0
+func advance_build():
+	if quarter<4:
+		build_quarter(quarter)
+		quarter+=1
+	else:
+		finish_map()
+		staged=false
+
+func build_quarter(i):
+	var town=Node3D.new()
+	town.rotation.y=i*PI/2
+	$Geometry.add_child(town)
+	# Sheltered spawn, two fast exits and a walkable garage bank.
+	for sign_x in [-1,1]:
+		var x=sign_x*[17,22,14,19][i]
+		if i==1:
+			prop(town,"Annex",Vector3(x,0,172),PI)
+		else:
+			for j in range(-1,1 if i==2 else 2):prop(town,"Garage"+str(j+i+1),Vector3(x+6*j,0,172),PI)
+		if i!=1:prop(town,"Steps340" if i==3 else "PloughBank",Vector3(x,0,179.47))
+		var roof=3.81 if i==1 else 3.41
+		prop(town,"Van",Vector3(x*2,0,151),PI/2)
+		prop(town,"Lamp",Vector3(x+10,0,168))
+		pad(town,Vector3(x*.41,0,185),Vector3(x,roof,172))
+		zip(town,Vector3(x,roof,170),Vector3(sign_x*[11,12,11,10][i],[7.16,7.16,17.21,7.22][i],125),26.)
+	prop(town,"Cover3",Vector3(0,0,179))
+	var high=[7.16,7.16,17.21,7.22][i]
+	match i:
+		0:
+			prop(town,"School",Vector3(0,0,124))
+			prop(town,"FireEscape",Vector3(-8.9,0,130.18),-PI/2)
+			prop(town,"Court",Vector3(-39,0,137))
+			prop(town,"Swing",Vector3(-21,0,140))
+		1:
+			for x in [-12,0,12]:prop(town,"HeatExchange",Vector3(x,0,124))
+			prop(town,"Steps716",Vector3(0,0,136.2))
+			prop(town,"Pipe24",Vector3(-32,0,136))
+			prop(town,"Slide515",Vector3(-31,0,143.9))
+		2:
+			flats(town,0,124)
+			prop(town,"Pavilion",Vector3(-24,0,140))
+			pad(town,Vector3(0,0,147),Vector3(5,high,126))
+			for j in 5:prop(town,"Seat",Vector3(-9+j*5,0,135))
+		3:
+			for x in [-10,0,10]:prop(town,"Tower",Vector3(x,0,124))
+			prop(town,"Slide716",Vector3(0,0,135.4))
+			prop(town,"Steps716",Vector3(10,0,135.4))
+			for j in 4:prop(town,"Floe",Vector3(-28+j*7,0,149))
+	prop(town,["Boiler","HeatExchange","School","Tower"][i],Vector3(43,0,115),-PI/2)
+	prop(town,"Annex",Vector3(-38,0,113),PI/2)
+	prop(town,"Van",Vector3(16,0,101))
+	prop(town,"Lamp",Vector3(-16,0,117))
+	prop(town,"Cover2",Vector3(25,0,131))
+	prop(town,"Drums",Vector3(37,0,98))
+	pad(town,Vector3(22,0,107),Vector3(42,7.16,115))
+	pad(town,Vector3(-10,high,123),Vector3(-38,3.81,113))
+	zip(town,Vector3(0,high,122),Vector3(0,3.41,29),32.)
+	zip(town,Vector3(44,7.16,114),Vector3(112,3.81,38),29.)
+	# The inner ring has gaps between roofs and four ground approaches.
+	for j in range(-1,2):prop(town,"Garage"+str(2+j),Vector3(j*6,0,28))
+	prop(town,"PloughBank",Vector3(6,0,35.47))
+	prop(town,"Cover1",Vector3(-6,3.41,28))
+	pad(town,Vector3(6,3.41,26),Vector3(28,3.41,0))
+	prop(town,"Cover3",Vector3(11,0,10),PI/4)
+	prop(town,"Lamp",Vector3(-12,0,24))
+	prop(town,"Van",Vector3(-17,0,53),PI/4)
+	prop(town,"Cover2",Vector3(13,0,82))
+	pad(town,Vector3(-18,0,78),Vector3(-4,3.41,30))
+	hill(town,25,61,17,5)
+	hill(town,80,85,29,9)
+	hill(town,107,158+i*5,14 if i!=3 else 10,6+i)
+	hill(town,159+i*3,112,8 if i==2 else 13,4+i)
+	if i!=0:hill(town,-43,180,11,4+i)
+	for point in [Vector2(52,54),Vector2(59,115),Vector2(94,187),Vector2(110,196) if i==2 else Vector2(134,157),Vector2(198,107),Vector2(66,193),Vector2(-30,84),Vector2(-31,32),Vector2(18,144)]:
+		for j in 7:
+			var pos=Vector3(point.x+sin(j*2.4+i)*j*1.6,0,point.y+cos(j*2.4+i)*j*1.6)
+			prop(town,["Spruce","Birch","Fir"][j%3],pos,j)
+	match i:
+		0:
+			estate(town)
+			fort(town)
+		1:factory(town)
+		2:rink(town)
+		3:forest(town)
+	landmarks(town,i)
+	experiments(town,i)
+	neighborhood(town,i)
+	for at in [Vector3(0,0,160),Vector3(-9,0,64),Vector3(121,0,25),Vector3(116,0,134)]:
+		trampoline(town,at)
+	border(town)
+
+func finish_map():
 	if DisplayServer.get_name()!="headless":build_storm()
 	shrink(0.)
 	solid($Geometry,Vector3(0,9,0),Vector3(2.24,18,2.24))
@@ -682,6 +739,28 @@ func neighborhood(town,i):
 			prop(town,["Stock","Drums","Snowbank","Tyres"][(i+j)%4],Vector3(center.x-6+j*4,0,center.y+12))
 
 # Resolve loose scenery only after all four rotated districts share one world footprint.
+# Only check footprints in the same 12 m cells. Insertion order and the list
+# of candidate offsets stay identical on the server and on each client.
+func occupy(cells,area:Rect2):
+	var first=Vector2i((area.position/12.).floor())
+	var last=Vector2i((area.end/12.).floor())
+	for x in range(first.x,last.x+1):
+		for z in range(first.y,last.y+1):
+			var key=Vector2i(x,z)
+			if !cells.has(key):cells[key]=[]
+			cells[key].append(area)
+
+func vacant(cells,area:Rect2):
+	var first=Vector2i((area.position/12.).floor())
+	var last=Vector2i((area.end/12.).floor())
+	for x in range(first.x,last.x+1):
+		for z in range(first.y,last.y+1):
+			var key=Vector2i(x,z)
+			if !cells.has(key):continue
+			for other in cells[key]:
+				if area.intersects(other):return false
+	return true
+
 func arrange_decor():
 	var taken:Array[Rect2]=[Rect2(-7,-7,14,14)]
 	var loose=[]
@@ -711,6 +790,8 @@ func arrange_decor():
 			if !node.has_meta("fixed") and node.position.y==0 and id in ["Birch","Fir","Spruce","Lamp","Stock","Drums","Seat","Tyres","Snowbank","Snowman","Cover1","Pennant"]:
 				loose.append([node,area])
 			else:taken.append(area)
+	var cells={}
+	for area in taken:occupy(cells,area)
 	for item in loose:
 		var node=item[0]
 		var area:Rect2=item[1]
@@ -718,14 +799,9 @@ func arrange_decor():
 		for offset in [Vector2.ZERO,Vector2(3,0),Vector2(-3,0),Vector2(0,3),Vector2(0,-3),Vector2(5,5),Vector2(-5,-5),Vector2(5,-5),Vector2(-5,5)]:
 			var slot:Rect2=Rect2(area.position+offset,area.size).grow(.36)
 			if !Rect2(-209,-209,418,418).encloses(slot):continue
-			var clear=true
-			for other in taken:
-				if slot.intersects(other):
-					clear=false
-					break
-			if clear:
+			if vacant(cells,slot):
 				node.global_position+=Vector3(offset.x,0,offset.y)
-				taken.append(slot)
+				occupy(cells,slot)
 				placed=true
 				break
 		if !placed:node.free()

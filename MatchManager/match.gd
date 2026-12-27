@@ -13,6 +13,7 @@ var arena
 var probe_start=0
 const Matchmaking=preload("res://Networking/matchmaking.gd")
 var queue_service
+var submatch=false
 var accounts
 var match_target=""
 var capacity:int:
@@ -47,21 +48,29 @@ func seats(mode):
 	if mode==rules.MEGA:return 20
 	return rules.assault.config.team_size*2 if mode==3 else 10
 
+func room_for(id):
+	return queue_service.assigned.get(id,self) if queue_service else self
+
 func _ready():
+	bind_simulation()
+	if submatch:return
 	net.name="Net"
 	add_child(net)
 	net.request_join.connect(register_player)
 	net.request_start.connect(start_requested)
-	net.request_build.connect(build_requested)
-	net.request_supply.connect(supply_requested)
-	net.request_deflect.connect(deflect_requested)
+	net.request_build.connect(func(id,s,a,y,p):room_for(id).build_requested(id,s,a,y,p))
+	net.request_supply.connect(func(id,s,a,t):room_for(id).supply_requested(id,s,a,t))
+	net.request_deflect.connect(func(id,b,k):room_for(id).deflect_requested(id,b,k))
 	net.request_admin.connect(admin_requested)
-	net.left.connect(drop)
+	net.left.connect(func(id):room_for(id).drop(id))
 	net.lost.connect(func(why):on_disconnect.call_deferred(net.generation,why))
-	net.input_received.connect(accept)
+	net.input_received.connect(func(id,commands):room_for(id).accept(id,commands))
 	net.synced.connect(func(d):
 		if d.t>incoming.get("t",-1):incoming=d)
 	net.event.connect(func(data):feedback.emit(data))
+	configure_host()
+
+func bind_simulation():
 	snow.hit.connect(damage)
 	snow.impact.connect(func(pos,k,s):say(["impact",pos,k,s]))
 	rules.round_start.connect(respawn_all)
@@ -70,6 +79,8 @@ func _ready():
 	feedback.connect(func(data):
 		if data[0]=="horn" and arena and arena.level and arena.level.horn:arena.level.horn.signal_use())
 	rules.announce.connect(func(s):say(["text",s]))
+
+func configure_host():
 	load_map(0)
 	var args=OS.get_cmdline_user_args()
 	probe=OS.has_feature("editor") and args.has("--probe")
@@ -97,13 +108,13 @@ func option(key,fallback):
 	var a=OS.get_cmdline_user_args()
 	return a[a.find(key)+1] if a.has(key) and a.find(key)+1<a.size() else fallback
 
-func load_map(i):
+func load_map(i,staged=false):
 	if arena!=null:
 		if arena.index==i:return
 		arena.free()
 	arena=Arena.new()
 	add_child(arena)
-	arena.build(i,assault_map if i==4 else null)
+	arena.build(i,assault_map if i==4 else null,net.server,staged)
 	if arena.level and !arena.level.errors.is_empty():
 		msg=arena.level.errors[0]
 		print("MAP ",arena.level.errors)
@@ -139,7 +150,7 @@ func host(port,online,auto_port=false):
 	leader=0 if dedicated else 1
 	warmup()
 	if queue_service:
-		print("Матчмейкинг готов. Автостарт по заполнению команд, UDP ",net.port)
+		print("Матчмейкинг готов. Автостарт через 30 с или раньше при полных командах, UDP ",net.port)
 		return
 	if dedicated:
 		print("Сервер готов. Ожидание игроков. Для остановки нажмите Ctrl+C.")
@@ -230,7 +241,7 @@ func joined(id,n,t,kit=[]):
 	if rules.mode==4 and phase=="play" and rules.prep<=0:
 		p.hp=0
 		p.wait=-1
-	say(["text",p.nick+" входит в игру"])
+	if !queue_service:say(["text",p.nick+" входит в игру"])
 	print("JOIN ",id," team=",t)
 	if dedicated and !queue_service and leader==0 and id>0:pick_leader()
 	if probe and id>0 and phase=="lobby" and totals[0]+totals[1]>=1:start()
@@ -367,13 +378,19 @@ func drop(id):
 	if !players.has(id):return
 	for t in 2:
 		if rules.flags[t]==id:rules.flags[t]=0
-	say.call_deferred(["text",players[id].nick+" покидает игру"])
+	var farewell=["text",players[id].nick+" покидает игру"]
 	players[id].free()
 	players.erase(id)
+	if !queue_service:say.call_deferred(farewell)
+	elif phase=="play":say(farewell)
 	if dedicated and id==leader:
 		if queue_service and queue_service.room_port:queue_service.close_room(self)
 		else:pick_leader()
 	if dedicated and !probe and players.keys().all(func(k):return k<0):
+		if submatch:
+			set_physics_process(false)
+			get_parent().queue_free()
+			return
 		warmup()
 		if queue_service:queue_service.dirty=true
 
@@ -482,6 +499,7 @@ func damage(p,amount,source_id,headshot=false,cause=""):
 	if rules.mode==rules.MEGA and phase=="play":arena.level.supply.hit(self,p,source_id,amount)
 	say(["hurt",p.uid,source_id,headshot])
 	if p.hp==0:
+		p.stop_recovery()
 		p.cancel_throw()
 		if phase=="lobby":
 			p.wait=2.0
@@ -495,7 +513,7 @@ func damage(p,amount,source_id,headshot=false,cause=""):
 			other.kills+=1
 			n=other.nick
 		rules.eliminated(p)
-		var out=["out",p.position,n+" → "+p.nick,source_id,p.nick,p.uid]
+		var out=["out",p.position,n,source_id,p.nick,p.uid]
 		if rules.mode==rules.MEGA and p.wait<0:
 			arena.level.loot.drop(p)
 			out.append(p.team)
@@ -534,7 +552,9 @@ func capture(p):
 
 func predict(p,c):
 	p.equip(c)
+	var prior=p.position
 	p.move_local(c)
+	if arena.level:arena.level.restrict(p,prior)
 	if C.throwable(p.slot):
 		predicted.serial=c[0]-1
 		p.throw_tick(c[4],predicted)
@@ -603,8 +623,10 @@ func simulate(p):
 func _physics_process(_dt):
 	tick+=1
 	# Consume arrivals before simulation even when rendering runs below 60 FPS.
-	if net.online and net.peer:multiplayer.poll()
+	if !submatch and net.online and net.peer:multiplayer.poll()
 	if !incoming.is_empty():
+		# Keep polling and replacing the pending snapshot during a staged load.
+		if phase=="joining" and incoming.m==5 and DisplayServer.get_name()!="headless" and (arena.index!=5 or arena.level.staged):return
 		receive(incoming)
 		incoming={}
 	if probe:
@@ -614,7 +636,7 @@ func _physics_process(_dt):
 			get_tree().quit(2)
 	if phase in ["menu","joining"]:return
 	if net.server:
-		if queue_service:
+		if queue_service and !submatch:
 			queue_service.maintenance(self)
 			queue_service.update(self)
 			if players.is_empty():return
@@ -648,7 +670,8 @@ func _physics_process(_dt):
 				states[p.uid]=p.pack()
 			net.publish({"t":tick,"p":states,"s":phase,"leader":leader,"r":rules.pack(),"b":snow.snapshot(),"field":snow.field.pack(),"devices":arena.level.pack() if arena.level else [],"map_id":arena.level.signature if arena.level else "","c":snow.clouds,"m":arena.index,"i":serial,"w":remaining},important)
 			important=false
-			net.peer.host.flush()
+			if queue_service:net.flush_rooms()
+			else:net.peer.host.flush()
 	elif net.online and phase in ["play","lobby"] and players.has(net.local):
 		var p=players[net.local]
 		var c=capture(p)
@@ -705,6 +728,7 @@ func receive(d):
 		if p.warp!=warp:reset=true
 		if id==net.local:
 			p.remote_lead=Vector3.ZERO
+			if arena.level:arena.level.safe[id]=p.position
 			while !pending.is_empty() and pending[0][0]<=p.ack:pending.pop_front()
 			if reset:
 				pending.clear()
@@ -723,7 +747,31 @@ func receive(d):
 	if next_game:probe_start=tick
 	if next_game or d.s!=phase:change(d.s)
 
+const Outskirts=preload("res://Maps/outskirts.gd")
+var warming=false
+var warmed=false
+
+func _exit_tree():
+	if !submatch and (warming or warmed or (arena and arena.index==5)):Outskirts.release_props()
+
+func prepare_map():
+	if !warmed:warming=true
+
 func _process(dt):
+	if !submatch:
+		var joining=phase=="joining" and DisplayServer.get_name()!="headless"
+		var planned=incoming.get("m",-1)
+		if joining and planned==-1 and net.match_mode>=0 and net.match_mode<Matchmaking.ARENAS.size():
+			planned=Matchmaking.ARENAS[net.match_mode]
+		var entering=joining and planned==5
+		if joining and planned>=0 and planned<5 and arena.index!=planned:load_map(planned)
+		if entering or queue_service:prepare_map()
+		if warming:
+			warmed=Outskirts.prepare_props()
+			warming=!warmed
+		if entering and warmed:
+			if arena.index!=5:load_map(5,true)
+			elif arena.level.staged:arena.level.advance_build()
 	if !net.server:
 		for p in players.values():
 			var rate=48.0

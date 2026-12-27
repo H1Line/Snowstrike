@@ -24,6 +24,7 @@ func click(key,move_after=false):
 		motion.position=e.position-Vector2.RIGHT
 		g.ui._input(motion)
 	await process_frame
+	await RenderingServer.frame_post_draw
 
 func slider_event(point,pressed):
 	var event=InputEventMouseButton.new()
@@ -86,6 +87,17 @@ func run():
 	await click("settings",true)
 	await RenderingServer.frame_post_draw
 	check(g.ui.screen=="settings" and g.ui.idx==0,"ignore motion over old menu")
+	var promo=g.ui.promo
+	promo.grab_focus()
+	for c in "ab Ж.8/9":
+		var e=InputEventKey.new()
+		e.pressed=true
+		e.unicode=c.unicode_at(0)
+		e.keycode=c.to_upper().unicode_at(0)
+		root.push_input(e,true)
+		await process_frame
+	check(promo.text=="AB89" and !g.settings.has("promo"),"promo input accepts only uppercase Latin and digits")
+	promo.release_focus()
 	await test_slider("fov",55.,110.,83.)
 	await test_slider("sensitivity",.2,9.,4.6)
 	await test_slider("volume",0.,100.,50.)
@@ -106,6 +118,7 @@ func run():
 	check(g.settings.bob!=old,"camera settings")
 	check(!g.ui.rows.has("retro") and g.get_viewport().scaling_3d_scale==1.,"native resolution without filter")
 	await click("controls")
+	check(!promo.visible and promo.text=="","clear promo on leaving settings")
 	check(g.prefs.keys[7]==KEY_ALT,"Alt is default dash")
 	await click("key7")
 	await press(KEY_L)
@@ -198,12 +211,14 @@ func run():
 	await create_timer(.08).timeout
 	check(!g.ui.radial and p.refill==0 and p.kind==1,"select on release without reloading")
 	check(p.kind==1 and p.available()==7,"finite ice")
-	p.configure([[1,0,9],[1]])
+	p.configure([[1,9,10],[1]])
 	g.spawn(p)
 	for i in 5:
 		await press(KEY_1+i)
 		await create_timer(.07).timeout
 		check(p.slot==p.owned[i],"slot "+str(i))
+	await press(KEY_3)
+	await create_timer(.07).timeout
 	p.stock[p.slot]=1
 	await press(KEY_R)
 	await press(KEY_R,false)
@@ -368,25 +383,24 @@ func run():
 	await click("slot/5")
 	await click("remove")
 	check(g.net.career.gadget==-1,"remove gadget")
-	await click("pick/9")
+	await click("pick/10")
 	await click("slot/3")
 	await click("remove")
 	await click("pick/0")
 	await click("slot/1")
-	check(g.ui.rows.has("snow/0") and g.net.career.kit()[0]==[0,9],"fixed picker and hand editor")
+	check(g.ui.rows.has("snow/0") and g.net.career.kit()[0]==[0,10],"fixed picker and hand editor")
 	await click("craft")
 	g.net.career.ice+=4
 	await click("open_case")
 	await click("skip")
 	await click("close")
 	await click("craft_now")
-	await click("kinds")
 	await click("use_snow")
 	await click("snow/3")
 	await click("craft")
 	await click("craft_now")
-	await click("kinds")
 	await click("use_snow")
+	await click("kinds")
 	await click("earlier")
 	check(g.net.career.kinds==[3,1],"wheel order via gear")
 	await click("use_snow")
@@ -395,7 +409,7 @@ func run():
 	await click("matches")
 	await click("quick")
 	var player=g.players[g.net.local]
-	check(player.owned==[7,0,13,9] and player.bag[1]==16,"selected launcher and crafted ice in next match")
+	check(player.owned==[7,0,13,10] and player.bag[1]==16,"selected launcher and crafted ice in next match")
 	g.leave()
 	g.queue_free()
 	await create_timer(.3).timeout

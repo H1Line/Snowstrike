@@ -4,7 +4,7 @@ extends RefCounted
 var remote=false
 const C=preload("res://Inventory/catalog.gd")
 const FILE="user://career.cfg"
-const PRICE={0:30,1:60,2:90,3:105,4:120,5:135,6:150,8:180}
+const PRICE={0:30,1:60,2:90,3:105,4:120,5:135,6:150,8:180,C.GUIDED:0}
 # Keep saved and wire IDs stable. Slot 2 is the separate healing action.
 const SPECIAL=[1,3,4,C.BOUNCE,C.STONE,C.TRANSFER,C.GRENADE,C.SMOKE,C.FRAG]
 const COST=[0,3,0,6,9,8,6,12,10,5,10]
@@ -24,7 +24,7 @@ const JOBS=[
 var fahrenheit=0
 var ice=0
 var cases=0
-var weapons=[]
+var weapons=[C.GUIDED]
 var crafted=[]
 var recipes=[1]
 var guns=[]
@@ -36,6 +36,7 @@ var progress=[0,0,0,0,0,0]
 var path=""
 var save_error=false
 var last_reward=""
+var reward_bonus=0
 
 static func ids(raw,limit,low,high):
 	var result=[]
@@ -51,7 +52,7 @@ static func snow_ids(raw):
 
 static func weapon_ids(raw,limit):
 	if !(raw is Array):return []
-	return ids(raw.filter(func(id):return id is int and PRICE.has(id)),limit,0,8)
+	return ids(raw.filter(func(id):return id is int and PRICE.has(id)),limit,0,C.GUIDED)
 
 func open(file=FILE):
 	path=file
@@ -66,6 +67,8 @@ func open(file=FILE):
 		crafted=snow_ids(cfg.get_value("profile","crafted",[]))
 		guns=C.loadout(weapon_ids(cfg.get_value("profile","guns",[]),PRICE.size()).filter(func(i):return i in weapons))
 		gadget=cfg.get_value("profile","gadget",-1)
+		if C.GUIDED not in weapons:weapons.append(C.GUIDED)
+		if gadget==C.GUIDED and C.at_slot(guns,3)==-1:guns.append(C.GUIDED)
 		if gadget not in C.GADGETS:gadget=-1
 		kinds=snow_ids(cfg.get_value("profile","kinds",[])).filter(func(i):return i in crafted).slice(0,C.WHEEL_SIZE-1)
 		var values=cfg.get_value("profile","progress",[])
@@ -109,9 +112,12 @@ func finish(kills,won):
 			fahrenheit+=job[2]
 			ice+=job[3]
 			if job[4]>0 and job[4] not in recipes:recipes.append(job[4])
-	last_reward="+1 кейс"
-	if fahrenheit>before:last_reward+=" и %d °F за задания"%(fahrenheit-before)
+	record_reward(before)
 	save()
+
+func record_reward(before):
+	last_reward="+1 кейс"
+	reward_bonus=maxi(0,fahrenheit-before)
 
 const GRANT_LIMIT=999999
 
@@ -244,7 +250,7 @@ func toggle_weapon(id):
 	save()
 	return true
 
-func toggle_gadget(id=C.GUIDED):
+func toggle_gadget(id=C.ROCKET):
 	if id in C.GADGETS:gadget=-1 if gadget==id else id
 	save()
 

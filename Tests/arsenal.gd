@@ -21,7 +21,7 @@ func spawn(id,team,point):
 	root.add_child(body)
 	body.uid=id
 	body.team=team
-	body.configure([[8,0,C.GUIDED],[1,6,7,8,9,10]])
+	body.configure([[8,C.GUIDED,C.ROCKET],[1,6,7,8,9,10]])
 	body.spawn(point,0.)
 	body.effects.times.clear()
 	players[id]=body
@@ -48,7 +48,7 @@ func run():
 	space=root.world_3d.direct_space_state
 	sim.hit.connect(func(target,amount,_owner,_head):target.hp=maxi(0,target.hp-amount))
 	sim.impact.connect(func(pos,k,_surface):impacts.append([pos,k]))
-	check(p.owned==[7,8,0,13,9] and p.kinds==[1,6,7,8,9],"loadout and wheel cap")
+	check(p.owned==[7,8,9,13,10] and p.kinds==[1,6,7,8,9],"loadout and wheel cap")
 	p.equip([1,Vector2.ZERO,0.,0.,0,7,C.select_kind(1)])
 	p.equip([2,Vector2.ZERO,0.,0.,0,7,C.select_kind(C.GRENADE)])
 	p.equip([3,Vector2.ZERO,0.,0.,0,8,C.select_kind(C.TRANSFER)])

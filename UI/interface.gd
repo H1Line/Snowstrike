@@ -14,7 +14,13 @@ const BuildHUD=preload("res://UI/build_hud.gd")
 var delivery=preload("res://UI/delivery.gd").new()
 var build_action=-1
 var assault_panel
+const AccountMenu=preload("res://UI/account_menu.gd")
 var account_menu
+var promo=LineEdit.new()
+var promo_filter=RegEx.create_from_string("[^A-Za-z0-9]")
+var promo_status=""
+var promo_ok=false
+var promo_pending=false
 var admin=preload("res://UI/host_panel.gd").new()
 var front=preload("res://UI/career_menu.gd").new()
 const INTER=preload("res://Assets/fonts/Inter.ttf")
@@ -71,13 +77,58 @@ func setup(game):
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	front.setup(self)
 	play_menu.setup(self)
+	promo.position=Vector2(304,465)
+	promo.size=Vector2(342,44)
+	promo.placeholder_text="Промокод"
+	AccountMenu.style_field(promo,self)
+	add_child(promo)
+	promo.text_changed.connect(edit_promo)
+	promo.text_submitted.connect(func(_value):submit_promo())
 	if g.accounts:
-		account_menu=preload("res://UI/account_menu.gd").new()
+		account_menu=AccountMenu.new()
 		add_child(account_menu)
 		account_menu.setup(self)
 	g.changed.connect(state_change)
 	g.feedback.connect(event)
 	state_change()
+
+func edit_promo(value):
+	var clean=promo_filter.sub(value,"",true).to_upper().left(16)
+	if clean!=value:
+		var caret=promo_filter.sub(value.left(promo.caret_column),"",true).length()
+		promo.text=clean
+		promo.caret_column=mini(caret,clean.length())
+	promo_status=""
+
+func submit_promo():
+	if promo_pending or screen!="settings":return
+	edit_promo(promo.text)
+	if promo.text.is_empty():
+		promo.grab_focus()
+		return
+	if !g.accounts:
+		promo_result("Требуется вход в аккаунт",false)
+		return
+	promo.release_focus()
+	promo_pending=true
+	promo.editable=false
+	promo_status=""
+	# A slider change may still be syncing when Enter is pressed.
+	var code=promo.text
+	while g.accounts.busy:
+		await get_tree().process_frame
+		if screen!="settings" or !g.accounts.ready_for_play:
+			promo_result("",false)
+			return
+	g.accounts.run("promo",{"code":code})
+
+func promo_result(message,ok):
+	promo_pending=false
+	promo.editable=true
+	if screen!="settings":return
+	if ok:promo.clear()
+	promo_status=message
+	promo_ok=ok
 
 func state_change():
 	delivery.stage=-1
@@ -98,7 +149,7 @@ func state_change():
 	else:show_page("home" if g.phase=="menu" else g.phase)
 func event(d):
 	if d[0]=="text":feed.post(d[1],blue)
-	elif d[0]=="out":feed.post(d[2],red)
+	elif d[0]=="out":feed.post(d[2],red,false,1.98,d[4])
 	elif d[0]=="horn":feed.post("Сигнал к атаке",gold,true)
 	if d[0]=="out" and d.size()>=6 and d[3]==g.net.local and d[5]!=d[3]:
 		eliminations.push_front([d[4],0.])
@@ -136,6 +187,10 @@ func show_page(page):
 	rows.clear()
 	zones.clear()
 	screen=page
+	promo.visible=page=="settings"
+	if !promo.visible:
+		promo.clear()
+		promo_status=""
 	if page=="delivery":delivery.tablet.open(self)
 	else:delivery.tablet.hide()
 	idx=2+int(g.net.career.cases>0) if page=="home" else 0
@@ -152,6 +207,8 @@ func show_page(page):
 
 func _process(dt):
 	delivery.process(self)
+	if g.phase=="menu" and play_menu.selected==g.rules.MEGA:g.prepare_map()
+	front.prepare()
 	if screen=="matches":play_menu.status.poll(g.match_target)
 	if front.reel.active:front.reel.advance(front,dt)
 	if screen=="admin" and !g.can_manage():state_change()
@@ -194,6 +251,18 @@ func mid(s,x,y,px=18,col=snow,f=null):
 func right(s,x,y,px=18,col=snow,f=null):
 	txt(s,x-405,y,px,col,f,HORIZONTAL_ALIGNMENT_RIGHT,405)
 func line(a,b,c,width=2):draw_line(a,b,c,width)
+
+func badge(value,x,y,w,h,tint=blue,px=14):
+	plate(x,y,w,h,tint,4)
+	mid(value,x+w*.5,y+h*.5+px*.35,px,ink,heavy)
+
+func rewards(y):
+	var career=g.net.career
+	if career.last_reward=="":return
+	if career.reward_bonus>0:
+		right(career.last_reward,560,y,17,gold,heavy)
+		txt("+%d °F за задания"%career.reward_bonus,583,y,16,blue)
+	else:mid(career.last_reward,576,y,17,gold,heavy)
 
 func key_hint(key,label,x,y):
 	var size=14
@@ -261,37 +330,6 @@ func button(key,label,x,y,w,h=41,value="",accent=false):
 	elif w>=100 and (accent or chosen):
 		right("›",x+w-15,y+h*.5+7,22,fg,heavy)
 
-# Original block letters on a seven-row grid, drawn at integral scale.
-const glyphs={
-	"S":[30,49,48,30,3,35,30],"N":[51,59,59,63,55,55,51],
-	"O":[30,51,51,51,51,51,30],"W":[99,99,107,107,127,119,99],
-	"T":[63,63,12,12,12,12,12],"R":[62,51,51,62,54,51,51],
-	"I":[30,30,12,12,12,30,30],"K":[51,54,60,56,60,54,51],
-	"E":[63,48,48,62,48,48,63],"9":[30,51,51,31,3,6,28],
-	"8":[30,51,51,30,51,51,30],"'":[3,3,2,0,0,0,0]
-}
-
-const logo_blue=Color("508aff")
-const logo_white=Color("f6f9ff")
-
-func stamp(word,x,y):
-	for ch in word:
-		var width=7 if ch=="W" else 6
-		for row in 7:
-			for col in width:
-				if glyphs[ch][row] & (1<<(width-1-col)):
-					panel(x+col*3,y+row*3+3,3,3,Color("2858b8"))
-					panel(x+col*3,y+row*3,3,3,logo_white.lerp(logo_blue,row*.065))
-		x+=(width+1)*3
-
-func logo():
-	stamp("SNOW",53,12)
-	for i in 3:panel(143-i%2*6,15+i*6,18,3,Color("ffd582"))
-	for row in 7:
-		var inset=[2,1,0,0,0,1,2][row]
-		panel(155+inset*3,12+row*3,21-inset*6,3,logo_white if row<5 else logo_blue)
-	stamp("STRIKE",53,40)
-
 func options():
 	panel(0,0,1152,648,Color("0909098f"))
 	if screen=="lobby":
@@ -317,10 +355,12 @@ func options():
 		var k=g.settings
 		var i=0
 		for row in [["fov","Угол обзора",str(roundi(k.fov))+"°"],["sensitivity","Чувствительность","%.1f"%k.sensitivity],["volume","Громкость",str(k.volume)+"%"],["screen","Во весь экран",yn(k.screen)],["bob","Покачивание",yn(k.bob)],["fx","Эффекты движения и снег",yn(k.fx)]]:
-			button(row[0],row[1],304,105+i*56,540,44,row[2])
+			button(row[0],row[1],304,105+i*51,540,44,row[2])
 			i+=1
-		button("controls","Назначение клавиш",304,457,540)
-		button("back","Готово",304,528,540,42,"",true)
+		button("controls","Назначение клавиш",304,411,540)
+		button("promo","Проверяем…" if promo_pending else "Активировать",658,465,186,44)
+		if promo_status!="":mid(promo_status,574,537,16,blue if promo_ok else gold)
+		button("back","Готово",304,557,540,42,"",true)
 	elif screen=="controls":
 		for i in g.prefs.keys.size():
 			button("key"+str(i),g.prefs.labels[i],304,89+i*31,540,28,"Нажмите…" if binding==i else g.prefs.key(i))
@@ -440,19 +480,21 @@ func _draw():
 		txt("Код матча",486,76,15,soft)
 		right(g.net.invite,665,76,17,gold,heavy)
 	if g.msg!="":
-		plate(278,1,595,33,ink)
-		mid(g.msg,576,24,17,gold)
+		var y=141 if screen in front.EQUIPMENT else (84 if screen in front.PAGES else 1)
+		var width=clampf(font.get_string_size(g.msg,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x+42,300,1112)
+		plate(576-width*.5,y,width,35,ink)
+		mid(g.msg,576,y+24,17,gold)
 
 func board(done):
 	card(217,54,718,537,Color("878787"),Color("181818f9"),18)
 	var head="ТАБЛИЦА"
 	if done:
 		head="ПОБЕДА" if g.rules.winner<2 else "НИЧЬЯ"
-		if g.rules.winner<2:mid(Lobby.teams[g.rules.winner],576,124,17,teams[g.rules.winner],heavy)
+		if g.rules.winner in [0,1]:mid(Lobby.teams[g.rules.winner].to_upper(),576,124,16,teams[g.rules.winner],heavy)
 	mid(head,576,100,29,snow,heavy)
 	if !done and g.rules.mode==3 and g.phase=="play":
-		mid("Резерв наступающих",556,124,15,soft)
-		mid(g.rules.assault.lives,666,124,16,red,heavy)
+		mid("Резерв наступающих",548,124,15,red)
+		badge(g.rules.assault.lives,644,106,46,23,red)
 	for t in 2:
 		var x=242+340*t
 		txt(Lobby.teams[t],x+9,150,16,teams[t],heavy)
@@ -470,18 +512,22 @@ func board(done):
 			right("БОТ" if p.uid<0 else str(p.ping),x+319,y,15)
 			y+=31
 	if done:
-		if g.net.career.last_reward!="":mid(g.net.career.last_reward,576,503,17,gold)
+		rewards(503)
 		var timer="Возврат к разминке через %d с" if g.net.online else "Следующий матч через %d с"
 		if g.net.match_mode>=0:timer="Возврат в меню через %d с"
 		mid(timer%ceili(g.remaining),576,530,18,soft)
 		button("leave","В главное меню",443,541,264,37)
 
-func world_tag(pos,s,col,occupied=null):
+func world_tag(pos,s,col,occupied=null,detail=""):
 	var cam=g.view.camera
 	if cam.is_position_behind(pos):return
 	var pt=cam.unproject_position(pos)
 	if pt.x<20 or pt.x>1132 or pt.y<64 or pt.y>550:return
 	var w=font.get_string_size(str(s),HORIZONTAL_ALIGNMENT_LEFT,-1,14).x+14
+	var detail_width=0.
+	if detail!="":
+		detail_width=heavy.get_string_size(detail,HORIZONTAL_ALIGNMENT_LEFT,-1,13).x+14
+		w+=detail_width
 	if occupied!=null:
 		pt.x=clampf(pt.x,w*.5+5,1147-w*.5)
 		var box=Rect2(pt.x-w*.5-4,pt.y-16,w+8,23)
@@ -492,7 +538,8 @@ func world_tag(pos,s,col,occupied=null):
 			box.position.y-=24
 		occupied.append(box)
 	plate(pt.x-w/2-3,pt.y-15,w+6,21,shade,4)
-	mid(s,pt.x,pt.y+1,14,col)
+	mid(s,pt.x-detail_width*.5,pt.y+1,14,col)
+	if detail!="":badge(detail,pt.x+w*.5-detail_width,pt.y-14,detail_width,19,col,13)
 
 func player_tags(v,p):
 	var ids=v.visible_players.keys()
@@ -551,7 +598,7 @@ func quick_slots(p):
 	plate(258,584,94,34,shade)
 	if left:
 		txt("Рывок",265,606,13,soft)
-		right("%.1f"%(ceilf(left/6.)*.1),344,606,14,snow,heavy)
+		right("%.1f"%(ceilf(left/6.)*.1),346,606,14,blue,heavy)
 	else:mid("Рывок",305,606,14,blue if ready else soft)
 	panel(263,612,84*(1.-float(left)/p.motion.DASH_COOLDOWN_TICKS),3,blue if ready else soft)
 
@@ -625,7 +672,7 @@ func hud(local):
 	if r.mode==2 and g.phase=="play":
 		for other in g.players.values():
 			if other!=p and other.hp<=0 and other.team==p.team:
-				world_tag(v.rendered_position(other)+Vector3.UP*2.26,"[%s] %d%%"%[k.key(9),int(other.rescue*66)],teams[p.team])
+				world_tag(v.rendered_position(other)+Vector3.UP*2.26,str(int(other.rescue*66))+"%",teams[p.team],null,k.key(9))
 	if r.mode==1 and g.phase=="play":
 		if p.uid in r.flags:
 			plate(34,481,147,24,shade)
@@ -638,12 +685,13 @@ func hud(local):
 	if scoped:scope_overlay(v.scope_index)
 	if local.hp>0:combat_feedback(local,v)
 	if g.phase=="lobby":
-		card(371,15,410,34,gold)
-		txt("Разминка",389,38,16,gold,heavy)
-		txt("%d из %d"%[g.players.size(),g.capacity],495,38,16,snow)
-		panel(574,22,1,20,soft)
-		if g.can_start():key_hint("Esc","Начать матч",598,38)
-		else:mid("Ждём ведущего",677,38,15,soft)
+		card(389,15,374,34,gold)
+		txt("Разминка",404,38,16,gold,heavy)
+		badge("%d из %d"%[g.players.size(),g.capacity],501,20,78,24,gold)
+		if g.can_start():
+			badge("Esc",628,20,44,24,snow)
+			right("Играть",748,38,16,snow)
+		else:right("Ждём ведущего",748,38,16,snow)
 	elif r.mode!=3:
 		if r.mode==4 and r.prep<=0:
 			world_tag(r.point()+Vector3.UP*2,"ЦЕНТР",gold)
@@ -665,6 +713,10 @@ func hud(local):
 	panel(36,585,22,6,ink)
 	panel(44,577,6,22,ink)
 	txt(p.hp,76,601,32,snow,heavy)
+	if p.recovery_left>0 and p.hp>0:
+		var recovery=1.-float(p.recovery_left)/p.RECOVERY_TICKS
+		draw_arc(Vector2(155,587),12,-PI*.5,TAU*recovery-PI*.5,32,C.color(2),3,true)
+		mid("+",155,592,15,C.color(2),heavy)
 	for j in 10:
 		var x=26+14*j
 		panel(x,611,13,8,Color("515151"))
@@ -699,25 +751,25 @@ func hud(local):
 	if p.slot!=7:right(C.SLOT_LABEL[C.slot_for(p.slot)],1117,587,14,soft)
 	txt(C.items[p.slot].title,912,614,14 if p.slot in C.GADGETS else 17,snow,heavy)
 	var reserve="∞" if p.kind==0 else str(p.bag[p.kind])
-	if p.slot==7:right(reserve,1116,614,20,snow,heavy)
+	if p.slot==7:right(reserve,1116,612,17,snow,heavy)
+	elif p.slot in C.GADGETS:right("%d из %d"%[p.charges,C.LIMIT[p.slot]],1116,612,17,snow,heavy)
 	elif p.slot!=C.ICICLE:
-		if p.slot in C.GADGETS:reserve=str(p.charges if p.slot==C.GUIDED else C.LIMIT[p.slot])
-		right(p.available(),1070,614,21,snow,heavy)
-		panel(1078,598,1,16,soft)
-		right(reserve,1116,613,16,soft)
+		right(p.available(),1070,613,18,snow,heavy)
+		badge(reserve,1077,594,42,23,col)
 	if g.net.online or g.arena.index==3:
 		var top=93 if r.mode==r.MEGA else 18
-		plate(20,top,166,24,shade)
-		txt("%.1f м/с"%speed,31,top+17,14,snow)
-		panel(109,top+5,1,14,soft)
-		right("%d мс"%p.ping,176,top+17,14,soft)
+		plate(20,top,142,24,shade)
+		mid("%.1f м/с"%speed,91,top+17,14,soft)
+		if g.net.online:
+			plate(166,top,78,24,shade)
+			mid("%d мс"%p.ping,205,top+17,14,blue)
 	var statuses={"cold":"МОРОЗ","lemon":"ЖЁЛТЫЙ","shield":"ЗАЩИТА"}
 	var i=0
 	for st in p.effects.times:
 		plate(36,522-30*i,168,26,shade)
 		var hue={"cold":C.color(4),"lemon":C.color(3),"shield":blue}[st]
 		txt(statuses[st],47,541-i*30,15,hue)
-		right("%.1f с"%p.effects.times[st],192,541-i*30,15,snow)
+		right("%.1f с"%p.effects.times[st],191,541-i*30,14,snow)
 		i+=1
 	if local.hp<=0:
 		var waiting="Возврат через %d с"%ceili(local.wait) if local.wait>0 else ("Заморозка" if r.mode==2 else "До нового раунда")
@@ -770,8 +822,10 @@ func hud(local):
 			panel(578-width*.5,352,width-4.,22,ink)
 			mid(key,576,369,16,Color.WHITE,heavy)
 		elif g.arena.level and p.motion.transit.active<0 and p.motion.transit.near_line(p.position,p.motion.grounded)>=0:
-			plate(905,485,226,32,shade)
-			key_hint(k.key(9),"Зиплайн",920,508)
+			var key=k.key(9)
+			var key_width=heavy.get_string_size(key,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x+16
+			badge(key,1025-key_width,489,key_width,25,snow)
+			right("Зиплайн",1112,508,16,snow)
 	if r.prep>0 and r.mode!=3:
 		feed.banner(self,"Подготовка",gold,ceili(r.prep))
 
@@ -814,7 +868,13 @@ func back():
 	else:show_page("home")
 
 func choose(action,dir=1):
-	if g.accounts and g.accounts.busy and action not in ["quit","cancel_search","leave","resume","back"]:return
+	if action=="promo":
+		submit_promo()
+		return
+	if g.accounts and g.accounts.busy:
+		var navigation=action in front.PAGES or action in ["quit","cancel_search","leave","resume","back","equipment","matches","modes","settings","controls"]
+		var browsing=action.get_slice("/",0) in ["gun","device","snow","slot"]
+		if !navigation and !browsing:return
 	g.msg=""
 	g.audio.fx("click")
 	if action=="submit":
@@ -912,8 +972,14 @@ func _notification(what):
 		show_page("pause")
 
 func _input(e):
+	if screen in front.SHOPS and !front.reel.active and front.showroom.input(e):return
 	if delivery.input(self,e):return
 	if screen=="account" and e is InputEventKey:return
+	if screen=="settings" and promo.has_focus():
+		if e is InputEventKey:
+			if e.pressed and e.keycode==KEY_ESCAPE:promo.release_focus()
+			return
+		if e is InputEventMouseButton and e.pressed and !promo.get_rect().has_point(e.position):promo.release_focus()
 	if e is InputEventKey and !e.echo and e.physical_keycode==KEY_ALT and e.location==KEY_LOCATION_RIGHT:
 		g.prefs.altgr_ctrl=e.pressed and e.ctrl_pressed and g.prefs.keys[7]==KEY_ALT and g.prefs.keys[6]==KEY_CTRL
 	if dragging_slider:
@@ -1048,7 +1114,7 @@ func _input(e):
 				if !mouse:break
 				var primary=e.button_index==MOUSE_BUTTON_LEFT
 				if screen=="settings":
-					if rows[i] in ["back","controls"]:
+					if rows[i] in ["back","controls","promo"]:
 						if primary:choose(rows[i])
 					elif primary and rows[i] in SLIDERS:
 						var track=slider_track(zones[i])
@@ -1066,5 +1132,5 @@ func _input(e):
 		if e.keycode in [KEY_UP,KEY_DOWN]:
 			idx=posmod(idx+(1 if e.keycode==KEY_DOWN else -1),rows.size())
 		elif e.keycode in [KEY_ENTER,KEY_LEFT,KEY_RIGHT] and !e.echo:
-			if (screen=="admin" or screen in front.PAGES or screen in play_menu.SCREENS or rows[idx]=="start_match") and e.keycode!=KEY_ENTER:return
+			if (screen=="admin" or screen in front.PAGES or screen in play_menu.SCREENS or rows[idx] in ["start_match","promo"]) and e.keycode!=KEY_ENTER:return
 			choose(rows[idx],-1 if e.keycode==KEY_LEFT else 1)

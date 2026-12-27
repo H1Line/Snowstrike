@@ -16,6 +16,7 @@ var cache=""
 var bundled={}
 var skip=false
 var waiting=false
+var loading=false
 var smoke=false
 
 # Same seven-row lettering as UI/interface.gd, available before Game.pck mounts.
@@ -48,7 +49,7 @@ func _draw():
 		draw_rect(Rect2(202+inset*5,112+row*5,35-inset*10,5),WHITE if row<5 else BLUE)
 	stamp("STRIKE",32,158,5)
 	draw_multiline_string(PIXEL,Vector2(10,250),status,HORIZONTAL_ALIGNMENT_CENTER,250,16,-1,BLUE)
-	if waiting and total>0:
+	if loading or (waiting and total>0):
 		draw_rect(Rect2(32,271,205,5),Color("142450"))
 		draw_rect(Rect2(32,271,round(205*progress),5),BLUE)
 
@@ -123,7 +124,13 @@ func valid(path,item):
 	var file=FileAccess.open(path,FileAccess.READ)
 	if !file or file.get_length()!=item.size:return false
 	file.close()
-	return FileAccess.get_sha256(path)==item.sha256
+	message("Проверка файлов игры")
+	var digest=[""]
+	var task=WorkerThreadPool.add_task(func():digest[0]=FileAccess.get_sha256(path))
+	while !WorkerThreadPool.is_task_completed(task):
+		await get_tree().process_frame
+	WorkerThreadPool.wait_for_task_completion(task)
+	return digest[0]==item.sha256
 
 func installed():
 	var best=bundled
@@ -137,7 +144,7 @@ func installed():
 		var item=Versions.entry(JSON.parse_string(FileAccess.get_file_as_string(cache+name)),asset)
 		if item.is_empty() or item.version!=ver:continue
 		item.path=cache+ver+".pck"
-		if valid(item.path,item):best=item
+		if await valid(item.path,item):best=item
 	return best
 
 func prune(version,previous):
@@ -164,10 +171,10 @@ func update(current):
 	message("Загрузка обновления")
 	var path=cache+item.version+".pck"
 	var temp=path+"."+str(OS.get_process_id())+".part"
-	if !valid(path,item):
+	if !(await valid(path,item)):
 		var ok=await fetch(RELEASES+"download/"+item.version+"/"+asset,temp,item.size)
 		if ok:
-			if !valid(temp,item):
+			if !(await valid(temp,item)):
 				failure="Файл обновления повреждён"
 			elif DirAccess.rename_absolute(temp,path)!=OK:
 				failure="Не удалось сохранить файл"
@@ -220,6 +227,21 @@ func enter_game(version):
 	if !ProjectSettings.load_resource_pack(path):
 		get_tree().quit(1)
 		return
+	const MAIN="res://main.tscn"
+	loading=true
+	if ResourceLoader.load_threaded_request(MAIN,"PackedScene")!=OK:
+		get_tree().quit(1)
+		return
+	var amount=[]
+	while ResourceLoader.load_threaded_get_status(MAIN,amount)==ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		progress=amount[0] if !amount.is_empty() else 0.
+		message("Загрузка игры   %d%%"%roundi(progress*100))
+		await get_tree().process_frame
+	var scene=ResourceLoader.load_threaded_get(MAIN)
+	if !scene:
+		get_tree().quit(1)
+		return
+	loading=false
 	if !smoke:
 		var window=get_window()
 		window.borderless=false
@@ -230,14 +252,14 @@ func enter_game(version):
 		window.move_to_center()
 		var icon=load("res://Assets/badge.svg")
 		if icon:DisplayServer.set_icon(icon.get_image())
-	if get_tree().change_scene_to_file("res://main.tscn")!=OK:get_tree().quit(1)
+	if get_tree().change_scene_to_packed(scene)!=OK:get_tree().quit(1)
 
 static func launcher_size(available:Vector2i) -> Vector2i:
 	var unit=floori(minf(available.y*0.30/4,available.x/3.0))
 	return Vector2i(3,4)*unit
 
 func _ready():
-	if DisplayServer.get_name()!="headless" and !OS.get_cmdline_user_args().has("--boot-ready"):
+	if DisplayServer.get_name()!="headless":
 		var window=get_window()
 		var area=DisplayServer.screen_get_usable_rect(window.current_screen)
 		window.content_scale_size=Vector2i(270,360)
@@ -267,7 +289,7 @@ func _ready():
 		var passed=await start_game(bundled)
 		get_tree().quit(0 if passed else 1)
 		return
-	var current=installed()
+	var current=await installed()
 	if !writable:
 		await report("Нет доступа к папке обновлений")
 	elif bundled.version!="v0.0.0":

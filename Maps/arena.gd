@@ -3,7 +3,7 @@ var bases=[Vector3(-24,0,0),Vector3(24,0,0)]
 var extents=Vector2i(29,20)
 var index=0
 const Kit=preload("res://Assets/kit.gd")
-const titles=["Courtyard","Frost Station","Snow Fortress","Тренировочный парк","Крепость [прототип]","Окраина"]
+const titles=["Courtyard","Frost Station","Snow Fortress","Тренировочный парк","Крепость","Окраина"]
 var level
 var front
 var visual=true
@@ -93,6 +93,9 @@ func snowfall():
 	flakes=CPUParticles3D.new()
 	flakes.amount=2300 if index==0 else 1450
 	flakes.lifetime=7
+	flakes.fixed_fps=24
+	flakes.fract_delta=true
+	flakes.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	flakes.preprocess=6
 	flakes.emission_shape=CPUParticles3D.EMISSION_SHAPE_BOX
 	flakes.emission_box_extents=Vector3(24,4,24) if level else Vector3(extents.x+3,3,extents.y+3)
@@ -109,16 +112,18 @@ func snowfall():
 	flakes.mesh.material=mat
 	add_child(flakes)
 
-func build(i,custom=null):
+func build(i,custom=null,navigation=true,staged=false):
 	index=i
 	visual=DisplayServer.get_name()!="headless"
 	if i==5:
 		level=preload("res://Maps/Outskirts.tscn").instantiate()
+		level.staged=staged and !navigation
 		add_child(level)
 		extents=Vector2i.ONE*(level.HALF-1)
-		routes=preload("res://Maps/district_grid.gd").new()
-		routes.build(level,grid,extents)
-		for obstacle in routes.obstacles:grid.fill_solid_region(obstacle,true)
+		if navigation:
+			routes=preload("res://Maps/district_grid.gd").new()
+			routes.build(level,grid,extents)
+			for obstacle in routes.obstacles:grid.fill_solid_region(obstacle,true)
 		if visual:snowfall()
 		return
 	if i==4:
@@ -134,9 +139,10 @@ func build(i,custom=null):
 			if !level.validate().is_empty():return
 			if level.has_meta("district"):
 				extents=Vector2i(160,90)
-				routes=preload("res://Maps/district_grid.gd").new()
-				routes.build(level,grid,extents)
-				level.access_changed.connect(routes.open.bind(level,grid))
+				if navigation:
+					routes=preload("res://Maps/district_grid.gd").new()
+					routes.build(level,grid,extents)
+					level.access_changed.connect(routes.open.bind(level,grid))
 				if visual:
 					snowfall()
 			return
@@ -213,7 +219,7 @@ func build(i,custom=null):
 		prop("slidebase",0,14,Vector3(4,2.14,4))
 		if visual and !gray:preload("res://Maps/decoration.gd").rink(self)
 	else:block(Vector3(0,.012,0),Vector3(14,.05,7),34,Vector3.ZERO,true)
-	build_grid(w,d)
+	if navigation:build_grid(w,d)
 
 func build_grid(w,d):
 	grid.region=Rect2i(1-w,1-d,2*w-1,2*d-1)

@@ -131,11 +131,11 @@ func tick(body,cmd,slow):
 			use_ticks=0
 			release_required=true
 			if custom:level.lines[active].play()
-		elif cooldown<=0:
+		elif cooldown<=0 and state.grounded:
 			for i in (level.pads.size() if custom else pads.size()):
 				var pad=level.pads[i] if custom else null
 				if pad and (!pad.enabled or pad.section not in level.allowed):continue
-				if state.grounded and last_pad!=i and body.position.distance_squared_to(pad.global_position if pad else pads[i])<(pad.radius*pad.radius if pad else 1.36):
+				if last_pad!=i and body.position.distance_squared_to(pad.global_position if pad else pads[i])<(pad.radius*pad.radius if pad else 1.36):
 					last_pad=i
 					body.velocity.y=lift
 					cooldown=1.5
