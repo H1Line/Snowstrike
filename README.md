@@ -10,7 +10,7 @@
 
 ## Установка и обновление
 
-В [Releases](https://github.com/H1Line/Snowstrike/releases/latest) выберите `Snowstrike-Setup.exe` для Windows или `Snowstrike.pkg` для macOS. Можно также распаковать ZIP для своей системы целиком. В Windows оставьте оба файла PCK рядом с EXE. Файлы PCK в списке загрузок нужны для автоматического обновления.
+В [Releases](https://github.com/H1Line/Snowstrike/releases/latest) выберите `SETUP-SnowStrike-Windows.exe` для Windows или `SETUP-SnowStrike-macOS.pkg` для macOS. В [Actions](https://github.com/H1Line/Snowstrike/actions/workflows/release.yml) в артефакте Snowstrike также доступны ZIP для ручной установки. В Windows оставьте оба файла PCK рядом с EXE. Файлы PCK в списке загрузок нужны для автоматического обновления. Во время проверки или загрузки Esc запускает установленную версию. Последнюю ошибку обновления ищите в `user://updates/last-error.txt` в каталоге данных Godot для Snowstrike.
 
 В версии 0.9.12 загрузчика ещё нет. Первый релиз с загрузчиком потребуется установить вручную. После этого при открытии Snowstrike он проверит последний стабильный релиз и загрузит игровой пакет для вашей системы. Esc пропускает проверку или скачивание. Если GitHub недоступен, запускается установленная игра. При смене версии движка потребуется новый установщик.
 

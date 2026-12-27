@@ -3,10 +3,11 @@ extends Control
 const Versions=preload("res://versions.gd")
 const RELEASES="https://github.com/H1Line/Snowstrike/releases/"
 const CACHE="user://updates/"
-const ICE=Color("76eaff")
+const BLUE=Color("508aff")
+const PIXEL=preload("res://PixelifySans.ttf")
 const WHITE=Color("f6f9ff")
-var status="Проверяем обновления…"
-var detail=""
+var status="Проверка обновлений"
+var failure=""
 var progress=0.
 var request:HTTPRequest
 var total=0
@@ -17,35 +18,82 @@ var skip=false
 var waiting=false
 var smoke=false
 
+# Same seven-row lettering as UI/interface.gd, available before Game.pck mounts.
+const GLYPHS={
+	"S":[30,49,48,30,3,35,30],"N":[51,59,59,63,55,55,51],
+	"O":[30,51,51,51,51,51,30],"W":[99,99,107,107,127,119,99],
+	"T":[63,63,12,12,12,12,12],"R":[62,51,51,62,54,51,51],
+	"I":[30,30,12,12,12,30,30],"K":[51,54,60,56,60,54,51],
+	"E":[63,48,48,62,48,48,63]
+}
+
+func stamp(word,x,y,unit):
+	for ch in word:
+		var width=7 if ch=="W" else 6
+		for row in 7:
+			for col in width:
+				if GLYPHS[ch][row] & (1<<(width-1-col)):
+					var pixel=Rect2(x+col*unit,y+row*unit,unit,unit)
+					draw_rect(Rect2(pixel.position+Vector2(0,unit),pixel.size),Color("2858b8"))
+					draw_rect(pixel,WHITE.lerp(BLUE,row*.065))
+		x+=(width+1)*unit
+
 func _draw():
-	var font=ThemeDB.fallback_font
-	draw_rect(Rect2(0,0,560,5),ICE)
-	draw_string(font,Vector2(35,62),"SNOWSTRIKE",HORIZONTAL_ALIGNMENT_LEFT,-1,30,WHITE)
-	draw_string(font,Vector2(35,109),status,HORIZONTAL_ALIGNMENT_LEFT,-1,20,ICE)
-	draw_rect(Rect2(36,134,488,5),Color("294761"))
-	draw_rect(Rect2(36,134,488*progress,5),ICE)
-	draw_string(font,Vector2(35,179),detail,HORIZONTAL_ALIGNMENT_LEFT,-1,15,WHITE)
-	if waiting:draw_string(font,Vector2(35,211),"Esc   Запустить установленную версию",HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("abc6dd"))
+	stamp("SNOW",32,112,5)
+	# Snowball and its trail share the lettering grid.
+	for i in 3:
+		draw_rect(Rect2(182-i%2*10,117+i*10,30,5),Color("ffd582"))
+	for row in 7:
+		var inset=[2,1,0,0,0,1,2][row]
+		draw_rect(Rect2(202+inset*5,112+row*5,35-inset*10,5),WHITE if row<5 else BLUE)
+	stamp("STRIKE",32,158,5)
+	draw_multiline_string(PIXEL,Vector2(10,250),status,HORIZONTAL_ALIGNMENT_CENTER,250,16,-1,BLUE)
+	if waiting and total>0:
+		draw_rect(Rect2(32,271,205,5),Color("142450"))
+		draw_rect(Rect2(32,271,round(205*progress),5),BLUE)
 
 func _process(_dt):
 	if waiting and total>0 and request:
 		var count=request.get_downloaded_bytes()
 		progress=clampf(float(count)/total,0.,1.)
-		detail="%.1f из %.1f МБ"%[count/1048576.,total/1048576.]
+		status="Загрузка   %d%%"%roundi(progress*100)
 		queue_redraw()
 
 func _input(event):
+	if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
+		get_window().start_drag()
 	if waiting and event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE:
 		skip=true
 		request.cancel_request()
 		request.request_completed.emit(HTTPRequest.RESULT_REQUEST_FAILED,0,PackedStringArray(),PackedByteArray())
 
-func message(title,subtitle=""):
+func message(title):
 	status=title
-	detail=subtitle
 	queue_redraw()
 
+func report(reason):
+	var file=FileAccess.open(CACHE+"last-error.txt",FileAccess.WRITE)
+	if file:
+		file.store_line(Time.get_datetime_string_from_system()+" "+(asset if total>0 else "Snowstrike-update.json")+" "+reason)
+		file.close()
+	message(reason+"\nЗапуск локальной версии")
+	await get_tree().create_timer(3.).timeout
+
+static func request_error(result,code):
+	if code==404:return "GitHub не нашёл файл (404)"
+	if code>=400:
+		return "GitHub HTTP %d"%code
+	elif result==HTTPRequest.RESULT_TIMEOUT:
+		return "GitHub не ответил вовремя"
+	elif result in [HTTPRequest.RESULT_DOWNLOAD_FILE_CANT_OPEN,HTTPRequest.RESULT_DOWNLOAD_FILE_WRITE_ERROR]:
+		return "Не удалось записать файл"
+	elif result!=HTTPRequest.RESULT_SUCCESS:
+		return "Ошибка связи с GitHub (%d)"%result
+	if code!=200:return "GitHub HTTP %d"%code
+	return ""
+
 func fetch(url,path="",size=0):
+	failure=""
 	total=size
 	request=HTTPRequest.new()
 	add_child(request)
@@ -54,7 +102,9 @@ func fetch(url,path="",size=0):
 	request.accept_gzip=false
 	request.download_file=path
 	request.use_threads=true
-	if request.request(url)!=OK:
+	var error=request.request(url)
+	if error!=OK:
+		failure="GitHub "+error_string(error)
 		request.queue_free()
 		return null
 	waiting=true
@@ -63,7 +113,9 @@ func fetch(url,path="",size=0):
 	waiting=false
 	request.queue_free()
 	request=null
-	if skip or reply[0]!=HTTPRequest.RESULT_SUCCESS or reply[1]!=200:return null
+	if skip:return null
+	failure=request_error(reply[0],reply[1])
+	if failure!="":return null
 	if path!="":return true
 	return JSON.parse_string(reply[3].get_string_from_utf8())
 
@@ -101,20 +153,28 @@ func prune(version,previous):
 func update(current):
 	var manifest=await fetch(RELEASES+"latest/download/Snowstrike-update.json")
 	var item=Versions.entry(manifest,asset)
-	if item.is_empty() or !Versions.newer(item.version,current.version):return {}
+	if skip:return {}
+	if item.is_empty():
+		await report(failure if failure!="" else "Неверные данные обновления")
+		return {}
+	if !Versions.newer(item.version,current.version):return {}
 	if manifest.get("runtime")!=bundled.runtime:
 		OS.alert("Доступна новая версия движка. Установите её из GitHub Releases.","Snowstrike")
 		return {}
-	message("Обновляем игру до "+item.version)
+	message("Загрузка обновления")
 	var path=cache+item.version+".pck"
 	var temp=path+"."+str(OS.get_process_id())+".part"
 	if !valid(path,item):
 		var ok=await fetch(RELEASES+"download/"+item.version+"/"+asset,temp,item.size)
-		if !ok or !valid(temp,item) or DirAccess.rename_absolute(temp,path)!=OK:
+		if ok:
+			if !valid(temp,item):
+				failure="Файл обновления повреждён"
+			elif DirAccess.rename_absolute(temp,path)!=OK:
+				failure="Не удалось сохранить файл"
+		if skip or failure!="":
 			if FileAccess.file_exists(temp):DirAccess.remove_absolute(temp)
 			if !skip:
-				message("Не удалось обновить игру","Запускаем версию "+current.version)
-				await get_tree().create_timer(1.3).timeout
+				await report(failure)
 			return {}
 	item.path=path
 	item.manifest=manifest
@@ -123,8 +183,7 @@ func update(current):
 
 func start_game(item):
 	if !FileAccess.file_exists(item.path):return false
-	progress=1.
-	message("Запускаем игру",item.version)
+	message("Запускаем игру")
 	var nonce=Crypto.new().generate_random_bytes(12).hex_encode()
 	var args=PackedStringArray(["--","--boot-ready",nonce,item.version])
 	if smoke:args.insert(0,"--headless")
@@ -163,6 +222,7 @@ func enter_game(version):
 		return
 	if !smoke:
 		var window=get_window()
+		window.borderless=false
 		window.unresizable=false
 		window.content_scale_size=Vector2i(1152,648)
 		window.content_scale_mode=Window.CONTENT_SCALE_MODE_VIEWPORT
@@ -172,7 +232,18 @@ func enter_game(version):
 		if icon:DisplayServer.set_icon(icon.get_image())
 	if get_tree().change_scene_to_file("res://main.tscn")!=OK:get_tree().quit(1)
 
+static func launcher_size(available:Vector2i) -> Vector2i:
+	var unit=floori(minf(available.y*0.30/4,available.x/3.0))
+	return Vector2i(3,4)*unit
+
 func _ready():
+	if DisplayServer.get_name()!="headless" and !OS.get_cmdline_user_args().has("--boot-ready"):
+		var window=get_window()
+		var area=DisplayServer.screen_get_usable_rect(window.current_screen)
+		window.content_scale_size=Vector2i(270,360)
+		window.content_scale_mode=Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+		window.size=launcher_size(area.size)
+		window.position=area.position+(area.size-window.size)/2
 	if OS.has_feature("editor"):
 		message("Загрузчик доступен в клиентской сборке")
 		return
@@ -197,11 +268,15 @@ func _ready():
 		get_tree().quit(0 if passed else 1)
 		return
 	var current=installed()
-	if writable and bundled.version!="v0.0.0":
+	if !writable:
+		await report("Нет доступа к папке обновлений")
+	elif bundled.version!="v0.0.0":
 		var candidate=await update(current)
-		if !candidate.is_empty() and await start_game(candidate):
-			get_tree().quit()
-			return
+		if !candidate.is_empty():
+			if await start_game(candidate):
+				get_tree().quit()
+				return
+			await report("Новая версия не запустилась")
 	if await start_game(current):
 		get_tree().quit()
 		return

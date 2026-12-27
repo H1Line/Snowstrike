@@ -1,6 +1,6 @@
 # Версия для macOS
 
-Snowstrike поддерживает Apple Silicon с macOS 13 и Intel с macOS 11. В релизе с загрузчиком откройте `Snowstrike.pkg` или распакуйте `Snowstrike-macOS.zip` и перенесите `Snowstrike.app` в «Программы». Если раньше вы играли в версию 0.9.12 или старше, этот переход нужно выполнить вручную один раз.
+Snowstrike поддерживает Apple Silicon с macOS 13 и Intel с macOS 11. В релизе с загрузчиком откройте `SETUP-SnowStrike-macOS.pkg` или распакуйте `Snowstrike-macOS.zip` из артефакта Snowstrike в GitHub Actions и перенесите `Snowstrike.app` в «Программы». Если раньше вы играли в версию 0.9.12 или старше, этот переход нужно выполнить вручную один раз.
 
 Приложение имеет локальную подпись ad hoc. Установщик не подписан сертификатом Developer ID. Нотариализация Apple не выполняется. macOS может предупредить о неизвестном разработчике.
 
