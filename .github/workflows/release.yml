@@ -8,18 +8,6 @@ permissions:
 env:
   GODOT_VERSION: '4.6.1'
 jobs:
-  withdraw-broken-launcher:
-    if: github.event_name == 'push' && github.ref_name == 'v0.9.14'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - run: |
-          gh release edit v0.9.13 --repo "$GITHUB_REPOSITORY" --prerelease \
-            --title "v0.9.13 — ошибка загрузчика" \
-            --notes 'Установите исправленную версию вручную из [последнего стабильного релиза](https://github.com/H1Line/Snowstrike/releases/latest).'
-        env:
-          GH_TOKEN: ${{ github.token }}
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -47,7 +35,7 @@ jobs:
           godot --headless --path Tools/bootstrap -s res://test_versions.gd
           godot --headless --import
           python3 -B Tools/accounts/test_server.py
-          for suite in ttk physics grip deployment connection matchmaking match bot_aim mega arsenal; do
+          for suite in ttk physics grip deployment connection matchmaking match bot_aim mega arsenal construction loot supply; do
             timeout 90 godot --headless --fixed-fps 60 -s Tests/"$suite".gd -- --volatile 2>&1 | tee "$RUNNER_TEMP/test.log"
             if grep -Eq '^(SCRIPT )?ERROR:|^FAIL ' "$RUNNER_TEMP/test.log"; then exit 1; fi
           done
@@ -126,7 +114,7 @@ jobs:
           path: Build/Snowstrike-Setup.exe
           if-no-files-found: error
   macos:
-    runs-on: macos-15
+    runs-on: macos-26-intel
     needs: build
     steps:
       - uses: actions/download-artifact@v4
@@ -145,6 +133,7 @@ jobs:
           cp client/Godot-*.txt "$resources/"
           codesign --force --deep --sign - "$app"
           codesign --verify --deep --strict "$app"
+          lipo "$app/Contents/MacOS/Snowstrike" -verify_arch x86_64 arm64
           python3 -c 'import subprocess; subprocess.run(["client/Snowstrike.app/Contents/MacOS/Snowstrike", "--headless", "--", "--boot-test"], check=True, timeout=60)'
           ditto -c -k --sequesterRsrc --keepParent "$app" output/Snowstrike-macOS.zip
           pkgbuild --component "$app" --install-location /Applications --identifier game.snowstrike.client --version "$(cat version.txt)" output/Snowstrike.pkg

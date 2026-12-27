@@ -269,7 +269,7 @@ func submit(commands:Array):
 func deflect(ball:int,key:int):
 	if server:request_deflect.emit(multiplayer.get_remote_sender_id(),ball,key)
 
-const PROTOCOL=11
+const PROTOCOL=12
 const MAX_COMMAND=preload("res://Inventory/catalog.gd").MAX_COMMAND
 const STATUS_CHANNEL=4
 static func match_hello():
