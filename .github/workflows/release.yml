@@ -30,7 +30,7 @@ jobs:
           include-templates: true
       - name: Import and test
         run: |
-          sed -i '/^\[editor_plugins\]$/,/^$/d' project.godot
+          sed -i '/^\[editor_plugins\]$/,/^enabled=/d' project.godot
           python3 -B Tools/update/release.py prepare
           python3 -B Tools/update/test_update.py
           godot --headless --path Tools/bootstrap --import
