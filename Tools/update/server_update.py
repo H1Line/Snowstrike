@@ -48,7 +48,7 @@ def fetch(url, limit=1024**2):
         return data
 
 
-def verify_run(info, digest):
+def verify_run(info, digest, job_prefix="Release server "):
     run_id = info["run"]
     if type(run_id) is not int or run_id <= 0:
         raise ValueError("Missing Actions run")
@@ -58,7 +58,7 @@ def verify_run(info, digest):
             or run["event"] != "push" or run["conclusion"] != "success"):
         raise ValueError("Release workflow not successful for this tag")
     jobs = json.loads(fetch(url+"/jobs"))["jobs"]
-    if not any(j["name"] == "Release server "+digest and j["conclusion"] == "success" for j in jobs):
+    if not any(j["name"] == job_prefix+digest and j["conclusion"] == "success" for j in jobs):
         raise ValueError("Digest does not match the Actions job")
 
 

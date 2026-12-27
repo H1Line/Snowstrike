@@ -1,12 +1,14 @@
 """Offline checks. No Docker daemon or network required."""
 import hashlib
 import io
+import json
 import tempfile
 import unittest
 import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
+import mirror
 import server_update as updater
 
 
@@ -42,6 +44,40 @@ class UpdateTests(unittest.TestCase):
                 archive.writestr(extra, "bad")
         raw = data.getvalue()
         return raw, {"size": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}, "v0.10.0", self.stage
+
+    def test_mirror_switches_only_after_verification(self):
+        tag = "v0.10.0"
+        manifest = json.dumps(dict(schema=1, version=tag, run=12)).encode()
+        files = {name: name.encode() for name in mirror.FILES}
+        files[mirror.MANIFEST] = manifest
+        sums = "".join(f"{hashlib.sha256(data).hexdigest()}  {name}\n"
+                       for name, data in files.items()).encode()
+        run = dict(path=".github/workflows/release.yml", head_branch=tag, event="push", conclusion="success")
+        jobs = [dict(name="Mirror "+hashlib.sha256(sums).hexdigest(), conclusion="success")]
+        with patch.object(mirror, "ROOT", self.live), patch.object(mirror, "fetch", side_effect=[manifest, sums]*3), \
+                patch.object(updater, "fetch", side_effect=[json.dumps(run), json.dumps(dict(jobs=jobs))]*3), \
+                patch("urllib.request.build_opener") as opener:
+            latest = self.live/"latest"
+            latest.symlink_to("v0.9.16")
+            def reply(url, timeout):
+                response = io.BytesIO(files[url.split("/")[-1]])
+                response.status = 200
+                return response
+            opener.return_value.open.side_effect = TimeoutError
+            with self.assertRaises(TimeoutError):
+                mirror.sync()
+            opener.return_value.open.side_effect = reply
+            files[updater.ZIP] = b"corrupt"
+            with self.assertRaisesRegex(ValueError, "Invalid download"):
+                mirror.sync()
+            self.assertEqual(latest.readlink(), Path("v0.9.16"))
+            self.assertFalse((self.live/tag).exists())
+            files[updater.ZIP] = updater.ZIP.encode()
+            mirror.sync()
+            self.assertEqual(latest.readlink(), Path(tag))
+            self.assertEqual((latest/"SHA256SUMS").read_bytes(), sums)
+            for name, data in files.items():
+                self.assertEqual((latest/name).read_bytes(), data)
 
     def test_bad_archive(self):
         raw, item, tag, stage = self.archive()

@@ -145,6 +145,8 @@ jobs:
   release:
     name: Release server ${{ needs.build.outputs.server_sha }}
     needs: [build, windows, macos]
+    outputs:
+      sums_sha: ${{ steps.sums.outputs.sha }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -161,9 +163,11 @@ jobs:
         with:
           name: installer
           path: dist
-      - working-directory: dist
+      - id: sums
+        working-directory: dist
         run: |
           sha256sum SETUP-* Snowstrike-{Windows,macOS}.pck Snowstrike-update.json Snowstrike-LinuxServer.zip > SHA256SUMS
+          echo "sha=$(sha256sum SHA256SUMS | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: Snowstrike
@@ -186,3 +190,18 @@ jobs:
           Для перехода с 0.9.12 и 0.9.13 установите игру вручную один раз. Дальше игра обновляется сама. Файлы PCK и JSON скачивать отдельно не нужно."
         env:
           GH_TOKEN: ${{ github.token }}
+
+  mirror:
+    if: github.event_name == 'push'
+    needs: release
+    name: Mirror ${{ needs.release.outputs.sums_sha }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify the published checksums for the VPS mirror
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUMS_SHA: ${{ needs.release.outputs.sums_sha }}
+        run: |
+          gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern SHA256SUMS
+          echo "$SUMS_SHA  SHA256SUMS" | sha256sum -c -
