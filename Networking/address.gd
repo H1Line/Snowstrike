@@ -28,13 +28,6 @@ static func parse(raw:String,default_port:String):
 static func format(ip:String,port:int):
 	return ("[%s]:%d" if ip.contains(":") else "%s:%d")%[ip,port]
 
-static func radmin():
-	for iface in IP.get_local_interfaces():
-		if "radmin" not in (iface.friendly+" "+iface.name).to_lower():continue
-		for addr in iface.addresses:
-			if addr.begins_with("26."):return addr
-	return ""
-
 static func private_v4(ip:String):
 	var octets=ip.split(".")
 	if octets.size()!=4:return false
@@ -42,8 +35,6 @@ static func private_v4(ip:String):
 
 static func local_addresses():
 	var choices=[]
-	var vpn=radmin()
-	if vpn!="":choices.append(["Radmin VPN",vpn])
 	for ip in IP.get_local_addresses():
 		if private_v4(ip):choices.append(["Локальная сеть",ip])
 		elif ip.contains(":") and ip.left(1) in ["2","3"]:choices.append(["IPv6",ip])

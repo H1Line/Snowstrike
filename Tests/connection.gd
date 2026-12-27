@@ -34,22 +34,7 @@ func settle(web):
 	check(false,"UPnP thread finished")
 
 func run():
-	var directory=preload("res://Networking/discovery.gd").new()
-	var beacon=PackedByteArray([0,0,0,0,0,0,4,0,10])
-	beacon.encode_u32(0,directory.MAGIC)
-	beacon.encode_u16(4,29001)
-	directory.receive("192.168.1.1",beacon,10)
-	directory.receive("26.1.2.3",beacon.slice(0,7),10)
-	check(directory.rooms.is_empty(),"ignore unrelated broadcasts")
-	directory.receive("26.1.2.3",beacon,10)
-	beacon[7]=3
-	directory.receive("26.1.2.3",beacon,20)
-	beacon.encode_u16(4,29002)
-	directory.receive("26.1.2.3",beacon,20)
-	check(directory.rooms.size()==2 and directory.rooms["26.1.2.3:29001"].people==3,"refresh one server and distinguish ports")
-	directory.close()
-	check(directory.rooms.is_empty(),"clear discovered servers on exit")
-	check(Address.parse(" 26.1.2.3:32781 ","28998")=={"ip":"26.1.2.3","port":32781},"paste IPv4 and port")
+	check(Address.parse(" 192.168.1.3:32781 ","28998")=={"ip":"192.168.1.3","port":32781},"paste IPv4 and port")
 	check(Address.parse("[::1]:28998","")=={"ip":"::1","port":28998},"IPv6 invitation")
 	check(Address.parse("game.example","123").ip=="game.example","hostnames")
 	for ip in ["","0.0.0.0","999.1.1.1","127.0.0.1:0","127.0.0.1:65536","1.2.3.4:","http://localhost","foo bar"]:

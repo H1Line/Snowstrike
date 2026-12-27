@@ -32,11 +32,8 @@ const SLIDERS={
 }
 var dragging_slider=false
 var editing=""
-var has_vpn=false
-var vpn_only=false
+var code=""
 var address_idx=0
-var room_page=0
-var direct_entry=false
 var confirm_internet=false
 var fresh=false
 var binding=-1
@@ -118,14 +115,9 @@ func show_page(page):
 	admin.reset()
 	confirm_internet=false
 	if page=="pause" and g.phase=="lobby":page="lobby"
-	if screen=="connect":g.net.discovery.close()
-	if page=="connect":
-		room_page=0
-		g.net.discovery.browse(Lobby.Address.radmin())
-		direct_entry=g.net.discovery.socket==null or (screen=="joining" and direct_entry)
-	if page=="create":
-		has_vpn=Lobby.Address.radmin()!=""
-		vpn_only=false
+	if page in ["create","connect"]:
+		if g.settings.team<0:g.settings.team=0
+		if screen=="matches":code=""
 	if page=="lobby":address_idx=0
 	reset_radial()
 	aiming=false
@@ -162,7 +154,6 @@ func _process(dt):
 	if screen=="matches":play_menu.status.poll(g.match_target)
 	if front.reel.active:front.reel.advance(front,dt)
 	if screen=="admin" and !g.can_manage():state_change()
-	if screen=="connect":g.net.discovery.poll()
 	if !Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):suppress_click=false
 	if reload_time>=0:
 		var local=g.players.get(g.net.local)
@@ -285,50 +276,24 @@ func stamp(word,x,y,unit,light,dark):
 						panel(x+col*unit-pad,y+row*unit+layer*4-pad,unit+pad*2,unit+pad*2,c)
 			x+=(width+1)*unit
 
-func server_browser():
-	var search=g.net.discovery
-	var keys=search.rooms.keys()
-	var pages=maxi(1,ceili(keys.size()/2.0))
-	room_page=mini(room_page,pages-1)
-	var s=g.settings
-	button("nick","Имя",304,101,540,40,s.nick+("▌" if editing=="nick" else ""))
-	button("team","Команда",304,147,540,40,Lobby.teams[posmod(s.team,3)])
-	txt("КОМНАТЫ RADMIN VPN",307,228,15,blue,heavy)
-	if pages>1:
-		button("rooms","Ещё",694,205,150,30,"%d из %d"%[room_page+1,pages])
-	if keys.is_empty():
-		panel(304,244,540,72,Color("1c2a40"))
-		mid(search.status,574,285,15,soft)
-	for i in mini(2,keys.size()-room_page*2):
-		var key=keys[room_page*2+i]
-		var room=search.rooms[key]
-		var title="Микрорайон" if room.map==4 else g.Arena.titles[room.map]
-		var count="%d из %d    "%[room.people,room.capacity]
-		button("room/"+key,title+"   "+search.code(key),304,244+i*42,540,36,count+("Войти  ›" if room.people<room.capacity else "Мест нет"),true)
-	txt("ПРЯМОЕ ПОДКЛЮЧЕНИЕ",307,376,15,blue,heavy)
-	button("direct","Скрыть адрес" if direct_entry else "Ввести адрес вручную",304,393,540,38,"−" if direct_entry else "+")
-	if direct_entry:
-		button("ip","Адрес",304,439,540,40,s.ip.right(26)+("▌" if editing=="ip" else ""))
-		button("port","Порт",304,485,210,40,s.port+("▌" if editing=="port" else ""))
-		button("begin","Войти по адресу",521,485,323,40)
-	button("back","Назад",304,553 if direct_entry else 445,540)
-	idx=mini(idx,rows.size()-1)
-
 func options():
 	panel(0,0,1152,648,Color("0209198f"))
-	card(263,20,626,372 if screen=="pause" else (500 if screen=="connect" and !direct_entry else 608),Color("6b8bae"),Color("0f1b30f7"),19)
+	card(263,20,626,372 if screen=="pause" else (365 if screen=="connect" else 530 if screen=="create" else 608),Color("6b8bae"),Color("0f1b30f7"),19)
 	for j in 3:plate(297+j*17,20,19,7,blue if j<2 else red,4)
 	var heading={"create":"Создать матч","practice":"Тренировка","connect":"Подключиться","settings":"Настройки","controls":"Управление","pause":"Меню матча","joining":"Подключение…","lobby":"Разминка"}
 	txt(heading.get(screen,""),302,79,33,snow,heavy)
-	if screen=="connect":
-		server_browser()
-	elif screen in ["create","practice"]:
+	if screen in ["connect","create","practice"]:
 		var i=0
 		for row in Lobby.rows(g,screen):
 			button(row[2],row[0],304,108+i*47,540,40,str(row[1]).right(26)+("▌" if editing==row[2] else ""))
+			if row[2]=="team" and g.settings.team>=0:
+				draw_circle(Vector2(725,128+i*47),7,teams[g.settings.team])
 			i+=1
-		button("begin","Создать лобби" if screen=="create" else "Начать",304,485,540,43,"",true)
-		button("back","Назад",304,538,540)
+		var y=145+i*47
+		if screen=="connect":txt("Попросите шестизначный код у ведущего",308,y-16,16,soft)
+		var label={"create":"Создать матч","connect":"Присоединиться","practice":"Начать"}[screen]
+		button("begin","Подключаемся…" if g.accounts and g.accounts.busy else label,304,y,540,43,"",true)
+		button("back","Назад",304,y+53,540)
 	elif screen=="settings":
 		var k=g.settings
 		var i=0
@@ -354,11 +319,11 @@ func options():
 		txt("%s    %d с"%[g.net.stage,seconds],306,202,18,soft)
 		button("leave","Отмена",304,555,540)
 	elif screen=="lobby":
-		if g.can_start():button("start_match","Играть",644,46,200,43,"",true)
+		if g.can_start():button("start_match","Начать матч",644,46,200,43,"",true)
 		else:right("Ждём ведущего",842,74,17,gold)
 		txt((g.arena.level.title if g.arena.level and !g.arena.front else g.Arena.titles[g.arena.index])+"   "+g.rules.titles[g.rules.mode],307,118,19,blue)
-		var info="Игроки    %d из %d    UDP  %d"%[g.players.size(),g.capacity,g.net.port]
-		if g.net.discovery.local_ip!="":info+="    "+g.net.discovery.code(g.net.discovery.local_ip+":"+str(g.net.port))
+		var info="Игроки    %d из %d"%[g.players.size(),g.capacity]
+		if g.net.invite!="":info+="      Код матча    "+g.net.invite
 		txt(info,307,148,16,soft)
 		var slots=[0,0]
 		for p in g.players.values():
@@ -378,7 +343,6 @@ func host_address():
 	var label=current[0]+("   ›" if g.net.addresses.size()>1 else "")
 	button("address",label,304,406,355,36,addr if addr.length()<23 else addr.left(10)+"…"+addr.right(10))
 	button("copy","Копировать",665,406,179,36)
-	if g.net.restricted:return
 	if web.active:
 		button("copy_web","Копировать",304,450,355,36,web.endpoint)
 		button("close_web","Закрыть порт",665,450,179,36)
@@ -417,6 +381,9 @@ func _draw():
 			elif g.prefs.held(11):board(false)
 			if p.hp>0:incoming(p)
 	else:options()
+	if g.net.invite!="" and g.leader==g.net.local and g.phase=="lobby" and screen=="play":
+		plate(475,55,202,30,shade)
+		mid("Код матча   "+g.net.invite,576,76,17,gold,heavy)
 	if g.msg!="":
 		plate(278,1,595,33,ink)
 		mid(g.msg,576,24,17,gold)
@@ -608,8 +575,8 @@ func hud(local):
 	if scoped:scope_overlay(v.scope_index)
 	if local.hp>0:combat_feedback(local,v)
 	if g.phase=="lobby":
-		card(404,15,344,34,gold)
-		mid("Разминка    %d из %d    "%[g.players.size(),g.capacity]+("Esc → Играть" if g.can_start() else "Ждём ведущего"),576,38,16,snow)
+		card(371,15,410,34,gold)
+		mid("Разминка    %d из %d    "%[g.players.size(),g.capacity]+("Esc → Начать матч" if g.can_start() else "Ждём ведущего"),576,38,16,snow)
 	elif r.mode!=3:
 		if r.mode==4 and r.prep<=0:
 			world_tag(r.point()+Vector3.UP*2,"ЦЕНТР",gold)
@@ -807,17 +774,7 @@ func choose(action,dir=1):
 		binding=int(action.substr(3))
 		return
 	var s=g.settings
-	if action.begins_with("room/"):
-		var room=g.net.discovery.rooms.get(action.substr(5))
-		if !room or room.people>=room.capacity:
-			g.msg="Сервер уже недоступен" if !room else "На сервере нет свободных мест"
-			return
-		Lobby.begin(g,"connect",room)
-		return
 	match action:
-		"direct":direct_entry=!direct_entry
-		"rooms":room_page=posmod(room_page+dir,maxi(1,ceili(g.net.discovery.rooms.size()/2.0)))
-		"network":vpn_only=!vpn_only
 		"address":address_idx=posmod(address_idx+dir,g.net.addresses.size())
 		"copy","copy_web":
 			var addr=g.net.addresses[address_idx][1]
@@ -831,7 +788,7 @@ func choose(action,dir=1):
 		"cancel_web":confirm_internet=false
 		"allow_web":
 			confirm_internet=false
-			if g.net.server and g.net.online and !g.net.restricted:g.net.internet.start(g.net.port)
+			if g.net.server and g.net.online:g.net.internet.start(g.net.port)
 		"close_web":g.net.internet.stop()
 		"quick":
 			if g.accounts:
@@ -860,8 +817,8 @@ func choose(action,dir=1):
 			elif g.chosen_map>=4:g.chosen_map=0
 		"level":g.difficulty=posmod(g.difficulty+dir,3)
 		"bots":g.bot_count=posmod(g.bot_count+dir,g.seats(g.chosen_mode))
-		"team":s.team=posmod(s.team+1+dir,3)-1
-		"nick","port","ip":
+		"team":s.team=posmod(s.team+1+dir,3)-1 if screen=="practice" else 1-s.team
+		"nick","code":
 			editing=action
 			fresh=true
 		"fx","screen","bob":s[action]=!s[action]
@@ -995,20 +952,18 @@ func _input(e):
 			binding=-1
 		return
 	if editing!="" and kb:
-		var s=g.settings
 		if e.keycode==KEY_ENTER:
 			editing=""
-			g.prefs.write()
-		elif e.keycode==KEY_BACKSPACE:
-			s[editing]=s[editing].left(-1)
-			fresh=false
-		elif e.ctrl_pressed and e.keycode==KEY_V:
-			s[editing]=DisplayServer.clipboard_get().strip_edges().left(16 if editing=="nick" else (5 if editing=="port" else 260))
-			fresh=false
-		elif e.unicode>=32:
-			if fresh:s[editing]=""
-			fresh=false
-			s[editing]=(s[editing]+char(e.unicode)).left(16 if editing=="nick" else (5 if editing=="port" else 260))
+			return
+		var value=code if editing=="code" else g.settings.nick
+		if e.keycode==KEY_BACKSPACE:value=value.left(-1)
+		elif (e.ctrl_pressed or e.meta_pressed) and e.keycode==KEY_V:
+			value=DisplayServer.clipboard_get().strip_edges()
+		elif e.unicode>=32:value=("" if fresh else value)+char(e.unicode)
+		else:return
+		fresh=false
+		if editing=="code":code=value.to_lower().left(6)
+		else:g.settings.nick=value.left(16)
 		return
 	if rows.is_empty():return
 	idx=clampi(idx,0,rows.size()-1)

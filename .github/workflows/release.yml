@@ -35,7 +35,7 @@ jobs:
           godot --headless --path Tools/bootstrap -s res://test_versions.gd
           godot --headless --import
           python3 -B Tools/accounts/test_server.py
-          for suite in ttk physics grip deployment connection matchmaking match bot_aim mega arsenal construction loot supply; do
+          for suite in ttk physics grip deployment connection matchmaking private_match match bot_aim mega arsenal construction loot supply; do
             timeout 90 godot --headless --fixed-fps 60 -s Tests/"$suite".gd -- --volatile 2>&1 | tee "$RUNNER_TEMP/test.log"
             if grep -Eq '^(SCRIPT )?ERROR:|^FAIL ' "$RUNNER_TEMP/test.log"; then exit 1; fi
           done

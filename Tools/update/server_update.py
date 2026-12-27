@@ -21,7 +21,7 @@ ASSET_LIMIT = 512 * 1024**2
 FILES = {"SnowstrikeServer.x86_64", "Dockerfile", "compose.yaml", "online.yaml",
          "server.py", "start-vps.sh", "Godot-LICENSE.txt", "Godot-COPYRIGHT.txt",
          "version.txt", "server_update.py", "snowstrike-update.timer", "snowstrike-update.service"}
-SERVICES = ("server", "bots")
+SERVICES = ("server", "bots", "rooms")
 LIVE = "snowstrike-server:latest"
 BACKUP = "snowstrike-server:previous"
 STAGED = "snowstrike-stage-server:latest"

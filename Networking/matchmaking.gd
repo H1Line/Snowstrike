@@ -9,6 +9,10 @@ const MAX_PEERS=60
 var waiting={}
 var dirty=false
 var solo=false
+var room_port=0
+var room_code=""
+var next_status=0
+var reporting=false
 var rpc
 var service=""
 var users={}
@@ -30,6 +34,16 @@ func marker(path,enabled):
 func maintenance(g):
 	if !rpc or OS.get_name()!="Linux" or Time.get_ticks_msec()<next_check:return
 	next_check=Time.get_ticks_msec()+500
+	if room_port:
+		if room_code=="" and Time.get_ticks_msec()>35000:
+			g.get_tree().quit()
+			return
+		if !reporting and Time.get_ticks_msec()>=next_status:
+			reporting=true
+			next_status=Time.get_ticks_msec()+5000
+			await rpc.request({"op":"room_status","service":service,"port":room_port,"code":room_code})
+			reporting=false
+		return
 	marker("/tmp/snowstrike-ready",true)
 	var requested=FileAccess.file_exists(DRAIN) and Time.get_unix_time_from_system()-FileAccess.get_modified_time(DRAIN)<90
 	var empty=g.players.is_empty() and waiting.is_empty() and checking.is_empty() and saving==0
@@ -38,9 +52,12 @@ func maintenance(g):
 	marker(IDLE,g.net.draining)
 
 func setup(g):
+	if OS.get_cmdline_user_args().has("--room"):room_port=int(g.option("--port","0"))
 	solo=OS.get_environment("SOLO")=="1"
 	var key_path=OS.get_environment("ACCOUNT_KEY")
-	if key_path=="":return
+	if key_path=="":
+		if room_port:g.get_tree().quit(1)
+		return
 	service=FileAccess.get_file_as_string(key_path).strip_edges()
 	if service.length()!=64:
 		push_error("Missing account service key")
@@ -58,18 +75,60 @@ func register(g,id,nick,kit,mode):
 		enqueue(g,id,nick,kit,mode)
 		return
 	if checking.has(id) or users.has(id):return
-	if kit.size()!=1 or !(kit[0] is String) or kit[0].length()!=64 or mode not in range(ARENAS.size()):
+	if kit.size()!=1 or !(kit[0] is String) or kit[0].length()!=64 or (mode!=-1 if room_port else mode not in range(ARENAS.size())):
 		g.net.remove_guest(id,"Войдите в аккаунт и используйте поиск игры")
 		return
 	checking[id]=true
-	var response=await rpc.request({"op":"redeem","service":service,"token":kit[0]})
+	var response=await rpc.request({"op":"room_redeem" if room_port else "redeem","port":room_port,"service":service,"token":kit[0]})
 	if !checking.erase(id) or !g.multiplayer.get_peers().has(id):return
 	if !response.has("uid") or int(response.uid) in users.values():
 		g.net.remove_guest(id,response.get("error","Аккаунт уже в игре"))
 		return
-	users[id]=int(response.uid)
 	var loadout=[response.kit[0].map(func(i):return int(i)),response.kit[1].map(func(i):return int(i))]
-	enqueue(g,id,response.name,loadout,mode)
+	if room_port:
+		var reason=enter_room(g,id,response,loadout)
+		if reason!="":
+			g.net.remove_guest(id,reason)
+			return
+	else:enqueue(g,id,response.name,loadout,mode)
+	users[id]=int(response.uid)
+
+func enter_room(g,id,entry,kit):
+	var side=int(entry.team)
+	if !entry.config.is_empty():
+		if room_code!="":return "Сервер уже занят"
+		g.chosen_mode=int(entry.config[0])
+		g.chosen_map=int(entry.config[1])
+		g.bot_count=int(entry.config[2])
+		g.difficulty=int(entry.config[3])
+		g.load_map(g.chosen_map)
+		if g.arena.level and !g.arena.level.errors.is_empty():return "Не удалось загрузить карту"
+		g.warmup()
+		g.leader=id
+		room_code=entry.code
+		next_status=0
+	elif room_code!=entry.code or !g.players.has(g.leader):return "Матч закрыт"
+	elif g.phase=="end" or (g.phase!="lobby" and g.rules.mode==g.rules.MEGA):return "Дождитесь разминки"
+	var team=g.players.values().filter(func(p):return p.team==side)
+	if team.size()>=g.capacity/2:
+		var bots=team.filter(func(p):return p.uid<0)
+		if bots.is_empty():return "Команда заполнена. Выберите другой цвет"
+		g.drop(bots[0].uid)
+	g.joined(id,entry.name,side,kit)
+	return ""
+
+func close_room(g):
+	room_code=""
+	next_status=0
+	g.leader=0
+	for id in g.players.keys():
+		if id>0:
+			g.net.remove_guest(id,"Ведущий закрыл матч")
+			g.drop(id)
+	if OS.get_cmdline_user_args().has("--room"):
+		await g.get_tree().create_timer(.4).timeout
+		g.get_tree().quit()
+
 
 func reward(g):
 	if !rpc:return

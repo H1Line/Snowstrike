@@ -203,7 +203,7 @@ func matches():
 			f.plate(556,198,420,51,Color("102138"))
 			u.draw_circle(Vector2(581,223),4.5,f.SUN)
 			f.label("Сервер временно недоступен" if status.checked else "Проверяем сервер…",598,229,17,f.DIM)
-		f.label("Дружеский матч",555,306,23,f.WHITE,true)
+		f.label("Частный матч",555,306,23,f.WHITE,true)
 		f.action("create","Создать",556,325,204,49)
 		f.action("connect","Подключиться",772,325,204,49)
 		u.line(Vector2(556,413),Vector2(976,413),f.EDGE,1)

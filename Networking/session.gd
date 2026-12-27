@@ -28,8 +28,7 @@ var lookup=IP.RESOLVER_INVALID_ID
 var addresses=[]
 var generation=0
 var internet=preload("res://Networking/internet.gd").new()
-var discovery=preload("res://Networking/discovery.gd").new()
-var restricted=false
+var invite=""
 var removing={}
 var match_mode=-1
 var ticket=""
@@ -40,7 +39,6 @@ var matchmaking=false
 var draining=false
 
 func _exit_tree():
-	discovery.close()
 	internet.finish()
 
 func fail(reason):
@@ -82,14 +80,14 @@ func _ready():
 		stage="Вход в матч"
 		print("NET connected, registering")
 		if match_mode>=0:register.rpc_id(1,nick,-1,[ticket] if ticket!="" else career.kit(),match_mode)
-		else:register.rpc_id(1,nick,team,career.kit()))
+		else:register.rpc_id(1,nick,team,[ticket] if ticket!="" else career.kit()))
 	multiplayer.server_disconnected.connect(func():fail("Связь с сервером потеряна"))
 	multiplayer.connection_failed.connect(func():fail("Нет ответа. Проверьте адрес и UDP-порт хоста"))
 	multiplayer.peer_disconnected.connect(func(id):
 		removing.erase(id)
 		if server:left.emit(id))
 
-func open(host,ip,requested_port,dedicated=false,vpn_only=false,auto_port=false,slots=10):
+func open(host,ip,requested_port,dedicated=false,auto_port=false,slots=10):
 	close()
 	if requested_port<1 or requested_port>65535:return false
 	server=host
@@ -114,13 +112,7 @@ func open(host,ip,requested_port,dedicated=false,vpn_only=false,auto_port=false,
 		close()
 		return false
 	addresses=Address.local_addresses()
-	restricted=vpn_only
-	if vpn_only:
-		if addresses[0][0]!="Radmin VPN":
-			close()
-			return false
-		addresses.resize(1)
-	var bind_ip=addresses[0][1] if vpn_only else "*"
+	var bind_ip="*"
 	# Check occupied ports before ENet logs a host creation error.
 	if dedicated or auto_port:
 		var socket=PacketPeerUDP.new()
@@ -149,30 +141,17 @@ func open(host,ip,requested_port,dedicated=false,vpn_only=false,auto_port=false,
 		print("NET failed to bind UDP ",requested_port)
 		close()
 		return false
-	print("NET listening UDP ",port," Radmin only=",vpn_only)
+	print("NET listening UDP ",port)
 	attach_peer()
 	return true
 
 func dial(ip):
 	stage="Ожидание ответа хоста"
 	peer=ENetMultiplayerPeer.new()
-	var vpn=Address.radmin() if ip.begins_with("26.") else ""
-	var source_port=0
-	if vpn!="":
-		# ENet only applies the client bind address with a non-zero source port.
-		var socket=PacketPeerUDP.new()
-		if socket.bind(0,vpn)==OK:
-			source_port=socket.get_local_port()
-			socket.close()
-			peer.set_bind_ip(vpn)
-	var err=peer.create_client(ip,port,0,0,0,source_port)
-	if err!=OK and source_port!=0:
-		peer=ENetMultiplayerPeer.new()
-		source_port=0
-		err=peer.create_client(ip,port)
+	var err=peer.create_client(ip,port)
 	if err!=OK:
 		return false
-	print("NET connecting UDP ",port," Radmin bind=",source_port!=0)
+	print("NET connecting UDP ",port)
 	attach_peer()
 	return true
 
@@ -188,9 +167,8 @@ func close():
 	found=0
 	needed=10
 	busy=false
-	discovery.close()
 	internet.stop()
-	restricted=false
+	invite=""
 	online=false
 	joining=false
 	clear_lookup()
