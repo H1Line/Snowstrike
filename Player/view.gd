@@ -274,19 +274,11 @@ func track_names():
 		query.hit_from_inside=true
 		if space.intersect_ray(query).is_empty():visible_players[p.uid]=distance_sq
 
-func advance_remote(p,dt):
+func advance_remote(p):
 	if p.uid==g.net.local or p.remote_snapshots.is_empty():return
-	var local=g.players.get(g.net.local)
-	var ping=float(local.ping) if local else float(p.ping)
-	var delay=clampf(ceilf(ping*.03+3.0),4.0,14.0)
-	var latest=float(p.remote_snapshots.back()[0])
-	var playback_limit=latest-delay
-	if p.remote_render_tick<0.0:p.remote_render_tick=playback_limit
-	if p.remote_render_tick<playback_limit:
-		p.remote_render_tick=minf(playback_limit,p.remote_render_tick+dt*60.0*1.12)
 	var frames=p.remote_snapshots
-	while frames.size()>2 and frames[1][0]<=p.remote_render_tick:frames.pop_front()
-	if p.remote_render_tick<=frames[0][0]:
+	while frames.size()>2 and frames[1][0]<=g.render_tick:frames.pop_front()
+	if g.render_tick<=frames[0][0]:
 		p.remote_render_position=frames[0][1]
 		p.remote_render_yaw=frames[0][2]
 		p.remote_render_pitch=frames[0][3]
@@ -295,15 +287,16 @@ func advance_remote(p,dt):
 	for i in range(frames.size()-1):
 		var a=frames[i]
 		var b=frames[i+1]
-		if p.remote_render_tick<=b[0]:
-			var weight=clampf((p.remote_render_tick-a[0])/maxf(1.0,b[0]-a[0]),0.0,1.0)
+		if g.render_tick<=b[0]:
+			var weight=clampf((g.render_tick-a[0])/maxf(1.0,b[0]-a[0]),0.0,1.0)
 			p.remote_render_position=a[1].lerp(b[1],weight)
 			p.remote_render_yaw=lerp_angle(a[2],b[2],weight)
 			p.remote_render_pitch=lerpf(a[3],b[3],weight)
 			p.remote_render_velocity=a[4].lerp(b[4],weight)
 			return
 	var last=frames.back()
-	p.remote_render_position=last[1]
+	var lead=clampf(g.render_tick-last[0],0.,3.)/60.
+	p.remote_render_position=last[1]+(last[4]*lead).limit_length(.65)
 	p.remote_render_yaw=last[2]
 	p.remote_render_pitch=last[3]
 	p.remote_render_velocity=last[4]
@@ -389,7 +382,8 @@ func update(dt):
 		g.arena.level.loot.display(timer)
 	objectives.update(g)
 	timer+=dt
-	for remote in g.players.values():advance_remote(remote,dt)
+	g.advance_clock(dt)
+	for remote in g.players.values():advance_remote(remote)
 	hurt_time=maxf(0,hurt_time-dt)
 	hit_time=maxf(0,hit_time-dt)
 	var p=g.players.get(g.net.local)

@@ -22,7 +22,16 @@ const lifetime=3.8
 const tick_time=1.0/60
 
 const RADIUS=.11 # orb meshes are 22 cm across
-const MAX_REWIND=5
+const MAX_REWIND=18 # 300 ms including interpolation, limited by measured RTT
+var preview_only=false
+
+func rewind_for(p):
+	if preview_only or p.slot in C.PODS or p.slot==C.GUIDED:return 0
+	# Local hosts and bots see live physics. Commands without a render
+	# timestamp retain the conservative one-way catch-up.
+	if !p.view_age:return clampi(roundi(p.ping*.03),0,5)
+	# Slow arcing projectiles must still leave time to dodge.
+	return mini(p.view_age,9 if p.slot==7 else MAX_REWIND)
 
 # Return the first fraction of the segment that enters a circle/sphere.
 # A negative root means the whole segment missed unless it started inside.
@@ -54,21 +63,25 @@ static func contact(space,origin:Vector3,end:Vector3,ignored,kind,team,targets,r
 		q.exclude=ignored
 		r=space.intersect_ray(q)
 	var fraction=origin.distance_to(r.position)/maxf(.00001,origin.distance_to(end)) if r else 1.00001
+	if targets.is_empty():return r
+	var friendly=kind==2 or kind==C.TRANSFER or kind==C.BOUNCE
+	var delta=end-origin
 	for target in targets:
-		if target.hp<=0 or (target.team==team and kind not in [2,C.TRANSFER,C.BOUNCE]) or target.get_rid()==ignored[0]:continue
+		if target.hp<=0 or (!friendly and target.team==team):continue
+		if friendly and target.get_rid()==ignored[0]:continue
 		var now:Vector3=target.position
-		var prev=now
-		var hull=target.get_node("Hull").shape
-		var height=hull.height
-		if moving and !target.history.is_empty():
-			var index=maxi(0,target.history.size()-1-rewind)
-			now=target.history[index][0]
-			height=target.history[index][1]
-			prev=target.history[maxi(0,index-1)][0]
+		var prev:Vector3=now
+		var history:Array=target.history
+		var index=-1
+		if moving and !history.is_empty():
+			index=maxi(0,history.size()-1-rewind)
+			now=history[index][0]
+			prev=history[maxi(0,index-1)][0]
 		var start=origin-prev
-		var relative=end-now-start
-		if absf(start.x)>hull.radius+RADIUS+absf(relative.x) or absf(start.z)>hull.radius+RADIUS+absf(relative.z):continue
-		var radius:float=hull.radius
+		var relative=delta+prev-now
+		var radius:float=target.hull.radius
+		if absf(start.x)>radius+RADIUS+absf(relative.x) or absf(start.z)>radius+RADIUS+absf(relative.z):continue
+		var height:float=history[index][1] if index>=0 else target.hull.height
 		var t=player_contact(start,end-now,radius,height-radius)
 		if t>1. or t>=fraction:continue
 		var center=origin.lerp(end,t)
@@ -120,8 +133,11 @@ func launch(p,strength=0.0):
 	if p.slot==C.ICICLE:
 		p.cool=it.delay
 		p.shots+=1
+		if preview_only:return true
 		var end=p.eye()+orientation(p)*Vector3.FORWARD*C.MELEE_RANGE
-		var r=contact(p.get_world_3d().direct_space_state,p.eye(),end,[p.get_rid()],0,p.team,p.targets())
+		# Melee runs before this tick's history is recorded.
+		var age=rewind_for(p)
+		var r=contact(p.get_world_3d().direct_space_state,p.eye(),end,[p.get_rid()],0,p.team,p.targets(),maxi(0,age-1),age>0)
 		if r:
 			impact.emit(r.position,1,"glass")
 			if r.collider is CharacterBody3D:affect(r.collider,0,it.power,p.uid,p.team)
@@ -140,7 +156,9 @@ func launch(p,strength=0.0):
 	if p.slot==7 and p.kind!=2:power+=roundi(18*clampf(strength,0,1))
 	var grenade=kind in C.GRENADES
 	if grenade:p.cool=.85
+	if preview_only and !C.throwable(p.slot):return true
 	var basis=orientation(p)
+	var rewind=rewind_for(p)
 	for n in it.count:
 		var velocity:Vector3
 		if C.throwable(p.slot):velocity=hand_velocity(p,GRENADE_SPEED if grenade else it.speed)
@@ -152,9 +170,7 @@ func launch(p,strength=0.0):
 				dir+=Vector3(randf_range(-1,1),randf_range(-1,1),0)*it.scatter
 			velocity=basis*dir.normalized()*it.speed
 		serial+=1
-		var rewind=clampi(roundi(p.ping*.0005/tick_time),0,MAX_REWIND)
 		balls[serial]=[p.eye(),velocity,GRENADE_GRAVITY if grenade else it.gravity,kind,p.uid,p.slot,lifetime,[p.get_rid()],power,rewind,p.cmd[0]]
-		if p.slot in C.PODS:balls[serial][9]=0
 		if p.slot==C.GUIDED:
 			var ball=balls[serial]
 			ball[9]=0
@@ -371,7 +387,7 @@ func step(dt,space,players):
 	for p in targets:
 		var h=p.history
 		if !h.is_empty() and p.position.distance_squared_to(h.back()[0])>1.:h.clear()
-		h.append([p.position,p.get_node("Hull").shape.height])
+		h.append([p.position,p.hull.height])
 		if h.size()>MAX_REWIND+2:h.pop_front()
 	for id in clouds.keys():
 		clouds[id][1]-=dt

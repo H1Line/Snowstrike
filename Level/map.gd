@@ -10,6 +10,11 @@ var gates=[]
 var devices=[]
 var pads=[]
 var lines=[]
+# Static launch sites span every sector. Store indices in authored order,
+# including both cells when a trigger straddles a cell boundary.
+var pad_cells={}
+var wire_cells={}
+
 var allowed=[]
 var area_index={}
 var safe={}
@@ -20,6 +25,25 @@ var active=-1
 var old=-1
 var exit_only=-1
 signal access_changed
+
+static func cell(pos:Vector3)->Vector2i:
+	return Vector2i(floori(pos.x/12.),floori(pos.z/12.))
+
+func index_site(cells,point,radius,index):
+	var lo=cell(point-Vector3.ONE*radius)
+	var hi=cell(point+Vector3.ONE*radius)
+	for x in range(lo.x,hi.x+1):
+		for z in range(lo.y,hi.y+1):
+			var key=Vector2i(x,z)
+			if !cells.has(key):cells[key]=[]
+			if !cells[key].has(index):cells[key].append(index)
+
+func index_transit():
+	pad_cells.clear()
+	wire_cells.clear()
+	for i in pads.size():index_site(pad_cells,pads[i].global_position,pads[i].radius,i)
+	for i in lines.size():
+		for point in lines[i].points():index_site(wire_cells,point,lines[i].radius,i)
 
 func _ready():
 	if !Engine.is_editor_hint() and OS.has_feature("editor"):preview.call_deferred()
@@ -117,6 +141,7 @@ func validate():
 			errors.append(prefix+"проверьте финальную территорию")
 		if !legacy and i>0 and !gates.any(func(g):return mini(g.section,g.other)==i-1 and maxi(g.section,g.other)==i):
 			errors.append(prefix+"нет прохода к предыдущему сектору")
+	if !legacy and errors.is_empty():index_transit()
 	signature=str(layout).sha256_text()
 	return errors
 

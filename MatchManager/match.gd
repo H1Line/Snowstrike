@@ -6,7 +6,7 @@ const Arena=preload("res://Maps/arena.gd")
 var net=preload("res://Networking/session.gd").new()
 var rules=preload("res://GameModes/rules.gd").new()
 var snow=preload("res://Snowballs/simulation.gd").new()
-# Local hand throws only. This simulation never runs damage or impact events.
+# Predict weapon feedback and hand trajectories without applying hits.
 var predicted=preload("res://Snowballs/simulation.gd").new()
 @export var assault_map:PackedScene
 var arena
@@ -23,6 +23,11 @@ var phase="menu"
 var dedicated=false
 var tick=0
 var last_packet=-1
+var arrival_tick=-1
+var jitter=0.
+var render_tick=-1.
+const BASE_BUFFER=3.
+
 var seq=0
 var pending=[]
 var remaining=0.0
@@ -43,6 +48,25 @@ var leader=0
 var practice=false
 signal feedback(data)
 signal changed
+
+# One playback clock for all opponents. Slow down gently if the buffer runs
+# low and allow a short coast through a missing packet instead of stopping.
+func advance_clock(dt):
+	if last_packet<0:return
+	var target=last_packet-BASE_BUFFER-jitter
+	var drift=target-render_tick
+	var speed=clampf(1.+drift*.035,.91,1.12)
+	render_tick=clampf(render_tick+dt*60.*speed,target-6.,last_packet+3.)
+
+func sync_clock(stamp,reset):
+	if reset or arrival_tick<0:
+		jitter=0.
+		render_tick=stamp-BASE_BUFFER
+	else:
+		var variation=absf((tick-arrival_tick)-(stamp-last_packet))
+		jitter=lerpf(jitter,minf(5.,variation*1.5),.24 if variation>jitter else .035)
+	arrival_tick=tick
+	last_packet=stamp
 
 func seats(mode):
 	if mode==rules.MEGA:return 20
@@ -71,6 +95,7 @@ func _ready():
 	configure_host()
 
 func bind_simulation():
+	predicted.preview_only=true
 	snow.hit.connect(damage)
 	snow.impact.connect(func(pos,k,s):say(["impact",pos,k,s]))
 	rules.round_start.connect(respawn_all)
@@ -114,7 +139,8 @@ func load_map(i,staged=false):
 		arena.free()
 	arena=Arena.new()
 	add_child(arena)
-	arena.build(i,assault_map if i==4 else null,net.server,staged)
+	var navigation=net.server and !(dedicated and i in [4,5])
+	arena.build(i,assault_map if i==4 else null,navigation,staged)
 	if arena.level and !arena.level.errors.is_empty():
 		msg=arena.level.errors[0]
 		print("MAP ",arena.level.errors)
@@ -186,6 +212,8 @@ func leave(why=""):
 	pending.clear()
 	predicted.balls.clear()
 	last_packet=-1
+	arrival_tick=-1
+	render_tick=-1.
 	seq=0
 	serial=0
 	snow.balls.clear()
@@ -472,6 +500,7 @@ func start():
 	if probe:
 		probe_start=tick
 		if rules.mode==3:rules.prep=.25
+	if bot_count>0 and players.size()<capacity:arena.build_routes()
 	for i in mini(capacity-players.size(),bot_count):
 		joined(-1-i,["Юла","Кедр","Лис","Норд","Плюш","Мох","Фьорд","Вьюга","Шишка","Тайга","Лёд","Сова","Рысь","Буран","Снегирь","Сугроб","Янтарь","Искра","Скат"][i],-1,bot_brain.loadout(i))
 	for p in players.values():
@@ -522,6 +551,8 @@ func damage(p,amount,source_id,headshot=false,cause=""):
 func accept(id,commands):
 	if !players.has(id) or phase not in ["play","lobby"]:return
 	var p=players[id]
+	if commands is PackedByteArray:
+		commands=net.unpack_inputs(commands,p.ack if p.queue.is_empty() else p.queue.back()[0])
 	for c in commands:
 		var last=p.ack if p.queue.is_empty() else p.queue.back()[0]
 		if preload("res://Networking/session.gd").valid(c,last,C.items.size()):
@@ -555,9 +586,9 @@ func predict(p,c):
 	var prior=p.position
 	p.move_local(c)
 	if arena.level:arena.level.restrict(p,prior)
-	if C.throwable(p.slot):
-		predicted.serial=c[0]-1
-		p.throw_tick(c[4],predicted)
+	predicted.serial=c[0]-1
+	p.throw_tick(c[4],predicted)
+	if predicted.balls.is_empty():return
 	for id in predicted.balls.keys():
 		var a=predicted.balls[id]
 		if a[6]<=snow.tick_time or snow.fly(a,snow.tick_time,get_world_3d().direct_space_state,p.team,players.values()):
@@ -583,6 +614,12 @@ func simulate(p):
 			p.cmd[1]=Vector2.ZERO
 			p.cmd[4]=128
 			p.cmd[6]=0
+	# Only the server chooses the allowed rewind window. Reused commands
+	# during a gap must not keep aiming at an increasingly old frame.
+	if p.uid>1:
+		var rtt_ticks=ceili(p.ping*.06)
+		var age=tick-p.cmd[7] if p.cmd.size()==8 and !p.idle_ticks else 0
+		p.view_age=clampi(age,0,mini(snow.MAX_REWIND,rtt_ticks+8))
 	p.ack=p.cmd[0]
 	if rules.inter>0 or rules.prep>0:return
 	if p.hp<=0:
@@ -639,7 +676,7 @@ func _physics_process(_dt):
 		if queue_service and !submatch:
 			queue_service.maintenance(self)
 			queue_service.update(self)
-			if players.is_empty():return
+		if dedicated and players.is_empty():return
 		if phase in ["play","lobby"] and !players.is_empty():
 			if rules.inter<=0 and rules.prep<=0:
 				if rules.mode==rules.MEGA:
@@ -666,7 +703,9 @@ func _physics_process(_dt):
 		if net.online and (tick%2==0 or important):
 			var states={}
 			for p in players.values():
-				if tick%15==0:p.ping=net.latency(p.uid)
+				if p.uid>1 and (tick%12==0 or important):
+					var sample=net.latency(p.uid)
+					p.ping=sample if !p.ping else roundi(lerpf(p.ping,sample,.35))
 				states[p.uid]=p.pack()
 			net.publish({"t":tick,"p":states,"s":phase,"leader":leader,"r":rules.pack(),"b":snow.snapshot(),"field":snow.field.pack(),"devices":arena.level.pack() if arena.level else [],"map_id":arena.level.signature if arena.level else "","c":snow.clouds,"m":arena.index,"i":serial,"w":remaining},important)
 			important=false
@@ -675,9 +714,10 @@ func _physics_process(_dt):
 	elif net.online and phase in ["play","lobby"] and players.has(net.local):
 		var p=players[net.local]
 		var c=capture(p)
+		c.append(maxi(0,roundi(render_tick)))
 		pending.append(c)
 		if pending.size()>100:pending.pop_front()
-		net.submit.rpc_id(1,pending.slice(maxi(0,pending.size()-4)))
+		net.submit.rpc_id(1,net.pack_inputs(pending))
 		net.peer.host.flush()
 		if p.hp>0 and rules.prep<=0 and rules.inter<=0:predict(p,c)
 	if probe and phase=="play" and tick%60==0:
@@ -690,7 +730,7 @@ func _physics_process(_dt):
 
 func receive(d):
 	if d.t<=last_packet:return
-	last_packet=d.t
+	sync_clock(d.t,serial!=d.i or phase!=d.s)
 	load_map(d.m)
 	if arena.level and (arena.level.errors.size() or d.get("map_id",null)!=arena.level.signature):
 		leave("Карты не совпадают. Сверьте сборки")
@@ -737,9 +777,7 @@ func receive(d):
 				for c in pending:predict(p,c)
 		else:
 			p.remote_lead=Vector3.ZERO
-			var local_ping=players[net.local].ping if players.has(net.local) else p.ping
-			var buffer_ticks=clampf(ceilf(float(local_ping)*.03+3.0),4.0,14.0)
-			p.push_remote_state(d.t,buffer_ticks,reset)
+			p.push_remote_state(d.t,reset)
 			p.smooth=Vector3.ZERO
 		if id==net.local:p.smooth=Vector3.ZERO if reset or old.distance_to(p.position)>3 else old-p.position
 	var next_game=serial!=d.i

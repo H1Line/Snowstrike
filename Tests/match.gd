@@ -18,6 +18,17 @@ func run():
 	var c=g.players[3]
 	var r=g.rules
 	var net=g.net
+	var inputs=[]
+	for i in range(1,6):inputs.append([i,Vector2.UP,.125,-.2,16,7,0,20+i])
+	var wire=net.pack_inputs(inputs)
+	expect(net.unpack_inputs(wire,0)==inputs.slice(1) and net.unpack_inputs(wire,4)==[inputs.back()],"recover missed commands without replaying duplicates")
+	g.sync_clock(100,true)
+	for i in 6:
+		var before=g.render_tick
+		g.advance_clock(1./60)
+		expect(g.render_tick>before,"playback continues through a packet gap")
+	g.last_packet=-1
+	g.arrival_tick=-1
 	# A burst may include moving the camera after releasing the throw.
 	for i in range(1,12):
 		g.accept(2,[[i,Vector2.ZERO,i*.1,0.,16 if i<5 else 0,7,0]])

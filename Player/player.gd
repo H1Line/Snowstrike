@@ -2,8 +2,10 @@ extends CharacterBody3D
 
 var motion=preload("res://Movement/motion.gd").new()
 
+@onready var hull:CapsuleShape3D=$Hull.shape.duplicate()
+
 func _ready():
-	$Hull.shape=$Hull.shape.duplicate()
+	$Hull.shape=hull
 	add_to_group("snow_targets")
 	wall_min_slide_angle=0.
 	floor_snap_length=0.34
@@ -93,7 +95,7 @@ var smooth=Vector3.ZERO
 var history=[]
 var remote_lead=Vector3.ZERO
 var remote_snapshots=[]
-var remote_render_tick=-1.0
+var view_age=0
 var remote_render_position=Vector3.ZERO
 var remote_render_yaw=0.0
 var remote_render_pitch=0.0
@@ -104,10 +106,9 @@ func _init():
 	bag.resize(C.FRAG+1)
 	bag.fill(0)
 
-func push_remote_state(server_tick,delay_ticks,reset=false):
+func push_remote_state(server_tick,reset=false):
 	if reset:
 		remote_snapshots.clear()
-		remote_render_tick=float(server_tick)-delay_ticks
 		remote_render_position=position
 		remote_render_yaw=yaw
 		remote_render_pitch=pitch
@@ -129,7 +130,7 @@ func spawn(at,angle):
 	position=at
 	history.clear()
 	remote_snapshots.clear()
-	remote_render_tick=-1.0
+	view_age=0
 	rocket_held=false
 	remote_lead=Vector3.ZERO
 	using_object=false
@@ -293,7 +294,7 @@ func equip(c):
 		refill=.72+C.items[slot].capacity*.019
 
 func pack():
-	return [position,velocity,yaw,pitch,motion.pack(),hp,slot,kind,stock,refill,effects.times,kills,deaths,wait,shots,bag,owned,ack,ping,nick,team,rescue,wind_ticks,next_kind,kinds,cool,heals,heal_ticks,charges,hand_kind,ammo_kind,guided_kind,warp,recovery_left,recovery_fraction]
+	return [position,velocity,yaw,pitch,motion.pack(),hp,slot,kind,stock,refill,effects.times,kills,deaths,wait,shots,bag,owned,ack,ping,nick,team,rescue,wind_ticks,next_kind,kinds,cool,heals,heal_ticks,charges,hand_kind,ammo_kind,guided_kind,warp,recovery_left,recovery_fraction,rocket_held]
 
 func receive(a):
 	position=a[0]
@@ -333,3 +334,4 @@ func receive(a):
 	warp=a[32]
 	recovery_left=a[33] if a.size()>33 else 0
 	recovery_fraction=a[34] if a.size()>34 else 0.
+	rocket_held=a.size()>35 and a[35]

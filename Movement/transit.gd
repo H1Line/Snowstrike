@@ -93,7 +93,7 @@ static func nearby(pos):
 
 func near_line(pos,grounded=true):
 	if !level or level.legacy:return nearby(pos)
-	for i in level.lines.size():
+	for i in level.wire_cells.get(level.cell(pos),[]):
 		var line=level.lines[i]
 		if !line.enabled or line.section not in level.allowed or (line.grounded_only and !grounded):continue
 		var ends=line.points()
@@ -132,7 +132,7 @@ func tick(body,cmd,slow):
 			release_required=true
 			if custom:level.lines[active].play()
 		elif cooldown<=0 and state.grounded:
-			for i in (level.pads.size() if custom else pads.size()):
+			for i in (level.pad_cells.get(level.cell(body.position),[]) if custom else range(pads.size())):
 				var pad=level.pads[i] if custom else null
 				if pad and (!pad.enabled or pad.section not in level.allowed):continue
 				if last_pad!=i and body.position.distance_squared_to(pad.global_position if pad else pads[i])<(pad.radius*pad.radius if pad else 1.36):

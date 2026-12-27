@@ -31,6 +31,7 @@ var internet=preload("res://Networking/internet.gd").new()
 var discovery=preload("res://Networking/discovery.gd").new()
 var restricted=false
 var removing={}
+var connections={}
 var match_mode=-1
 var ticket=""
 var found=0
@@ -74,6 +75,7 @@ func clear_lookup():
 
 func _ready():
 	multiplayer.peer_connected.connect(func(id):
+		if server and peer:connections[id]=peer.get_peer(id)
 		# A status check never registers a player or joins a queue.
 		if server and matchmaking and !draining:
 			multiplayer.send_bytes(match_hello(),id,MultiplayerPeer.TRANSFER_MODE_RELIABLE,STATUS_CHANNEL))
@@ -87,6 +89,7 @@ func _ready():
 	multiplayer.server_disconnected.connect(func():fail("Связь с сервером потеряна"))
 	multiplayer.connection_failed.connect(func():fail("Нет ответа. Проверьте адрес и UDP-порт хоста"))
 	multiplayer.peer_disconnected.connect(func(id):
+		connections.erase(id)
 		removing.erase(id)
 		if server:left.emit(id))
 
@@ -199,7 +202,9 @@ func close():
 	stage=""
 	addresses.clear()
 	chunks.clear()
+	last_state=-1
 	removing.clear()
+	connections.clear()
 	if peer:
 		multiplayer.multiplayer_peer=OfflineMultiplayerPeer.new()
 		peer.close()
@@ -262,29 +267,67 @@ func admin_profile_grant(kind:String,value:int,amount:int):
 		"gadget":applied=career.admin_equip_gadget(value)
 	if applied:event.emit(["text","Администратор выдал награду в профиль"])
 
+# Keep four consecutive inputs for loss recovery. Use the same precision
+# as the simulation (Vector2 movement, double precision view angles).
+const INPUT_BYTES=36
+const INPUT_HISTORY=4
+static func pack_inputs(pending:Array)->PackedByteArray:
+	var count=mini(INPUT_HISTORY,pending.size())
+	var data=PackedByteArray()
+	data.resize(INPUT_BYTES*count)
+	for i in count:
+		var c=pending[i-count]
+		var at=i*INPUT_BYTES
+		data.encode_u32(at,c[0])
+		data.encode_u32(at+4,c[7])
+		data.encode_float(at+8,c[1].x)
+		data.encode_float(at+12,c[1].y)
+		data.encode_double(at+16,c[2])
+		data.encode_double(at+24,c[3])
+		data.encode_u16(at+32,c[4])
+		data[at+34]=c[5]
+		data[at+35]=c[6]
+	return data
+
+static func unpack_inputs(data:PackedByteArray,last:int)->Array:
+	var commands=[]
+	for at in range(0,data.size(),INPUT_BYTES):
+		var seq=data.decode_u32(at)
+		if seq<=last:continue
+		var walk=Vector2(data.decode_float(at+8),data.decode_float(at+12))
+		commands.append([seq,walk,data.decode_double(at+16),data.decode_double(at+24),
+			data.decode_u16(at+32),data[at+34],data[at+35],data.decode_u32(at+4)])
+	return commands
+
 @rpc("any_peer","call_remote","unreliable_ordered",1)
-func submit(commands:Array):
-	if server and commands.size()<=4:
-		input_received.emit(multiplayer.get_remote_sender_id(),commands)
+func submit(data:PackedByteArray):
+	if server and data.size()<=INPUT_HISTORY*INPUT_BYTES and data.size()%INPUT_BYTES==0:
+		input_received.emit(multiplayer.get_remote_sender_id(),data)
 
 @rpc("any_peer","call_remote","reliable")
 func deflect(ball:int,key:int):
 	if server:request_deflect.emit(multiplayer.get_remote_sender_id(),ball,key)
 
-const PROTOCOL=13
+const PROTOCOL=14
 const MAX_COMMAND=preload("res://Inventory/catalog.gd").MAX_COMMAND
 const STATUS_CHANNEL=4
 static func match_hello():
 	return ("SNOWSTRIKE/QUEUE/%d"%PROTOCOL).to_ascii_buffer()
 
 var chunks={}
+var last_state=-1
+const MAX_SNAPSHOT=262144
 @rpc("authority","call_remote","reliable",3)
 func transition(data:PackedByteArray):
 	snapshot(data)
 
 func snapshot(data):
 	if !online or server or local==0:return
-	var packet=bytes_to_var(data.decompress_dynamic(262144,FileAccess.COMPRESSION_DEFLATE))
+	decode(data.decompress_dynamic(MAX_SNAPSHOT,FileAccess.COMPRESSION_DEFLATE))
+
+func decode(raw:PackedByteArray):
+	if raw.is_empty():return
+	var packet=bytes_to_var(raw)
 	if !(packet is Dictionary) or !(packet.get("p") is Dictionary) or !packet.p.has(local):return
 	if packet.get("protocol",1)!=PROTOCOL:
 		fail("Версии игры не совпадают. Обновите игру и сервер")
@@ -292,6 +335,8 @@ func snapshot(data):
 	if match_mode>=0 and packet.get("queue_mode",-1)!=match_mode:
 		fail("Сервер не поддерживает выбранный режим поиска")
 		return
+	if packet.t<=last_state:return
+	last_state=packet.t
 	joining=false
 	synced.emit(packet)
 
@@ -309,16 +354,22 @@ func flush_server():
 func publish(packet,important):
 	packet.protocol=PROTOCOL
 	if matchmaking:packet.queue_mode=packet.r[0]
-	var data=var_to_bytes(packet).compress(FileAccess.COMPRESSION_DEFLATE)
+	var raw=var_to_bytes(packet)
 	if important:
+		# Keep the registration/transition envelope readable for version errors.
+		var data=raw.compress(FileAccess.COMPRESSION_DEFLATE)
 		if matchmaking:
 			for id in packet.p:
 				if id>0:transition.rpc_id(id,data)
 		else:transition.rpc(data)
 		return
+	# Zstd needs the decoded size. Append it once per independent snapshot.
+	var data=raw.compress(FileAccess.COMPRESSION_ZSTD)
+	data.resize(data.size()+4)
+	data.encode_u32(data.size()-4,raw.size())
 	var n=ceili(data.size()/1120.0)
 	for i in n:
-		var part=data.slice(1120*i,1120*(i+1))
+		var part=data if n==1 else data.slice(1120*i,1120*(i+1))
 		if matchmaking:
 			for id in packet.p:
 				if id>0:state.rpc_id(id,packet.t,i,n,part)
@@ -326,7 +377,11 @@ func publish(packet,important):
 
 @rpc("authority","call_remote","unreliable",2)
 func state(stamp:int,i:int,n:int,data:PackedByteArray):
+	if server or !online or local==0 or stamp<=last_state:return
 	if n<1 or n>240 or i<0 or i>=n or data.size()>1120:return
+	if n==1:
+		unpack_state(data)
+		return
 	if !chunks.has(stamp):
 		for k in chunks.keys():
 			if k<stamp-9:chunks.erase(k)
@@ -338,7 +393,14 @@ func state(stamp:int,i:int,n:int,data:PackedByteArray):
 		if !chunks[stamp].has(j):return
 		all_bytes.append_array(chunks[stamp][j])
 	chunks.erase(stamp)
-	snapshot(all_bytes)
+	unpack_state(all_bytes)
+
+func unpack_state(data:PackedByteArray):
+	if data.size()<8 or data.decode_u32(0)!=0xfd2fb528:return # Zstd frame
+	var size=data.decode_u32(data.size()-4)
+	if size<=0 or size>MAX_SNAPSHOT:return
+	data.resize(data.size()-4)
+	decode(data.decompress(size,FileAccess.COMPRESSION_ZSTD))
 
 @rpc("authority","call_remote","reliable")
 func notice(data:Array):
@@ -358,14 +420,16 @@ func impact_fx(data:Array):
 	event.emit(data)
 
 func latency(id):
-	if online and id>1 and multiplayer.get_peers().has(id):
-		var remote=peer.get_peer(id)
+	var remote=connections.get(id)
+	if online and remote:
 		remote.ping()
-		return remote.get_statistic(ENetPacketPeer.PEER_LAST_ROUND_TRIP_TIME)
+		return remote.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME)
 	return 0
 
 static func valid(c,last,n):
-	if typeof(c)!=TYPE_ARRAY or c.size()!=7:
+	if typeof(c)!=TYPE_ARRAY or (c.size()!=7 and c.size()!=8):
+		return false
+	if c.size()==8 and (typeof(c[7])!=TYPE_INT or c[7]<0 or c[7]>2147483647):
 		return false
 	for i in [0,4,5,6]:
 		if typeof(c[i])!=TYPE_INT:return false

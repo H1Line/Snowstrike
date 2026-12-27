@@ -36,7 +36,11 @@ func select(ui,key):
 		bounds=box if !bounds.has_volume() else bounds.merge(box)
 	obj.position-=bounds.get_center()
 	span=bounds.size
-	angle=Vector2(1.13,-.24) if span.z>span.x*1.3 else Vector2(.51,-.26)
+	# Barrels face -Z. The igloo doorway and grenade details face +Z.
+	var yaw=-2.04
+	if key=="front/igloo":yaw=.8
+	elif key.begins_with("orb"):yaw=.46
+	angle=Vector2(yaw,-.105)
 	rotate()
 
 func rotate():

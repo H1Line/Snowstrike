@@ -23,6 +23,7 @@ func footprint(shape,margin):
 func build(level,grid,extents):
 	grid.region=Rect2i(-extents,extents*2+Vector2i.ONE)
 	grid.diagonal_mode=AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	grid.default_estimate_heuristic=AStarGrid2D.HEURISTIC_OCTILE
 	grid.update()
 	for shape in level.find_children("*","CollisionShape3D",true,false):
 		if !(shape.get_parent() is StaticBody3D) or shape.disabled or !(shape.shape is BoxShape3D or shape.shape is ConvexPolygonShape3D):continue

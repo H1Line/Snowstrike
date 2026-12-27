@@ -31,6 +31,12 @@ var tucked=0.
 # Fore-end position, in model space. Both character rigs use the same anchors.
 const FORE_END=[.112,.206,.162,.183,.254,.212,.159,0.,.273,.115,.214]
 
+# Shared timing for both rigs. Wind up high on the left, cut across
+# the sight line, then relax the wrist on the return below it.
+static func slash(action):
+	var t=1.-action
+	return Vector3(smoothstep(0.,.24,t),smoothstep(.24,.59,t),smoothstep(.59,1.,t))
+
 func update(p,dt,t,fired,bob,angles,aim):
 	if team!=p.team:
 		team=p.team
@@ -94,9 +100,14 @@ func update(p,dt,t,fired,bob,angles,aim):
 	var sway=Vector3(sin(stride*.5)*run*.022+turn.x,absf(sin(stride))*.017*run+sin(t*2.75)*.003-jump-dip+turn.y,0)
 	sleeve.transform=Transform3D.IDENTITY
 	if p.slot==C.ICICLE:
-		var swing=sin(PI*pow(1.-action,.72))
-		var wrist=Vector3(.548,-.297,-.691).lerp(Vector3(.129,-.236,-.84),swing)
-		var blade=Vector3(-1.,.145,-.225).lerp(Vector3(-.41,-.24,-.88),swing).normalized()
+		var phase=slash(action)
+		var swing=phase.x*(1.-phase.z)
+		var high=Vector3(-.035,.035,-.66)
+		var cut=high.bezier_interpolate(Vector3(.065,-.03,-.83),Vector3(.44,-.21,-.85),Vector3(.66,-.32,-.61),phase.y)
+		var wrist=Vector3(.548,-.297,-.691).lerp(cut,swing)
+		var rest=Vector3(-1.,.145,-.225).normalized()
+		var edge=Vector3(-.82,.55,.09).normalized().slerp(Vector3(-.54,-.74,-.39).normalized(),phase.y)
+		var blade=rest.slerp(edge,swing).normalized()
 		# The handle crosses the palm from the little finger to the thumb.
 		# Keep the knuckles facing forward independently of the blade angle.
 		var back=Vector3(0,-.71,1).slide(blade).normalized()

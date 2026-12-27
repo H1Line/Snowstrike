@@ -55,6 +55,7 @@ func icon_model(id):
 func setup(ui):
 	u=ui
 	profile=u.g.net.career
+	preview_jobs["hand0"]=preview_hand.bind(0)
 	for i in C.FRAG+1:preview_jobs["orb"+str(i)]=preview.bind("orb"+str(i),true)
 	for i in profile.PRICE.keys()+C.GADGETS+[C.ICICLE]:
 		var model=icon_model(i)
@@ -66,7 +67,9 @@ var urgent={}
 func prepare():
 	if u.screen in SHOPS and !reel.active:
 		showroom.select(u,("orb"+str(kind)) if u.screen=="craft" else icon_model(device if u.screen=="gadgets" else gun))
-	else:showroom.dragging=false
+	else:
+		showroom.dragging=false
+		showroom.model=""
 	if preview_jobs.is_empty():return
 	for i in 2:
 		if preview_jobs.is_empty():return
@@ -274,7 +277,7 @@ func home():
 		var x=[846,902,962,1022,1082][number-1]
 		var focus=hit("slot/"+str(number),x-27,220,54,87)
 		u.draw_set_transform(Vector2(x,254),0,Vector2.ONE*.49)
-		slot_icon(number,C.at_slot(equipped,number),profile.kinds.front() if profile.kinds else 0,0,0,false,focus)
+		slot_icon(number,C.at_slot(equipped,number),0,0,0,false,focus)
 		u.draw_set_transform(Vector2.ZERO)
 		mid(str(number),x,299,14,WHITE if focus else DIM,true)
 
@@ -307,25 +310,35 @@ func stat(x,y,title,value,part):
 	label(title,x,y,15,DIM)
 	u.right(value,x+274,y,16,WHITE)
 	bar(x,y+9,274,clampf(part,0,1),ICE)
-# A permanent mitten silhouette keeps the first slot readable even before
-# the selected snow or grenade thumbnail has finished rendering.
+# One transparent render per equipped variant, shared by the HUD and menu.
+const Hands=preload("res://Player/hands.gd")
+func preview_hand(k):
+	var viewport=preview_viewport("hand"+str(k),true)
+	var camera=Camera3D.new()
+	camera.projection=Camera3D.PROJECTION_ORTHOGONAL
+	camera.size=.54
+	camera.position.z=1.
+	viewport.add_child(camera)
+	var wrist=Node3D.new()
+	viewport.add_child(wrist)
+	var mitten=MeshInstance3D.new()
+	mitten.mesh=Hands.Outfit.winter_arm("R","Mittens")
+	mitten.material_override=Kit.winter("Mittens",0)
+	wrist.add_child(mitten)
+	var grip=Hands.Outfit.bind_hand(mitten,"R")
+	Hands.apply_grip(grip,1.,0.)
+	wrist.basis=Hands.palm_frame(Vector3(-.84,-.32,1.85),Vector3(-.39,.92,.08)).scaled(Vector3.ONE*1.08)
+	wrist.position=Vector3(.026,.004,0)
+	# Keep the front of the ball clear of the thumb even at HUD scale.
+	Kit.model("orb"+str(k),viewport,Vector3(-.077,.003,.173),Hands.GRIP_TWIST,.81)
+
 func mitten(at,r,k):
-	var scale=r/38.
-	var palm=at+Vector2(1,7)*scale
-	var edge=Color("0a1c37")
-	for j in [0,1]:
-		var color=edge if j==0 else Color("3280c2")
-		var width=4 if j==0 else 0
-		u.line(palm+Vector2(13,15)*scale,palm+Vector2(-13,-6)*scale,color,(22+width)*scale)
-		u.draw_circle(palm+Vector2(-12,-6)*scale,(11+width*.5)*scale,color,true,-1,true)
-		u.line(palm+Vector2(-1,5)*scale,palm+Vector2(12,-5)*scale,color,(11+width)*scale)
-		u.draw_circle(palm+Vector2(12,-5)*scale,(5.5+width*.5)*scale,color,true,-1,true)
-	u.line(palm+Vector2(-1,21)*scale,palm+Vector2(20,0)*scale,edge,10*scale)
-	u.line(palm+Vector2(-1,21)*scale,palm+Vector2(20,0)*scale,Color("addefe"),6*scale)
-	u.line(palm+Vector2(-20,-6)*scale,palm+Vector2(-9,6)*scale,Color("6bb6ea"),3*scale)
-	var ball=at+Vector2(3,-11)*scale
-	if previews.has("orb"+str(k)):art("orb"+str(k),ball.x,ball.y,37*scale,37*scale)
-	else:u.draw_circle(ball,12*scale,C.color(k),true,-1,true)
+	var key="hand"+str(k)
+	if !previews.has(key):
+		preview_jobs[key]=preview_hand.bind(k)
+		urgent[key]=true
+		key="hand0"
+	art(key,at.x,at.y,2*r,2*r)
 
 # The editor and in-match bar share the same silhouettes and optical centres.
 func slot_icon(number,id,k,x,y,selected,focus=false,large=false,team=null):
@@ -379,7 +392,7 @@ func loadout():
 		var selected=number==selected_slot
 		var accent=SUN if selected else (WHITE if focus else ICE)
 		var id=C.at_slot(equipped,number)
-		slot_icon(number,id,profile.kinds.front() if profile.kinds else 0,x,202,selected,focus,true)
+		slot_icon(number,id,0,x,202,selected,focus,true)
 		var title="Круг выбора" if number==1 else ("" if id==-1 else C.items[id].title)
 		plate(x-96,262,31,26,accent,4)
 		mid(str(number),x-81,281,16,NAVY,true)

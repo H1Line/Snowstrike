@@ -112,6 +112,18 @@ func snowfall():
 	flakes.mesh.material=mat
 	add_child(flakes)
 
+# Large grids are only needed by bots. A dedicated room can get its
+# first bot roster after already running a human-only match on this map.
+func build_routes():
+	if routes or !level or (index!=5 and !level.has_meta("district")):return
+	routes=preload("res://Maps/district_grid.gd").new()
+	routes.build(level,grid,extents)
+	if index==5:
+		for obstacle in routes.obstacles:grid.fill_solid_region(obstacle,true)
+	else:
+		level.access_changed.connect(routes.open.bind(level,grid))
+		if !level.allowed.is_empty():routes.open(level,grid)
+
 func build(i,custom=null,navigation=true,staged=false):
 	index=i
 	visual=DisplayServer.get_name()!="headless"
@@ -120,10 +132,7 @@ func build(i,custom=null,navigation=true,staged=false):
 		level.staged=staged and !navigation
 		add_child(level)
 		extents=Vector2i.ONE*(level.HALF-1)
-		if navigation:
-			routes=preload("res://Maps/district_grid.gd").new()
-			routes.build(level,grid,extents)
-			for obstacle in routes.obstacles:grid.fill_solid_region(obstacle,true)
+		if navigation:build_routes()
 		if visual:snowfall()
 		return
 	if i==4:
@@ -139,10 +148,7 @@ func build(i,custom=null,navigation=true,staged=false):
 			if !level.validate().is_empty():return
 			if level.has_meta("district"):
 				extents=Vector2i(160,90)
-				if navigation:
-					routes=preload("res://Maps/district_grid.gd").new()
-					routes.build(level,grid,extents)
-					level.access_changed.connect(routes.open.bind(level,grid))
+				if navigation:build_routes()
 				if visual:
 					snowfall()
 			return

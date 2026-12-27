@@ -165,5 +165,23 @@ func run():
 	p.throw_tick(16|p.TAP,sim)
 	sim.step(sim.tick_time,space,players)
 	check(other.hp==78 and p.bag[1]==0 and sim.balls.is_empty(),"catch-up hits once through soft cover with ice")
+	# 200 ms RTT and three interpolation ticks. The target crossed the
+	# reticle 15 ticks ago and is now well clear of the line of fire.
+	p.reset_kit()
+	p.spawn(Vector3(0,20,0),0.)
+	p.ping=200
+	p.view_age=15
+	other.spawn(Vector3(1.5,20,-1.7),0.)
+	other.effects.times.clear()
+	for i in 15:other.history.append([Vector3(i*.1,20,-1.7),1.8])
+	p.slot=0
+	sim.launch(p)
+	sim.step(sim.tick_time,space,players)
+	check(other.hp==84 and sim.balls.is_empty(),"delayed shot hits the displayed moving target once")
+	p.slot=p.C.ICICLE
+	p.cool=0.
+	p.view_age=16
+	sim.launch(p)
+	check(other.hp==49,"knife uses the same delayed target history")
 	print("FAILURES ",fails)
 	quit(fails)

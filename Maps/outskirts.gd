@@ -318,6 +318,7 @@ func build_quarter(i):
 	border(town)
 
 func finish_map():
+	index_transit()
 	if DisplayServer.get_name()!="headless":build_storm()
 	shrink(0.)
 	solid($Geometry,Vector3(0,9,0),Vector3(2.24,18,2.24))

@@ -154,13 +154,18 @@ func pose(dt,t,slot,kind,velocity=Vector3.ZERO,duck=false,sliding=false,air=fals
 	if !item.visible:return
 	if slot==C.ICICLE:
 		recoil=1. if fired else maxf(0,recoil-dt/C.items[slot].delay)
-		var swing=sin(PI*pow(1.-recoil,.72))
+		var phase=Hands.slash(recoil)
+		var swing=phase.x*(1.-phase.z)
 		var aim=Basis(Vector3.RIGHT,clampf(pitch,-.85,.85))
 		aim_bone("Clavicle.R",point("Clavicle.R")+Vector3(-.53,-.04,.21+.23*swing))
 		var shoulder=rig.transform*point("UpperArm.R")
-		var target=rig.transform*point("Chest")+Vector3(.254-.12*swing,.018,-.226)+aim*Vector3(0,0,-.082-.205*swing)
+		var cut=Vector3(-.21,.23,-.27).lerp(Vector3(.51,-.14,-.27),phase.y)
+		cut.z-=.19*sin(PI*phase.y)
+		var target=rig.transform*point("Chest")+aim*Vector3(.254,.018,-.308).lerp(cut,swing)
 		item.position=shoulder+(target-shoulder).limit_length(1.11*SCALE)
-		item.basis=aim*Basis.from_euler(Vector3(-.36-swing*1.19,0,.22))
+		var blade=Vector3(-.71,.56,-.44).normalized().slerp(Vector3(.81,-.44,-.38).normalized(),phase.y)
+		var rest=Basis.from_euler(Vector3(-.36,0,.22))
+		item.basis=aim*Basis(Quaternion(rest.y,blade).slerp(Quaternion.IDENTITY,1.-swing))*rest
 		reach("R",rig.transform.affine_inverse()*item.position)
 	elif C.throwable(slot):
 		arc.advance(dt,draw,fired)
