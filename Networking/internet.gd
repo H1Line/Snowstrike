@@ -19,13 +19,13 @@ static func public_ip(ip:String):
 
 static func open_mapping(router,port,external):
 	if router.discover(2400,2)!=UPNP.UPNP_RESULT_SUCCESS:
-		return {"error":"Роутер с UPnP не найден. Попробуйте Radmin VPN"}
+		return {"error":"Роутер с UPnP не найден"}
 	var gateway=router.get_gateway()
 	if !gateway or !gateway.is_valid_gateway():
 		return {"error":"Шлюз UPnP недоступен"}
 	var ip=gateway.query_external_address()
 	if !public_ip(ip):
-		return {"error":"Нет публичного IPv4 на роутере. Попробуйте Radmin VPN"}
+		return {"error":"Нет публичного IPv4 на роутере"}
 	var result=gateway.add_port_mapping(external,port,"Snowstrike98","UDP",LEASE_SECONDS)
 	if result!=UPNP.UPNP_RESULT_SUCCESS:
 		return {"error":"Роутер отклонил временный порт UDP (код %d)"%result}

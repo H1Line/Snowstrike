@@ -31,14 +31,16 @@ static func draw(u,p):
 		if i==1:u.line(Vector2(1066,y+26),Vector2(1076,y+16),col,2)
 	u.draw_set_transform(Vector2.ZERO)
 	if p.motion.transit.gliding:
-		u.plate(439,493,274,31,u.shade)
-		u.mid("Дельтаплан" if p.velocity.y>0 else "Для снижения зажмите "+u.g.prefs.key(6),576,514,15,u.blue,u.heavy)
+		u.plate(414,493,324,31,u.shade)
+		if p.velocity.y>0:u.mid("Дельтаплан",576,514,15,u.blue,u.heavy)
+		else:u.key_hint(u.g.prefs.key(6),"Зажми для снижения",432,515)
 	if edit:
 		var hint="Наведите на постройку"
 		if wood.selected:
 			var key=wood.selected[0]
-			hint="ЛКМ меняет направление" if key.w==wood.STAIRS else "ЛКМ переключает сектор"
+			hint="Сменить направление" if key.w==wood.STAIRS else "Сменить сектор"
 			u.plate(507,371,138,20,u.shade)
 			u.panel(514,379,124.*wood.pieces[key].hp/wood.HP[key.w],5,u.blue)
 		u.plate(440,398,272,32,u.shade)
-		u.mid(hint,576,420,16,u.snow,u.heavy)
+		if wood.selected:u.key_hint("ЛКМ",hint,454,420)
+		else:u.mid(hint,576,420,16,u.snow,u.heavy)

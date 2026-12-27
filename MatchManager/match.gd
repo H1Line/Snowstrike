@@ -125,7 +125,7 @@ func configure_host():
 		chosen_map=clampi(int(option("--map","0")),0,3)
 		chosen_mode=clampi(int(option("--mode","0" if args.has("--map") else "3")),0,5)
 		if queue_service:bot_count=0
-		host(port,true,args.has("--radmin"),dedicated and !queue_service and !args.has("--port"))
+		host(port,true,dedicated and !queue_service and !args.has("--port"))
 	elif args.has("--join"):
 		connect_server(option("--join","127.0.0.1"),port)
 
@@ -148,7 +148,7 @@ func load_map(i,staged=false):
 	rules.assault.bind(arena.level)
 
 func change(to):
-	if to=="end" and phase=="play" and queue_service:queue_service.reward(self)
+	if to=="end" and phase=="play" and queue_service and !queue_service.room_port:queue_service.reward(self)
 	if to=="end" and phase=="play" and !practice and players.has(net.local) and !accounts:
 		var player=players[net.local]
 		net.career.finish(player.kills,rules.winner==player.team)
@@ -158,9 +158,9 @@ func change(to):
 	changed.emit()
 	print("STATE ",phase," #",serial," peers=",players.size()," tick=",tick)
 
-func host(port,online,vpn_only=false,auto_port=false):
-	if online and !net.open(true,"",port,dedicated,vpn_only,auto_port,Matchmaking.MAX_PEERS if queue_service else seats(chosen_mode)):
-		msg="Проверьте Radmin VPN и порт" if vpn_only else "Порт занят или недоступен"
+func host(port,online,auto_port=false):
+	if online and !net.open(true,"",port,dedicated,auto_port,Matchmaking.MAX_PEERS if queue_service else seats(chosen_mode)):
+		msg="Порт занят или недоступен"
 		if dedicated:
 			print("NET ",msg,". Укажите свободный UDP-порт через -- --port 28999 или запустите без --port.")
 			get_tree().quit(1)
@@ -178,13 +178,11 @@ func host(port,online,vpn_only=false,auto_port=false):
 	if queue_service:
 		print("Матчмейкинг готов. Автостарт через 30 с или раньше при полных командах, UDP ",net.port)
 		return
-	if online and (dedicated or vpn_only):
-		net.discovery.advertise(net.Address.radmin(),net.port)
 	if dedicated:
 		print("Сервер готов. Ожидание игроков. Для остановки нажмите Ctrl+C.")
 		var host_label="первый подключившийся игрок" if OS.get_cmdline_user_args().has("--host-first-client") else option("--host-ip","игрок на этом ПК")
-		print("Старт через Esc → Играть. Ведущий: ",host_label)
-		if !vpn_only:print("Этот ПК: 127.0.0.1:",net.port)
+		print("Старт через Esc → Начать матч. Ведущий: ",host_label)
+		print("Этот ПК: 127.0.0.1:",net.port)
 		for address in net.addresses:
 			if address[1]!="127.0.0.1":print(address[0],": ",net.Address.format(address[1],net.port))
 	if !dedicated:joined(1,net.nick,net.team,net.career.kit())
@@ -413,7 +411,9 @@ func drop(id):
 	players.erase(id)
 	if !queue_service:say.call_deferred(farewell)
 	elif phase=="play":say(farewell)
-	if dedicated and id==leader:pick_leader()
+	if dedicated and id==leader:
+		if queue_service and queue_service.room_port:queue_service.close_room(self)
+		else:pick_leader()
 	if dedicated and !probe and players.keys().all(func(k):return k<0):
 		if submatch:
 			set_physics_process(false)
@@ -695,7 +695,7 @@ func _physics_process(_dt):
 		elif phase=="end":
 			remaining-=1.0/60
 			if remaining<=0:
-				if queue_service:
+				if queue_service and !queue_service.room_port:
 					queue_service.finish(self)
 					return
 				elif net.online and !probe:warmup()
@@ -810,7 +810,6 @@ func _process(dt):
 		if entering and warmed:
 			if arena.index!=5:load_map(5,true)
 			elif arena.level.staged:arena.level.advance_build()
-	if !queue_service and net.online and net.server:net.discovery.announce(self)
 	if !net.server:
 		for p in players.values():
 			var rate=48.0

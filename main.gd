@@ -7,6 +7,10 @@ var settings=prefs.values
 var frames=0
 
 func _ready():
+	if OS.get_environment("ROOM_POOL")=="1" and !OS.get_cmdline_user_args().has("--room"):
+		Engine.max_fps=20
+		add_child(preload("res://Networking/room_pool.gd").new())
+		return
 	get_tree().auto_accept_quit=false
 	var args=OS.get_cmdline_user_args()
 	if !OS.has_feature("dedicated_server") and !args.has("--server"):

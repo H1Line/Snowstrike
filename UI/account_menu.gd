@@ -12,7 +12,7 @@ static func style_field(field,owner_ui):
 	field.add_theme_color_override("font_placeholder_color",owner_ui.soft)
 	for state in ["normal","focus","read_only"]:
 		var style=StyleBoxFlat.new()
-		style.bg_color=Color("102138")
+		style.bg_color=Color("1f1f1f")
 		style.set_border_width_all(2)
 		style.border_color=owner_ui.front.ICE if state=="focus" else owner_ui.front.EDGE
 		style.content_margin_left=12
@@ -49,7 +49,7 @@ func submit():
 func draw_form():
 	var f=ui.front
 	var wait=ui.g.accounts.busy
-	ui.panel(0,0,1152,648,Color("07152ac4"))
+	ui.panel(0,0,1152,648,Color("131313c4"))
 	f.box(341,81,470,484)
 	f.Logo.draw(ui,515,93,3)
 	f.mid("Создать аккаунт" if create else "Вход в игру",576,179,31,f.WHITE,true)

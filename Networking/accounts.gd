@@ -109,6 +109,12 @@ func run(op,extra={}):
 			else:g.msg=reply.error
 		else:g.msg=reply.error
 		return
+	if op in ["create","connect"]:
+		if g.ui.screen!=op or g.phase!="menu":return
+		g.connect_server(g.Matchmaking.VPS,int(reply.port))
+		g.net.ticket=reply.ticket
+		g.net.invite=reply.code
+		return
 	if op=="ticket":
 		if g.ui.screen!="matches":return
 		var dest=SessionAddress.parse(g.match_target,str(g.Matchmaking.PORT))
@@ -144,7 +150,7 @@ func run(op,extra={}):
 				g.chosen_mode=clampi(int(g.option("--mode","3")),0,g.Matchmaking.ARENAS.size()-1)
 				g.chosen_map=clampi(int(g.option("--map","0")),0,3)
 				g.bot_count=clampi(int(g.option("--bots","0")),0,g.seats(g.chosen_mode)-1)
-				g.host(port,true,args.has("--radmin"))
+				g.host(port,true)
 	if want_reward and op=="profile":
 		want_reward=false
 		career.record_reward(previous)

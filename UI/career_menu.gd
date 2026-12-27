@@ -23,10 +23,11 @@ const DESC=[
 	"Взрыв на 50 ОЗ в радиусе 5 м. В пределах 2 м падают и взрываются осколки. Только рукой."
 ]
 const TYPE=["Пистолет","Автомат","Пистолет-пулемёт","Дробовой","Дальнобойный","Пулемётный","Навесной","","Снайперская винтовка","Самонаведение"]
-const NAVY=Color("101c32")
-const PLATE=Color("162944f5")
-const TILE=Color("203956")
-const EDGE=Color("385475")
+const TEAM_BASE=Color("101c32")
+const NAVY=Color("1b1b1b")
+const PLATE=Color("272727")
+const TILE=Color("363636")
+const EDGE=Color("505050")
 const WHITE=Color("f6f9ff")
 const DIM=Color("b1c8df")
 const ICE=Color("68dbff")
@@ -134,7 +135,7 @@ func art(model,x,y,w,h,fit=false):
 	var extent=silhouettes[model] if fit else sz
 	sz*=minf(w/extent.x,h/extent.y)
 	var rect=Rect2(Vector2(x,y)-sz*.5,sz)
-	u.draw_texture_rect(tex,Rect2(rect.position+Vector2(0,2 if fit else 4),sz),false,Color("06132680"))
+	u.draw_texture_rect(tex,Rect2(rect.position+Vector2(0,2 if fit else 4),sz),false,Color("11111180"))
 	u.draw_texture_rect(tex,rect,false)
 
 func label(t,x,y,size=17,col=WHITE,strong=false):
@@ -144,7 +145,7 @@ func mid(t,x,y,size=17,col=WHITE,strong=false):
 func plate(x,y,w,h,col,cut=8):
 	u.draw_colored_polygon(PackedVector2Array([Vector2(x+cut,y),Vector2(x+w,y),Vector2(x+w,y+h-cut),Vector2(x+w-cut,y+h),Vector2(x,y+h),Vector2(x,y+cut)]),col)
 func box(x,y,w,h,col=PLATE):
-	plate(x+3,y+5,w,h,Color("06142577"))
+	plate(x+3,y+5,w,h,Color("12121277"))
 	plate(x,y,w,h,EDGE)
 	plate(x+1,y+1,w-2,h-2,col)
 func hit(action,x,y,w,h):
@@ -154,7 +155,7 @@ func hit(action,x,y,w,h):
 func action(key,title,x,y,w,h,primary=false,value="",ice_cost=false):
 	var over=hit(key,x,y,w,h)
 	var col=Color("ffd382") if over and primary else (SUN if primary else (ICE if over else TILE))
-	plate(x,y+4,w,h,Color("9b502d") if primary else Color("091327"))
+	plate(x,y+4,w,h,Color("9b502d") if primary else Color("121212"))
 	plate(x,y,w,h,col)
 	var fg=NAVY if primary or over else WHITE
 	if value=="":
@@ -181,7 +182,7 @@ func arrows(x,y,col):
 		var a=Vector2(x+i*10,y)
 		u.draw_polyline([a+Vector2(-6,-9),a+Vector2(1,0),a+Vector2(-6,9)],col,3.8,true)
 func header():
-	u.panel(0,0,1152,77,Color("0c192df9"))
+	u.panel(0,0,1152,77,Color("181818"))
 	u.panel(0,76,1152,2,EDGE)
 	Logo.draw(u,33,13,3)
 	var x=185
@@ -195,7 +196,7 @@ func header():
 		mid(["Главная","Экипировка","Задания"][i],x+w*.5,45,17,ICE if selected else (WHITE if over else DIM),true)
 		x+=w
 	if u.screen in EQUIPMENT:
-		u.panel(0,78,1152,60,Color("101f36f8"))
+		u.panel(0,78,1152,60,Color("202020"))
 		for i in EQUIPMENT.size():
 			var left=29+151*i
 			var active=u.screen==EQUIPMENT[i]
@@ -205,7 +206,7 @@ func header():
 		if profile.cases>0:
 			action("open_case","Кейсы",928,87,192,39,false,str(profile.cases))
 			art("front/chest",955,106,38,38)
-	plate(812,20,115,36,Color("302c36"))
+	plate(812,20,115,36,Color("2e2e2e"))
 	mid("%d °F"%profile.fahrenheit,869,44,18,SUN,true)
 	plate(936,20,108,36,TILE)
 	crystal(959,38,12)
@@ -214,7 +215,7 @@ func header():
 	plate(1070,15,51,46,ICE if hover else TILE)
 	for j in 3:u.panel(1084,29+j*8,23,3,NAVY if hover else WHITE)
 func bar(x,y,w,a,col):
-	u.panel(x,y,w,5,Color("0a1930"))
+	u.panel(x,y,w,5,Color("171717"))
 	if a>0:u.panel(x,y,w*a,5,col)
 func task(i,x,y,w,detail):
 	var job=profile.JOBS[i]
@@ -239,8 +240,8 @@ func home():
 	for side in [0,1]:
 		var x=1152*side
 		var b=x+410*(1-2*side)
-		u.draw_polygon([Vector2(x,77),Vector2(b,77),Vector2(b,648),Vector2(x,648)],[Color("08173187"),Color("08173100"),Color("08173100"),Color("08173187")])
-	u.draw_polygon([Vector2(0,484),Vector2(1152,484),Vector2(1152,648),Vector2(0,648)],[Color("08173100"),Color("08173100"),Color("081731de"),Color("081731de")])
+		u.draw_polygon([Vector2(x,77),Vector2(b,77),Vector2(b,648),Vector2(x,648)],[Color("16161687"),Color("16161600"),Color("16161600"),Color("16161687")])
+	u.draw_polygon([Vector2(0,484),Vector2(1152,484),Vector2(1152,648),Vector2(0,648)],[Color("16161600"),Color("16161600"),Color("161616de"),Color("161616de")])
 	box(34,176,302,240)
 	label("ЕЖЕДНЕВНЫЕ",54,208,16,ICE,true)
 	u.right("%d из 3"%completed(0),314,208,15,DIM)
@@ -299,13 +300,17 @@ func jobs():
 func item_card(key,title,meta,x,y,w,h,model,selected,equipped,col):
 	var over=hit(key,x,y,w,h)
 	plate(x,y,w,h,col if selected else (WHITE if over else EDGE))
-	plate(x+2,y+2,w-4,h-4,TILE if !selected else Color("305574"))
+	plate(x+2,y+2,w-4,h-4,TILE if !selected else Color("4f4f4f"))
 	if equipped:
 		plate(x+w-30,y+8,23,21,GREEN,4)
 		mid("✓",x+w-19,y+24,14,NAVY,true)
 	art(model,x+w*.5,y+h*.32,w-26,h*.47)
 	mid(title,x+w*.5,y+h-35,17,WHITE,true)
-	mid(meta,x+w*.5,y+h-13,14,GREEN if equipped else col)
+	if meta is int:
+		mid("Зарядов на матч",x+w*.5-17,y+h-13,14,DIM)
+		plate(x+w*.5+54,y+h-30,32,23,NAVY,4)
+		mid(meta,x+w*.5+70,y+h-13,14,ICE,true)
+	else:mid(meta,x+w*.5,y+h-13,14,GREEN if equipped else col)
 func stat(x,y,title,value,part):
 	label(title,x,y,15,DIM)
 	u.right(value,x+274,y,16,WHITE)
@@ -343,18 +348,18 @@ func mitten(at,r,k):
 # The editor and in-match bar share the same silhouettes and optical centres.
 func slot_icon(number,id,k,x,y,selected,focus=false,large=false,team=null):
 	var accent=SUN if selected else (WHITE if focus else (Color("bcafff") if number==5 else ICE))
-	var edge=accent if selected or focus or number==5 else Color("829ebf")
-	var fill=Color("314d69") if selected or focus else (Color("302f54") if number==5 else Color("1a304b"))
+	var edge=accent if selected or focus or number==5 else Color("9a9a9a")
+	var fill=Color("494949") if selected or focus else (Color("333333") if number==5 else Color("2d2d2d"))
 	if team!=null and number!=5:
 		accent=team
-		fill=NAVY.lerp(team,.38 if selected else .18)
-		edge=team.lightened(.18) if selected else NAVY.lerp(team,.7)
+		fill=TEAM_BASE.lerp(team,.38 if selected else .18)
+		edge=team.lightened(.18) if selected else TEAM_BASE.lerp(team,.7)
 	var center=Vector2(x,y)
 	if number==1:
 		var radius=54 if large else 38
 		u.draw_circle(center,radius+2,NAVY,true,-1,true)
 		u.draw_circle(center,radius,edge,true,-1,true)
-		u.draw_circle(center,radius-2,fill if team!=null else Color("58769c"),true,-1,true)
+		u.draw_circle(center,radius-2,fill if team!=null else Color("737373"),true,-1,true)
 		mitten(center,radius,k)
 		return
 	if number==5:
@@ -384,7 +389,7 @@ func loadout():
 		shop(true)
 		return
 	var equipped=C.equipped(profile.kit()[0])
-	u.draw_colored_polygon(PackedVector2Array([Vector2(103,206),Vector2(1049,206),Vector2(1124,299),Vector2(28,299)]),Color("101c32ef"))
+	u.draw_colored_polygon(PackedVector2Array([Vector2(103,206),Vector2(1049,206),Vector2(1124,299),Vector2(28,299)]),Color("1b1b1bef"))
 	u.panel(32,298,1088,2,EDGE)
 	for number in range(1,6):
 		var x=146+(number-1)*215
@@ -404,10 +409,12 @@ func loadout():
 		art(blade.model,204,479,275,177,true)
 		label(blade.title,390,438,27,WHITE,true)
 		var values=["%d ОЗ"%blade.power,"%.1f м"%C.MELEE_RANGE,"%.2f с"%blade.delay]
-		for i in values.size():
-			var x=390+i*209
-			label(["Урон","Дальность","Интервал"][i],x,481,15,DIM)
-			label(values[i],x,515,21,ICE,true)
+		for i in 3:
+			var x=390+i*215
+			if i:u.panel(x-24,458,1,51,EDGE)
+			label(["УРОН","ДАЛЬНОСТЬ","ИНТЕРВАЛ"][i],x,472,13,DIM,true)
+			label(values[i],x,502,22,ICE,true)
+		label("Всегда с собой. Удерживай кнопку атаки для серии ударов.",390,552,17,DIM)
 		return
 	var gadget=selected_slot==5
 	var current=C.at_slot(equipped,selected_slot)
@@ -420,7 +427,7 @@ func loadout():
 	for i in choices.size():
 		var id=choices[i]
 		var it=C.items[id]
-		var meta="Экипирован" if current==id else ("%d за матч"%C.LIMIT[id] if gadget else TYPE[id])
+		var meta="Экипирован" if current==id else (C.LIMIT[id] if gadget else TYPE[id])
 		var cols=3
 		var cell=358
 		item_card("pick/"+str(id),it.title,meta,42+cell*(i%cols),375+127*floori(float(i)/cols),cell-11,116,icon_model(id),current==id,current==id,ICE)
@@ -438,7 +445,7 @@ func shop(editing=false):
 	var selected=kind if snow else (device if gadget else gun)
 	var prefix="snow/" if snow else ("device/" if gadget else "gun/")
 	var row=47 if snow else 52
-	box(24,152,278,row*ids.size()+4,Color("101f36f5"))
+	box(24,152,278,row*ids.size()+4,Color("202020"))
 	for i in ids.size():
 		var id=ids[i]
 		var y=154+row*i
@@ -447,9 +454,9 @@ func shop(editing=false):
 		var accent=C.color(id) if snow else ICE
 		var equipped=(id==0 or id in profile.kinds) if snow else (profile.gadget==id if gadget else id in profile.guns)
 		if active or over:
-			u.panel(26,y,274,row,Color("285474") if active else TILE)
+			u.panel(26,y,274,row,Color("494949") if active else TILE)
 			u.panel(26,y,4,row,accent)
-		elif i:u.panel(41,y,243,1,Color("253852"))
+		elif i:u.panel(41,y,243,1,Color("383838"))
 		var center=y+row*.5
 		art("orb"+str(id) if snow else icon_model(id),66,center,62,row-8,!snow)
 		var title=C.short_names[id] if snow else C.items[id].title
@@ -462,7 +469,7 @@ func shop(editing=false):
 	var it=C.items[selected] if !snow else null
 	var title=C.names[selected] if snow else it.title
 	var accent=C.color(kind) if snow else ICE
-	box(788,199,338,376,Color("11223bf7"))
+	box(788,199,338,376,Color("222222"))
 	u.panel(811,220,4,16,accent)
 	var category=INFO[kind] if snow else ("Гаджет" if gadget else TYPE[gun])
 	var category_size=13
@@ -482,7 +489,7 @@ func shop(editing=false):
 		if it.close_power>it.power:power+="–"+str(it.close_power)
 		stat(818,322,"Урон",power+(" × "+str(it.count) if it.count>1 else ""),it.power_at(0.)*it.count/50.)
 		stat(818,363,"Темп огня","%.1f в с"%(1./it.delay),.08/it.delay)
-		stat(818,404,"Скорость","%d м в секунду"%it.speed,it.speed/650.)
+		stat(818,404,"Скорость","%d м/с"%it.speed,it.speed/650.)
 		stat(818,445,"Магазин",str(it.capacity),it.capacity/55.)
 		if gun==C.GUIDED:label("Принимает снежок с камнем",818,488,15,DIM)
 		elif gun==C.SNIPER:
@@ -542,9 +549,9 @@ func wheel(center,radius,kinds,focus,player=null):
 		var a=angle-step*.5+gap
 		var b=angle+step*.5-gap
 		var points=ceili(120./slots.size())+1
-		var fill=Color("466484") if previewing else Color("e4edfa88")
-		if selected:fill=Color("fbffffd9") if !previewing else Color("88c5ea")
-		elif empty:fill=Color("1b293e88")
+		var fill=Color("606060") if previewing else Color("4e4e4e88")
+		if selected:fill=Color("4e4e4ed9") if !previewing else Color("4e4e4e")
+		elif empty:fill=Color("27272788")
 		u.draw_arc(center,(inner+outer)*.5,a,b,points,fill,outer-inner,true)
 		var border=C.color(k) if selected else Color("ffffff77")
 		u.draw_arc(center,outer-2,a,b,points,border,4 if selected else 2,true)
@@ -556,7 +563,7 @@ func wheel(center,radius,kinds,focus,player=null):
 			art("orb"+str(k),pos.x,pos.y,37,37)
 		else:
 			art("orb"+str(k),pos.x,pos.y-9,48,48)
-			if empty:u.draw_circle(pos-Vector2(0,9),24,Color("142540aa"))
+			if empty:u.draw_circle(pos-Vector2(0,9),24,Color("232323aa"))
 			plate(pos.x-21,pos.y+17,42,22,NAVY,5)
 			mid("∞" if k==0 else str(player.bag[k]),pos.x,pos.y+34,17,WHITE if !empty else DIM,true)
 
@@ -577,8 +584,8 @@ func draw():
 		profile.refresh()
 	if u.screen=="home":home()
 	else:
-		u.panel(0,0,1152,648,Color("09182ded"))
-		for i in 16:u.line(Vector2(i*100-300,648),Vector2(i*100+100,78),Color("83caff0c"),2)
+		u.panel(0,0,1152,648,Color("161616"))
+		for i in 16:u.line(Vector2(i*100-300,648),Vector2(i*100+100,78),Color("4e4e4e0c"),2)
 		match u.screen:
 			"gear","gadgets","craft":shop()
 			"loadout":loadout()

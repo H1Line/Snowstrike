@@ -1,7 +1,7 @@
 extends Control
 
-const INK=Color("101b30")
-const PANEL=Color("101c32ed")
+const INK=Color("1a1a1a")
+const PANEL=Color("1b1b1bed")
 const WHITE=Color("f4faff")
 const ICE=Color("85dbff")
 const FIRE=Color("ff8563")
@@ -30,8 +30,8 @@ func objective(s,i,x,y,inside):
 	var team=ICE if s.phase==s.Phase.COUNTER else FIRE
 	var held=FIRE if s.phase==s.Phase.COUNTER else ICE
 	var stripe=team if s.controlled[i] else held
-	var edge=WHITE if inside else Color("829ebbb0")
-	plate(x-2,y-1,W+4,44,8,Color("07122399"))
+	var edge=WHITE if inside else Color("9a9a9ab0")
+	plate(x-2,y-1,W+4,44,8,Color("11111199"))
 	plate(x,y,W,40,8,edge)
 	plate(x+1,y+1,W-2,38,8,PANEL)
 	plate(x+3,y+3,45,34,7,stripe)
@@ -40,7 +40,7 @@ func objective(s,i,x,y,inside):
 	var left=x+51
 	var percent=floori(progress*100.)
 	center_text(str(percent)+"%",x+120,y+20,16,WHITE,true)
-	draw_rect(Rect2(left,y+25,88,7),Color("42536b"))
+	draw_rect(Rect2(left,y+25,88,7),Color("515151"))
 	if progress>0.:
 		draw_rect(Rect2(left,y+25,88*progress,7),team)
 		draw_rect(Rect2(left+maxf(0.,88*progress-2.),y+25,2,7),WHITE)
@@ -65,8 +65,8 @@ func objective(s,i,x,y,inside):
 func reserves(s,y):
 	var color=FIRE if s.lives>5 else GOLD
 	var x=roundf(size.x*.5)-86
-	plate(x-1,y-1,174,27,6,Color("07122399"))
-	plate(x,y,172,25,6,Color("819eb9"))
+	plate(x-1,y-1,174,27,6,Color("11111199"))
+	plate(x,y,172,25,6,Color("9a9a9a"))
 	plate(x+1,y+1,170,23,6,PANEL)
 	plate(x+128,y+2,41,21,5,color)
 	center_text(str(s.lives),x+148,y+18,15,INK,true)

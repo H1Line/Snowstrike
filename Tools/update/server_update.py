@@ -21,7 +21,7 @@ ASSET_LIMIT = 512 * 1024**2
 FILES = {"SnowstrikeServer.x86_64", "Dockerfile", "compose.yaml", "online.yaml",
          "server.py", "start-vps.sh", "Godot-LICENSE.txt", "Godot-COPYRIGHT.txt",
          "version.txt", "server_update.py", "snowstrike-update.timer", "snowstrike-update.service"}
-SERVICES = ("server", "bots")
+SERVICES = ("server", "bots", "rooms")
 LIVE = "snowstrike-server:latest"
 BACKUP = "snowstrike-server:previous"
 STAGED = "snowstrike-stage-server:latest"
@@ -48,7 +48,7 @@ def fetch(url, limit=1024**2):
         return data
 
 
-def verify_run(info, digest):
+def verify_run(info, digest, job_prefix="Release server "):
     run_id = info["run"]
     if type(run_id) is not int or run_id <= 0:
         raise ValueError("Missing Actions run")
@@ -58,7 +58,7 @@ def verify_run(info, digest):
             or run["event"] != "push" or run["conclusion"] != "success"):
         raise ValueError("Release workflow not successful for this tag")
     jobs = json.loads(fetch(url+"/jobs"))["jobs"]
-    if not any(j["name"] == "Release server "+digest and j["conclusion"] == "success" for j in jobs):
+    if not any(j["name"] == job_prefix+digest and j["conclusion"] == "success" for j in jobs):
         raise ValueError("Digest does not match the Actions job")
 
 

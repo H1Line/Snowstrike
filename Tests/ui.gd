@@ -24,6 +24,7 @@ func click(key,move_after=false):
 		motion.position=e.position-Vector2.RIGHT
 		g.ui._input(motion)
 	await process_frame
+	await RenderingServer.frame_post_draw
 
 func slider_event(point,pressed):
 	var event=InputEventMouseButton.new()
@@ -76,6 +77,9 @@ func run():
 		return
 	g=preload("res://main.tscn").instantiate()
 	root.add_child(g)
+	check(g.ui.font.base_font==g.ui.INTER and g.ui.heavy.base_font==g.ui.INTER,"bundled UI font")
+	for glyph in "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя0123456789°×∞→★✓":
+		if !g.ui.INTER.has_char(glyph.unicode_at(0)):check(false,"missing UI glyph "+glyph)
 	# Never depend on the public server in a UI test.
 	g.match_target="127.0.0.1:32787"
 	await process_frame
@@ -146,23 +150,15 @@ func run():
 	await RenderingServer.frame_post_draw
 	check(!g.ui.rows.has("queue") and g.ui.rows[g.ui.idx]=="create","disable queue without moving focus")
 	await click("connect")
-	if !g.ui.direct_entry:await click("direct")
-	g.settings.ip="127.0.0.1:32789"
+	check(g.ui.rows.has("code") and g.ui.rows.has("team") and !g.ui.rows.has("ip"),"join by code and color")
+	g.ui.code="foo120"
 	await click("begin")
-	check(g.phase=="joining" and g.net.port==32789 and g.settings.ip=="127.0.0.1","paste address and port")
-	g.net.deadline=Time.get_ticks_msec()
-	await process_frame
-	await process_frame
-	check(g.ui.screen=="connect" and g.msg!="","retry page on timeout")
-	await click("begin")
-	await click("leave")
-	check(g.ui.screen=="home" and !g.net.online,"cancel retry")
-	g.settings.port="32789"
-	await click("matches")
+	check(g.phase=="menu" and g.msg!="","reject zero in code")
+	await click("back")
 	await click("create")
 	check(g.ui.rows.has("team"),"private assault side selector")
 	await click("bots")
-	await click("begin")
+	g.host(32789,true)
 	check(g.phase=="lobby" and g.net.online and g.ui.active and g.can_start(),"interactive warmup")
 	await press(KEY_ESCAPE)
 	check(g.ui.screen=="lobby" and !g.ui.active,"Esc opens host menu")

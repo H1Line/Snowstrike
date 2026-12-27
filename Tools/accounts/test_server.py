@@ -48,6 +48,27 @@ class AccountTest(unittest.IsolatedAsyncioTestCase):
     async def request(self, op, **args):
         return await self.api.handle(dict(op=op,token=getattr(self,"token",""),**args),"test")
 
+    async def test_private_room(self):
+        service = dict(service="test-service")
+        config = [3,4,2,1]
+        await self.request("pool",ports=[],draining=False,**service)
+        host = await self.request("create",config=config,team=1)
+        self.assertRegex(host["code"],r"^[a-z1-9]{6}$")
+        port = host["port"]
+        self.assertEqual((await self.request("pool",ports=[],draining=False,**service))["start"],[port])
+        await self.request("room_status",port=port,code="",**service)
+        redeem = dict(op="room_redeem",token=host["ticket"],port=port,**service)
+        self.assertIn("error",await self.api.handle(dict(redeem,port=port+1),"test"))
+        self.assertEqual((await self.api.handle(redeem,"test"))["config"],config)
+        self.assertIn("error",await self.api.handle(redeem,"test"))
+        await self.request("room_status",port=port,code=host["code"],**service)
+        self.assertIn("error",await self.request("connect",code="000000",team=0))
+        guest = await self.request("connect",code=host["code"],team=0)
+        seat = await self.api.handle(dict(redeem,token=guest["ticket"]),"test")
+        self.assertEqual((seat["config"],seat["team"]),([],0))
+        await self.request("pool",ports=[],draining=False,**service)
+        self.assertIn("error",await self.request("connect",code=host["code"],team=0))
+
     async def test_login(self):
         self.assertIn("error",await self.request("register",**self.credentials))
         self.assertIn("error",await self.request("login",name="Снежок",password="invalidPass"))

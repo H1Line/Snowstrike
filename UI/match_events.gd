@@ -119,14 +119,14 @@ func mega(u,level,local,watched):
 		u.mid("%02d:%02d"%[level.countdown/60,level.countdown%60],660,78,15,u.ink,u.heavy)
 	for i in level.STARTS.size():
 		var x=463+i*57
-		u.panel(x,86,54,9,Color("405475") if i>=level.phase else u.blue)
+		u.panel(x,86,54,9,Color("525252") if i>=level.phase else u.blue)
 		if i==level.phase-1:
 			u.plate(x-2,83,58,15,hue,4)
 			u.mid(str(level.phase),x+27,96,13,u.ink,u.heavy)
 	u.delivery.counter(u,local)
 	u.plate(18,15,104,36,u.shade)
 	for i in u.g.rules.RESPAWNS:
-		var color=u.red if i<remaining else Color("45556f")
+		var color=u.red if i<remaining else Color("545454")
 		var at=Vector2(41+i*29,32)
 		u.draw_circle(at+Vector2(-5,-3),6,color,true,-1,true)
 		u.draw_circle(at+Vector2(5,-3),6,color,true,-1,true)

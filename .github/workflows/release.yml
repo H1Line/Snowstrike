@@ -22,6 +22,7 @@ jobs:
             !/Build/*
             /Build/.gdignore
             !/Tools/out/
+            !/addons/
       - uses: chickensoft-games/setup-godot@v2
         with:
           version: ${{ env.GODOT_VERSION }}
@@ -29,13 +30,14 @@ jobs:
           include-templates: true
       - name: Import and test
         run: |
+          sed -i '/^\[editor_plugins\]$/,/^enabled=/d' project.godot
           python3 -B Tools/update/release.py prepare
           python3 -B Tools/update/test_update.py
           godot --headless --path Tools/bootstrap --import
           godot --headless --path Tools/bootstrap -s res://test_versions.gd
           godot --headless --import
           python3 -B Tools/accounts/test_server.py
-          for suite in ttk physics grip deployment connection matchmaking match bot_aim mega arsenal construction loot supply; do
+          for suite in ttk physics grip deployment connection matchmaking private_match match bot_aim mega arsenal construction loot supply; do
             timeout 90 godot --headless --fixed-fps 60 -s Tests/"$suite".gd -- --volatile 2>&1 | tee "$RUNNER_TEMP/test.log"
             if grep -Eq '^(SCRIPT )?ERROR:|^FAIL ' "$RUNNER_TEMP/test.log"; then exit 1; fi
           done
@@ -45,8 +47,11 @@ jobs:
         run: |
           mkdir -p Build/{Windows,Server,LinuxServer}
           for preset in Windows Server LinuxServer macOS; do
-            godot --headless --export-release "$preset" 2>&1 | tee "$RUNNER_TEMP/export.log"
-            if grep -Eq '^(SCRIPT )?ERROR:' "$RUNNER_TEMP/export.log"; then exit 1; fi
+            godot --headless --verbose --export-release "$preset" > "$RUNNER_TEMP/export.log" 2>&1 || { tail -100 "$RUNNER_TEMP/export.log"; exit 1; }
+            if grep -E '^(SCRIPT )?ERROR:' "$RUNNER_TEMP/export.log"; then
+              grep -E 'Leaked instance|Resource still in use' "$RUNNER_TEMP/export.log" || true
+              exit 1
+            fi
           done
           godot --headless --path Tools/bootstrap --export-pack Bootstrap "$PWD/Build/Bootstrap.pck"
           cd Build
@@ -145,6 +150,8 @@ jobs:
   release:
     name: Release server ${{ needs.build.outputs.server_sha }}
     needs: [build, windows, macos]
+    outputs:
+      sums_sha: ${{ steps.sums.outputs.sha }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -161,9 +168,11 @@ jobs:
         with:
           name: installer
           path: dist
-      - working-directory: dist
+      - id: sums
+        working-directory: dist
         run: |
           sha256sum SETUP-* Snowstrike-{Windows,macOS}.pck Snowstrike-update.json Snowstrike-LinuxServer.zip > SHA256SUMS
+          echo "sha=$(sha256sum SHA256SUMS | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: Snowstrike
@@ -183,6 +192,21 @@ jobs:
 
           [Скачать для macOS]($base/SETUP-SnowStrike-macOS.pkg)**
 
-          Для перехода с 0.9.12 и 0.9.13 установите игру вручную один раз. Дальше игра обновляется сама. Файлы PCK и JSON скачивать отдельно не нужно."
+          Чтобы включить резервное зеркало и обновление загрузчика, установите клиент один раз через установщик выше. Старый загрузчик обновляет только игру через GitHub. Файлы PCK и JSON скачивать отдельно не нужно."
         env:
           GH_TOKEN: ${{ github.token }}
+
+  mirror:
+    if: github.event_name == 'push'
+    needs: release
+    name: Mirror ${{ needs.release.outputs.sums_sha }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify the published checksums for the VPS mirror
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUMS_SHA: ${{ needs.release.outputs.sums_sha }}
+        run: |
+          gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern SHA256SUMS
+          echo "$SUMS_SHA  SHA256SUMS" | sha256sum -c -

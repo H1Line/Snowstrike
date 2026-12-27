@@ -118,20 +118,20 @@ func intro(u):
 	var team=g.players[g.net.local].team
 	var objective="Не дайте соперникам захватить сектора" if team==1 and g.rules.mode==3 else TASKS[g.rules.mode]
 	var a=smoothstep(0.,.14,fly)*(1.-smoothstep(.76,1.,fly))
-	u.panel(0,0,1152,648,Color(.02,.07,.15,.23*a))
+	u.panel(0,0,1152,648,Color(.07,.07,.07,.23*a))
 	var y=319+roundi((1.-a)*13)
-	u.plate(216,y-68,720,127,Color(.034,.083,.16,.87*a),17)
+	u.plate(216,y-68,720,127,Color(.08,.08,.08,.87*a),17)
 	u.mid(TEAM[team],576,y,51,Color(u.teams[team],a),u.heavy)
 	u.txt(objective,216,y+38,19,Color(u.snow,a),u.font,HORIZONTAL_ALIGNMENT_CENTER,720)
 	u.panel(416,y+57,320*fly,3,Color(u.teams[team],a))
-	u.panel(0,0,1152,648,Color(.03,.07,.14,smoothstep(.88,1.,fly)))
+	u.panel(0,0,1152,648,Color(.07,.07,.07,smoothstep(.88,1.,fly)))
 
 func results(u):
 	var team=g.rules.winner
 	var accent=u.teams[team]
 	var won=team==g.players[g.net.local].team
 	var t=smoothstep(.12,.78,time)
-	u.panel(0,0,1152,130,Color("0b192cda"))
+	u.panel(0,0,1152,130,Color("171717da"))
 	u.mid("ПОБЕДА" if won else "ПОРАЖЕНИЕ",576,79-20*(1-t),56,u.snow,u.heavy)
 	u.mid(TEAM[team],576,114,20,accent,u.heavy)
 	for i in winners.size():
@@ -139,7 +139,7 @@ func results(u):
 		var at=g.view.camera.unproject_position(stage.get_child(i).global_position)
 		var y=clampf(at.y+7,437,485)+30*(1.-t)
 		var x=clampf(at.x,95,1057)
-		u.card(x-89,y,178,55,accent,Color("0b192cef"))
+		u.card(x-89,y,178,55,accent,Color("171717ef"))
 		var size=16
 		while size>10 and u.heavy.get_string_size(p[0],HORIZONTAL_ALIGNMENT_LEFT,-1,size).x>164:size-=1
 		u.txt(p[0],x-83,y+22,size,u.snow,u.heavy,HORIZONTAL_ALIGNMENT_CENTER,166)
@@ -147,7 +147,7 @@ func results(u):
 		u.right(p[1],x-9,y+43,14,accent,u.heavy)
 		u.txt("Выб",x+10,y+43,13,u.soft)
 		u.right(p[2],x+74,y+43,14,u.snow,u.heavy)
-	u.panel(0,557,1152,91,Color("0b192cef"))
+	u.panel(0,557,1152,91,Color("171717ef"))
 	var key=g.prefs.key(11)
 	var width=u.heavy.get_string_size(key,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x+22
 	u.badge(key,36,590,width,28,u.soft)
@@ -155,4 +155,4 @@ func results(u):
 	u.rewards(583)
 	u.button("leave","В главное меню",445,593,262,39)
 	u.right("Осталось %d с"%ceili(g.remaining),1110,611,16,u.soft)
-	u.panel(0,0,1152,648,Color(.03,.07,.14,1.-smoothstep(.04,.55,time)))
+	u.panel(0,0,1152,648,Color(.07,.07,.07,1.-smoothstep(.04,.55,time)))

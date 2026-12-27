@@ -1,0 +1,40 @@
+name: snowstrike-mirror
+services:
+  web:
+    image: nginx:alpine
+    restart: unless-stopped
+    read_only: true
+    ports:
+      - "8443:8443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./data:/data:ro
+      - /etc/letsencrypt/live/31.76.27.247:/etc/letsencrypt/live/31.76.27.247:ro
+      - /etc/letsencrypt/archive/31.76.27.247:/etc/letsencrypt/archive/31.76.27.247:ro
+    tmpfs: [/var/cache/nginx, /var/run]
+    # Certbot renews the short-lived IP certificate outside this project.
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        (while sleep 21600; do nginx -s reload || true; done) &
+        exec nginx -g 'daemon off;'
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/health"]
+      interval: 30s
+      start_period: 5s
+    logging:
+      driver: local
+  sync:
+    image: python:3.13-slim
+    user: "10002:10002"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ./data:/data
+      - ./mirror.py:/app/mirror.py:ro
+      - ./server_update.py:/app/server_update.py:ro
+    command: ["python", "-Bu", "/app/mirror.py"]
+    logging:
+      driver: local

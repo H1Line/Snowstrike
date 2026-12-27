@@ -3,6 +3,8 @@ services:
   accounts:
     image: python:3.13-slim
     user: "10001:10001"
+    environment:
+      ROOM_LIMIT: "${ROOM_LIMIT:-3}"
     command: ["python", "-B", "/app/server.py"]
     read_only: true
     restart: unless-stopped
@@ -40,6 +42,20 @@ services:
     volumes: *secret
     ports:
       - "28999:28998/udp"
+    depends_on:
+      accounts:
+        condition: service_healthy
+    logging:
+      driver: local
+  rooms:
+    image: snowstrike-server:latest
+    restart: unless-stopped
+    environment:
+      <<: *service
+      ROOM_POOL: "1"
+    volumes: *secret
+    ports:
+      - "29000-29015:29000-29015/udp"
     depends_on:
       accounts:
         condition: service_healthy

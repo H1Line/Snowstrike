@@ -67,9 +67,9 @@ func input(event):
 func draw(u):
 	var center=AREA.get_center()
 	for i in 12:
-		u.draw_circle(center,225-i*15,Color("489bdb08"),true,-1,true)
+		u.draw_circle(center,225-i*15,Color("adadad08"),true,-1,true)
 	u.draw_set_transform(center+Vector2(0,142),0,Vector2(1,.16))
-	u.draw_circle(Vector2.ZERO,178,Color("020d1c80"),true,-1,true)
+	u.draw_circle(Vector2.ZERO,178,Color("10101080"),true,-1,true)
 	u.draw_arc(Vector2.ZERO,178,.15,PI-.15,54,Color("69c7ff70"),6.,true)
 	u.draw_set_transform(Vector2.ZERO)
 	if viewport:

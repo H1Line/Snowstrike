@@ -8,7 +8,7 @@ const CLOSE=Rect2(1006,74,50,43)
 const MINT=Color("adf9d1")
 const PALE=Color("eafff6")
 const MUTED=Color("9fbcb4")
-const DARK=Color("102523")
+const DARK=Color("1f1f1f")
 var overlay
 var scroll
 var previews=[]
@@ -132,7 +132,7 @@ func input(u,e,s,p):
 func draw_card(card,u,j):
 	var size=card.custom_minimum_size
 	var active=selected==j
-	card.draw_rect(Rect2(Vector2.ZERO,size),Color("233f3c") if active else Color("1b3332"))
+	card.draw_rect(Rect2(Vector2.ZERO,size),Color("373737") if active else Color("2d2d2d"))
 	for k in 11:
 		var x=k*30
 		if x<size.x:card.draw_line(Vector2(x,0),Vector2(x,302),Color("99e3c113"))
@@ -144,7 +144,7 @@ func draw_card(card,u,j):
 	var w=106 if !j else 140
 	card.draw_colored_polygon([Vector2(20,18),Vector2(w+14,18),Vector2(w+8,46),Vector2(14,46)],MINT if active else MUTED)
 	card.draw_string(u.heavy,Vector2(28,38),"ГАДЖЕТ" if !j else "РАСХОДНИК",HORIZONTAL_ALIGNMENT_LEFT,-1,15,DARK)
-	card.draw_rect(Rect2(0,302,size.x,86),Color("18332f") if active else Color("172e2c"))
+	card.draw_rect(Rect2(0,302,size.x,86),Color("2c2c2c") if active else Color("282828"))
 	card.draw_string(u.heavy,Vector2(19,337),TITLES[j],HORIZONTAL_ALIGNMENT_LEFT,-1,21,PALE)
 	u.delivery.gem(card,Vector2(31,362))
 	var s=u.g.arena.level.supply
@@ -170,9 +170,9 @@ func draw(u,s,p):
 		for y in range(273,374,8):u.draw_circle(Vector2(x,y),2,Color("242424"))
 	u.draw_circle(Vector2(576,57),6,Color("141414"))
 	u.draw_circle(Vector2(576,57),3,Color("355768"))
-	u.panel(96,74,960,500,Color("112724"))
-	u.panel(720,116,336,458,Color("1b3532"))
-	u.panel(96,74,960,42,Color("091c1c"))
+	u.panel(96,74,960,500,Color("212121"))
+	u.panel(720,116,336,458,Color("2e2e2e"))
+	u.panel(96,74,960,42,Color("171717"))
 	u.txt("%02d:%02d"%[int(u.g.rules.time)/60,int(u.g.rules.time)%60],119,101,16,PALE,u.heavy)
 	for j in 4:u.panel(187+j*5,101-j*3,3,3+j*3,MUTED)
 	u.draw_rect(Rect2(218,90,25,12),MUTED,false,1)
@@ -201,7 +201,7 @@ func draw(u,s,p):
 		count=mini(count,maxi(1,s.heal_limit(p)))
 		for rect in [LESS,MORE]:
 			var enabled=count>1 if rect==LESS else count<s.heal_limit(p)
-			u.plate(rect.position.x,rect.position.y,45,40,MINT if enabled else Color("35504e"),5)
+			u.plate(rect.position.x,rect.position.y,45,40,MINT if enabled else Color("494949"),5)
 			u.mid("−" if rect==LESS else "+",rect.get_center().x,446,24,DARK,u.heavy)
 		u.mid(count,816,445,20,PALE,u.heavy)
 		u.delivery.gem(u,Vector2(968,438))
@@ -210,6 +210,6 @@ func draw(u,s,p):
 	var can_buy=title==""
 	if can_buy:title="ЗАКАЗАТЬ"
 	var hot=BUY.has_point(u.get_local_mouse_position()-Vector2.DOWN*slide)
-	u.plate(744,476,288,66,(PALE if hot else MINT) if can_buy else Color("35504e"),10)
+	u.plate(744,476,288,66,(PALE if hot else MINT) if can_buy else Color("494949"),10)
 	u.mid(title,888,516,19,DARK if can_buy else MUTED,u.heavy)
 	u.draw_set_transform(Vector2.ZERO)

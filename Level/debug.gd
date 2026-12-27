@@ -5,14 +5,23 @@ var selected=0
 var expanded=false
 func _ready():
 	position=Vector2(12,115)
-	add_theme_constant_override("outline_size",5)
+	tab_stops=PackedFloat32Array([139,278])
+	add_theme_font_override("font",preload("res://Assets/fonts/Inter.ttf"))
+	add_theme_font_size_override("font_size",14)
+	var bg=StyleBoxFlat.new()
+	bg.bg_color=Color("181818ed")
+	bg.set_content_margin_all(12)
+	add_theme_stylebox_override("normal",bg)
 func _process(_dt):
 	visible=expanded and game.phase=="play" and game.rules.mode==3 and game.net.server
 	if !visible:return
 	var s=game.rules.assault
 	selected%=s.progress.size()
-	text="%s   #%d   %s\n"%[s.Phase.keys()[s.phase],s.sector,s.counts]
-	text+="F3 сектор   F4 цель %d   F5 захват   F6 сброс\nF7 горн   F8 перелом   F9 успех   F10 провал\n[ / ] резерв   B границы   Home рестарт"%(selected+1)
+	text="Сектор %d [%s]\nКоманды %s\n\n"%[s.sector,s.Phase.keys()[s.phase],s.counts]
+	text+="[F3] Сектор\t[F4] Цель %d\t[F5] Захват\n"%(selected+1)
+	text+="[F6] Сброс\t[F7] Горн\t[F8] Перелом\n"
+	text+="[F9] Успех\t[F10] Провал\t[Home] Заново\n"
+	text+="[B] Границы\tРезерв [ и ]"
 func _input(e):
 	if !(e is InputEventKey and e.pressed and !e.echo) or !game.net.server or game.rules.mode!=3 or game.phase!="play":return
 	if e.keycode==KEY_F2:
