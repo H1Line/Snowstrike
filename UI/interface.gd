@@ -294,9 +294,12 @@ func logo():
 
 func options():
 	panel(0,0,1152,648,Color("0909098f"))
+	if screen=="lobby":
+		warmup_menu()
+		return
 	card(263,20,626,372 if screen=="pause" else (365 if screen=="connect" else 530 if screen=="create" else 608),Color("878787"),Color("1a1a1a"),19)
 	for j in 3:plate(297+j*17,20,19,7,blue if j<2 else red,4)
-	var heading={"create":"Создать матч","practice":"Тренировка","connect":"Подключиться","settings":"Настройки","controls":"Управление","pause":"Меню матча","joining":"Подключение…","lobby":"Разминка"}
+	var heading={"create":"Создать матч","practice":"Тренировка","connect":"Подключиться","settings":"Настройки","controls":"Управление","pause":"Меню матча","joining":"Подключение…"}
 	txt(heading.get(screen,""),302,79,33,snow,heavy)
 	if screen in ["connect","create","practice"]:
 		var i=0
@@ -337,41 +340,73 @@ func options():
 		txt(g.net.stage,306,202,18,soft)
 		right("%d с"%seconds,842,202,18,gold,heavy)
 		button("leave","Отмена",304,555,540)
-	elif screen=="lobby":
-		if g.can_start():button("start_match","Начать матч",644,46,200,43,"",true)
-		else:right("Ждём ведущего",842,74,17,gold)
-		txt((g.arena.level.title if g.arena.level and !g.arena.front else g.Arena.titles[g.arena.index])+"   "+g.rules.titles[g.rules.mode],307,118,19,blue)
-		var info="Игроки    %d из %d"%[g.players.size(),g.capacity]
-		if g.net.invite!="":info+="      Код матча    "+g.net.invite
-		txt(info,307,148,16,soft)
-		var slots=[0,0]
-		for p in g.players.values():
-			var x=314+p.team*270
-			var y=174+slots[p.team]*23
-			txt(p.nick+("  ★" if p.uid==g.leader else ""),x,y,16,teams[p.team],null,HORIZONTAL_ALIGNMENT_LEFT,252)
-			slots[p.team]+=1
-		if g.net.server:host_address()
-		button("resume","Вернуться к разминке",304,502,540,43,"",!g.can_start())
-		button("settings","Настройки",304,555,265)
-		button("leave","Выйти",579,555,265)
 
-func host_address():
+func warmup_menu():
+	var sides=[[],[]]
+	for p in g.players.values():sides[p.team].append(p)
+	var count=maxi(1,maxi(sides[0].size(),sides[1].size()))
+	var row_height=20 if g.net.server else 24
+	var height=344+row_height*count+(92 if g.net.server else 0)
+	var top=(648-height)*.5
+	card(263,top,626,height,Color("878787"),Color("1a1a1a"),16)
+	for j in 3:plate(306+j*17,top,19,7,blue if j<2 else red,4)
+	txt("Разминка",305,top+55,32,snow,heavy)
+	var arena=g.arena.level.title if g.arena.level and !g.arena.front else g.Arena.titles[g.arena.index]
+	plate(304,top+78,266,56,Color("2e2e2e"))
+	plate(582,top+78,266,56,Color("2e2e2e"))
+	var pin=Vector2(333,top+102)
+	draw_circle(pin+Vector2(0,4),19,ink)
+	draw_colored_polygon([pin+Vector2(-8,4),pin+Vector2(8,4),pin+Vector2(0,16)],blue)
+	draw_circle(pin,9,blue)
+	draw_circle(pin,4,ink)
+	play_menu.badge(g.rules.mode,611,top+106)
+	txt("КАРТА",361,top+99,12,soft,heavy)
+	txt(arena,361,top+121,16,snow,null,HORIZONTAL_ALIGNMENT_LEFT,198)
+	txt("РЕЖИМ",639,top+99,12,soft,heavy)
+	txt(g.rules.titles[g.rules.mode],639,top+121,16,snow,null,HORIZONTAL_ALIGNMENT_LEFT,198)
+	if g.net.invite!="":
+		right("КОД МАТЧА",846,top+30,13,soft,heavy)
+		right(g.net.invite,846,top+61,28,gold,heavy)
+	elif !g.can_start():right("Ждём ведущего",846,top+54,16,gold)
+	for side in 2:
+		var x=304+side*278
+		var roster=sides[side]
+		plate(x,top+149,266,34,Color(teams[side],.13))
+		plate(x,top+149,12,34,teams[side])
+		txt(Lobby.teams[side],x+22,top+172,17,teams[side],heavy)
+		right("%d из %d"%[roster.size(),g.capacity/2],x+250,top+172,16,teams[side])
+		if roster.is_empty():txt("Нет игроков",x+22,top+209,16,soft)
+		for i in roster.size():
+			var p=roster[i]
+			var y=top+209+i*row_height
+			txt(p.nick,x+22,y,17,snow,null,HORIZONTAL_ALIGNMENT_LEFT,207)
+			if p.uid==g.leader:right("★",x+250,y,18,gold)
+	var actions=top+height-126
+	if g.can_start():
+		button("start_match","Начать матч",304,actions,266,46,"",true)
+		button("resume","Вернуться к разминке",582,actions,266,46)
+	else:button("resume","Вернуться к разминке",304,actions,544,46,"",true)
+	button("settings","Настройки",304,actions+56,266)
+	button("leave","Выйти",582,actions+56,266)
+	if g.net.server:host_address(actions-92)
+
+func host_address(y):
 	var web=g.net.internet
 	var current=g.net.addresses[address_idx]
 	var addr=Lobby.Address.format(current[1],g.net.port)
 	var label=current[0]+(" ›" if g.net.addresses.size()>1 else "")
-	button("address",label,304,406,355,36,addr if addr.length()<23 else addr.left(10)+"…"+addr.right(10))
-	button("copy","Копировать",665,406,179,36)
+	button("address",label,304,y,355,36,addr if addr.length()<23 else addr.left(10)+"…"+addr.right(10))
+	button("copy","Копировать",665,y,179,36)
 	if web.active:
-		button("copy_web","Копировать",304,450,355,36,web.endpoint)
-		button("close_web","Закрыть порт",665,450,179,36)
+		button("copy_web","Копировать",304,y+44,355,36,web.endpoint)
+		button("close_web","Закрыть порт",665,y+44,179,36)
 	elif web.worker.is_started():
-		txt("Настройка UPnP…",312,474,16,soft)
+		txt("Настройка UPnP…",312,y+68,16,soft)
 	elif confirm_internet:
-		button("cancel_web","Отмена",304,450,151,36)
-		button("allow_web","Открыть UDP в интернет на 1 час",461,450,383,36)
+		button("cancel_web","Отмена",304,y+44,151,36)
+		button("allow_web","Открыть UDP в интернет на 1 час",461,y+44,383,36)
 	else:
-		button("internet",web.error if web.error!="" else "Игра через интернет",304,450,540,36,"UPnP" if web.error=="" else "")
+		button("internet",web.error if web.error!="" else "Игра через интернет",304,y+44,540,36,"UPnP" if web.error=="" else "")
 
 func yn(b):return "Вкл" if b else "Выкл"
 
