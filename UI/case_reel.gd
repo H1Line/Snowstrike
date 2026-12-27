@@ -77,13 +77,13 @@ func card(menu,prize,x,y,scale_factor,fade):
 	var tint=TINT[kind]
 	ui.draw_set_transform(Vector2(x,y),0.,Vector2.ONE*scale_factor)
 	menu.plate(-95,-107,190,214,menu.EDGE.lerp(tint,.48),12)
-	menu.plate(-93,-105,186,210,Color("112038").lerp(tint,.09),11)
+	menu.plate(-93,-105,186,210,Color("1f1f1f").lerp(tint,.09),11)
 	for j in 9:
 		ui.draw_circle(Vector2(0,-15),80-j*7,Color(tint,.022))
 	for i in 6:
 		var a=Vector2(-87+i*21,39)
 		ui.line(a,a+Vector2(70,-114),Color(tint,.085),2)
-	menu.plate(-93,45,186,60,Color("0c192fee"),9)
+	menu.plate(-93,45,186,60,Color("181818ee"),9)
 	menu.mid(NAMES[kind].to_upper(),0,-80,12,tint,true)
 	var title=""
 	match kind:
@@ -109,7 +109,7 @@ func card(menu,prize,x,y,scale_factor,fade):
 			menu.crystal(0,-21,43)
 			title="+%d"%value
 	menu.mid(title,0,84,20,menu.WHITE,true)
-	if fade>0.:menu.plate(-95,-107,190,214,Color("050f22",fade),12)
+	if fade>0.:menu.plate(-95,-107,190,214,Color("0e0e0e",fade),12)
 	ui.draw_set_transform(Vector2.ZERO,0.,Vector2.ONE)
 
 func draw(menu):
@@ -119,7 +119,7 @@ func draw(menu):
 	var lift=smoothstep(.02,.38,t)
 	var accent=TINT[strip[WIN][0]] if done else menu.SUN
 	var at=position()
-	ui.panel(0,0,1152,648,Color("081326"))
+	ui.panel(0,0,1152,648,Color("121212"))
 	for j in 22:
 		ui.draw_circle(Vector2(576,295),670-j*28,Color(accent,.010 if done else .005))
 	for j in 100:
@@ -130,7 +130,7 @@ func draw(menu):
 	ui.right("Осталось   × %d"%menu.profile.cases,1106,58,18,menu.DIM)
 	ui.panel(42,91,1068,1,menu.EDGE)
 	menu.mid("Ваша награда" if done else "Открытие кейса",576,146,32,menu.WHITE,true)
-	ui.panel(0,180,1152,250,Color("061025ba"))
+	ui.panel(0,180,1152,250,Color("0f0f0fba"))
 	for y in [178,430]:
 		ui.panel(0,y,1152,2,menu.EDGE)
 		for j in 61:

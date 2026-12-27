@@ -1,14 +1,14 @@
 extends Control
 const Lobby=preload("res://Lobby/lobby.gd")
 const C=preload("res://Inventory/catalog.gd")
-const ink=Color("101b30")
+const ink=Color("1a1a1a")
 const soft=Color("aec2d4")
 const gold=Color("ffd088")
 const snow=Color("f4faff")
 const blue=Color("85dbff")
 const red=Color("ff8563")
 const teams=[red,blue]
-const shade=Color("101c32ed")
+const shade=Color("1b1b1bed")
 var play_menu=preload("res://UI/play_menu.gd").new()
 const BuildHUD=preload("res://UI/build_hud.gd")
 var delivery=preload("res://UI/delivery.gd").new()
@@ -174,8 +174,8 @@ func panel(x,y,w,h,c):
 func plate(x,y,w,h,c,cut=7):
 	draw_colored_polygon(PackedVector2Array([Vector2(x+cut,y),Vector2(x+w,y),Vector2(x+w-cut,y+h),Vector2(x,y+h)]),c)
 
-func card(x,y,w,h,edge=Color("829ebbb0"),fill=shade,cut=8):
-	plate(x-1,y+2,w+2,h+1,Color("07122380"),cut)
+func card(x,y,w,h,edge=Color("9a9a9ab0"),fill=shade,cut=8):
+	plate(x-1,y+2,w+2,h+1,Color("11111180"),cut)
 	plate(x,y,w,h,edge,cut)
 	plate(x+1,y+1,w-2,h-2,fill,cut)
 
@@ -205,7 +205,7 @@ func draw_slider(key,value,row,chosen):
 	var x=track.position.x+fill
 	var y=track.get_center().y
 	var color=ink if chosen else blue
-	panel(track.position.x,y-4,track.size.x,8,Color("101b3040") if chosen else Color("405875"))
+	panel(track.position.x,y-4,track.size.x,8,Color("1a1a1a40") if chosen else Color("555555"))
 	panel(track.position.x,y-4,fill,8,color)
 	var half=13 if chosen and dragging_slider else 10
 	plate(x-8,y-half,16,2*half,color,4)
@@ -234,8 +234,8 @@ func button(key,label,x,y,w,h=41,value="",accent=false):
 	rows.append(key)
 	zones.append(Rect2(x,y,w,h))
 	var fg=ink if chosen else snow
-	var hue=gold if chosen else (blue if accent else Color("597591"))
-	card(x,y,w,h,snow if chosen else hue,hue if chosen else (Color("274863") if accent else Color("1d3049")))
+	var hue=gold if chosen else (blue if accent else Color("717171"))
+	card(x,y,w,h,snow if chosen else hue,hue if chosen else (Color("434343") if accent else Color("2e2e2e")))
 	txt(label,x+18,y+h*.5+6,19 if h>=39 else 16,fg,heavy if accent else font)
 	if screen=="settings" and key in SLIDERS:
 		draw_slider(key,value,zones.back(),chosen)
@@ -244,7 +244,7 @@ func button(key,label,x,y,w,h=41,value="",accent=false):
 		mid(value,x+w-84,y+h*.5+6,18,color)
 		for dir in [-1,1]:
 			var at=Vector2(x+w-84+dir*56,y+h*.5)
-			plate(at.x-19,at.y-15,38,30,Color("ffffff26") if !chosen else Color("101b301f"),5)
+			plate(at.x-19,at.y-15,38,30,Color("ffffff26") if !chosen else Color("1a1a1a1f"),5)
 			draw_polyline(PackedVector2Array([at+Vector2(-dir*3,-6),at+Vector2(dir*3,0),at+Vector2(-dir*3,6)]),color,2.5,true)
 	elif value!="":
 		right(value,x+w-15,y+h*.5+6,18 if h>=39 else 16,fg if chosen else blue)
@@ -261,24 +261,30 @@ const glyphs={
 	"8":[30,51,51,30,51,51,30],"'":[3,3,2,0,0,0,0]
 }
 
-func stamp(word,x,y,unit,light,dark):
-	var origin=x
-	for layer in [2,1,0]:
-		x=origin
-		for ch in word:
-			var width=7 if ch=="W" else (2 if ch=="'" else 6)
-			for row in 7:
-				var bits=glyphs[ch][row]
-				for col in width:
-					if bits&(1<<(width-1-col)):
-						var c=ink if layer==2 else (dark if layer==1 else light.lerp(dark,row*.055))
-						var pad=3 if layer==2 else 0
-						panel(x+col*unit-pad,y+row*unit+layer*4-pad,unit+pad*2,unit+pad*2,c)
-			x+=(width+1)*unit
+const logo_blue=Color("508aff")
+const logo_white=Color("f6f9ff")
+
+func stamp(word,x,y):
+	for ch in word:
+		var width=7 if ch=="W" else 6
+		for row in 7:
+			for col in width:
+				if glyphs[ch][row] & (1<<(width-1-col)):
+					panel(x+col*3,y+row*3+3,3,3,Color("2858b8"))
+					panel(x+col*3,y+row*3,3,3,logo_white.lerp(logo_blue,row*.065))
+		x+=(width+1)*3
+
+func logo():
+	stamp("SNOW",53,12)
+	for i in 3:panel(143-i%2*6,15+i*6,18,3,Color("ffd582"))
+	for row in 7:
+		var inset=[2,1,0,0,0,1,2][row]
+		panel(155+inset*3,12+row*3,21-inset*6,3,logo_white if row<5 else logo_blue)
+	stamp("STRIKE",53,40)
 
 func options():
-	panel(0,0,1152,648,Color("0209198f"))
-	card(263,20,626,372 if screen=="pause" else (365 if screen=="connect" else 530 if screen=="create" else 608),Color("6b8bae"),Color("0f1b30f7"),19)
+	panel(0,0,1152,648,Color("0909098f"))
+	card(263,20,626,372 if screen=="pause" else (365 if screen=="connect" else 530 if screen=="create" else 608),Color("878787"),Color("1a1a1a"),19)
 	for j in 3:plate(297+j*17,20,19,7,blue if j<2 else red,4)
 	var heading={"create":"Создать матч","practice":"Тренировка","connect":"Подключиться","settings":"Настройки","controls":"Управление","pause":"Меню матча","joining":"Подключение…","lobby":"Разминка"}
 	txt(heading.get(screen,""),302,79,33,snow,heavy)
@@ -389,7 +395,7 @@ func _draw():
 		mid(g.msg,576,24,17,gold)
 
 func board(done):
-	card(217,54,718,537,Color("6b8bae"),Color("0d192df9"),18)
+	card(217,54,718,537,Color("878787"),Color("181818f9"),18)
 	var head="ТАБЛИЦА"
 	if done:head="ПОБЕДА   "+Lobby.teams[g.rules.winner].to_upper() if g.rules.winner<2 else "НИЧЬЯ"
 	mid(head,576,100,29,snow,heavy)
@@ -402,7 +408,7 @@ func board(done):
 		var y=181
 		for p in g.players.values():
 			if p.team!=t:continue
-			plate(x,y-21,329,28,Color("31445d") if p.uid==g.net.local else Color("1a2c46"))
+			plate(x,y-21,329,28,Color("424242") if p.uid==g.net.local else Color("2a2a2a"))
 			plate(x,y-21,10,28,teams[t],4)
 			txt(p.nick,x+14,y,15,teams[t],null,HORIZONTAL_ALIGNMENT_LEFT,173)
 			right(p.kills,x+219,y,15)
@@ -451,7 +457,7 @@ func player_tags(v,p):
 
 func scope_overlay(index):
 	var center=Vector2(576,324)
-	var dark=Color("081120")
+	var dark=Color("101010")
 	for i in 4:
 		var d=Vector2.RIGHT.rotated(i*PI*.5)
 		var side=Vector2(-d.y,d.x)
@@ -471,7 +477,7 @@ func scope_overlay(index):
 func quick_slots(p):
 	# A shared base keeps the keys aligned, including empty slots.
 	var team=teams[p.team]
-	draw_colored_polygon(PackedVector2Array([Vector2(385,590),Vector2(767,590),Vector2(824,648),Vector2(328,648)]),Color(ink.lerp(team,.24),.94))
+	draw_colored_polygon(PackedVector2Array([Vector2(385,590),Vector2(767,590),Vector2(824,648),Vector2(328,648)]),Color(Color("101b30").lerp(team,.24),.94))
 	line(Vector2(329,648),Vector2(386,590),team,2)
 	line(Vector2(823,648),Vector2(766,590),team,2)
 	for number in range(1,6):
@@ -600,7 +606,7 @@ func hud(local):
 	txt(p.hp,76,601,32,snow,heavy)
 	for j in 10:
 		var x=26+14*j
-		panel(x,611,13,8,Color("42536b"))
+		panel(x,611,13,8,Color("515151"))
 		var amount=clampf((p.hp-j*10)/10.,0.,1.)
 		if amount>0:panel(x,611,13*amount,8,team_color)
 	if p.hp>0 and p==local:
@@ -610,7 +616,7 @@ func hud(local):
 		front.art("orb2",222,592,56,56)
 		if p.heal_ticks>0 or p.heals==0:
 			var remaining=float(p.heal_ticks)/p.HEAL_TICKS if p.heals>0 else 1.
-			panel(192,624-56*remaining,56,56*remaining,Color("0913269a"))
+			panel(192,624-56*remaining,56,56*remaining,Color("1212129a"))
 		draw_string_outline(heavy,Vector2(195,621),str(p.heals),HORIZONTAL_ALIGNMENT_LEFT,-1,16,4,ink)
 		txt(p.heals,195,621,16,snow,heavy)
 		var heal_key=k.key(13)
@@ -623,7 +629,7 @@ func hud(local):
 
 	var col=C.color(p.kind)
 	card(854,565,279,60,col)
-	plate(858,569,51,52,Color("2a405c"))
+	plate(858,569,51,52,Color("3d3d3d"))
 	var special=p.slot in C.SPECIAL_AMMO or p.slot==C.ICICLE
 	front.art(front.icon_model(p.slot) if special else "orb"+str(p.kind),884,594,52,52,true)
 	var desc="Реактивный" if p.slot==C.ROCKET else "Капсула"

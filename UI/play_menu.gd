@@ -2,11 +2,12 @@ extends RefCounted
 
 # The indices are the network mode IDs in GameModes/rules.gd.
 const ORDER=[3,5,0,1,2,4]
+const ASSAULT_PORTRAIT=preload("res://Assets/modes/assault.png")
 const COVERS=[
 	preload("res://Assets/modes/battle.png"),
 	preload("res://Assets/modes/snowman.png"),
 	preload("res://Assets/modes/freeze.png"),
-	preload("res://Assets/modes/assault.png"),
+	preload("res://Assets/modes/assault_wide.png"),
 	preload("res://Assets/modes/league.png"),
 	preload("res://Assets/modes/mega.png")
 ]
@@ -38,7 +39,7 @@ func badge(id,x,y,scale_factor=1.):
 	u.draw_set_transform(Vector2(x,y),0,Vector2.ONE*scale_factor)
 	var col=COLORS[id]
 	var dark=f.NAVY
-	u.draw_circle(Vector2.ZERO,19,Color("09172bf7"),true,-1,true)
+	u.draw_circle(Vector2.ZERO,19,Color("151515f7"),true,-1,true)
 	match id:
 		0:
 			u.draw_arc(Vector2.ZERO,9,0,TAU,32,col,2.4,true)
@@ -81,18 +82,18 @@ func home():
 	f.mid("ИГРАТЬ",717,574,27,f.NAVY,true)
 	f.arrows(797,564,f.NAVY)
 	var hot=f.hit("modes",316,529,304,70)
-	f.plate(316,534,304,70,Color("091428"),12)
+	f.plate(316,534,304,70,Color("131313"),12)
 	f.plate(316,529,304,70,f.ICE if hot else f.EDGE,12)
-	f.plate(318,531,300,66,Color("224668") if hot else f.NAVY,10)
+	f.plate(318,531,300,66,Color("414141") if hot else f.NAVY,10)
 	badge(selected,350,564,1.2)
 	f.label("РЕЖИМ",385,556,13,COLORS[selected],true)
 	f.label(u.g.rules.titles[selected],385,580,16,f.WHITE,true)
 	u.draw_polyline([Vector2(582,549),Vector2(588,554),Vector2(594,549)],f.ICE,2.2,true)
 
 func header(title):
-	u.panel(0,0,1152,648,Color("091427ef"))
-	u.draw_polygon([Vector2.ZERO,Vector2(1152,0),Vector2(1152,648),Vector2(0,648)],[Color("214568ca"),Color("18385c6a"),Color("09163132"),Color("09163132")])
-	for i in 12:u.line(Vector2(i*110+120,0),Vector2(i*110-260,648),Color("8bccff08"),1)
+	u.panel(0,0,1152,648,Color("131313"))
+	u.draw_polygon([Vector2.ZERO,Vector2(1152,0),Vector2(1152,648),Vector2(0,648)],[Color("404040ca"),Color("3434346a"),Color("15151532"),Color("15151532")])
+	for i in 12:u.line(Vector2(i*110+120,0),Vector2(i*110-260,648),Color("4e4e4e08"),1)
 	f.label(title,49,78,34,f.WHITE,true)
 
 func back_button():
@@ -107,7 +108,7 @@ func cover(id,x,y,w,h,focus=false,marked=false):
 	var accent=COLORS[id]
 	var border=f.WHITE if focus else (f.SUN if marked else f.EDGE)
 	var line=3 if focus or marked else 1
-	f.plate(x,y+5,w,h,Color("02091989"),11)
+	f.plate(x,y+5,w,h,Color("09090989"),11)
 	f.plate(x,y,w,h,border,11)
 	var cut=10
 	x+=line
@@ -118,19 +119,18 @@ func cover(id,x,y,w,h,focus=false,marked=false):
 	var uv=PackedVector2Array()
 	for i in points.size():
 		var p=points[i]/Vector2(w,h)
-		if id==3 and !tall:p.y=.27+p.y*.35
 		uv.append((p-Vector2(.5,.5))*(.96 if focus else 1.)+Vector2(.5,.5))
 		points[i]+=Vector2(x,y)
-	u.draw_colored_polygon(points,Color.WHITE,uv,COVERS[id])
+	u.draw_colored_polygon(points,Color.WHITE,uv,ASSAULT_PORTRAIT if tall else COVERS[id])
 	var depth=132 if tall else 78
 	var bottom=y+h
-	var base=Color("081327")
+	var base=Color("121212")
 	var shade=base.lerp(accent,.24)
 	u.draw_polygon([Vector2(x,bottom-depth),Vector2(x+w,bottom-depth),Vector2(x+w,bottom-cut),Vector2(x+w-cut,bottom),Vector2(x,bottom)],[Color(shade,0),Color(shade,0),base,base,base])
-	f.plate(x,bottom-(91 if tall else 51),w,91 if tall else 51,Color("0a162ae6"),cut)
+	f.plate(x,bottom-(91 if tall else 51),w,91 if tall else 51,Color("151515e6"),cut)
 	if tall:
 		var title_at=Vector2(x+w-139,y+32)
-		u.draw_string_outline(u.heavy,title_at,"SNOWSTRIKE",HORIZONTAL_ALIGNMENT_LEFT,-1,16,5,Color("102a58"))
+		u.draw_string_outline(u.heavy,title_at,"SNOWSTRIKE",HORIZONTAL_ALIGNMENT_LEFT,-1,16,5,Color("282828"))
 		u.draw_string(u.heavy,title_at,"SNOWSTRIKE",HORIZONTAL_ALIGNMENT_LEFT,-1,16,f.WHITE)
 		badge(id,x+37,bottom-45,1.27)
 		f.label("НАСТУПЛЕНИЕ",x+75,bottom-49,22,accent,true)
@@ -200,7 +200,7 @@ func matches():
 		if online:
 			f.action("queue","Начать поиск",556,198,420,51,true)
 		else:
-			f.plate(556,198,420,51,Color("102138"))
+			f.plate(556,198,420,51,Color("1f1f1f"))
 			u.draw_circle(Vector2(581,223),4.5,f.SUN)
 			f.label("Сервер временно недоступен" if status.checked else "Проверяем сервер…",598,229,17,f.DIM)
 		f.label("Частный матч",555,306,23,f.WHITE,true)

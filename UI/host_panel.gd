@@ -119,7 +119,7 @@ func choose(ui,action):
 func draw(ui):
 	var g=ui.g
 	if !g.can_manage():return
-	ui.panel(0,0,1152,648,Color("070f20a5"))
+	ui.panel(0,0,1152,648,Color("0e0e0ea5"))
 	if profile_open:
 		if profile_target>0:draw_player_profile(ui,profile_target)
 		else:draw_profile(ui,g.net.career)
@@ -151,7 +151,7 @@ func draw(ui):
 	for p in g.players.values().slice(page*10,page*10+10):
 		var host=p.uid==g.leader
 		var col=ui.teams[p.team]
-		ui.plate(230,y,692,36,Color("25364d") if host else Color("1d2b40"))
+		ui.plate(230,y,692,36,Color("343434") if host else Color("292929"))
 		ui.plate(230,y,10,36,col)
 		ui.txt(p.nick,248,y+24,17,ui.snow,null,HORIZONTAL_ALIGNMENT_LEFT,238)
 		ui.txt(ui.Lobby.teams[p.team],502,y+24,16,col)
@@ -267,7 +267,7 @@ func draw_player_profile(ui,id):
 	for i in RESOURCES.size():
 		var y=146+i*58
 		var tint=[ui.gold,ui.blue,ui.snow][i]
-		ui.plate(230,y,692,52,Color("1d2b40"))
+		ui.plate(230,y,692,52,Color("292929"))
 		ui.txt(LABELS[i],247,y+33,19,ui.snow)
 		ui.right("В профиль",546,y+33,18,tint,ui.heavy)
 		var selected=field==i
@@ -275,7 +275,7 @@ func draw_player_profile(ui,id):
 		if selected:ui.inset(580,y+5,158,42,ui.gold,ui.gold)
 		ui.button("give/"+str(i),"Выдать",750,y+5,164,42,"",true)
 	ui.txt("СНАРЯЖЕНИЕ",246,358,14,ui.soft)
-	ui.panel(230,372,692,106,Color("1d2b40"))
+	ui.panel(230,372,692,106,Color("292929"))
 	ui.txt("Оружие, снежки и гаджеты",248,412,19,ui.snow)
 	ui.txt("Выдача сохранится в профиле игрока",248,450,16,ui.soft)
 	ui.button("gear","Выбрать предмет",674,396,232,48,"",true)
@@ -338,7 +338,7 @@ func draw_profile(ui,profile):
 	for i in RESOURCES.size():
 		var y=146+i*58
 		var tint=[ui.gold,ui.blue,ui.snow][i]
-		ui.plate(230,y,692,52,Color("1d2b40"))
+		ui.plate(230,y,692,52,Color("292929"))
 		ui.txt(LABELS[i],247,y+33,19,ui.snow)
 		ui.right(str(profile.get(RESOURCES[i]))+(" °F" if i==0 else ""),546,y+33,19,tint,ui.heavy)
 		var selected=field==i
@@ -347,7 +347,7 @@ func draw_profile(ui,profile):
 		if selected:ui.inset(580,y+5,158,42,ui.gold,ui.gold)
 		ui.button("give/"+str(i),"Выдать",750,y+5,164,42,"",true)
 	ui.txt("СНАРЯЖЕНИЕ",246,358,14,ui.soft)
-	ui.panel(230,372,692,106,Color("1d2b40"))
+	ui.panel(230,372,692,106,Color("292929"))
 	ui.txt("Снегомёты",248,412,19,ui.snow)
 	ui.txt("Особые снежки",248,450,19,ui.snow)
 	ui.right("%d из %d"%[profile.weapons.size(),profile.PRICE.size()],546,412,19,ui.blue,ui.heavy)

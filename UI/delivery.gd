@@ -160,7 +160,7 @@ func draw(u):
 	if !p:return
 	var s=u.g.arena.level.supply
 	var order=s.orders.get(p.uid)
-	u.panel(0,0,1152,648,Color("071126bd"))
+	u.panel(0,0,1152,648,Color("101010bd"))
 	if u.screen=="salvo":
 		if order:targeting(u,p,order)
 		return
@@ -258,7 +258,7 @@ func targeting(u,p,order):
 	u.line(Vector2(335,609),Vector2(351,609),tint,2)
 	u.draw_colored_polygon([Vector2(335,609),Vector2(336,604),Vector2(339,600),Vector2(343,600),Vector2(343,609)],u.gold)
 	u.txt("Залп",365,617,16,tint,u.heavy)
-	for j in 2:u.plate(423+j*20,604,17,14,u.gold if j<order.charges else Color("45556f"),3)
+	for j in 2:u.plate(423+j*20,604,17,14,u.gold if j<order.charges else Color("545454"),3)
 	if left:
 		u.plate(517,592,118,38,u.shade)
 		u.plate(524,621,104*(1.-(order.time-u.g.rules.time)/s.COOLDOWN),4,u.gold,2)

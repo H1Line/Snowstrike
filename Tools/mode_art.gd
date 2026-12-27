@@ -57,13 +57,14 @@ func bake():
 		prop.free()
 	vp.render_target_update_mode=SubViewport.UPDATE_DISABLED
 	DirAccess.make_dir_recursive_absolute("res://Assets/modes")
-	for i in 6:
+	for i in 7:
 		var poster=SubViewport.new()
 		poster.size=Vector2i(320,408)*3 if i==3 else Vector2i(350,196)*3
 		poster.render_target_update_mode=SubViewport.UPDATE_ALWAYS
 		root.add_child(poster)
 		var canvas=Poster.new()
-		canvas.mode=i
+		canvas.mode=3 if i==6 else i
+		canvas.portrait=i==3
 		canvas.art=sprites
 		canvas.scale=Vector2.ONE*3
 		poster.add_child(canvas)
@@ -71,7 +72,7 @@ func bake():
 		var img=poster.get_texture().get_image()
 		img.resize(poster.size.x*2/3,poster.size.y*2/3,Image.INTERPOLATE_LANCZOS)
 		img.convert(Image.FORMAT_RGB8)
-		img.save_png("res://Assets/modes/%s.png"%["battle","snowman","freeze","assault","league","mega"][i])
+		img.save_png("res://Assets/modes/%s.png"%["battle","snowman","freeze","assault","league","mega","assault_wide"][i])
 		poster.queue_free()
 	quit()
 
@@ -87,6 +88,7 @@ func capture(id):
 
 class Poster extends Node2D:
 	var mode:int
+	var portrait:bool
 	var art:Dictionary
 	var rng=RandomNumberGenerator.new()
 	var white=Color("f7fdff")
@@ -139,7 +141,7 @@ class Poster extends Node2D:
 		rng.seed=341+mode
 		sky=Color(["ac235b","028291","1250bd","1443a2","4b229c","18507b"][mode])
 		light=Color(["ffca65","89ffcf","6deeff","8bddff","fa9fff","7df3ef"][mode])
-		horizon=245. if mode==3 else 122.
+		horizon=245. if portrait else 122.
 		draw_polygon([Vector2.ZERO,Vector2(360,0),Vector2(360,horizon),Vector2(0,horizon)],[sky,sky,light,light])
 		draw_rect(Rect2(0,horizon,360,200),light.lightened(.55))
 		var center=Vector2(185,horizon*.65)
@@ -163,6 +165,13 @@ class Poster extends Node2D:
 			draw_circle(Vector2.ZERO,275,white.lerp(sky,.1+j*.14))
 			draw_set_transform(Vector2.ZERO)
 		match mode:
+			3 when !portrait:
+				sprite("tower",212,91,97,5)
+				sprite("flag",178,62,107,-6)
+				sprite("ace",274,114,156,10,Color.WHITE,true)
+				sprite("striker",98,146,209,-12,Color.WHITE,true)
+				ball(183,109,20,188)
+				ball(238,22,26,-32)
 			3:
 				sprite("tower",268,165,155,4)
 				sprite("flag",213,114,156,-6)
