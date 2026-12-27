@@ -8,6 +8,18 @@ permissions:
 env:
   GODOT_VERSION: '4.6.1'
 jobs:
+  withdraw-broken-launcher:
+    if: github.event_name == 'push' && github.ref_name == 'v0.9.14'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - run: |
+          gh release edit v0.9.13 --repo "$GITHUB_REPOSITORY" --prerelease \
+            --title "v0.9.13 — ошибка загрузчика" \
+            --notes 'Установите исправленную версию вручную из [последнего стабильного релиза](https://github.com/H1Line/Snowstrike/releases/latest).'
+        env:
+          GH_TOKEN: ${{ github.token }}
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -102,6 +114,8 @@ jobs:
         shell: pwsh
         run: |
           Expand-Archive Build/Snowstrike-Windows.zip -DestinationPath Build/Windows
+          $client = Start-Process -FilePath "$PWD/Build/Windows/Snowstrike.exe" -WindowStyle Hidden -PassThru -ArgumentList '--headless -- --boot-test'
+          if (!$client.WaitForExit(60000) -or $client.ExitCode -ne 0) { throw "Windows client failed to start the game" }
           $compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           if (!(Test-Path $compiler)) { choco install innosetup -y --no-progress }
           $version = (Get-Content Build/version.txt -Raw).Trim()
@@ -131,6 +145,7 @@ jobs:
           cp client/Godot-*.txt "$resources/"
           codesign --force --deep --sign - "$app"
           codesign --verify --deep --strict "$app"
+          python3 -c 'import subprocess; subprocess.run(["client/Snowstrike.app/Contents/MacOS/Snowstrike", "--headless", "--", "--boot-test"], check=True, timeout=60)'
           ditto -c -k --sequesterRsrc --keepParent "$app" output/Snowstrike-macOS.zip
           pkgbuild --component "$app" --install-location /Applications --identifier game.snowstrike.client --version "$(cat version.txt)" output/Snowstrike.pkg
       - uses: actions/upload-artifact@v4
@@ -171,6 +186,6 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" Snowstrike* SHA256SUMS \
             --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes \
-            --notes 'Для Windows скачайте **Snowstrike-Setup.exe**, для macOS — **Snowstrike.pkg**. Также доступны ZIP-архивы. С версии 0.9.12 перейдите вручную один раз. После установки игра сама проверяет обновления. Отдельно скачивать файлы PCK не требуется.'
+            --notes 'Для Windows скачайте **Snowstrike-Setup.exe**, для macOS — **Snowstrike.pkg**. Также доступны ZIP-архивы. С версий 0.9.12 и 0.9.13 перейдите вручную один раз. После установки игра сама проверяет обновления. Отдельно скачивать файлы PCK не требуется.'
         env:
           GH_TOKEN: ${{ github.token }}

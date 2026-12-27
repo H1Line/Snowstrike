@@ -18,7 +18,11 @@ func _ready():
 		else:net.career.open("")
 		practice=testing and (has_meta("preview") or args.has("--demo"))
 	super()
-	if DisplayServer.get_name()=="headless":return
+	if DisplayServer.get_name()=="headless":
+		if args.has("--boot-test") and args.has("--boot-ready") and accounts and arena and net.is_inside_tree():
+			boot_ready()
+			get_tree().quit()
+		return
 	prefs.apply(self)
 	audio=preload("res://Audio/mixer.gd").new()
 	add_child(audio)
@@ -33,11 +37,9 @@ func _ready():
 	ui.setup(self)
 	if accounts:
 		accounts.setup(self)
-		var boot_id=option("--boot-ready","")
-		if boot_id.length()==24 and boot_id.is_valid_hex_number(false):
+		if args.has("--boot-ready"):
 			await RenderingServer.frame_post_draw
-			var receipt=FileAccess.open("user://updates/"+boot_id+".ready",FileAccess.WRITE)
-			if receipt:receipt.close()
+			boot_ready()
 		return
 	var page=option("--page","")
 	if page!="":ui.show_page(page)
@@ -46,6 +48,12 @@ func _ready():
 		chosen_mode=clampi(int(option("--mode","0")),0,5)
 		bot_count=5
 		host(28998,false)
+func boot_ready():
+	var boot_id=option("--boot-ready","")
+	if boot_id.length()==24 and boot_id.is_valid_hex_number(false):
+		var receipt=FileAccess.open("user://updates/"+boot_id+".ready",FileAccess.WRITE)
+		if receipt:receipt.close()
+
 func offline_pause():
 	return ui!=null and !net.online and phase=="play" and ui.screen in ["pause","controls","settings","admin"]
 

@@ -15,6 +15,7 @@ var cache=""
 var bundled={}
 var skip=false
 var waiting=false
+var smoke=false
 
 func _draw():
 	var font=ThemeDB.fallback_font
@@ -125,7 +126,8 @@ func start_game(item):
 	progress=1.
 	message("Запускаем игру",item.version)
 	var nonce=Crypto.new().generate_random_bytes(12).hex_encode()
-	var args=PackedStringArray(["--main-pack",item.path,"--","--boot-ready",nonce])
+	var args=PackedStringArray(["--","--boot-ready",nonce,item.version])
+	if smoke:args.insert(0,"--headless")
 	args.append_array(OS.get_cmdline_user_args())
 	var pid=OS.create_process(OS.get_executable_path(),args)
 	if pid<=0:return false
@@ -135,6 +137,7 @@ func start_game(item):
 		if !OS.is_process_running(pid):return false
 		# A slow launch must never start a second game over the first.
 		if Time.get_ticks_msec()>=deadline:
+			if smoke:return false
 			get_tree().quit()
 			return true
 		await get_tree().create_timer(.15).timeout
@@ -150,11 +153,26 @@ func start_game(item):
 				prune(item.version,item.previous)
 	return true
 
-func _ready():
-	# Don't start another launcher if the runtime failed to select the game pack.
-	if OS.get_cmdline_user_args().has("--boot-ready"):
+func enter_game(version):
+	if Versions.parts(version).is_empty():
 		get_tree().quit(1)
 		return
+	var path=bundled.path if version==bundled.version else cache+version+".pck"
+	if !ProjectSettings.load_resource_pack(path):
+		get_tree().quit(1)
+		return
+	if !smoke:
+		var window=get_window()
+		window.unresizable=false
+		window.content_scale_size=Vector2i(1152,648)
+		window.content_scale_mode=Window.CONTENT_SCALE_MODE_VIEWPORT
+		window.size=Vector2i(1280,720)
+		window.move_to_center()
+		var icon=load("res://Assets/badge.svg")
+		if icon:DisplayServer.set_icon(icon.get_image())
+	if get_tree().change_scene_to_file("res://main.tscn")!=OK:get_tree().quit(1)
+
+func _ready():
 	if OS.has_feature("editor"):
 		message("Загрузчик доступен в клиентской сборке")
 		return
@@ -166,6 +184,18 @@ func _ready():
 	bundled.path=dir.path_join("Game.pck")
 	cache=ProjectSettings.globalize_path(CACHE+platform+"/"+bundled.runtime+"/").trim_suffix("/")+"/"
 	var writable=DirAccess.make_dir_recursive_absolute(cache)==OK
+	var args=OS.get_cmdline_user_args()
+	smoke=DisplayServer.get_name()=="headless" and args.has("--boot-test")
+	if args.has("--boot-ready"):
+		if args.size()<3 or args[0]!="--boot-ready":
+			get_tree().quit(1)
+			return
+		enter_game.call_deferred(args[2])
+		return
+	if smoke:
+		var passed=await start_game(bundled)
+		get_tree().quit(0 if passed else 1)
+		return
 	var current=installed()
 	if writable and bundled.version!="v0.0.0":
 		var candidate=await update(current)
