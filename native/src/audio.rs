@@ -14,7 +14,7 @@ use snowstrike::{
     simulation::Event,
     throws::{Collider, Kind},
     training::Training,
-    weapons::Gun,
+    weapons::{Gun, Slot},
 };
 use std::sync::{
     Arc,
@@ -51,7 +51,7 @@ bank! {
 impl Clip {
     fn gun(gun: Gun) -> Self {
         match gun {
-            Gun::Frost => Self::Frost,
+            Gun::Frost | Gun::Guided => Self::Frost,
             Gun::Blizzard => Self::Blizzard,
             Gun::Flurry => Self::Flurry,
             Gun::Avalanche => Self::Avalanche,
@@ -469,14 +469,14 @@ impl Cues {
             }
             a.dash = motion.dash_ticks;
         }
-        let blade = i == 0 && g.icicle;
+        let blade = p.guns.slot == Slot::Blade;
         if p.hand.shots > a.shots {
             if blade {
                 self.play(g, Clip::Dash, Some(p.eye()), -4.);
             } else {
                 self.play(
                     g,
-                    p.guns.current.map_or(Clip::Throw, Clip::gun),
+                    p.guns.current().map_or(Clip::Throw, Clip::gun),
                     Some(p.eye()),
                     0.,
                 );
@@ -485,15 +485,15 @@ impl Cues {
         if p.heals < a.heals {
             self.play(g, Clip::Heal, source, -2.);
         }
-        let reload = p.guns.current.filter(|_| p.guns.refill > 0.);
+        let reload = p.guns.current().filter(|_| p.guns.refill > 0.);
         if a.alive && a.reload != reload {
             if reload.is_some() {
                 self.play(g, Clip::MagOut, source, 0.);
-            } else if a.reload == p.guns.current {
+            } else if a.reload == p.guns.current() {
                 self.play(g, Clip::MagLock, source, 0.);
             }
         }
-        let kind = if blade { Kind::Snow } else { p.hand.kind };
+        let kind = p.kind();
         if g.focus() == i && a.kind != kind {
             use Clip::*;
             let clips = [
@@ -532,9 +532,8 @@ mod tests {
         assert_eq!(cues.actions.len(), 4);
         rx.try_iter().for_each(drop);
         g.tick += 1;
-        g.players[1].guns.current = Some(Gun::Blizzard);
-        g.players[2].guns.current = Some(Gun::Avalanche);
         for p in &mut g.players[1..3] {
+            p.guns.slot = Slot::Primary;
             p.hand.shots += 1;
         }
         cues.tick(&g);

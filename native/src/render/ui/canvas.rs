@@ -1,5 +1,5 @@
 //! Positions and text baselines use the same virtual pixels as UI/interface.gd.
-use super::super::scene::{CELL, ICON_GRID};
+use super::super::scene::{CELL, ICON_COUNT, ICON_GRID};
 use ab_glyph::{Font, FontRef, ScaleFont, VariableFont, point};
 use anyhow::{Result, ensure};
 use bytemuck::{Pod, Zeroable};
@@ -137,7 +137,7 @@ pub struct Canvas {
     pub vertices: Vec<Vertex>,
     pub indices: Vec<u32>,
     fonts: Fonts,
-    extents: [Vec2; 24],
+    extents: [Vec2; ICON_COUNT],
 }
 
 const SOLID: Vec2 = vec2(-1., 0.);
@@ -148,11 +148,11 @@ impl Canvas {
             vertices: vec![],
             indices: vec![],
             fonts: Fonts::new()?,
-            extents: [Vec2::ONE; 24],
+            extents: [Vec2::ONE; ICON_COUNT],
         })
     }
 
-    pub fn begin(&mut self, extents: &[Vec2; 24]) {
+    pub fn begin(&mut self, extents: &[Vec2; ICON_COUNT]) {
         self.vertices.clear();
         self.indices.clear();
         self.extents = *extents;
@@ -386,7 +386,7 @@ mod tests {
         assert!(c.width(short, 15, false) <= 173.);
         assert!(c.width(&format!("{short}Щ"), 15, false) > 173.);
         c.fonts.bottom = ATLAS - 1;
-        c.begin(&[Vec2::ONE; 24]);
+        c.begin(&[Vec2::ONE; ICON_COUNT]);
         assert_eq!(c.fit(&nick, 15, 173.), short);
         assert_eq!(c.fit("Иней", 15, 173.), "Иней");
     }

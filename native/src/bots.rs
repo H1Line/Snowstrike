@@ -7,7 +7,7 @@ use crate::{
     random::Random,
     simulation::Simulation,
     throws::{Ballistics, Kind},
-    weapons::{Arsenal, Gun},
+    weapons::{Arsenal, Gun, Slot},
 };
 use glam::{IVec2, Vec2, Vec3, Vec3Swizzles};
 pub use grid::Grid;
@@ -42,9 +42,9 @@ fn weapon(guns: &Arsenal, distance: f32) -> Option<Gun> {
         return guns.primary.or(guns.backup);
     };
     if guns.refill > 0. {
-        return guns.current;
+        return guns.current();
     }
-    let using_backup = guns.current == Some(backup);
+    let using_backup = guns.current() == Some(backup);
     let prefer_backup = if primary == Gun::Avalanche {
         distance > if using_backup { 13. } else { 16. }
     } else {
@@ -249,8 +249,12 @@ pub struct Command {
 
 impl Command {
     pub fn equip(&self, bot: &mut Player) {
-        bot.equip(false, None);
-        bot.equip_gun(self.gun, self.reload);
+        let next = match self.gun {
+            None => Some(Slot::Hands),
+            Some(gun) if bot.guns.at(gun.slot()) == Some(gun) => Some(gun.slot()),
+            _ => None,
+        };
+        bot.equip_slot(false, next, self.reload, None);
         bot.yaw = self.yaw;
         bot.pitch = self.pitch;
     }
@@ -320,7 +324,7 @@ impl Coach {
         let mut walk = steering.walk;
         let mut look = walk;
         let mut cmd = Command {
-            gun: p.guns.current,
+            gun: p.guns.current(),
             fire: if p.hand.wind > 0 {
                 Trigger::Cancel
             } else {

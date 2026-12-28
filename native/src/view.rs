@@ -4,13 +4,14 @@ use crate::{
     movement::Motion,
     player::{Player, WIND_MIN},
     throws::Guide,
-    weapons::Gun,
+    weapons::{Gun, Slot},
 };
 use glam::{EulerRot, Mat3, Mat4, Quat, Vec2, Vec3, vec2, vec3};
 use std::f32::consts::{PI, TAU};
 
 pub const VIEW: Vec2 = vec2(1152., 648.);
 pub const CENTER: Vec2 = vec2(576., 324.);
+pub const ZOOMS: [f32; 3] = [2., 4., 6.];
 pub const GRIP_TWIST: f32 = -0.84035;
 pub const CUFF: Vec3 = vec3(0., -0.022, 0.122);
 pub const FOREARM: f32 = 0.424;
@@ -21,7 +22,9 @@ const PALM_CENTER: Vec3 = vec3(-0.1425, -0.022, -0.097);
 
 // Shared by the first-person mittens and the Winter character rig.
 pub fn fore_end(gun: Gun) -> f32 {
-    [0.112, 0.206, 0.162, 0.183, 0.254, 0.212, 0.159, 0., 0.273][gun as usize]
+    [
+        0.112, 0.206, 0.162, 0.183, 0.254, 0.212, 0.159, 0., 0.273, 0.115,
+    ][gun as usize]
 }
 
 pub fn wide(gun: Gun) -> bool {
@@ -181,15 +184,15 @@ pub struct Hands {
 }
 
 impl Hands {
-    /// Hip-fire pose used while spectating a teammate (Player/hands.gd).
+    /// Move the aperture to the projectile axis, keeping the support hand on the barrel.
     pub fn gun(gun: Gun, refill: f64, view: &View) -> Self {
         let wide = wide(gun);
-        let compact = gun == Gun::Frost;
+        let compact = matches!(gun, Gun::Frost | Gun::Guided);
         let kick = (PI * (1. - view.action).powf(0.55)).sin();
         let fill = view.fill;
-        let tuck = view.tucked;
-        let duration = 0.72 + f64::from(gun.stats().capacity) * 0.019;
-        let progress = (1. - refill / duration).clamp(0., 1.) as f32;
+        let aim = view.aim;
+        let tuck = view.tucked * (1. - aim);
+        let progress = (1. - refill / gun.reload_time()).clamp(0., 1.) as f32;
         let insert = (PI * progress).sin() * fill;
         let pos = vec3(
             0.255,
@@ -201,11 +204,25 @@ impl Hands {
                 0.012 * kick - 0.069 * tuck,
                 0.046 * kick + 0.116 * tuck,
             );
-        let angle = rotation(
+        let angles = vec3(
             0.018 + kick * if compact { 0.104 } else { 0.068 } - 0.53 * tuck + 0.1 * fill,
             0.164 + fill * 0.31,
             -0.076 - 0.44 * fill - 0.16 * tuck + 0.028 * kick,
         );
+        let rest_y = match gun {
+            Gun::Blizzard | Gun::Icicle => 0.201 * 0.72,
+            Gun::Polar => 0.226 * 0.72,
+            _ if wide => 0.237 * 0.60,
+            _ => 0.186 * 0.72,
+        };
+        let depth = if gun == Gun::Polar {
+            0.324
+        } else {
+            (if wide { 0.56 } else { 0.48 }) - 0.018 * kick
+        };
+        let pos = pos.lerp(vec3(0., -rest_y, -depth), aim);
+        let angles = angles * (1. - aim);
+        let angle = rotation(angles.x, angles.y, angles.z);
         let item = Mat4::from_scale_rotation_translation(
             Vec3::splat(if wide { 0.60 } else { 0.72 }),
             angle,
@@ -369,6 +386,11 @@ pub struct View {
     pub action: f32,
     pub fill: f32,
     pub tucked: f32,
+    pub aim: f32,
+    pub zoom: f32,
+    pub scope_index: usize,
+    pub aiming: bool,
+    aim_progress: f32,
     focus: i32,
     height: f32,
     step: f32,
@@ -381,7 +403,7 @@ pub struct View {
     angles: Vec2,
     last_shots: u32,
     last_kind: crate::throws::Kind,
-    last_gun: Option<Gun>,
+    last_slot: Slot,
 }
 
 impl View {
@@ -399,6 +421,11 @@ impl View {
             action: 0.,
             fill: 0.,
             tucked: 0.,
+            aim: 0.,
+            zoom: 1.,
+            scope_index: 0,
+            aiming: false,
+            aim_progress: 0.,
             focus: p.id,
             height: if p.duck { 0.98 } else { 1.57 },
             step: 0.,
@@ -411,17 +438,45 @@ impl View {
             angles: vec2(p.yaw, p.pitch),
             last_shots: p.hand.shots,
             last_kind: p.hand.kind,
-            last_gun: p.guns.current,
+            last_slot: p.guns.slot,
         }
+    }
+
+    pub fn cancel_aim(&mut self) {
+        self.aiming = false;
+        self.aim_progress = 0.;
+        self.aim = 0.;
+        self.zoom = 1.;
+    }
+
+    fn update_aim(&mut self, p: &Player, dt: f32) {
+        if p.hp == 0 || p.guns.current().is_none() {
+            self.cancel_aim();
+            return;
+        }
+        let direction = if self.aiming && p.guns.refill <= 0. {
+            1.
+        } else {
+            -1.
+        };
+        self.aim_progress = (self.aim_progress + direction * dt * 6.5).clamp(0., 1.);
+        self.aim = smooth(0., 1., self.aim_progress);
+        self.zoom = if p.guns.current() == Some(Gun::Polar) {
+            1. + (ZOOMS[self.scope_index] - 1.) * self.aim
+        } else {
+            1.
+        };
     }
 
     pub fn update(&mut self, p: &Player, m: &Motion, dt: f32, fov: f32, bob: bool, fx: bool) {
         if self.focus != p.id {
-            let (timer, fov) = (self.timer, self.camera.fov);
+            let (timer, fov, scope) = (self.timer, self.camera.fov, self.scope_index);
             *self = Self::new(p);
             self.timer = timer;
             self.camera.fov = fov;
+            self.scope_index = scope;
         }
+        self.update_aim(p, dt);
         self.timer += dt;
         let mut angles = vec2(p.yaw, p.pitch);
         if p.id < 0 {
@@ -443,7 +498,8 @@ impl View {
         }
         self.last_y = p.position.y;
         self.stairs = blend(self.stairs, 0., 17., dt);
-        self.camera.eye = p.position + Vec3::Y * (self.height + bump + self.stairs);
+        self.camera.eye =
+            p.position + Vec3::Y * (self.height + bump * (1. - self.aim) + self.stairs);
         self.camera.orientation = rotation(
             angles.y,
             angles.x,
@@ -459,15 +515,25 @@ impl View {
             ((speed - 7.) * 0.2).clamp(0., 1.2)
         };
         boost = boost.max(4. * (f32::from(m.dash_ticks) / 6.).min(1.));
+        let mut target = fov;
+        if self.zoom > 1. {
+            target = 2.
+                * ((fov.to_radians() * 0.5).tan() / self.zoom)
+                    .atan()
+                    .to_degrees();
+        }
+        if fx && p.hp > 0 {
+            target += boost * (1. - self.aim);
+        }
         self.camera.fov = blend(
             self.camera.fov,
-            fov + if fx && p.hp > 0 { boost } else { 0. },
-            12.,
+            target,
+            if self.aim > 0. { 30. } else { 12. },
             dt,
         );
 
-        if p.hand.kind != self.last_kind || p.guns.current != self.last_gun {
-            self.last_gun = p.guns.current;
+        if p.hand.kind != self.last_kind || p.guns.slot != self.last_slot {
+            self.last_slot = p.guns.slot;
             self.last_kind = p.hand.kind;
             self.angles = angles;
             self.change = 0.23;
@@ -518,13 +584,13 @@ impl View {
         }
         let recovery = p
             .guns
-            .current
+            .current()
             .map_or(0.55, |gun| (gun.stats().delay as f32).min(0.28));
         self.action = (self.action - dt / recovery).max(0.);
         self.pose.advance(
             dt,
             p.hand.draw_amount(),
-            release && p.guns.current.is_none(),
+            release && p.guns.slot == Slot::Hands,
         );
         self.last_shots = p.hand.shots;
     }

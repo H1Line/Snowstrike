@@ -437,7 +437,7 @@ impl Rig {
         let [left, right] = self.arms;
         self.aim_bone(global, left.clavicle, vec3(0.48, -0.04, 0.36));
         self.aim_bone(global, right.clavicle, vec3(-0.56, -0.04, 0.18));
-        let compact = matches!(gun, Gun::Frost | Gun::Flurry);
+        let compact = matches!(gun, Gun::Frost | Gun::Flurry | Gun::Guided);
         let tilt = (p.pitch - actor.reload * 0.24 + actor.recoil * 0.09).clamp(-0.85, 0.85);
         let aim = rotation(tilt, 0.16, -0.05 - 0.42 * actor.reload);
         let chest = rig.transform_point3(global[self.chest].w_axis.truncate());
@@ -500,7 +500,7 @@ impl Rig {
             Quat::from_rotation_y(PI),
             Vec3::Y * 0.003,
         );
-        let item = if let Some(gun) = p.guns.current {
+        let item = if let Some(gun) = p.guns.current() {
             self.gun_pose(&mut global, p, actor, gun, rig)
         } else {
             let arm = self.arms[1];
@@ -534,7 +534,8 @@ mod tests {
         let mut bones = [Mat4::IDENTITY.to_cols_array_2d(); 64];
         for gun in Gun::ALL {
             let mut actor = Actor::default();
-            p.guns.current = Some(gun);
+            p.guns = snowstrike::weapons::Arsenal::from_guns([gun]);
+            p.guns.slot = gun.slot();
             p.guns.refill = 0.;
             p.hand.shots = 0;
             actor.advance(&p, false, 0.1);

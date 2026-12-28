@@ -111,7 +111,7 @@ fn bots_run_shoot_and_score_independently_of_rendering_and_pause() {
 #[test]
 fn lethal_melee_starts_the_wait_before_the_victims_turn() {
     let mut g = practice(1);
-    g.icicle = true;
+    g.players[0].guns.slot = snowstrike::weapons::Slot::Blade;
     let spawn = g.players[1].position;
     g.players[1].position = g.players[0].position + Vec3::X * 1.7;
     g.players[1].shield = 0.;

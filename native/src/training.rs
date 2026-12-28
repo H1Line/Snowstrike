@@ -8,6 +8,7 @@ use crate::{
     simulation::{Event, Simulation},
     throws::{Ball, Guide, Kind},
     view::{ArcGuide, View, actor::Actor},
+    weapons::{Arsenal, Slot},
 };
 use glam::{Vec2, Vec3, vec3};
 use std::f32::consts::{FRAC_PI_2, PI, TAU};
@@ -77,7 +78,8 @@ pub struct Input {
     pub fire: Trigger,
     pub heal: bool,
     pub ammo: Option<Kind>,
-    pub icicle: Option<bool>,
+    pub slot: Option<Slot>,
+    pub reload: bool,
     pub look: Vec2,
 }
 
@@ -147,7 +149,6 @@ pub struct Training {
     focus: usize,
     pub settings: Settings,
     pub kinds: Vec<Kind>,
-    pub icicle: bool,
     pub wheel: Wheel,
     pub paused: bool,
     pub tick: u32,
@@ -217,6 +218,7 @@ impl Training {
             players.push(bot);
         }
         let mut game = Self::start(specials, players);
+        game.sim = Simulation::new(seed);
         game.teams = Some(Teams {
             setup,
             seed,
@@ -247,7 +249,6 @@ impl Training {
             focus: 0,
             settings: Settings::default(),
             kinds,
-            icicle: false,
             wheel: Wheel::default(),
             paused: false,
             tick: 0,
@@ -274,12 +275,14 @@ impl Training {
             None => Self::new(&self.kinds, self.travel != 0.),
         };
         next.players[0].nick = std::mem::take(&mut self.players[0].nick);
+        next.players[0].guns = Arsenal::from_guns(self.players[0].guns.equipped());
         next.settings = self.settings;
         *self = next;
     }
 
     pub fn pause(&mut self, paused: bool) {
         self.paused = paused;
+        self.view.cancel_aim();
         self.wheel = Wheel::default();
         self.guide = None;
         self.players[0].hand.wind = 0;
@@ -300,7 +303,7 @@ impl Training {
 
     fn trace(&mut self) {
         let p = &self.players[0];
-        if p.hand.wind < WIND_MIN || self.icicle || self.paused || p.hp == 0 {
+        if p.hand.wind < WIND_MIN || p.guns.slot != Slot::Hands || self.paused || p.hp == 0 {
             self.guide = None;
         } else if self.guide.is_none()
             || self.guide_kind != p.hand.kind
@@ -407,24 +410,33 @@ impl Training {
         }
     }
 
+    /// Keep empty sectors in place, but omit incompatible ammunition entirely.
+    pub fn wheel_kinds(&self) -> Vec<Kind> {
+        let gun = self.players[0].guns.current();
+        self.kinds
+            .iter()
+            .copied()
+            .filter(|&k| gun.is_none_or(|g| g.accepts(k)))
+            .collect()
+    }
+
     fn local_tick(&mut self, input: Input, staged: bool) {
         if self.wheel.down {
             self.wheel.held += DT;
         }
         let p = &mut self.players[0];
         if !self.wheel.open() && input.look != Vec2::ZERO {
-            let change = input.look * self.settings.sensitivity * 0.00085;
+            let change = input.look * self.settings.sensitivity * 0.00085 / self.view.zoom;
             p.yaw = (p.yaw - change.x + PI).rem_euclid(TAU) - PI;
             p.pitch = (p.pitch - change.y).clamp(-1.52, 1.52);
         }
-        p.equip(input.heal, input.ammo);
-        if let Some(icicle) = input.icicle
-            && icicle != self.icicle
-        {
-            p.hand.wind = 0;
-            p.hand.cooldown = p.hand.cooldown.max(0.23);
-            self.icicle = icicle;
+        let previous = p.guns.slot;
+        p.equip_slot(input.heal, input.slot, input.reload, input.ammo);
+        if previous != p.guns.slot {
             self.wheel = Wheel::default();
+        }
+        if self.wheel.open() || p.guns.current().is_none() {
+            self.view.cancel_aim();
         }
         if !staged {
             self.motion.tick(p, &self.arena, input.movement);
@@ -436,12 +448,12 @@ impl Training {
         } else {
             input.fire
         };
-        if self.icicle {
+        if p.guns.slot == Slot::Blade {
             if matches!(fire, Trigger::Held | Trigger::Tap) {
                 self.sim.strike(&self.arena, &mut self.players, 0);
             }
-        } else if let Some(ball) = self.players[0].throw_tick(fire) {
-            self.sim.balls.push(ball);
+        } else {
+            self.sim.launch(&self.arena, &mut self.players, 0, fire);
         }
     }
 
@@ -502,6 +514,7 @@ impl Training {
                     self.players[i].kills += 1;
                 }
                 if victim == 0 {
+                    self.view.cancel_aim();
                     self.wheel = Wheel::default();
                     self.guide = None;
                 }
@@ -612,7 +625,7 @@ impl Training {
         };
         self.view
             .update(&self.players[self.focus], motion, dt, s.fov, s.bob, s.fx);
-        if self.viewer().guns.current.is_some() {
+        if self.viewer().guns.current().is_some() {
             let camera = self.view.camera;
             let end = camera.eye + camera.orientation * Vec3::NEG_Z * 0.94;
             let obstruction = self.arena.ray(camera.eye, end, false).map_or(0., |hit| {

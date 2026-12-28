@@ -1,6 +1,6 @@
 use super::super::{
     mesh::COLORS,
-    scene::{BLADE, HAND_BASE},
+    scene::{BLADE, GUN_BASE, HAND_BASE},
 };
 use super::{
     BLUE, GOLD, INK, RED, SHADE, SNOW, SOFT,
@@ -13,7 +13,8 @@ use snowstrike::{
     player::{HEAL_TICKS, Player, RECOVERY_TICKS, WIND_MIN},
     throws::Kind,
     training::{Training, Wheel},
-    view::{CENTER, smooth},
+    view::{CENTER, ZOOMS, smooth},
+    weapons::{Gun, Slot},
 };
 use std::f32::consts::{FRAC_PI_2, FRAC_PI_4, PI, TAU};
 
@@ -283,8 +284,14 @@ fn slots(c: &mut Canvas, g: &Training) {
     );
     c.line(vec2(329., 648.), vec2(386., 590.), accent, 2.);
     c.line(vec2(823., 648.), vec2(766., 590.), accent, 2.);
+    let guns = &g.players[0].guns;
     for (number, x) in [(1, 391.), (2, 479.), (3, 575.), (4, 671.), (5, 781.)] {
-        let selected = number == if g.icicle { 4 } else { 1 };
+        let selected = number == guns.slot as u8;
+        let gun = match number {
+            2 => guns.primary,
+            3 => guns.backup,
+            _ => None,
+        };
         let edge = if selected {
             light
         } else {
@@ -331,12 +338,14 @@ fn slots(c: &mut Canvas, g: &Training) {
                 );
                 if number == 4 {
                     c.icon(BLADE, pos, vec2(68., 47.), true);
+                } else if let Some(gun) = gun {
+                    c.icon(GUN_BASE + gun as usize, pos, vec2(68., 47.), true);
                 } else {
                     c.text("–", vec2(x, 589.), 20, accent, false, Mid);
                 }
             }
         }
-        let accent = if number == 1 || number == 4 {
+        let accent = if number == 1 || number == 4 || gun.is_some() {
             accent
         } else {
             color(0x829ab4)
@@ -383,8 +392,8 @@ fn slots(c: &mut Canvas, g: &Training) {
 
 fn equipment(c: &mut Canvas, g: &Training) {
     let p = g.viewer();
-    let icicle = g.focus() == 0 && g.icicle;
-    let kind = if icicle { 0 } else { p.hand.kind as usize };
+    let icicle = p.guns.slot == Slot::Blade;
+    let kind = p.kind() as usize;
     let col = color(COLORS[kind]);
     c.card([854., 565., 279., 60.], col, SHADE, 8.);
     c.plate([858., 569., 51., 52.], color(0x3d3d3d), 7.);
@@ -397,7 +406,7 @@ fn equipment(c: &mut Canvas, g: &Training) {
     c.text(
         if icicle {
             "Ближний бой"
-        } else if p.guns.current.is_some() {
+        } else if p.guns.current().is_some() {
             SHORT[kind]
         } else {
             NAMES[kind]
@@ -411,7 +420,7 @@ fn equipment(c: &mut Canvas, g: &Training) {
     c.text(
         if icicle {
             "Обычная сосулька"
-        } else if let Some(gun) = p.guns.current {
+        } else if let Some(gun) = p.guns.current() {
             gun.title()
         } else {
             "Руки"
@@ -424,7 +433,7 @@ fn equipment(c: &mut Canvas, g: &Training) {
     );
     if icicle {
         c.text("Холодное", vec2(1117., 587.), 14, SOFT, false, Right);
-    } else if let Some(gun) = p.guns.current {
+    } else if let Some(gun) = p.guns.current() {
         let slot = if p.guns.primary == Some(gun) {
             "Основное"
         } else {
@@ -432,7 +441,7 @@ fn equipment(c: &mut Canvas, g: &Training) {
         };
         c.text(slot, vec2(1117., 587.), 14, SOFT, false, Right);
         c.text(
-            &p.guns.stock(gun).to_string(),
+            &p.rounds(gun).to_string(),
             vec2(1070., 613.),
             18,
             SNOW,
@@ -440,14 +449,7 @@ fn equipment(c: &mut Canvas, g: &Training) {
             Right,
         );
         c.plate([1077., 594., 42., 23.], col, 4.);
-        c.text(
-            &reserve(p, p.hand.kind),
-            vec2(1098., 611.),
-            15,
-            INK,
-            true,
-            Mid,
-        );
+        c.text(&reserve(p, p.kind()), vec2(1098., 611.), 15, INK, true, Mid);
     } else {
         c.text(
             &reserve(p, p.hand.kind),
@@ -480,6 +482,56 @@ fn equipment(c: &mut Canvas, g: &Training) {
     }
 }
 
+fn scope(c: &mut Canvas, index: usize) {
+    let dark = color(0x101010);
+    for i in 0..4 {
+        let d = Vec2::from_angle(i as f32 * FRAC_PI_2);
+        c.line(CENTER + d * 5., CENTER + d * 165., dark, 1.3);
+        c.line(CENTER + d * 165., CENTER + d * 239., dark, 5.);
+        for k in 1..8 {
+            let at = CENTER + d * (k as f32 * 20.);
+            let span = d.perp() * if k % 2 == 1 { 5. } else { 3. };
+            c.line(at - span, at + span, dark, 1.3);
+        }
+    }
+    c.circle(CENTER, 2.1, color(0xf23c34));
+    for (i, factor) in ZOOMS.iter().enumerate() {
+        let x = 512. + i as f32 * 64.;
+        let (bg, fg) = if i == index { (GOLD, INK) } else { (INK, SOFT) };
+        c.plate([x - 27., 590., 54., 30.], bg, 7.);
+        c.text(&format!("{factor}×"), vec2(x, 611.), 16, fg, true, Mid);
+    }
+}
+
+pub fn incoming(c: &mut Canvas, g: &Training, ui: &Overlay) {
+    let local = &g.players[0];
+    if local.hp == 0 {
+        return;
+    }
+    let Some(warning) = g.sim.warning(local) else {
+        return;
+    };
+    let key = ui.response_key(warning.challenge).label();
+    c.card([408., 418., 336., 52.], RED, SHADE, 8.);
+    c.icon(
+        warning.kind as usize,
+        vec2(441., 444.),
+        Vec2::splat(40.),
+        false,
+    );
+    c.text("СНЕЖОК ЛЕТИТ В ВАС", vec2(469., 440.), 15, RED, true, Left);
+    c.text(
+        "Сбросить наведение",
+        vec2(469., 459.),
+        15,
+        SNOW,
+        false,
+        Left,
+    );
+    c.plate([682., 425., 48., 38.], GOLD, 5.);
+    c.text(&key, vec2(706., 452.), 23, INK, true, Mid);
+}
+
 fn sight(c: &mut Canvas, g: &Training) {
     let mut mark = None;
     if let Some(guide) = g.arc() {
@@ -504,12 +556,21 @@ fn sight(c: &mut Canvas, g: &Training) {
             c.circle(end, 2.4, Tint::ONE.with_w(alpha));
         }
     }
+    let p = &g.players[0];
+    let aim = g.view.aim;
+    if aim > 0.5 && p.guns.current() != Some(Gun::Polar) {
+        c.circle(CENTER, 6., color(0xff4123).with_w(42. / 255.));
+        c.circle(CENTER, 3., color(0x590d13).with_w(207. / 255.));
+        c.circle(CENTER, 2.1, color(0xff3020));
+        c.circle(CENTER, 0.85, color(0xffeaaa));
+    }
     for i in 0..4 {
         let angle = i as f32 * FRAC_PI_2;
-        if mark.is_none() {
+        if mark.is_none() && aim <= 0.5 {
             let d = Vec2::from_angle(angle);
-            c.line(CENTER + d * 5., CENTER + d * 12., INK, 4.);
-            c.line(CENTER + d * 5., CENTER + d * 11., SNOW, 2.);
+            let start = CENTER + d * (5. + aim * 2.);
+            c.line(start, CENTER + d * (12. - aim * 1.5), INK, 4. - aim);
+            c.line(start, CENTER + d * (11. - aim), SNOW, 2. - aim);
         }
         if g.hit_left > 0. {
             let d = Vec2::from_angle(angle + FRAC_PI_4);
@@ -518,8 +579,15 @@ fn sight(c: &mut Canvas, g: &Training) {
             c.line(start, start + d * 8., GOLD, 3.);
         }
     }
-    let hand = &g.players[0].hand;
-    if !g.icicle && hand.wind >= WIND_MIN {
+    if let Some(gun) = p.guns.current()
+        && p.guns.refill > 0.
+    {
+        let fraction = 1. - (p.guns.refill / gun.reload_time()).clamp(0., 1.) as f32;
+        c.plate([859., 554., 269., 7.], INK, 2.);
+        c.panel([861., 555., (265. * fraction).max(0.01), 5.], BLUE);
+    }
+    let hand = &p.hand;
+    if p.guns.slot == Slot::Hands && hand.wind >= WIND_MIN {
         let power = hand.strength() as f32;
         let pos = mark.map_or(CENTER, |v| v + vec2(0., 13.));
         c.arc(pos, 20., [0.62, PI - 0.62], 19, INK, 5.);
@@ -548,6 +616,9 @@ pub fn draw(c: &mut Canvas, g: &Training, ui: &Overlay) {
         tags(c, g);
     }
     if local.hp > 0 {
+        if p.guns.current() == Some(Gun::Polar) && g.view.aim > 0.96 {
+            scope(c, g.view.scope_index);
+        }
         feedback(c, g);
     }
     c.plate([477., 15., 198., 36.], SHADE, 7.);
@@ -629,13 +700,14 @@ pub fn draw(c: &mut Canvas, g: &Training, ui: &Overlay) {
 
 pub fn wheel(c: &mut Canvas, g: &Training) {
     let p = &g.players[0];
-    let choice = g.wheel.choice(&g.kinds, p);
-    let count = g.kinds.len();
+    let kinds = g.wheel_kinds();
+    let choice = g.wheel.choice(&kinds, p);
+    let count = kinds.len();
     let step = TAU / count as f32;
     let radius = 173.;
     let gap = if count == 1 { 0. } else { 0.018 };
     let points = 120_usize.div_ceil(count);
-    for (i, &kind) in g.kinds.iter().enumerate() {
+    for (i, &kind) in kinds.iter().enumerate() {
         let angle = Wheel::angle(i, count);
         let selected = choice == Some(kind);
         let empty = !p.hand.available(kind);

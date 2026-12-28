@@ -32,6 +32,11 @@ impl Random {
         }
     }
 
+    /// Global randf() advances the PCG stream once, unlike randf_range().
+    pub fn unit(&mut self) -> f32 {
+        self.next() as f32 / u32::MAX as f32
+    }
+
     /// randf_range(-width, width) draws an exponent and a 64-bit significand.
     pub fn signed(&mut self, width: f64) -> f32 {
         let exponent = self.next();

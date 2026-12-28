@@ -164,6 +164,11 @@ fn visibility(point:vec3f)->f32 {
     let brush_uv=vec2f(local.x-0.62*local.z,local.y+0.54*local.z+0.23*local.x);
     let brush_dx=dpdx(brush_uv);
     let brush_dy=dpdy(brush_uv);
+    // Reveal the world through Polar's aperture. Keep the rim and the rear bevel.
+    if tile== -1. && v.params.y==1. && v.params.z>0. && v.local.z<0.3025
+        && length(v.local.xy-vec2f(0.,0.226)) < (0.45-v.local.z)*0.558*v.params.z {
+        discard;
+    }
     if tile== -2. {return v.tint;}
     let fog=select(0.,1.-exp(-distance(scene.eye.xyz,v.world)*0.008),in_world);
     let haze=vec3f(0.529,0.588,0.718);

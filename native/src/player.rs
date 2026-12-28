@@ -4,7 +4,7 @@ use glam::Vec3;
 
 use crate::DT;
 use crate::throws::{Ball, Kind, MAX_REWIND};
-use crate::weapons::Arsenal;
+use crate::weapons::{Arsenal, Slot};
 
 pub const WIND_MIN: u8 = 6;
 pub const WIND_MAX: u8 = 48;
@@ -203,9 +203,10 @@ impl Player {
 
     // Player.equip runs before movement and the throw, including on the release tick.
     pub fn equip(&mut self, heal: bool, selected: Option<Kind>) {
-        if self.hp == 0 {
-            return;
-        }
+        self.equip_slot(heal, None, false, selected);
+    }
+
+    pub(crate) fn tick_recovery(&mut self, heal: bool) {
         self.heal_ticks = self.heal_ticks.saturating_sub(1);
         if self.recovery_left > 0 {
             if self.recovery_left == 1 || self.hp >= 100 {
@@ -227,13 +228,6 @@ impl Player {
             self.heals -= 1;
             self.heal_ticks = HEAL_TICKS;
         }
-        self.hand.cooldown = (self.hand.cooldown - DT).max(0.);
-        if let Some(kind) = selected {
-            self.hand.select(kind);
-        }
-        if !self.hand.available(self.hand.kind) {
-            self.hand.select(Kind::Snow);
-        }
     }
 
     /// Returns the owner of the 3 HP pulse on the original one-second cadence.
@@ -254,6 +248,7 @@ impl Player {
 
     pub fn throw_tick(&mut self, input: Trigger) -> Option<Ball> {
         if input == Trigger::Cancel
+            || self.guns.slot != Slot::Hands
             || self.hp == 0
             || self.hand.cooldown > 0.
             || !self.hand.available(self.hand.kind)

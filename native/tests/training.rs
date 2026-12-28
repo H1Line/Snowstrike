@@ -77,7 +77,7 @@ fn slot_four_has_range_cooldown_and_no_projectile() {
     game.players[1].position = game.players[0].position + Vec3::X * 1.7;
     game.players[1].shield = 0.;
     let melee = Input {
-        icicle: Some(true),
+        slot: Some(snowstrike::weapons::Slot::Blade),
         fire: Trigger::Held,
         ..Input::default()
     };

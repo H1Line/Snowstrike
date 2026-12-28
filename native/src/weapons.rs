@@ -1,13 +1,29 @@
-//! Magazine weapons used by the training bots. IDs and stats match Inventory/*.tres.
+//! Quick slots and magazine weapons. Item IDs match Inventory/*.tres.
 use crate::{
     DT,
     player::{Player, Trigger},
     random::Random,
-    throws::{Ball, Ballistics},
+    throws::{Ball, Ballistics, Kind},
 };
 use glam::{Quat, Vec3, vec3};
 
+/// Physical keys stay put when the other gun slot is empty.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[repr(u8)]
+pub enum Slot {
+    #[default]
+    Hands = 1,
+    Primary,
+    Secondary,
+    Blade,
+}
+
+impl Slot {
+    pub const ORDER: [Self; 4] = [Self::Hands, Self::Primary, Self::Secondary, Self::Blade];
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "client", derive(serde::Serialize, serde::Deserialize))]
 #[repr(u8)]
 pub enum Gun {
     Frost = 0,
@@ -18,6 +34,7 @@ pub enum Gun {
     Snowstorm = 5,
     Lobber = 6,
     Polar = 8,
+    Guided = 9,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -41,10 +58,11 @@ impl Gun {
             Self::Snowstorm => "Snowstorm",
             Self::Lobber => "Snow Lobber",
             Self::Polar => "Polar",
+            Self::Guided => "Самонаводчик",
         }
     }
 
-    pub const ALL: [Gun; 8] = [
+    pub const ALL: [Gun; 9] = [
         Self::Frost,
         Self::Blizzard,
         Self::Flurry,
@@ -53,7 +71,26 @@ impl Gun {
         Self::Snowstorm,
         Self::Lobber,
         Self::Polar,
+        Self::Guided,
     ];
+
+    pub fn slot(self) -> Slot {
+        match self {
+            Self::Frost | Self::Flurry | Self::Guided => Slot::Secondary,
+            _ => Slot::Primary,
+        }
+    }
+
+    pub fn accepts(self, kind: Kind) -> bool {
+        matches!(
+            kind,
+            Kind::Snow | Kind::Ice | Kind::Lemon | Kind::Frost | Kind::Bounce
+        ) || (self == Self::Guided && kind == Kind::Stone)
+    }
+
+    pub fn reload_time(self) -> f64 {
+        0.72 + f64::from(self.stats().capacity) * 0.019
+    }
 
     pub fn stats(self) -> Stats {
         let (delay, power, speed, gravity, pellets, scatter, capacity) = match self {
@@ -65,6 +102,7 @@ impl Gun {
             Self::Snowstorm => (0.11, 9, 310., 9., 1, 0.026, 55),
             Self::Lobber => (0.72, 44, 180., 16., 1, 0., 7),
             Self::Polar => (1.05, 58, 650., 1.8, 1, 0., 4),
+            Self::Guided => (0.56, 22, 24., 0., 1, 0., 6),
         };
         Stats {
             delay,
@@ -90,68 +128,190 @@ impl Gun {
 pub struct Arsenal {
     pub primary: Option<Gun>,
     pub backup: Option<Gun>,
-    pub current: Option<Gun>,
+    pub slot: Slot,
     pub refill: f64,
-    stock: [u8; 9],
+    stock: [u8; 10],
+    // The hand, regular magazines and guided pistol remember separate choices.
+    kind: Kind,
+    pending: Kind,
+    regular: Kind,
+    guided: Kind,
 }
 
 impl Arsenal {
     pub fn new(primary: Gun, backup: Gun) -> Self {
-        let mut stock = [0; 9];
-        for gun in [primary, backup] {
-            stock[gun as usize] = gun.stats().capacity;
+        Self::from_guns([primary, backup])
+    }
+
+    pub fn from_guns(guns: impl IntoIterator<Item = Gun>) -> Self {
+        let mut result = Self::default();
+        for gun in guns {
+            let slot = if gun.slot() == Slot::Primary {
+                &mut result.primary
+            } else {
+                &mut result.backup
+            };
+            if slot.is_none() {
+                *slot = Some(gun);
+                result.stock[gun as usize] = gun.stats().capacity;
+            }
         }
-        Self {
-            primary: Some(primary),
-            backup: Some(backup),
-            stock,
-            ..Default::default()
+        result
+    }
+
+    pub fn equipped(&self) -> impl Iterator<Item = Gun> {
+        [self.primary, self.backup].into_iter().flatten()
+    }
+
+    pub fn at(&self, slot: Slot) -> Option<Gun> {
+        match slot {
+            Slot::Primary => self.primary,
+            Slot::Secondary => self.backup,
+            Slot::Hands | Slot::Blade => None,
         }
+    }
+
+    pub fn has(&self, slot: Slot) -> bool {
+        matches!(slot, Slot::Hands | Slot::Blade) || self.at(slot).is_some()
+    }
+
+    pub fn current(&self) -> Option<Gun> {
+        self.at(self.slot)
     }
 
     pub fn stock(&self, gun: Gun) -> u8 {
         self.stock[gun as usize]
     }
+
+    fn remember(&mut self, kind: Kind) {
+        if Gun::Frost.accepts(kind) {
+            self.regular = kind;
+            self.guided = kind;
+        } else if kind == Kind::Stone {
+            self.guided = kind;
+        }
+    }
 }
 
 impl Player {
-    /// Equip after ticking the common cooldown, before movement and firing.
-    pub(crate) fn equip_gun(&mut self, next: Option<Gun>, reload: bool) {
-        let guns = &mut self.guns;
-        if guns.current != next && (next == guns.primary || next == guns.backup) {
-            guns.current = next;
-            guns.refill = 0.;
-            self.hand.wind = 0;
-            self.hand.cooldown = self.hand.cooldown.max(0.23);
+    pub fn kind(&self) -> Kind {
+        match self.guns.slot {
+            Slot::Hands => self.hand.kind,
+            Slot::Blade => Kind::Snow,
+            _ => self.guns.kind,
         }
-        let Some(gun) = guns.current else { return };
-        let capacity = gun.stats().capacity;
-        let stock = &mut guns.stock[gun as usize];
+    }
+
+    pub fn rounds(&self, gun: Gun) -> u8 {
+        let stock = self.guns.stock(gun);
+        if self.guns.kind == Kind::Snow {
+            stock
+        } else {
+            stock.min(self.hand.bag[self.guns.kind as usize])
+        }
+    }
+
+    fn switch_to(&mut self, slot: Slot) {
+        let guns = &mut self.guns;
+        if slot == guns.slot || !guns.has(slot) {
+            return;
+        }
+        guns.slot = slot;
+        guns.refill = 0.;
+        self.hand.wind = 0;
+        self.hand.cooldown = self.hand.cooldown.max(0.23);
+        guns.kind = if guns.current() == Some(Gun::Guided) && self.hand.available(guns.guided) {
+            guns.guided
+        } else if self.hand.available(guns.regular) {
+            guns.regular
+        } else {
+            Kind::Snow
+        };
+        guns.pending = guns.kind;
+    }
+
+    /// One authoritative equipment update, before movement and firing.
+    pub fn equip_slot(
+        &mut self,
+        heal: bool,
+        slot: Option<Slot>,
+        reload: bool,
+        selected: Option<Kind>,
+    ) {
+        if self.hp == 0 {
+            return;
+        }
+        self.tick_recovery(heal);
+        self.hand.cooldown = (self.hand.cooldown - DT).max(0.);
+        if let Some(slot) = slot {
+            self.switch_to(slot);
+        }
+        let selected = selected.filter(|&k| self.hand.available(k));
+        if self.guns.slot == Slot::Hands {
+            if let Some(kind) = selected {
+                self.hand.select(kind);
+                self.guns.remember(kind);
+            } else if !self.hand.available(self.hand.kind) {
+                // Running out of grenades leaves the last magazine choice intact.
+                self.hand.select(Kind::Snow);
+            }
+            return;
+        }
+        let Some(gun) = self.guns.current() else {
+            return;
+        };
+        let selected = selected.filter(|&k| gun.accepts(k));
+        let guns = &mut self.guns;
         if guns.refill > 0. {
+            if let Some(kind) = selected {
+                guns.pending = kind;
+            }
             guns.refill = (guns.refill - DT).max(0.);
             if guns.refill == 0. {
-                *stock = capacity;
+                guns.kind = guns.pending;
+                guns.remember(guns.kind);
+                guns.stock[gun as usize] = gun.stats().capacity;
             }
-        } else if *stock == 0 || (reload && *stock < capacity) {
-            guns.refill = 0.72 + f64::from(capacity) * 0.019;
+            return;
+        }
+        let stock = guns.stock(gun);
+        let exhausted = !self.hand.available(guns.kind);
+        if !reload && selected.is_none() && stock > 0 && !exhausted {
+            return;
+        }
+        let requested = selected.unwrap_or(if exhausted { Kind::Snow } else { guns.kind });
+        let mut full = gun.stats().capacity;
+        if requested != Kind::Snow {
+            full = full.min(self.hand.bag[requested as usize]);
+        }
+        if requested != guns.kind || stock < full {
+            guns.pending = requested;
+            guns.refill = gun.reload_time();
         }
     }
 
     pub(crate) fn fire(&mut self, trigger: Trigger, random: &mut Random, balls: &mut Vec<Ball>) {
-        let Some(gun) = self.guns.current else {
-            balls.extend(self.throw_tick(trigger));
+        let Some(gun) = self.guns.current() else {
+            if self.guns.slot == Slot::Hands {
+                balls.extend(self.throw_tick(trigger));
+            }
             return;
         };
         if self.hp == 0
             || !matches!(trigger, Trigger::Held | Trigger::Tap)
             || self.hand.cooldown > 0.
             || self.guns.refill > 0.
-            || self.guns.stock(gun) == 0
+            || !gun.accepts(self.kind())
+            || self.rounds(gun) == 0
         {
             return;
         }
         let stats = gun.stats();
         self.guns.stock[gun as usize] -= 1;
+        let kind = self.kind();
+        if kind != Kind::Snow {
+            self.hand.bag[kind as usize] -= 1;
+        }
         self.hand.cooldown = stats.delay;
         self.shield = 0.;
         self.hand.shots += 1;

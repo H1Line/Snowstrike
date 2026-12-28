@@ -4,11 +4,18 @@ use snowstrike::{
     bots::Difficulty,
     movement::Movement,
     player::Trigger,
+    simulation::RESPONSE_COUNT,
     training::{Input, MAX_BOTS, Practice, Settings, Training, Wheel},
-    view::{Camera, VIEW, rotation},
+    view::{Camera, VIEW, ZOOMS, rotation},
+    weapons::{Arsenal, Gun, Slot},
 };
 use std::collections::HashSet;
 use winit::keyboard::KeyCode::{self, *};
+
+const RESPONSE_KEYS: [KeyCode; RESPONSE_COUNT] = [
+    KeyG, KeyH, KeyJ, KeyK, KeyL, KeyT, KeyY, KeyU, KeyI, KeyO, KeyP, KeyZ, KeyX, KeyV, KeyB, KeyN,
+    KeyM, KeyQ,
+];
 
 pub fn viewport(width: u32, height: u32) -> (Vec2, Vec2) {
     let area = vec2(width as f32, height as f32);
@@ -58,7 +65,7 @@ impl Button {
         }
     }
 
-    fn label(self) -> String {
+    pub fn label(self) -> String {
         match self {
             Self::LeftMouse => "ЛКМ".to_string(),
             Self::Key(k) => match k {
@@ -289,6 +296,15 @@ pub fn values(s: &Settings) -> [f32; 3] {
 }
 
 impl Overlay {
+    /// Rotate past custom bindings so a deflection never activates another action.
+    pub fn response_key(&self, challenge: usize) -> Button {
+        let keys = RESPONSE_KEYS;
+        (0..keys.len())
+            .map(|offset| Key(keys[(challenge + offset) % keys.len()]))
+            .find(|key| !self.bindings.contains(key))
+            .unwrap_or(Key(keys[challenge]))
+    }
+
     pub fn key_name(&self, i: usize) -> String {
         self.bindings[i].label()
     }
@@ -374,6 +390,7 @@ impl Overlay {
             team: self.identity.side.team().unwrap_or(0),
         };
         let mut game = Training::practice(&g.kinds, setup, crate::match_seed());
+        game.players[0].guns = Arsenal::from_guns(g.players[0].guns.equipped());
         game.settings = g.settings;
         game.players[0].nick.clone_from(&self.identity.nick);
         game
@@ -630,7 +647,44 @@ impl Controls {
             g.select_ally(if dir < 0. { 1 } else { -1 });
         } else {
             g.wheel = Wheel::default();
-            self.pending.icicle = Some(!self.pending.icicle.unwrap_or(g.icicle));
+            let guns = &g.players[0].guns;
+            let current = self.pending.slot.unwrap_or(guns.slot);
+            let mut index = current as usize - 1;
+            let slots = Slot::ORDER;
+            let step = if dir < 0. { 1 } else { slots.len() - 1 };
+            loop {
+                index = (index + step) % slots.len();
+                if guns.has(slots[index]) {
+                    self.pending.slot = Some(slots[index]);
+                    break;
+                }
+            }
+        }
+    }
+
+    pub fn right_mouse(&mut self, g: &mut Training, down: bool) {
+        if !down {
+            g.view.aiming = false;
+        } else if g.paused {
+            self.ui.adjust(g, -1.);
+        } else if !g.finished() && !g.wheel.open() {
+            if g.players[0].hp == 0 {
+                g.select_ally(-1);
+            } else {
+                g.view.aiming = g.players[0].guns.current().is_some();
+            }
+        }
+    }
+
+    pub fn middle_mouse(&self, g: &mut Training) {
+        let p = &g.players[0];
+        if !g.paused
+            && !g.finished()
+            && !g.wheel.open()
+            && p.hp > 0
+            && p.guns.current() == Some(Gun::Polar)
+        {
+            g.view.scope_index = (g.view.scope_index + 1) % ZOOMS.len();
         }
     }
 
@@ -643,7 +697,11 @@ impl Controls {
                 self.ui.dragging = false;
             }
             if key == self.ui.bindings[Action::Reload as usize] && g.wheel.down {
-                self.pending.ammo = g.wheel.choice(&g.kinds, &g.players[0]);
+                if g.wheel.open() {
+                    self.pending.ammo = g.wheel.choice(&g.wheel_kinds(), &g.players[0]);
+                } else if g.players[0].guns.current().is_some() {
+                    self.pending.reload = true;
+                }
                 g.wheel = Wheel::default();
             }
             self.ui.table = self.held(Action::Table);
@@ -689,6 +747,13 @@ impl Controls {
             }
             return;
         }
+        if let Some(warning) = g.sim.warning(&g.players[0])
+            && key == self.ui.response_key(warning.challenge)
+        {
+            g.sim
+                .deflect(g.players[0].id, warning.id, warning.challenge);
+            return;
+        }
         if b == Key(AltRight)
             && self.held(Action::Crouch)
             && !self.ducking
@@ -700,13 +765,20 @@ impl Controls {
             return;
         }
         let pressed = |a: Action| self.ui.bindings[a as usize] == key;
-        if pressed(Action::Reload) && !g.icicle {
+        if pressed(Action::Reload) && g.players[0].guns.slot != Slot::Blade {
             g.wheel.down = true;
         }
         if let Key(k @ (Digit1 | Digit2 | Digit3 | Digit4 | Digit5)) = key {
             g.wheel = Wheel::default();
-            if matches!(k, Digit1 | Digit4) {
-                self.pending.icicle = Some(k == Digit4);
+            let slot = match k {
+                Digit1 => Slot::Hands,
+                Digit2 => Slot::Primary,
+                Digit3 => Slot::Secondary,
+                Digit4 => Slot::Blade,
+                _ => return,
+            };
+            if g.players[0].guns.has(slot) {
+                self.pending.slot = Some(slot);
             }
         }
         self.ui.table = self.held(Action::Table);
@@ -872,7 +944,7 @@ mod tests {
         g.players[0].hp = 100;
         let input = c.sample(&g);
         assert_eq!(input.fire, Trigger::Up);
-        assert_eq!(input.icicle, None);
+        assert_eq!(input.slot, None);
     }
 
     #[test]
@@ -980,9 +1052,102 @@ mod tests {
         let input = c.sample(&g);
         assert_eq!(input.ammo, Some(Kind::Ice));
         assert_eq!(input.look, Vec2::ZERO);
-        assert_eq!(input.icicle, None);
+        assert_eq!(input.slot, None);
         assert_eq!(input.fire, Trigger::Up);
         assert!(!g.wheel.open());
+    }
+
+    #[test]
+    fn quick_slots_skip_empty_keys_but_keep_their_physical_numbers() {
+        let mut c = Controls::default();
+        let mut g = Training::new(&[], false);
+        g.players[0].guns = Arsenal::from_guns([Gun::Frost]);
+        tap(&mut c, &mut g, Key(Digit2));
+        assert_eq!(c.sample(&g).slot, None);
+        c.scroll(&mut g, -1.);
+        g.step(c.sample(&g));
+        assert_eq!(g.players[0].guns.slot, Slot::Secondary);
+        c.scroll(&mut g, -1.);
+        c.scroll(&mut g, -1.);
+        g.step(c.sample(&g));
+        assert_eq!(g.players[0].guns.slot, Slot::Hands);
+        c.scroll(&mut g, 1.);
+        g.step(c.sample(&g));
+        assert_eq!(g.players[0].guns.slot, Slot::Blade);
+        tap(&mut c, &mut g, Key(Digit3));
+        g.step(c.sample(&g));
+        assert_eq!(g.players[0].guns.current(), Some(Gun::Frost));
+        c.middle_mouse(&mut g);
+        assert_eq!(g.view.scope_index, 0);
+    }
+
+    #[test]
+    fn tap_reload_and_held_wheel_share_a_key_without_changing_slots() {
+        let mut c = Controls::default();
+        let mut g = Training::new(&[Kind::Grenade, Kind::Ice], false);
+        g.players[0].guns = Arsenal::from_guns([Gun::Polar]);
+        c.right_mouse(&mut g, true);
+        assert!(!g.view.aiming);
+        tap(&mut c, &mut g, Key(Digit2));
+        g.step(c.sample(&g));
+        c.right_mouse(&mut g, true);
+        for expected in [1, 2, 0] {
+            c.middle_mouse(&mut g);
+            assert_eq!(g.view.scope_index, expected);
+        }
+        for _ in 0..15 {
+            g.step(c.sample(&g));
+            g.update_view(snowstrike::DT as f32);
+        }
+        assert_eq!(g.view.zoom, 2.);
+        tap(&mut c, &mut g, LeftMouse);
+        g.step(c.sample(&g));
+        assert_eq!(g.players[0].guns.stock(Gun::Polar), 3);
+        tap(&mut c, &mut g, Key(KeyR));
+        g.step(c.sample(&g));
+        assert_eq!(g.players[0].guns.refill, Gun::Polar.reload_time());
+        assert!(!c.sample(&g).reload);
+        c.button(&mut g, Key(KeyR), true);
+        for _ in 0..15 {
+            g.step(c.sample(&g));
+        }
+        assert!(!g.view.aiming && g.wheel.open());
+        c.middle_mouse(&mut g);
+        assert_eq!(g.view.scope_index, 0);
+        c.motion(&mut g, vec2(-100., 100.));
+        c.button(&mut g, Key(KeyR), false);
+        for _ in 0..33 {
+            g.step(c.sample(&g));
+        }
+        assert_eq!(g.players[0].kind(), Kind::Ice);
+        assert_eq!(g.players[0].guns.slot, Slot::Primary);
+        c.right_mouse(&mut g, true);
+        g.update_view(0.25);
+        assert_eq!(g.view.zoom, 2.);
+        c.unfocus(&mut g);
+        assert!(g.paused && !g.view.aiming && g.view.zoom == 1.);
+    }
+
+    #[test]
+    fn remapped_response_key_does_not_trigger_a_bound_action() {
+        let mut c = Controls::default();
+        let mut g = Training::new(&[], false);
+        g.players[1].guns = Arsenal::from_guns([Gun::Guided]);
+        g.players[1].guns.slot = Slot::Secondary;
+        g.sim.launch(&g.arena, &mut g.players, 1, Trigger::Tap);
+        g.step(Input::default());
+        let warning = g.sim.warning(&g.players[0]).unwrap();
+        let occupied = c.ui.response_key(warning.challenge);
+        c.ui.bindings[Action::Heal as usize] = occupied;
+        let free = c.ui.response_key(warning.challenge);
+        assert_ne!(occupied, free);
+        tap(&mut c, &mut g, occupied);
+        assert!(c.sample(&g).heal);
+        assert_eq!(g.sim.warning(&g.players[0]), Some(warning));
+        tap(&mut c, &mut g, free);
+        assert!(!c.sample(&g).heal);
+        assert_eq!(g.sim.warning(&g.players[0]), None);
+        assert_eq!(g.sim.balls[0].gravity, 12.);
     }
 
     #[test]

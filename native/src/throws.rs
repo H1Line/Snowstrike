@@ -5,6 +5,7 @@ use crate::{
     DT,
     arena::{Arena, Surface},
     player::{HULL_RADIUS, Player},
+    simulation::Lock,
     weapons::Gun,
 };
 use glam::Vec3;
@@ -221,6 +222,7 @@ pub struct Ball {
     pub remaining: f64,
     pub rewind: u8,
     pub rebounds: u8,
+    pub(crate) lock: Option<Lock>,
 }
 
 #[derive(Debug, PartialEq)]
@@ -237,7 +239,7 @@ impl Ball {
             shot: Shot {
                 owner: p.id,
                 team: p.team,
-                kind: Kind::Snow,
+                kind: p.kind(),
             },
             gun: Some(gun),
             position: p.eye(),
@@ -245,12 +247,15 @@ impl Ball {
             gravity: stats.ballistics.gravity,
             power: stats.power,
             remaining: LIFETIME,
-            rewind: if p.view_age > 0 {
+            rewind: if gun == Gun::Guided {
+                0
+            } else if p.view_age > 0 {
                 p.view_age.min(MAX_REWIND as u8)
             } else {
                 (f64::from(p.ping_ms) * 0.03).round().min(5.) as u8
             },
-            rebounds: 0,
+            rebounds: if p.kind() == Kind::Bounce { 4 } else { 0 },
+            lock: None,
         }
     }
 
@@ -289,6 +294,7 @@ impl Ball {
             remaining: LIFETIME,
             rewind,
             rebounds: if kind == Kind::Bounce { 4 } else { 0 },
+            lock: None,
         }
     }
 

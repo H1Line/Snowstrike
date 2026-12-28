@@ -16,6 +16,7 @@ use snowstrike::{
     bots::Difficulty,
     throws::Kind,
     training::{Input, MAX_BOTS, Practice, SPECIAL, Training},
+    weapons::{Arsenal, Gun},
 };
 use winit::{
     application::ApplicationHandler,
@@ -38,6 +39,7 @@ const USAGE: &str = "Snowstrike
   --difficulty N            0 — лёгкий, 1 — средний, 2 — эксперт
   --lane                    Неподвижная мишень
   --moving                  Движущаяся мишень
+  --guns 8,9                Основное (1, 3–6, 8) и вторичное (0, 2, 9) оружие
   --ammo 1,3,4,6,7          До пяти особых типов (1, 3–10)
   --shot FILE [--frame N]   Сохранить в PNG кадр броска или тренировки с --bots
                             (по умолчанию кадр 30)";
@@ -52,6 +54,7 @@ struct Options {
     difficulty: Option<Difficulty>,
     lane: bool,
     moving: bool,
+    guns: Vec<Gun>,
     ammo: Vec<Kind>,
 }
 
@@ -86,6 +89,20 @@ impl Options {
                 "--moving" => result.moving = true,
                 "--shot" => result.shot = Some(value()?.into()),
                 "--frame" => result.frame = Some(value()?.parse().context("Номер кадра")?),
+                "--guns" => {
+                    for id in value()?.split(',') {
+                        let n = id.parse::<u8>().context("Номер оружия")?;
+                        let gun = Gun::ALL
+                            .into_iter()
+                            .find(|&g| g as u8 == n)
+                            .with_context(|| format!("Нет снегомёта {n}"))?;
+                        ensure!(
+                            !result.guns.iter().any(|g| g.slot() == gun.slot()),
+                            "В каждом слоте может быть только один снегомёт"
+                        );
+                        result.guns.push(gun);
+                    }
+                }
                 "--ammo" => {
                     for id in value()?.split(',') {
                         let n = id.parse::<u8>().context("Номер боеприпаса")?;
@@ -115,7 +132,10 @@ impl Options {
         ensure!(
             result.shot.is_none()
                 || result.bots.is_some()
-                || (!result.moving && result.ammo.is_empty() && result.difficulty.is_none()),
+                || (!result.moving
+                    && result.ammo.is_empty()
+                    && result.guns.is_empty()
+                    && result.difficulty.is_none()),
             "Для контрольного броска нужны неподвижная мишень и исходное снаряжение"
         );
         ensure!(
@@ -129,7 +149,9 @@ impl Options {
         let mut setup = Practice::default();
         setup.bots = self.bots.unwrap_or(setup.bots);
         setup.difficulty = self.difficulty.unwrap_or(setup.difficulty);
-        Training::practice(&self.ammo, setup, seed)
+        let mut game = Training::practice(&self.ammo, setup, seed);
+        game.players[0].guns = Arsenal::from_guns(self.guns.iter().copied());
+        game
     }
 
     fn show_setup(&self) -> bool {
@@ -191,16 +213,20 @@ fn main() -> Result<()> {
         return Ok(());
     }
     let mut game = if opts.lane || opts.moving {
-        Training::new(&opts.ammo, opts.moving)
+        let mut lane = Training::new(&opts.ammo, opts.moving);
+        lane.players[0].guns = Arsenal::from_guns(opts.guns.iter().copied());
+        lane
     } else if opts.show_setup() {
-        Training::practice(
+        let mut lobby = Training::practice(
             &opts.ammo,
             Practice {
                 bots: 0,
                 ..Practice::default()
             },
             0,
-        )
+        );
+        lobby.players[0].guns = Arsenal::from_guns(opts.guns.iter().copied());
+        lobby
     } else {
         opts.practice(match_seed())
     };
@@ -363,12 +389,15 @@ impl Client {
                 button: MouseButton::Right,
                 state,
                 ..
+            } if screen.focused => {
+                controls.right_mouse(game, state.is_pressed());
+            }
+            WindowEvent::MouseInput {
+                button: MouseButton::Middle,
+                state,
+                ..
             } if screen.focused && state.is_pressed() => {
-                if game.paused {
-                    controls.ui.adjust(game, -1.);
-                } else if !game.finished() && game.players[0].hp == 0 {
-                    game.select_ally(-1);
-                }
+                controls.middle_mouse(game);
             }
             WindowEvent::MouseWheel { delta, .. } if screen.focused => {
                 let dy = match delta {
@@ -496,6 +525,25 @@ mod tests {
         let opts = parse("--bots 9 --difficulty 2 --shot team.png").unwrap();
         assert_eq!(opts.difficulty, Some(Difficulty::Expert));
         assert_eq!(opts.capture(15).players.len(), 10);
+    }
+
+    #[test]
+    fn select_one_gun_per_class_by_inventory_id() {
+        let opts = parse("--bots 0 --guns 9,8 --shot kit.png").unwrap();
+        let g = opts.capture(30);
+        assert_eq!(g.players[0].guns.primary, Some(Gun::Polar));
+        assert_eq!(g.players[0].guns.backup, Some(Gun::Guided));
+        assert!(parse("--moving --guns 0").is_ok());
+        for flags in [
+            "--guns 7",
+            "--guns 0,2",
+            "--guns 4,8",
+            "--guns 9,9",
+            "--guns 2,10",
+            "--guns 1 --shot throw.png",
+        ] {
+            assert!(parse(flags).is_err(), "{flags}");
+        }
     }
 
     #[test]

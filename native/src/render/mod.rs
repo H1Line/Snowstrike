@@ -252,7 +252,7 @@ impl World {
             pass.set_pipeline(&self.opaque);
             pass.set_bind_group(0, &self.frame_group, &[]);
             pass.set_bind_group(1, &self.materials, &[]);
-            for i in 0..23 {
+            for i in 0..scene::ICON_COUNT {
                 self.scene.draw(&mut pass, Layer::Icon(i));
             }
             self.icons_ready = true;
@@ -461,6 +461,7 @@ mod tests {
     use snowstrike::{
         DT,
         training::{Input, MAX_BOTS, Practice},
+        weapons::{Arsenal, Gun, Slot},
     };
 
     fn rgb(pixels: &[u8], x: usize, y: usize) -> [u8; 3] {
@@ -500,7 +501,7 @@ mod tests {
         game.players[0].wait = 3.;
         game.select_ally(0);
         game.update_view(DT as f32);
-        assert!(game.viewer().guns.current.is_some());
+        assert!(game.viewer().guns.current().is_some());
         renderer.draw(&game, &ui)?;
         let spectating = renderer.pixels()?;
         assert_ne!(rgb(&active, 612, 598), [244, 250, 255]);
@@ -526,6 +527,50 @@ mod tests {
         assert_eq!(rgb(&menu, 628, 125), [255, 208, 136]);
         assert_eq!(rgb(&menu, 725, 363), [133, 219, 255]);
         assert_eq!(rgb(&menu, 608, 448), [67, 67, 67]);
+        Ok(())
+    }
+
+    #[test]
+    #[ignore = "requires a DX12 adapter on Windows or EGL on Linux"]
+    fn render_sights_magazine_and_incoming_shot() -> Result<()> {
+        let mut renderer = pollster::block_on(Renderer::new(None))?;
+        let ui = Overlay::default();
+        let mut game = Training::staged(30);
+        game.players[0].guns = Arsenal::new(Gun::Polar, Gun::Guided);
+        game.players[0].guns.slot = Slot::Primary;
+        game.view.aiming = true;
+        for _ in 0..30 {
+            game.update_view(DT as f32);
+        }
+        renderer.draw(&game, &ui)?;
+        let scoped = renderer.pixels()?;
+        assert_eq!(rgb(&scoped, 576, 324), [242, 60, 52]);
+        // The circular opening exposes the sky. Either side is the dark rim.
+        assert!(rgb(&scoped, 610, 201)[0] > 100);
+        for x in [311, 841] {
+            assert!(rgb(&scoped, x, 324)[0] < 90);
+        }
+        game.players[0].guns.slot = Slot::Secondary;
+        game.update_view(0.3);
+        renderer.draw(&game, &ui)?;
+        let reflex = renderer.pixels()?;
+        assert!(rgb(&reflex, 576, 324)[0] > 245);
+        game.players[0].guns.refill = Gun::Guided.reload_time() * 0.5;
+        game.players[1].guns = Arsenal::from_guns([Gun::Guided]);
+        game.players[1].guns.slot = Slot::Secondary;
+        game.sim.launch(
+            &game.arena,
+            &mut game.players,
+            1,
+            snowstrike::player::Trigger::Tap,
+        );
+        game.step(Input::default());
+        game.update_view(0.2);
+        renderer.draw(&game, &ui)?;
+        let reload = renderer.pixels()?;
+        assert_eq!(rgb(&reload, 951, 557), [133, 219, 255]);
+        assert_eq!(rgb(&reload, 1080, 557), [26, 26, 26]);
+        assert_eq!(rgb(&reload, 693, 436), [255, 208, 136]);
         Ok(())
     }
 

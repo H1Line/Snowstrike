@@ -10,7 +10,7 @@ use snowstrike::{
 fn shooter(gun: Gun) -> Player {
     let mut p = Player::new(-1, 0, Vec3::ZERO, 0.);
     p.guns = Arsenal::new(gun, Frost);
-    p.guns.current = Some(gun);
+    p.guns.slot = gun.slot();
     p
 }
 
@@ -60,7 +60,7 @@ fn bot_kits_and_switch_distances_use_the_current_slot() {
             );
             assert_eq!(cmd.gun, Some(expected));
             cmd.equip(&mut players[0]);
-            assert_eq!(players[0].guns.current, Some(expected));
+            assert_eq!(players[0].guns.current(), Some(expected));
         }
     }
 }
@@ -132,7 +132,7 @@ fn empty_magazine_reloads_without_switching_and_respawn_keeps_stock() {
     assert_eq!(select(&mut coach, &mut state, &p), Some(Polar));
     p.respawn(Vec3::ZERO, 0.);
     assert_eq!(
-        (p.guns.stock(Polar), p.guns.refill, p.guns.current),
+        (p.guns.stock(Polar), p.guns.refill, p.guns.current()),
         (0, 0., Some(Polar))
     );
     cmd.equip(&mut p);

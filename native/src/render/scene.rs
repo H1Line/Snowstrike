@@ -8,15 +8,17 @@ use glam::{Mat4, Quat, Vec2, Vec3, vec3};
 use snowstrike::{
     throws::Kind,
     training::{MAX_BOTS, Training},
-    view::{GRIP_TWIST, Hands, palm_frame},
-    weapons::Gun,
+    view::{GRIP_TWIST, Hands, palm_frame, smooth},
+    weapons::{Gun, Slot},
 };
 use std::ops::Range;
 use wgpu::util::DeviceExt;
 
-pub const ICON_GRID: (u32, u32) = (6, 4);
+pub const ICON_GRID: (u32, u32) = (6, 6);
+pub const ICON_COUNT: usize = (ICON_GRID.0 * ICON_GRID.1) as usize;
 pub const CELL: u32 = 160;
 pub const HAND_BASE: usize = 12;
+pub const GUN_BASE: usize = 23;
 pub const BLADE: usize = 11;
 
 #[repr(C)]
@@ -159,13 +161,13 @@ pub struct Scene {
     fir: Range<u32>,
     snowman: Range<u32>,
     orbs: Vec<Range<u32>>,
-    guns: [Range<u32>; 9],
+    guns: [Range<u32>; 10],
     blade: Range<u32>,
     parts: Vec<Range<u32>>,
     arms: [Range<u32>; 4],
     batches: Batches,
     icons: Batches,
-    pub extents: [Vec2; 24],
+    pub extents: [Vec2; ICON_COUNT],
 }
 
 fn uniform_scale(pos: Vec3, size: f32) -> Mat4 {
@@ -239,9 +241,9 @@ impl Scene {
             "../../../Assets/models/front/snowman.glb"
         ))?);
         let mut icons = Batches::default();
-        let mut extents = [Vec2::ONE; 24];
+        let mut extents = [Vec2::ONE; ICON_COUNT];
         let blade = library.add(&Mesh::blade(true));
-        let mut guns = [const { 0..0 }; 9];
+        let mut guns = [const { 0..0 }; 10];
         for gun in Gun::ALL {
             let bytes: &[u8] = match gun {
                 Gun::Frost => include_bytes!("../../../Assets/models/front/mini.glb"),
@@ -252,8 +254,15 @@ impl Scene {
                 Gun::Snowstorm => include_bytes!("../../../Assets/models/front/snowstorm.glb"),
                 Gun::Lobber => include_bytes!("../../../Assets/models/front/lobber.glb"),
                 Gun::Polar => include_bytes!("../../../Assets/models/front/polar.glb"),
+                Gun::Guided => include_bytes!("../../../Assets/models/front/seeker.glb"),
             };
-            guns[gun as usize] = library.add(&Mesh::prop(bytes)?);
+            let mesh = Mesh::prop(bytes)?;
+            let range = library.add(&mesh);
+            let icon = GUN_BASE + gun as usize;
+            let (pose, size) = silhouette(&mesh, false);
+            icons.push(Layer::Icon(icon), &range, Instance::new(pose, PAINT, 3.));
+            extents[icon] = size;
+            guns[gun as usize] = range;
         }
         let small = Mesh::blade(false);
         let (pose, size) = silhouette(&small, false);
@@ -416,7 +425,7 @@ impl Scene {
                 }
                 let item = target
                     .guns
-                    .current
+                    .current()
                     .map_or(&self.orbs[target.hand.kind as usize], |gun| {
                         &self.guns[gun as usize]
                     });
@@ -452,8 +461,10 @@ impl Scene {
         let local = game.viewer();
         let v = &game.view;
         let palm = self.rig.pivots[1];
-        let blade = game.icicle && game.focus() == 0;
-        let hands = if let Some(gun) = local.guns.current {
+        let blade = local.guns.slot == Slot::Blade;
+        let gun = local.guns.current();
+        let scope = gun == Some(Gun::Polar);
+        let hands = if let Some(gun) = gun {
             Hands::gun(gun, local.guns.refill, v)
         } else if blade {
             Hands::icicle(v.action, v.sway, palm)
@@ -461,7 +472,7 @@ impl Scene {
             Hands::overhand(local, &game.motion, v.pose, v.sway, v.run, palm)
         };
         self.rig.hands(&mut frame.bones[0], &hands, blade);
-        if local.hp > 0 {
+        if local.hp > 0 && (!scope || v.aim < 0.89) {
             let poses = [hands.left, hands.left, hands.sleeve, hands.right];
             for (i, mesh) in self.arms.iter().enumerate() {
                 b.push(
@@ -470,28 +481,24 @@ impl Scene {
                     Instance::new(poses[i], CLOTH + 2. + (i % 2) as f32, 1.).team(local.team == 1),
                 );
             }
-            if hands.visible {
-                let item = if let Some(gun) = local.guns.current {
-                    &self.guns[gun as usize]
-                } else if blade {
-                    &self.blade
-                } else {
-                    &self.orbs[local.hand.kind as usize]
-                };
-                b.push(
-                    Layer::Hands,
-                    item,
-                    Instance::new(
-                        hands.ball,
-                        PAINT,
-                        if blade || local.guns.current.is_some() {
-                            1.
-                        } else {
-                            2.
-                        },
-                    ),
-                );
+        }
+        if local.hp > 0 && hands.visible {
+            let item = if let Some(gun) = gun {
+                &self.guns[gun as usize]
+            } else if blade {
+                &self.blade
+            } else {
+                &self.orbs[local.hand.kind as usize]
+            };
+            let mut instance = Instance::new(
+                hands.ball,
+                PAINT,
+                if blade || gun.is_some() { 1. } else { 2. },
+            );
+            if scope {
+                instance.params[2] = smooth(0.55, 0.93, v.aim);
             }
+            b.push(Layer::Hands, item, instance);
         }
 
         if game.settings.fx {

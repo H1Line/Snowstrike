@@ -1,9 +1,13 @@
 //! Resolve active projectiles in launch order, as in Snowballs/simulation.gd.
+mod guided;
+pub(crate) use guided::Lock;
+pub use guided::{RESPONSE_COUNT, Warning};
 
 use crate::{
     DT,
     arena::Arena,
-    player::{HULL_RADIUS, Player},
+    player::{HULL_RADIUS, Player, Trigger},
+    random::Random,
     throws::{Ball, Collider, Contact, Flight, Kind, LIFETIME, Shot},
     weapons::Gun,
 };
@@ -34,15 +38,41 @@ pub struct Cloud {
     pub remaining: f64,
 }
 
-#[derive(Default)]
 pub struct Simulation {
     pub balls: Vec<Ball>,
     pub clouds: Vec<Cloud>,
     pub events: Vec<Event>,
     next: Vec<Ball>,
+    random: Random,
+    serial: u64,
+}
+
+impl Default for Simulation {
+    fn default() -> Self {
+        Self::new(0)
+    }
 }
 
 impl Simulation {
+    pub fn new(seed: u64) -> Self {
+        Self {
+            balls: Vec::new(),
+            clouds: Vec::new(),
+            events: Vec::new(),
+            next: Vec::new(),
+            random: Random::new(seed),
+            serial: 0,
+        }
+    }
+
+    pub fn launch(&mut self, arena: &Arena, players: &mut [Player], i: usize, fire: Trigger) {
+        let before = self.balls.len();
+        players[i].fire(fire, &mut self.random, &mut self.balls);
+        if self.balls.len() > before && self.balls[before].gun == Some(Gun::Guided) {
+            self.acquire(arena, players, before);
+        }
+    }
+
     pub fn obscured(&self, start: Vec3, end: Vec3) -> bool {
         let delta = end - start;
         self.clouds.iter().any(|cloud| {
@@ -144,6 +174,7 @@ impl Simulation {
                     remaining: LIFETIME,
                     rewind: 0,
                     rebounds: 0,
+                    lock: None,
                 });
             }
         }
@@ -278,6 +309,9 @@ impl Simulation {
             if !players.iter().any(|p| p.id == shot.owner) {
                 continue;
             }
+            if ball.lock.is_some() {
+                ball.guide(players, &mut self.random);
+            }
             let hit = match ball.step(arena, players) {
                 Flight::Expired => continue,
                 Flight::Flying => {
@@ -301,6 +335,7 @@ impl Simulation {
             }
             if ball.rebounds > 0 && hit.normal != Vec3::ZERO {
                 ball.rebounds -= 1;
+                ball.lock = None;
                 ball.position = hit.point + hit.normal * 0.035;
                 ball.velocity = ball.velocity.reflect(hit.normal.normalize()) * 0.82;
                 self.next.push(ball);

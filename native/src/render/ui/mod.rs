@@ -97,7 +97,7 @@ impl Ui {
         queue: &Queue,
         game: &Training,
         overlay: &Overlay,
-        extents: &[Vec2; 24],
+        extents: &[Vec2; super::scene::ICON_COUNT],
     ) {
         let c = &mut self.canvas;
         c.begin(extents);
@@ -112,6 +112,7 @@ impl Ui {
             } else if overlay.table {
                 menus::board(c, game, overlay);
             }
+            hud::incoming(c, game, overlay);
         }
         if let Some(pixels) = c.dirty_pixels() {
             queue.write_texture(
