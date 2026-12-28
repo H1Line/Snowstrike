@@ -6,7 +6,7 @@ use crate::{
     movement::{Motion, Movement},
     player::{Player, Trigger, WIND_MIN},
     simulation::{Event, Simulation},
-    throws::{Ball, Guide, Kind},
+    throws::{Guide, Kind},
     view::{ArcGuide, View, actor::Actor},
     weapons::{Arsenal, Slot},
 };
@@ -286,7 +286,8 @@ impl Training {
             None => Self::new(&self.kinds, self.travel != 0.),
         };
         next.players[0].nick = std::mem::take(&mut self.players[0].nick);
-        next.players[0].guns = Arsenal::from_guns(self.players[0].guns.equipped());
+        next.players[0].guns = Arsenal::from_guns(self.players[0].guns.equipped())
+            .with_gadget(self.players[0].guns.gadget);
         next.settings = self.settings;
         *self = next;
     }
@@ -314,7 +315,7 @@ impl Training {
 
     fn trace(&mut self) {
         let p = &self.players[0];
-        if p.hand.wind < WIND_MIN || p.guns.slot != Slot::Hands || self.paused || p.hp == 0 {
+        if p.hand.wind < WIND_MIN || !p.guns.throwable() || self.paused || p.hp == 0 {
             self.guide = None;
         } else if self.guide.is_none()
             || self.guide_kind != p.hand.kind
@@ -322,7 +323,7 @@ impl Training {
         {
             self.guide_tick = self.tick;
             self.guide_kind = p.hand.kind;
-            self.guide = Some(Ball::from_hand(p).preview(&self.arena, &self.players));
+            self.guide = Some(p.thrown_projectile().preview(&self.arena, &self.players));
         }
     }
 
@@ -446,7 +447,7 @@ impl Training {
         if previous != p.guns.slot {
             self.wheel = Wheel::default();
         }
-        if self.wheel.open() || p.guns.current().is_none() {
+        if self.wheel.open() || !p.guns.can_aim() {
             self.view.cancel_aim();
         }
         if !staged {
@@ -461,7 +462,7 @@ impl Training {
         };
         if p.guns.slot == Slot::Blade {
             if matches!(fire, Trigger::Held | Trigger::Tap) {
-                self.sim.strike(&self.arena, &mut self.players, 0);
+                self.sim.strike(&mut self.arena, &mut self.players, 0);
             }
         } else {
             self.sim.launch(&self.arena, &mut self.players, 0, fire);
@@ -547,13 +548,20 @@ impl Training {
             Event::Impact { contact, kind, .. } if self.settings.fx => {
                 self.bursts.push(Burst::new(eye, contact.point, Some(kind)));
             }
-            Event::Warp(id) => {
-                if id == self.players[0].id {
-                    self.motion.on_warp();
+            Event::Warp(id) | Event::RocketJump(id) => {
+                let motion = if id == self.players[0].id {
+                    &mut self.motion
                 } else if let Some(teams) = &mut self.teams
                     && let Some(i) = self.players[1..].iter().position(|p| p.id == id)
                 {
-                    teams.bots[i].motion.on_warp();
+                    &mut teams.bots[i].motion
+                } else {
+                    return;
+                };
+                if matches!(event, Event::Warp(_)) {
+                    motion.on_warp();
+                } else {
+                    motion.leave_ground();
                 }
             }
             _ => {}
@@ -589,7 +597,7 @@ impl Training {
             }
         }
         let first = self.sim.events.len();
-        self.sim.fly(&self.arena, &mut self.players);
+        self.sim.fly(&mut self.arena, &mut self.players);
         for i in first..self.sim.events.len() {
             self.feedback(self.sim.events[i]);
         }

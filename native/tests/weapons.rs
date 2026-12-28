@@ -92,7 +92,7 @@ fn normal_ammo_matches_original_volley_counts_and_timing() {
             cmd.equip(&mut p);
             coach.fire(&mut p, cmd.fire, &mut sim);
             for ball in sim.balls.drain(..) {
-                assert_eq!(ball.gun, Some(gun));
+                assert_eq!(ball.launcher, snowstrike::throws::Launcher::Gun(gun));
                 assert!((ball.velocity.length() - gun.stats().ballistics.speed).abs() < 0.001);
                 total += u16::from(ball.power);
             }
@@ -190,7 +190,7 @@ fn lobber_splash_excludes_the_direct_hit_allies_and_cover() {
     let mut sim = Simulation::default();
     coach.fire(&mut players[0], Trigger::Held, &mut sim);
     for _ in 0..3 {
-        sim.step(&map, &mut players);
+        sim.step(&mut map, &mut players);
     }
     assert_eq!(players[1].hp, 56);
     assert_eq!(players[2].hp, 69);

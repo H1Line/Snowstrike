@@ -6,7 +6,7 @@ use crate::{
     arena::{Arena, Surface},
     player::{HULL_RADIUS, Player},
     simulation::Lock,
-    weapons::Gun,
+    weapons::{Gadget, Gun},
 };
 use glam::Vec3;
 
@@ -157,8 +157,20 @@ impl Shot {
         to: Vec3,
         age: Option<usize>,
     ) -> Option<Contact> {
+        self.trace(arena, targets, from, to, age, None)
+    }
+
+    fn trace(
+        self,
+        arena: &Arena,
+        targets: &[Player],
+        from: Vec3,
+        to: Vec3,
+        age: Option<usize>,
+        ignore_unit: Option<u64>,
+    ) -> Option<Contact> {
         let mut hit = arena
-            .ray(from, to, self.kind == Kind::Ice)
+            .ray_ignoring(from, to, self.kind == Kind::Ice, ignore_unit)
             .map(|r| Contact {
                 point: r.point,
                 normal: r.normal,
@@ -212,10 +224,18 @@ impl Shot {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Launcher {
+    Hand,
+    Gun(Gun),
+    Gadget(Gadget),
+    Turret(u64),
+}
+
 #[derive(Clone, Copy, Debug)]
 pub struct Ball {
     pub shot: Shot,
-    pub gun: Option<Gun>,
+    pub launcher: Launcher,
     pub position: Vec3,
     pub velocity: Vec3,
     pub gravity: f64,
@@ -234,6 +254,43 @@ pub enum Flight {
 }
 
 impl Ball {
+    pub(crate) fn from_gadget(p: &Player, gadget: Gadget) -> Self {
+        let physics = gadget.ballistics();
+        let pod = gadget.is_pod();
+        Self {
+            shot: Shot {
+                owner: p.id,
+                team: p.team,
+                kind: Kind::Snow,
+            },
+            launcher: Launcher::Gadget(gadget),
+            position: p.eye(),
+            velocity: if pod {
+                physics.velocity(p)
+            } else {
+                p.direction() * physics.speed
+            },
+            gravity: physics.gravity,
+            power: if pod { 0 } else { 100 },
+            remaining: LIFETIME,
+            rewind: if pod {
+                0
+            } else {
+                Self::rewind(p, MAX_REWIND as u8)
+            },
+            rebounds: 0,
+            lock: None,
+        }
+    }
+
+    fn rewind(p: &Player, limit: u8) -> u8 {
+        if p.view_age > 0 {
+            p.view_age.min(limit)
+        } else {
+            (f64::from(p.ping_ms) * 0.03).round().min(5.) as u8
+        }
+    }
+
     pub(crate) fn from_gun(p: &Player, gun: Gun, velocity: Vec3) -> Self {
         let stats = gun.stats();
         Self {
@@ -242,7 +299,7 @@ impl Ball {
                 team: p.team,
                 kind: p.kind(),
             },
-            gun: Some(gun),
+            launcher: Launcher::Gun(gun),
             position: p.eye(),
             velocity,
             gravity: stats.ballistics.gravity,
@@ -250,10 +307,8 @@ impl Ball {
             remaining: LIFETIME,
             rewind: if gun == Gun::Guided {
                 0
-            } else if p.view_age > 0 {
-                p.view_age.min(MAX_REWIND as u8)
             } else {
-                (f64::from(p.ping_ms) * 0.03).round().min(5.) as u8
+                Self::rewind(p, MAX_REWIND as u8)
             },
             rebounds: if p.kind() == Kind::Bounce { 4 } else { 0 },
             lock: None,
@@ -271,18 +326,13 @@ impl Ball {
 
     pub fn with_ballistics(p: &Player, params: Ballistics) -> Self {
         let kind = p.hand.kind;
-        let rewind = if p.view_age > 0 {
-            p.view_age.min(9)
-        } else {
-            (f64::from(p.ping_ms) * 0.03).round().min(5.) as u8
-        };
         Self {
             shot: Shot {
                 owner: p.id,
                 team: p.team,
                 kind,
             },
-            gun: None,
+            launcher: Launcher::Hand,
             position: p.eye(),
             velocity: params.velocity(p),
             gravity: params.gravity,
@@ -293,7 +343,7 @@ impl Ball {
                     (p.hand.strength() * 18.).round() as u8
                 },
             remaining: LIFETIME,
-            rewind,
+            rewind: Self::rewind(p, 9),
             rebounds: if kind == Kind::Bounce { 4 } else { 0 },
             lock: None,
         }
@@ -307,8 +357,15 @@ impl Ball {
         }
         let end = self.position + self.velocity * DT as f32
             - Vec3::Y * (0.5 * self.gravity * DT * DT) as f32;
-        let hit = self.shot.contact(arena, targets, self.position, end, age);
-        if self.gun == Some(Gun::Avalanche)
+        let (targets, ignore) = match self.launcher {
+            Launcher::Gadget(g) if g.is_pod() => (&[][..], None),
+            Launcher::Turret(id) => (targets, Some(id)),
+            _ => (targets, None),
+        };
+        let hit = self
+            .shot
+            .trace(arena, targets, self.position, end, age, ignore);
+        if self.launcher == Launcher::Gun(Gun::Avalanche)
             && let Some(Contact {
                 collider: Collider::Player { .. },
                 point,

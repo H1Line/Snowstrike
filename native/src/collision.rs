@@ -1,9 +1,9 @@
 //! Upright capsule queries for movement and transfer on the park's box geometry.
 use crate::{
-    arena::{Arena, Block, Surface},
+    arena::{Arena, Block, Shape, Surface},
     player::HULL_RADIUS,
 };
-use glam::{Vec2, Vec3, vec2, vec3};
+use glam::{Vec2, Vec3, Vec3Swizzles, vec2, vec3};
 
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Sweep {
@@ -17,20 +17,80 @@ fn signed_gap(x: f32, half: f32) -> f32 {
 }
 
 impl Block {
+    /// Radius check for the upright placement probe from Snowballs/field.gd.
+    /// Clip a ramp's cross-section to the probe's height before testing XZ.
+    pub(crate) fn overlaps_probe(&self, base: Vec3, radius: f32, height: f32) -> bool {
+        let half = self.size * 0.5;
+        let p = base - self.center;
+        if self.roll != 0. {
+            let rotation = Vec2::from_angle(self.roll);
+            let corners = [
+                vec2(-half.x, -half.y),
+                vec2(half.x, -half.y),
+                vec2(half.x, half.y),
+                vec2(-half.x, half.y),
+            ]
+            .map(|v| rotation.rotate(v));
+            let (mut lo, mut hi) = (f32::INFINITY, f32::NEG_INFINITY);
+            for i in 0..4 {
+                let a = corners[i];
+                let b = corners[(i + 1) % 4];
+                if (p.y..=p.y + height).contains(&a.y) {
+                    lo = lo.min(a.x);
+                    hi = hi.max(a.x);
+                }
+                for y in [p.y, p.y + height] {
+                    if (a.y < y) != (b.y < y) {
+                        let x = a.x + (b.x - a.x) * (y - a.y) / (b.y - a.y);
+                        lo = lo.min(x);
+                        hi = hi.max(x);
+                    }
+                }
+            }
+            return lo <= hi
+                && vec2(p.x - p.x.clamp(lo, hi), signed_gap(p.z, half.z)).length_squared()
+                    <= radius * radius;
+        }
+        if p.y > half.y || p.y + height < -half.y {
+            return false;
+        }
+        if self.shape == Shape::Cylinder {
+            return p.xz().length_squared() <= (radius + half.x).powi(2);
+        }
+        let local = self.basis().transpose() * p;
+        vec2(signed_gap(local.x, half.x), signed_gap(local.z, half.z)).length_squared()
+            <= radius * radius
+    }
+
     // Vector from the box to the nearest point of the capsule axis. All park
     // ramps rotate about Z, so the XY and Z minimizations are independent.
     fn separation(&self, feet: Vec3, height: f32) -> Vec3 {
-        let local = feet - self.center;
+        let offset = feet - self.center;
+        let local = if matches!(self.shape, Shape::Wall(_)) {
+            self.basis().transpose() * offset
+        } else {
+            offset
+        };
         let half = self.size * 0.5;
         let bottom = local.y + HULL_RADIUS;
         let top = local.y + height - HULL_RADIUS;
         let dz = signed_gap(local.z, half.z);
+        if self.shape == Shape::Cylinder {
+            let radial = local.xz();
+            let gap = radial - radial.clamp_length_max(half.x);
+            return vec3(gap.x, signed_gap(0_f32.clamp(bottom, top), half.y), gap.y);
+        }
         if self.roll == 0. {
-            return vec3(
+            let gap = vec3(
                 signed_gap(local.x, half.x),
                 signed_gap(0_f32.clamp(bottom, top), half.y),
                 dz,
             );
+            return if matches!(self.shape, Shape::Wall(_)) {
+                self.basis() * gap
+            } else {
+                gap
+            };
         }
 
         let rotation = Vec2::from_angle(self.roll);
@@ -72,7 +132,12 @@ impl Arena {
             let Some(surface) = block.surface else {
                 continue;
             };
-            if (feet.z - block.center.z).abs() > block.size.z * 0.5 + HULL_RADIUS + delta.z.abs() {
+            let span = if matches!(block.shape, Shape::Wall(_)) {
+                block.size.xz().length()
+            } else {
+                block.size.z
+            };
+            if (feet.z - block.center.z).abs() > span * 0.5 + HULL_RADIUS + delta.z.abs() {
                 continue;
             }
 

@@ -1,15 +1,17 @@
 //! Resolve active projectiles in launch order, as in Snowballs/simulation.gd.
+mod field;
 mod guided;
+pub use field::Unit;
 pub(crate) use guided::Lock;
 pub use guided::{RESPONSE_COUNT, Warning};
 
 use crate::{
     DT,
-    arena::Arena,
+    arena::{Arena, Surface},
     player::{HULL_RADIUS, Player, Trigger},
     random::Random,
-    throws::{Ball, Collider, Contact, Flight, Kind, LIFETIME, Shot},
-    weapons::Gun,
+    throws::{Ball, Collider, Contact, Flight, Kind, LIFETIME, Launcher, Shot},
+    weapons::{Gadget, Gun},
 };
 use glam::{Vec3, vec3};
 
@@ -30,6 +32,7 @@ pub enum Event {
         lethal: bool,
     },
     Warp(i32),
+    RocketJump(i32),
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -68,7 +71,7 @@ impl Simulation {
     pub fn launch(&mut self, arena: &Arena, players: &mut [Player], i: usize, fire: Trigger) {
         let before = self.balls.len();
         players[i].fire(fire, &mut self.random, &mut self.balls);
-        if self.balls.len() > before && self.balls[before].gun == Some(Gun::Guided) {
+        if self.balls.len() > before && self.balls[before].launcher == Launcher::Gun(Gun::Guided) {
             self.acquire(arena, players, before);
         }
     }
@@ -162,7 +165,7 @@ impl Simulation {
                 let (s, c) = (i as f32 * std::f32::consts::FRAC_PI_4).sin_cos();
                 let (speed, lift) = if i % 2 == 0 { (3.1, 5.) } else { (2.4, 5.6) };
                 self.next.push(Ball {
-                    gun: None,
+                    launcher: Launcher::Hand,
                     shot: Shot {
                         kind: Kind::Shard,
                         ..shot
@@ -233,7 +236,7 @@ impl Simulation {
     }
 
     /// Events belong to one tick. Move and equip all players before stepping.
-    pub fn step(&mut self, arena: &Arena, players: &mut [Player]) {
+    pub fn step(&mut self, arena: &mut Arena, players: &mut [Player]) {
         self.events.clear();
         for p in &mut *players {
             self.effects(p);
@@ -254,7 +257,7 @@ impl Simulation {
 
     // The basic kit includes the icicle in slot four. Its sweep happens before
     // this tick's history is recorded and never creates a flying projectile.
-    pub(crate) fn strike(&mut self, arena: &Arena, players: &mut [Player], i: usize) {
+    pub(crate) fn strike(&mut self, arena: &mut Arena, players: &mut [Player], i: usize) {
         let p = &mut players[i];
         if p.hp == 0 || p.hand.cooldown > 0. {
             return;
@@ -290,11 +293,14 @@ impl Simulation {
                 && let Some(p) = players.iter_mut().find(|p| p.id == id)
             {
                 self.affect(p, shot, 35, false);
+            } else if let Collider::Terrain(Surface::Placed(id)) = hit.collider {
+                arena.damage_unit(id, shot.team, 35);
             }
         }
     }
 
-    pub(crate) fn fly(&mut self, arena: &Arena, players: &mut [Player]) {
+    pub(crate) fn fly(&mut self, arena: &mut Arena, players: &mut [Player]) {
+        self.field_tick(arena, players);
         for p in &mut *players {
             p.record_pose();
         }
@@ -325,6 +331,14 @@ impl Simulation {
                 kind: shot.kind,
                 melee: false,
             });
+            if let Launcher::Gadget(gadget) = ball.launcher {
+                if gadget == Gadget::Rocket {
+                    self.rocket_jump(players, shot.owner, hit);
+                } else {
+                    self.place(arena, players, shot.owner, gadget, hit);
+                    continue;
+                }
+            }
             if shot.kind.is_grenade() || shot.kind == Kind::Shard {
                 self.detonate(arena, players, ball, hit);
                 continue;
@@ -340,12 +354,16 @@ impl Simulation {
                 ball.velocity = ball.velocity.reflect(hit.normal.normalize()) * 0.82;
                 self.next.push(ball);
             }
+            if let Collider::Terrain(Surface::Placed(id)) = hit.collider {
+                arena.damage_unit(id, shot.team, ball.power);
+                continue;
+            }
             if let Collider::Player { id, head } = hit.collider
                 && let Some(p) = players.iter_mut().find(|p| p.id == id)
             {
                 self.affect(p, shot, ball.power, head);
             }
-            if ball.gun == Some(Gun::Lobber) {
+            if ball.launcher == Launcher::Gun(Gun::Lobber) {
                 let origin = hit.point + hit.normal * 0.06;
                 for p in &mut *players {
                     if matches!(hit.collider, Collider::Player { id, .. } if id == p.id) {

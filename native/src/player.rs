@@ -4,7 +4,7 @@ use glam::Vec3;
 
 use crate::DT;
 use crate::throws::{Ball, Kind, MAX_REWIND};
-use crate::weapons::{Arsenal, Slot};
+use crate::weapons::Arsenal;
 
 pub const WIND_MIN: u8 = 6;
 pub const WIND_MAX: u8 = 48;
@@ -130,7 +130,7 @@ impl Player {
         next.hand.bag = self.hand.bag;
         next.hand.shots = self.hand.shots;
         next.guns = self.guns.clone();
-        next.guns.refill = 0.;
+        next.guns.respawn();
         next.ping_ms = self.ping_ms;
         *self = next;
     }
@@ -246,12 +246,20 @@ impl Player {
         pulse.then_some(self.lemon_owner)
     }
 
+    pub fn throwable_available(&self) -> bool {
+        self.guns.throwable()
+            && if self.guns.active_gadget().is_some() {
+                self.guns.charges > 0
+            } else {
+                self.hand.available(self.hand.kind)
+            }
+    }
+
     pub fn throw_tick(&mut self, input: Trigger) -> Option<Ball> {
         if input == Trigger::Cancel
-            || self.guns.slot != Slot::Hands
             || self.hp == 0
             || self.hand.cooldown > 0.
-            || !self.hand.available(self.hand.kind)
+            || !self.throwable_available()
         {
             self.hand.wind = 0;
             return None;
@@ -264,13 +272,16 @@ impl Player {
             return None;
         }
 
-        let ball = Ball::from_hand(self);
+        let pod = self.guns.active_gadget();
+        let ball = self.thrown_projectile();
         self.shield = 0.;
         let hand = &mut self.hand;
-        if hand.kind != Kind::Snow {
+        if pod.is_none() && hand.kind != Kind::Snow {
             hand.bag[hand.kind as usize] -= 1;
         }
-        hand.cooldown = if hand.kind.is_grenade() {
+        hand.cooldown = if let Some(pod) = pod {
+            pod.delay()
+        } else if hand.kind.is_grenade() {
             0.85
         } else {
             0.27 + f64::from(WIND_MIN.saturating_sub(hand.wind)) * DT
@@ -278,5 +289,12 @@ impl Player {
         hand.shots += 1;
         hand.wind = 0;
         Some(ball)
+    }
+
+    pub(crate) fn thrown_projectile(&self) -> Ball {
+        match self.guns.active_gadget() {
+            Some(pod) => Ball::from_gadget(self, pod),
+            None => Ball::from_hand(self),
+        }
     }
 }

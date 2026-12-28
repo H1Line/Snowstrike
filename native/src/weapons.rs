@@ -16,10 +16,58 @@ pub enum Slot {
     Primary,
     Secondary,
     Blade,
+    Gadget,
 }
 
 impl Slot {
     pub const ORDER: [Self; 4] = [Self::Hands, Self::Primary, Self::Secondary, Self::Blade];
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "client", derive(serde::Serialize, serde::Deserialize))]
+#[repr(u8)]
+pub enum Gadget {
+    Rocket = 10,
+    Turret,
+    Fort,
+}
+
+impl Gadget {
+    pub const ALL: [Self; 3] = [Self::Rocket, Self::Turret, Self::Fort];
+
+    pub fn title(self) -> &'static str {
+        match self {
+            Self::Rocket => "Ракетница",
+            Self::Turret => "Турель",
+            Self::Fort => "Снежная крепость",
+        }
+    }
+
+    pub fn charges(self) -> u8 {
+        if self == Self::Turret { 2 } else { 3 }
+    }
+
+    pub fn is_pod(self) -> bool {
+        self != Self::Rocket
+    }
+
+    pub fn delay(self) -> f64 {
+        if self.is_pod() { 0.95 } else { 0.78 }
+    }
+
+    pub fn ballistics(self) -> Ballistics {
+        if self.is_pod() {
+            Ballistics {
+                speed: 15.,
+                gravity: 19.,
+            }
+        } else {
+            Ballistics {
+                speed: 225.,
+                gravity: 0.,
+            }
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -128,6 +176,9 @@ impl Gun {
 pub struct Arsenal {
     pub primary: Option<Gun>,
     pub backup: Option<Gun>,
+    pub gadget: Option<Gadget>,
+    pub charges: u8,
+    rocket_held: bool,
     pub slot: Slot,
     pub refill: f64,
     stock: [u8; 10],
@@ -163,16 +214,43 @@ impl Arsenal {
         [self.primary, self.backup].into_iter().flatten()
     }
 
+    pub fn with_gadget(mut self, gadget: Option<Gadget>) -> Self {
+        self.gadget = gadget;
+        self.charges = gadget.map_or(0, Gadget::charges);
+        self
+    }
+
+    pub fn active_gadget(&self) -> Option<Gadget> {
+        self.gadget.filter(|_| self.slot == Slot::Gadget)
+    }
+
+    pub fn throwable(&self) -> bool {
+        self.slot == Slot::Hands || self.active_gadget().is_some_and(Gadget::is_pod)
+    }
+
+    pub fn can_aim(&self) -> bool {
+        self.current().is_some() || self.active_gadget() == Some(Gadget::Rocket)
+    }
+
+    pub(crate) fn respawn(&mut self) {
+        self.rocket_held = false;
+        self.refill = 0.;
+    }
+
     pub fn at(&self, slot: Slot) -> Option<Gun> {
         match slot {
             Slot::Primary => self.primary,
             Slot::Secondary => self.backup,
-            Slot::Hands | Slot::Blade => None,
+            Slot::Hands | Slot::Blade | Slot::Gadget => None,
         }
     }
 
     pub fn has(&self, slot: Slot) -> bool {
-        matches!(slot, Slot::Hands | Slot::Blade) || self.at(slot).is_some()
+        match slot {
+            Slot::Hands | Slot::Blade => true,
+            Slot::Gadget => self.gadget.is_some(),
+            _ => self.at(slot).is_some(),
+        }
     }
 
     pub fn current(&self) -> Option<Gun> {
@@ -197,7 +275,7 @@ impl Player {
     pub fn kind(&self) -> Kind {
         match self.guns.slot {
             Slot::Hands => self.hand.kind,
-            Slot::Blade => Kind::Snow,
+            Slot::Blade | Slot::Gadget => Kind::Snow,
             _ => self.guns.kind,
         }
     }
@@ -218,6 +296,7 @@ impl Player {
         }
         guns.slot = slot;
         guns.refill = 0.;
+        guns.rocket_held = false;
         self.hand.wind = 0;
         self.hand.cooldown = self.hand.cooldown.max(0.23);
         guns.kind = if guns.current() == Some(Gun::Guided) && self.hand.available(guns.guided) {
@@ -291,6 +370,26 @@ impl Player {
     }
 
     pub(crate) fn fire(&mut self, trigger: Trigger, random: &mut Random, balls: &mut Vec<Ball>) {
+        if let Some(gadget) = self.guns.active_gadget() {
+            if gadget.is_pod() {
+                balls.extend(self.throw_tick(trigger));
+                return;
+            }
+            // A rocket uses the rising edge, including a complete click between ticks.
+            let held = std::mem::replace(&mut self.guns.rocket_held, trigger == Trigger::Held);
+            if self.hp > 0
+                && self.hand.cooldown <= 0.
+                && self.guns.charges > 0
+                && (trigger == Trigger::Tap || (trigger == Trigger::Held && !held))
+            {
+                self.guns.charges -= 1;
+                self.hand.shots += 1;
+                self.hand.cooldown = gadget.delay();
+                self.shield = 0.;
+                balls.push(Ball::from_gadget(self, gadget));
+            }
+            return;
+        }
         let Some(gun) = self.guns.current() else {
             if self.guns.slot == Slot::Hands {
                 balls.extend(self.throw_tick(trigger));

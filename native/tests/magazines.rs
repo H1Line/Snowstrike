@@ -73,7 +73,10 @@ fn original_switch_delay_reload_ticks_and_special_volley_cost() {
         sim.launch(&arena, &mut players, 0, Trigger::Tap);
         assert_eq!(sim.balls.len(), pellets);
         for b in &sim.balls {
-            assert_eq!((b.shot.kind, b.power, b.gun), (Kind::Ice, power, Some(gun)));
+            assert_eq!(
+                (b.shot.kind, b.power, b.launcher),
+                (Kind::Ice, power, snowstrike::throws::Launcher::Gun(gun))
+            );
         }
         assert_eq!(players[0].hand.bag[1], 15);
         assert_eq!(players[0].rounds(gun), stock - 1);

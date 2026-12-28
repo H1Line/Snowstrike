@@ -53,7 +53,7 @@ impl Lane {
             for p in &mut self.players {
                 p.equip(false, None);
             }
-            self.sim.step(&self.map, &mut self.players);
+            self.sim.step(&mut self.map, &mut self.players);
         }
     }
 }

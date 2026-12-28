@@ -138,12 +138,16 @@ impl Climb {
 }
 
 impl Motion {
+    pub(crate) fn leave_ground(&mut self) {
+        self.grounded = false;
+        self.grace = 0.;
+    }
+
     pub(crate) fn on_warp(&mut self) {
         self.climb.frame = 0;
         self.slide = 0.;
         self.dash_ticks = 0;
-        self.grounded = false;
-        self.grace = 0.;
+        self.leave_ground();
     }
 
     pub fn climb_pose(&self) -> Vec2 {

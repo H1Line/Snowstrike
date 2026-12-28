@@ -27,7 +27,7 @@ pub(crate) struct Lock {
     challenge: Option<usize>,
 }
 
-fn chest(p: &Player) -> Vec3 {
+pub(super) fn chest(p: &Player) -> Vec3 {
     p.position + Vec3::Y * (p.pose().height * 0.61)
 }
 

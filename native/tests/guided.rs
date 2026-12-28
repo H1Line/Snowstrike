@@ -41,7 +41,7 @@ impl Duel {
     }
 
     fn tick(&mut self) {
-        self.sim.step(&self.arena, &mut self.players);
+        self.sim.step(&mut self.arena, &mut self.players);
     }
 }
 

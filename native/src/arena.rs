@@ -1,12 +1,21 @@
-//! The boxes of Maps/arena.gd. Render meshes and projectile queries share the layout.
+//! Park geometry and placed cover. Movement and projectile queries share the layout.
 
-use glam::{Mat3, Vec3, vec3};
+use crate::simulation::Unit;
+use glam::{Mat3, Vec3, Vec3Swizzles, vec3};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Surface {
     Snow,
     Ice,
     Soft,
+    Placed(u64),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) enum Shape {
+    Box,
+    Wall(f32),
+    Cylinder,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -14,6 +23,7 @@ pub struct Block {
     pub center: Vec3,
     pub size: Vec3,
     pub roll: f32,
+    pub(crate) shape: Shape,
     /// Invisible perimeter walls have no material. Painted lines have no collision.
     pub tile: Option<u8>,
     pub surface: Option<Surface>,
@@ -32,18 +42,26 @@ impl Block {
             center,
             size,
             roll: 0.,
+            shape: Shape::Box,
             tile: None,
             surface: Some(surface),
         }
     }
 
     pub fn basis(&self) -> Mat3 {
-        Mat3::from_rotation_z(self.roll)
+        if let Shape::Wall(yaw) = self.shape {
+            Mat3::from_rotation_y(yaw)
+        } else {
+            Mat3::from_rotation_z(self.roll)
+        }
     }
 
     // Slab intersection in the box's own axes. As in the original ray query,
     // a ray starting inside a solid reports a hit at its origin, with no normal.
     fn intersect(&self, from: Vec3, delta: Vec3) -> Option<(f32, Vec3)> {
+        if self.shape == Shape::Cylinder {
+            return self.intersect_cylinder(from - self.center, delta);
+        }
         let basis = self.basis();
         let p = basis.transpose() * (from - self.center);
         let d = basis.transpose() * delta;
@@ -70,12 +88,57 @@ impl Block {
         }
         Some((near, normal))
     }
+
+    fn intersect_cylinder(&self, start: Vec3, delta: Vec3) -> Option<(f32, Vec3)> {
+        let half = self.size.y * 0.5;
+        let radius = self.size.x * 0.5;
+        let p = start.xz();
+        let d = delta.xz();
+        let a = d.length_squared();
+        let b = p.dot(d);
+        let c = p.length_squared() - radius * radius;
+        let (mut near, mut far) = (0_f32, 1_f32);
+        let mut normal = Vec3::ZERO;
+        if a < 1e-14 {
+            if c > 0. {
+                return None;
+            }
+        } else {
+            let disc = b * b - a * c;
+            if disc < 0. {
+                return None;
+            }
+            let root = disc.sqrt();
+            let t = (-b - root) / a;
+            if t > 0. {
+                near = t;
+                let side = (p + d * t).normalize_or_zero();
+                normal = vec3(side.x, 0., side.y);
+            }
+            far = far.min((-b + root) / a);
+        }
+        if delta.y.abs() < 1e-8 {
+            if start.y.abs() > half {
+                return None;
+            }
+        } else {
+            let bottom = (-half - start.y) / delta.y;
+            let top = (half - start.y) / delta.y;
+            if bottom.min(top) > near {
+                near = bottom.min(top);
+                normal = -delta.y.signum() * Vec3::Y;
+            }
+            far = far.min(bottom.max(top));
+        }
+        (near <= far).then_some((near, normal))
+    }
 }
 
 #[derive(Default)]
 pub struct Arena {
     pub blocks: Vec<Block>,
     pub firs: Vec<(Vec3, f32)>,
+    pub units: Vec<Unit>,
 }
 
 impl Arena {
@@ -89,6 +152,16 @@ impl Arena {
     }
 
     pub fn ray(&self, from: Vec3, to: Vec3, pierce_soft: bool) -> Option<RayHit> {
+        self.ray_ignoring(from, to, pierce_soft, None)
+    }
+
+    pub(crate) fn ray_ignoring(
+        &self,
+        from: Vec3,
+        to: Vec3,
+        pierce_soft: bool,
+        ignore: Option<u64>,
+    ) -> Option<RayHit> {
         let delta = to - from;
         let mut nearest = f32::INFINITY;
         let mut result = None;
@@ -96,7 +169,9 @@ impl Arena {
             let Some(surface) = block.surface else {
                 continue;
             };
-            if pierce_soft && surface == Surface::Soft {
+            if (pierce_soft && surface == Surface::Soft)
+                || ignore.is_some_and(|id| surface == Surface::Placed(id))
+            {
                 continue;
             }
             if let Some((t, normal)) = block.intersect(from, delta)
@@ -162,6 +237,7 @@ impl Arena {
             center,
             size,
             roll,
+            shape: Shape::Box,
             tile: Some(tile),
             surface: None,
         });

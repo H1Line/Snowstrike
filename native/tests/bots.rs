@@ -210,7 +210,7 @@ fn path_cannot_clip_a_corner_or_cross_a_closed_wall() {
 // Tests/bot_aim.gd on the original project, 4.6.1, 120 throws per row.
 #[test]
 fn seeded_hand_accuracy_and_reaction_match_the_original() {
-    let map = Arena::default();
+    let mut map = Arena::default();
     for (level, counts, reaction) in [
         (Difficulty::Easy, [16, 11, 1], 36),
         (Difficulty::Medium, [30, 24, 4], 24),
@@ -241,7 +241,7 @@ fn seeded_hand_accuracy_and_reaction_match_the_original() {
                 if players[1].hand.shots < 120 {
                     coach.fire(&mut players[1], cmd.fire, &mut sim);
                 }
-                sim.step(&map, &mut players);
+                sim.step(&mut map, &mut players);
                 if players[0].hp < 100 {
                     hits += 1;
                     players[0].hp = 100;
