@@ -15,7 +15,7 @@ use snowstrike::{
     DT,
     bots::Difficulty,
     throws::Kind,
-    training::{Input, MAX_BOTS, Practice, SPECIAL, Settings, Training},
+    training::{Input, MAX_BOTS, Mode, Practice, SPECIAL, Settings, Training},
     weapons::{Arsenal, Gadget, Gun},
 };
 use winit::{
@@ -36,6 +36,7 @@ const USAGE: &str = "Snowstrike
   --windowed                Открыть в окне 1280 × 720
   --volatile                Не загружать и не сохранять настройки
   --bots N                  Тренировочный парк, 0–9 ботов (по умолчанию 3)
+  --mode N                  0 — превосходство, 1 — захват, 2 — заморозка, 4 — лига
   --difficulty N            0 — лёгкий, 1 — средний, 2 — эксперт
   --lane                    Неподвижная мишень
   --moving                  Движущаяся мишень
@@ -52,6 +53,7 @@ struct Options {
     windowed: bool,
     volatile: bool,
     bots: Option<usize>,
+    mode: Option<Mode>,
     difficulty: Option<Difficulty>,
     lane: bool,
     moving: bool,
@@ -78,6 +80,15 @@ impl Options {
                         "В тренировке можно выбрать от 0 до {MAX_BOTS} ботов"
                     );
                     result.bots = Some(count);
+                }
+                "--mode" => {
+                    let id = value()?.parse::<u8>().context("Номер режима")?;
+                    result.mode = Some(
+                        Mode::ALL
+                            .into_iter()
+                            .find(|&mode| mode as u8 == id)
+                            .with_context(|| format!("Режим {id} недоступен в тренировке"))?,
+                    );
                 }
                 "--difficulty" => {
                     result.difficulty = Some(match value()?.as_str() {
@@ -138,8 +149,8 @@ impl Options {
         ensure!(!result.lane || !result.moving, "Выберите один режим мишени");
         ensure!(
             !(result.lane || result.moving)
-                || (result.bots.is_none() && result.difficulty.is_none()),
-            "Параметры ботов недоступны в режиме мишени"
+                || (result.bots.is_none() && result.difficulty.is_none() && result.mode.is_none()),
+            "Параметры матча недоступны в режиме мишени"
         );
         ensure!(
             result.shot.is_none()
@@ -148,6 +159,7 @@ impl Options {
                     && result.ammo.is_empty()
                     && result.guns.is_empty()
                     && result.gadget.is_none()
+                    && result.mode.is_none()
                     && result.difficulty.is_none()),
             "Для контрольного броска нужны неподвижная мишень и исходное снаряжение"
         );
@@ -169,6 +181,7 @@ impl Options {
                 self.bots.unwrap_or(setup.bots)
             };
             setup.difficulty = self.difficulty.unwrap_or(setup.difficulty);
+            setup.mode = self.mode.unwrap_or(setup.mode);
             Training::practice(&self.ammo, setup, seed)
         };
         game.players[0].guns =
@@ -181,6 +194,7 @@ impl Options {
             && !self.moving
             && self.shot.is_none()
             && self.bots.is_none()
+            && self.mode.is_none()
             && self.difficulty.is_none()
     }
 
@@ -539,6 +553,30 @@ mod tests {
         let opts = parse("--bots 9 --difficulty 2 --shot team.png").unwrap();
         assert_eq!(opts.difficulty, Some(Difficulty::Expert));
         assert_eq!(opts.capture(15).players.len(), 10);
+    }
+
+    #[test]
+    fn only_supported_match_modes_can_be_started_or_captured() {
+        for mode in Mode::ALL {
+            let opts = parse(&format!("--mode {}", mode as u8)).unwrap();
+            assert!(!opts.show_setup());
+            assert_eq!(opts.start(1).rules.mode, mode);
+        }
+        let game = parse("--bots 3 --mode 4 --shot league.png")
+            .unwrap()
+            .capture(30);
+        assert_eq!(game.rules.mode, Mode::League);
+        assert!((game.time - 89.5).abs() < 1e-10);
+        for flags in [
+            "--mode 3",
+            "--mode 5",
+            "--mode 6",
+            "--mode 1 --lane",
+            "--mode 2 --moving",
+            "--mode 1 --shot throw.png",
+        ] {
+            assert!(parse(flags).is_err(), "{flags}");
+        }
     }
 
     #[test]

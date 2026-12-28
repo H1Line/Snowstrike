@@ -5,7 +5,7 @@ use snowstrike::{
     player::Trigger,
     simulation::Event,
     throws::Kind,
-    training::{Input, MAX_BOTS, Practice, Training},
+    training::{Input, MAX_BOTS, Message, Mode, Practice, Training},
     weapons::Gun,
 };
 
@@ -35,6 +35,7 @@ fn joined_balances_by_rank_and_uses_the_original_bot_kits() {
             bots: 3,
             team: 0,
             difficulty: Difficulty::Medium,
+            mode: Mode::Deathmatch,
         }
     );
     for team in 0..=1 {
@@ -104,8 +105,14 @@ fn bots_run_shoot_and_score_independently_of_rendering_and_pause() {
         assert!(p.id > 0 || p.hand.shots > 0);
     }
     let total = rendered.scores.iter().sum::<u8>();
-    assert_eq!(total, rendered.players.iter().map(|p| p.kills).sum::<u8>());
-    assert_eq!(total, rendered.players.iter().map(|p| p.deaths).sum::<u8>());
+    assert_eq!(
+        u16::from(total),
+        rendered.players.iter().map(|p| p.kills).sum::<u16>()
+    );
+    assert_eq!(
+        u16::from(total),
+        rendered.players.iter().map(|p| p.deaths).sum::<u16>()
+    );
 }
 
 #[test]
@@ -133,7 +140,13 @@ fn lethal_melee_starts_the_wait_before_the_victims_turn() {
     assert_eq!(g.scores, [1, 0]);
     assert_eq!(g.players[0].kills, 1);
     assert_eq!(g.players[1].deaths, 1);
-    assert_eq!((g.feed[0].owner, g.feed[0].victim), (Some(0), 1));
+    assert_eq!(
+        g.feed[0].message,
+        Message::Elimination {
+            owner: Some(0),
+            victim: 1
+        }
+    );
     assert_eq!(g.eliminations, [(1, 0.)]);
     advance(&mut g, 179);
     assert_eq!(g.players[1].hp, 0);
@@ -180,7 +193,10 @@ fn no_ally_keeps_the_camera_above_the_local_player() {
         let mut g = practice(n);
         g.players[0].position.y = -7.;
         advance(&mut g, 1);
-        assert_eq!(g.feed[0].owner, None);
+        assert!(matches!(
+            g.feed[0].message,
+            Message::Elimination { owner: None, .. }
+        ));
         assert_eq!(g.scores, [0, 1]);
         g.select_ally(1);
         assert_eq!(g.focus(), 0);
@@ -195,6 +211,7 @@ fn final_score_uses_the_entire_tick_and_restart_restores_the_kit() {
         bots: 1,
         team: 1,
         difficulty: Difficulty::Expert,
+        ..Default::default()
     };
     let mut g = Training::practice(&[Kind::Stone], setup, 42);
     g.players[0].nick = "Снег".into();
@@ -250,6 +267,7 @@ fn idle_training_reaches_the_score_limit_at_every_difficulty() {
                 bots,
                 difficulty,
                 team: 0,
+                ..Default::default()
             };
             let mut g = Training::practice(&[], setup, 19898);
             while !g.finished() && g.tick <= 54000 {
@@ -262,8 +280,14 @@ fn idle_training_reaches_the_score_limit_at_every_difficulty() {
             assert!(g.finished() && g.time > 0., "{setup:?} {:?}", g.scores);
             for team in 0..=1 {
                 let side = || g.players.iter().filter(|p| p.team as usize == team);
-                assert_eq!(side().map(|p| p.kills).sum::<u8>(), g.scores[team]);
-                assert_eq!(side().map(|p| p.deaths).sum::<u8>(), g.scores[1 - team]);
+                assert_eq!(
+                    side().map(|p| p.kills).sum::<u16>(),
+                    u16::from(g.scores[team])
+                );
+                assert_eq!(
+                    side().map(|p| p.deaths).sum::<u16>(),
+                    u16::from(g.scores[1 - team])
+                );
             }
         }
     }

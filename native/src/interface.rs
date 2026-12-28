@@ -7,7 +7,7 @@ use snowstrike::{
     movement::Movement,
     player::Trigger,
     simulation::RESPONSE_COUNT,
-    training::{Input, MAX_BOTS, Practice, Settings, Training, Wheel},
+    training::{Input, MAX_BOTS, Mode, Practice, Settings, Training, Wheel},
     view::{Camera, VIEW, ZOOMS, rotation},
     weapons::{Arsenal, Gun, Slot},
 };
@@ -95,6 +95,7 @@ pub enum Action {
     Crouch,
     Dash,
     Reload,
+    Assist,
     Table = 11,
     Fire,
     Heal,
@@ -255,6 +256,7 @@ pub struct Overlay {
     pub kit_edited: bool,
     equipment: Option<Equipment>,
     pub bots: usize,
+    pub mode: Mode,
     pub difficulty: Difficulty,
     pub name_missing: bool,
     fresh: bool,
@@ -278,6 +280,7 @@ impl Default for Overlay {
             kit_edited: false,
             equipment: None,
             bots: Practice::default().bots,
+            mode: Mode::default(),
             difficulty: Difficulty::default(),
             name_missing: false,
             fresh: false,
@@ -325,8 +328,7 @@ impl Overlay {
     }
 
     fn selectable(&self, index: usize) -> bool {
-        // Only the training park and team deathmatch are available in this client.
-        self.page != Page::Practice || !matches!(index, 1 | 2)
+        self.page != Page::Practice || index != 1
     }
 
     fn drag(&self, g: &mut Training) {
@@ -394,6 +396,7 @@ impl Overlay {
     fn leave(&mut self, g: &mut Training) {
         if self.from_setup {
             self.bots = Practice::default().bots;
+            self.mode = Mode::default();
             *g = self.new_game(g, 0);
             self.show_practice(g);
         } else {
@@ -404,6 +407,7 @@ impl Overlay {
     fn new_game(&self, g: &Training, bots: usize) -> Training {
         let setup = Practice {
             bots,
+            mode: self.mode,
             difficulty: self.difficulty,
             // The first player with automatic team selection joins Coral on a tie.
             team: self.identity.side.team().unwrap_or(0),
@@ -423,6 +427,13 @@ impl Overlay {
             0 => {
                 self.editing = true;
                 self.fresh = true;
+            }
+            2 => {
+                let i = Mode::ALL
+                    .iter()
+                    .position(|&mode| mode == self.mode)
+                    .unwrap();
+                self.mode = Mode::ALL[step(i, Mode::ALL.len())];
             }
             3 => self.bots = step(self.bots, MAX_BOTS + 1),
             4 => {
@@ -548,7 +559,7 @@ impl Overlay {
         if let Some(i) = self.hit()
             && matches!(
                 (self.page, i),
-                (Page::Settings, 0..=5) | (Page::Practice, 3..=5)
+                (Page::Settings, 0..=5) | (Page::Practice, 2..=5)
             )
         {
             self.editing = false;
@@ -850,6 +861,9 @@ impl Controls {
             if pressed(Action::Heal) {
                 self.pending.heal = true;
             }
+            if pressed(Action::Assist) {
+                self.pending.assist = true;
+            }
         }
     }
 
@@ -883,6 +897,7 @@ impl Controls {
         if self.held(Action::Fire) {
             input.fire = Trigger::Held;
         }
+        input.assist |= self.held(Action::Assist);
         input
     }
 }
@@ -1098,6 +1113,8 @@ mod tests {
         tap(&mut c, &mut g, Key(Enter));
         assert_eq!(c.ui.identity.nick, "Снежинка");
         tap(&mut c, &mut g, Key(ArrowDown));
+        assert_eq!(c.ui.index, 2);
+        tap(&mut c, &mut g, Key(ArrowDown));
         assert_eq!(c.ui.index, 3);
         for _ in 0..4 {
             tap(&mut c, &mut g, Key(ArrowLeft));
@@ -1135,6 +1152,46 @@ mod tests {
         tap(&mut c, &mut g, Key(Enter));
         assert!(g.paused && !g.finished() && !c.ui.exit);
         assert_eq!(c.ui.page, Page::Practice);
+    }
+
+    #[test]
+    fn mode_row_cycles_with_keys_mouse_and_wheel_and_help_respects_rebinding() {
+        let mut g = Training::practice(&[], Default::default(), 7);
+        let mut c = Controls::default();
+        c.ui.show_practice(&mut g);
+        c.ui.hover(&mut g, vec2(552., 220.));
+        c.scroll(&mut g, -1.);
+        assert_eq!(c.ui.mode, Mode::League);
+        tap(&mut c, &mut g, Key(ArrowRight));
+        assert_eq!(c.ui.mode, Mode::Deathmatch);
+        click(&mut c, &mut g, 552., 220.);
+        assert_eq!(c.ui.mode, Mode::Capture);
+        c.scroll(&mut g, 1.);
+        assert_eq!(c.ui.mode, Mode::Freeze);
+        click(&mut c, &mut g, 552., 449.);
+        assert_eq!(g.rules.mode, Mode::Freeze);
+        c.ui.bindings[Action::Assist as usize] = Key(KeyB);
+        tap(&mut c, &mut g, Key(KeyE));
+        assert!(!c.sample(&g).assist);
+        tap(&mut c, &mut g, Key(KeyB));
+        assert!(c.sample(&g).assist);
+        assert!(!c.sample(&g).assist);
+        c.button(&mut g, Key(KeyB), true);
+        for _ in 0..3 {
+            assert!(c.sample(&g).assist);
+        }
+        g.wheel.down = true;
+        g.wheel.held = 0.3;
+        // The radial wheel ignores taps but the held command keeps its help bit.
+        assert!(c.sample(&g).assist);
+        c.button(&mut g, Key(KeyB), false);
+        tap(&mut c, &mut g, Key(KeyB));
+        assert!(!c.sample(&g).assist);
+        g.restart();
+        assert_eq!(g.rules.mode, Mode::Freeze);
+        tap(&mut c, &mut g, Key(Escape));
+        click(&mut c, &mut g, 552., 347.);
+        assert_eq!(c.ui.mode, Mode::Deathmatch);
     }
 
     #[test]

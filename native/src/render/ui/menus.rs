@@ -186,7 +186,7 @@ fn practice(c: &mut Canvas, ui: &Overlay) {
     let values = [
         nick.as_str(),
         "Тренировочный парк",
-        "Снежное превосходство",
+        ui.mode.title(),
         &bots,
         ["Лёгкий", "Средний", "Эксперт"][ui.difficulty as usize],
         team.map_or("Авто", |t| TEAMS[t as usize]),

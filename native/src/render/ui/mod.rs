@@ -2,6 +2,7 @@ mod canvas;
 mod equipment;
 mod hud;
 mod menus;
+mod objectives;
 
 use super::gpu;
 use crate::interface::Overlay;

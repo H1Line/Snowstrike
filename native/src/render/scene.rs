@@ -9,7 +9,7 @@ use glam::{Mat4, Quat, Vec2, Vec3, vec3};
 use snowstrike::{
     player::Player,
     throws::{Kind, Launcher},
-    training::{MAX_BOTS, Training},
+    training::{MAX_BOTS, Mode, Rules, Training},
     view::{GRIP_TWIST, Hands, palm_frame, smooth},
     weapons::{Gadget, Gun, Slot},
 };
@@ -163,6 +163,7 @@ pub struct Scene {
     sphere: Range<u32>,
     fir: Range<u32>,
     snowman: Range<u32>,
+    frozen: Range<u32>,
     orbs: Vec<Range<u32>>,
     items: [Range<u32>; 13],
     projectiles: [Range<u32>; 3],
@@ -270,6 +271,9 @@ impl Scene {
         ))?);
         let snowman = library.add(&Mesh::prop(include_bytes!(
             "../../../Assets/models/front/snowman.glb"
+        ))?);
+        let frozen = library.add(&Mesh::prop(include_bytes!(
+            "../../../Assets/models/frozen.glb"
         ))?);
         let mut icons = Batches::default();
         let mut extents = [Vec2::ONE; ICON_COUNT];
@@ -417,6 +421,7 @@ impl Scene {
             sphere,
             fir,
             snowman,
+            frozen,
             orbs,
             items,
             projectiles,
@@ -530,6 +535,34 @@ impl Scene {
             );
         }
 
+        if game.rules.mode == Mode::Capture {
+            for (i, tile) in [6., 9.].into_iter().enumerate() {
+                let carrier = game.rules.carrier(i, &game.players);
+                if carrier.is_some_and(|p| p.id == game.players[0].id) {
+                    continue;
+                }
+                let (at, scale) = carrier.map_or((game.rules.bases[i], 1.), |p| {
+                    (p.position + Vec3::Y * 2.08, 0.45)
+                });
+                let yaw = if i == 0 { -1. } else { 1. } * std::f32::consts::FRAC_PI_2;
+                let pose = uniform_scale(at, scale) * Mat4::from_rotation_y(yaw);
+                b.push(Layer::World, &self.snowman, Instance::new(pose, PAINT, 0.));
+                let band = pose
+                    * Mat4::from_translation(Vec3::Y * 1.28)
+                    * Mat4::from_scale(vec3(0.88, 0.16, 0.88));
+                b.push(Layer::World, &self.cube, Instance::new(band, tile, 0.));
+            }
+        } else if game.rules.mode == Mode::League {
+            let segments = (Rules::RADIUS * 7.8).round() as u32;
+            for i in 0..segments {
+                let angle = std::f32::consts::TAU * i as f32 / segments as f32;
+                let pose = Mat4::from_rotation_y(angle)
+                    * Mat4::from_translation(vec3(0., 0.05, Rules::RADIUS))
+                    * Mat4::from_scale(vec3(0.61, 0.1, 0.21));
+                b.push(Layer::World, &self.cube, Instance::new(pose, 11., 0.));
+            }
+        }
+
         let mut bank = 0;
         for (index, target) in game.players.iter().enumerate() {
             if index == game.focus() {
@@ -538,7 +571,11 @@ impl Scene {
             if target.hp == 0 {
                 b.push(
                     Layer::World,
-                    &self.snowman,
+                    if game.rules.mode == Mode::Freeze {
+                        &self.frozen
+                    } else {
+                        &self.snowman
+                    },
                     Instance::new(
                         Mat4::from_rotation_translation(
                             Quat::from_rotation_y(target.yaw),

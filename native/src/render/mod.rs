@@ -503,6 +503,57 @@ mod tests {
 
     #[test]
     #[ignore = "requires a DX12 adapter on Windows or EGL on Linux"]
+    fn render_snowman_rescue_and_round_control() -> Result<()> {
+        use snowstrike::training::{Mode, Rules};
+        let mut renderer = pollster::block_on(Renderer::new(None))?;
+        let ui = Overlay::default();
+        let mut game = Training::staged(30);
+        let mut frame = |game: &mut Training| -> Result<_> {
+            for _ in 0..30 {
+                game.update_view(DT as f32);
+            }
+            renderer.draw(game, &ui)?;
+            renderer.pixels()
+        };
+        game.rules = Rules::new(Mode::Capture);
+        let home = frame(&mut game)?;
+        game.players[1].position = glam::vec3(0., 0.055, 1.);
+        game.rules.flags = [Some(2), Some(1)];
+        let carry = frame(&mut game)?;
+        let gold = [255, 208, 136];
+        let coral = [255, 133, 99];
+        assert_ne!(rgb(&home, 40, 490), rgb(&carry, 40, 490));
+        assert!((485..500).any(|y| (46..156).any(|x| rgb(&carry, x, y) == gold)));
+
+        game.rules = Rules::new(Mode::Freeze);
+        game.players[1].team = 0;
+        game.players[1].hp = 0;
+        game.players[1].rescue = 0.75;
+        let frozen = frame(&mut game)?;
+        let at = game
+            .view
+            .camera
+            .screen(game.players[1].position + glam::Vec3::Y * 2.26)
+            .unwrap();
+        assert!((10..30).any(|x| rgb(&frozen, at.x as usize + x, at.y as usize - 10) == coral));
+
+        game.rules = Rules::new(Mode::League);
+        game.players[1].team = 1;
+        game.players[1].hp = 100;
+        game.time = 90.;
+        game.rules.zone = 0.47;
+        let round = frame(&mut game)?;
+        assert_eq!(rgb(&round, 568, 72), coral);
+        assert_eq!(rgb(&round, 570, 72), [26; 3]);
+        game.rules.preparation = 5.;
+        let waiting = frame(&mut game)?;
+        assert_ne!(rgb(&waiting, 568, 72), coral);
+        assert_ne!(rgb(&waiting, 470, 240), rgb(&round, 470, 240));
+        Ok(())
+    }
+
+    #[test]
+    #[ignore = "requires a DX12 adapter on Windows or EGL on Linux"]
     fn render_full_teams_spectator_and_empty_park() -> Result<()> {
         let mut renderer = pollster::block_on(Renderer::new(None))?;
         let mut ui = Overlay::default();

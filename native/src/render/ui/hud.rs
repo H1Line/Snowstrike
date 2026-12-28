@@ -12,7 +12,7 @@ use snowstrike::{
     movement::DASH_COOLDOWN,
     player::{HEAL_TICKS, Player, RECOVERY_TICKS, WIND_MIN},
     throws::Kind,
-    training::{Training, Wheel},
+    training::{Message, Mode, Training, Wheel},
     view::{CENTER, ZOOMS, smooth},
     weapons::{Gadget, Gun, Slot},
 };
@@ -156,29 +156,51 @@ fn elimination(c: &mut Canvas, name: &str, age: f32, row: usize) {
 
 fn events(c: &mut Canvas, g: &Training) {
     for row in &g.feed {
-        let victim = &g.players[row.victim].nick;
-        let owner = row.owner.map_or("Снег", |i| g.players[i].nick.as_str());
         let alpha = smooth(0., 0.13, row.age) * smooth(0., 0.15, 1.98 - row.age);
-        let edge = 1136. + ((1. - alpha) * 48.).round();
+        let mut edge = 1136. + ((1. - alpha) * 48.).round();
         let y = (17. + row.y).round();
-        let w = c.width(victim, 16, false).ceil() + 32.;
-        c.plate([edge - w, y, w, 30.], INK.lerp(RED, 0.28).with_w(alpha), 7.);
-        c.text(
-            victim,
-            vec2(edge - 16., y + 21.),
-            16,
-            SNOW.with_w(alpha),
-            false,
-            Right,
-        );
-        let edge = edge - w - 3.;
-        let w = c.width(owner, 16, false).ceil() + 32.;
+        if row.count > 1 {
+            let tint = if matches!(row.message, Message::Text(_)) {
+                BLUE
+            } else {
+                RED
+            };
+            c.plate([edge - 44., y, 44., 30.], tint.with_w(alpha), 5.);
+            c.text(
+                &format!("×{}", row.count),
+                vec2(edge - 22., y + 20.),
+                14,
+                INK.with_w(alpha),
+                true,
+                Mid,
+            );
+            edge -= 48.;
+        }
+        let (text, tint) = match &row.message {
+            Message::Text(text) => (text.as_str(), BLUE.lerp(SNOW, 0.63)),
+            Message::Elimination { owner, victim } => {
+                let victim = &g.players[*victim].nick;
+                let w = c.width(victim, 16, false).ceil() + 32.;
+                c.plate([edge - w, y, w, 30.], INK.lerp(RED, 0.28).with_w(alpha), 7.);
+                c.text(
+                    victim,
+                    vec2(edge - 16., y + 21.),
+                    16,
+                    SNOW.with_w(alpha),
+                    false,
+                    Right,
+                );
+                edge -= w + 3.;
+                (owner.map_or("Снег", |i| g.players[i].nick.as_str()), BLUE)
+            }
+        };
+        let w = c.width(text, 16, false).ceil() + 32.;
         c.plate([edge - w, y, w, 30.], SHADE.with_w(0.93 * alpha), 7.);
         c.text(
-            owner,
+            text,
             vec2(edge - w + 16., y + 21.),
             16,
-            BLUE.with_w(alpha),
+            tint.with_w(alpha),
             false,
             Left,
         );
@@ -652,6 +674,7 @@ pub fn draw(c: &mut Canvas, g: &Training, ui: &Overlay) {
     if p.hp > 0 {
         tags(c, g);
     }
+    super::objectives::markers(c, g, ui);
     if local.hp > 0 {
         if p.guns.current() == Some(Gun::Polar) && g.view.aim > 0.96 {
             scope(c, g.view.scope_index);
@@ -705,7 +728,11 @@ pub fn draw(c: &mut Canvas, g: &Training, ui: &Overlay) {
     if local.hp > 0 {
         sight(c, g);
     } else {
-        let waiting = format!("Возврат через {} с", local.wait.ceil() as u32);
+        let waiting = match g.rules.mode {
+            Mode::Freeze => "Заморозка".to_owned(),
+            Mode::League => "До нового раунда".to_owned(),
+            _ => format!("Возврат через {} с", local.wait.ceil() as u32),
+        };
         if g.focus() == 0 {
             c.plate([457., 499., 238., 32.], SHADE, 7.);
             c.text(&waiting, vec2(576., 521.), 16, SNOW, false, Mid);
@@ -732,6 +759,9 @@ pub fn draw(c: &mut Canvas, g: &Training, ui: &Overlay) {
                 c.text("Сменить", vec2(717., 605.), 15, SNOW, false, Left);
             }
         }
+    }
+    if g.rules.preparation > 0. {
+        super::objectives::preparation(c, g.rules.preparation.ceil() as u32);
     }
 }
 

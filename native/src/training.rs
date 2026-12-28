@@ -1,8 +1,9 @@
-//! Offline team deathmatch in the training park, plus the Tests/throws.gd reference lane.
+//! Offline team matches, plus the Tests/throws.gd reference lane.
+mod rules;
 use crate::{
     DT,
     arena::Arena,
-    bots::{Bot, Coach, Difficulty, loadout},
+    bots::{Bot, Coach, Difficulty, MatchView, loadout},
     movement::{Motion, Movement},
     player::{Player, Trigger, WIND_MIN},
     simulation::{Event, Simulation},
@@ -11,6 +12,7 @@ use crate::{
     weapons::{Arsenal, Slot},
 };
 use glam::{Vec2, Vec3, vec3};
+pub use rules::{Mode, Rules};
 use std::f32::consts::{FRAC_PI_2, PI, TAU};
 
 pub const LANE_ORIGIN: Vec3 = vec3(-8., 0.055, 0.);
@@ -33,6 +35,7 @@ pub struct Practice {
     pub bots: usize,
     pub difficulty: Difficulty,
     pub team: u8,
+    pub mode: Mode,
 }
 
 impl Default for Practice {
@@ -41,6 +44,7 @@ impl Default for Practice {
             bots: 3,
             difficulty: Difficulty::Medium,
             team: 0,
+            mode: Mode::Deathmatch,
         }
     }
 }
@@ -52,10 +56,16 @@ struct Teams {
     bots: Vec<Bot>,
 }
 
+#[derive(Debug, PartialEq, Eq)]
+pub enum Message {
+    Elimination { owner: Option<usize>, victim: usize },
+    Text(String),
+}
+
 #[derive(Debug)]
-pub struct Elimination {
-    pub owner: Option<usize>,
-    pub victim: usize,
+pub struct Notice {
+    pub message: Message,
+    pub count: u32,
     pub age: f32,
     pub y: f32,
 }
@@ -91,6 +101,7 @@ pub struct Input {
     pub movement: Movement,
     pub fire: Trigger,
     pub heal: bool,
+    pub assist: bool,
     pub ammo: Option<Kind>,
     pub slot: Option<Slot>,
     pub reload: bool,
@@ -169,10 +180,11 @@ pub struct Training {
     pub time: f64,
     pub end_left: f64,
     pub scores: [u8; 2],
+    pub rules: Rules,
     pub hit_left: f32,
     pub hurt_left: f32,
     pub damage_direction: f32,
-    pub feed: Vec<Elimination>,
+    pub feed: Vec<Notice>,
     pub eliminations: Vec<(usize, f32)>,
     pub bursts: Vec<Burst>,
     pub guide: Option<Guide>,
@@ -232,6 +244,8 @@ impl Training {
             players.push(bot);
         }
         let mut game = Self::start(specials, players);
+        game.rules = Rules::new(setup.mode);
+        game.time = setup.mode.duration();
         game.sim = Simulation::new(seed);
         game.teams = Some(Teams {
             setup,
@@ -263,7 +277,8 @@ impl Training {
             wheel: Wheel::default(),
             paused: false,
             tick: 0,
-            time: 900.,
+            time: Mode::Deathmatch.duration(),
+            rules: Rules::new(Mode::Deathmatch),
             end_left: 9.,
             scores: [0; 2],
             hit_left: 0.,
@@ -298,15 +313,6 @@ impl Training {
         self.wheel = Wheel::default();
         self.guide = None;
         self.players[0].hand.wind = 0;
-    }
-
-    pub fn finished(&self) -> bool {
-        self.time <= 0. || self.scores.iter().any(|&s| s >= 25)
-    }
-
-    pub fn winner(&self) -> Option<usize> {
-        let [red, blue] = self.scores;
-        (self.finished() && red != blue).then_some(usize::from(blue > red))
     }
 
     pub fn arc(&self) -> Option<ArcGuide> {
@@ -401,7 +407,11 @@ impl Training {
         if p.wait > 0. {
             return;
         }
-        let team = p.team;
+        self.spawn(i);
+    }
+
+    fn spawn(&mut self, i: usize) {
+        let team = self.players[i].team;
         let (at, yaw) = if let Some(teams) = &mut self.teams {
             if i > 0 {
                 teams.bots[i - 1] = Bot::default();
@@ -476,14 +486,40 @@ impl Training {
             return;
         };
         let state = &mut teams.bots[i - 1];
-        let command = teams
-            .coach
-            .think(state, i, &self.players, &self.arena, &self.sim, self.tick);
+        let command = teams.coach.decide(
+            state,
+            i,
+            MatchView {
+                players: &self.players,
+                arena: &self.arena,
+                sim: &self.sim,
+                rules: &self.rules,
+                tick: self.tick,
+            },
+        );
         let bot = &mut self.players[i];
         command.equip(bot);
         state.motion.tick(bot, &self.arena, command.movement);
         self.sim.effects(bot);
         teams.coach.fire(bot, command.fire, &mut self.sim);
+    }
+
+    fn post(&mut self, message: Message) {
+        let count = self
+            .feed
+            .iter()
+            .position(|row| row.message == message)
+            .map_or(1, |i| self.feed.remove(i).count + 1);
+        self.feed.insert(
+            0,
+            Notice {
+                message,
+                count,
+                age: 0.,
+                y: 0.,
+            },
+        );
+        self.feed.truncate(4);
     }
 
     fn feedback(&mut self, event: Event) {
@@ -517,8 +553,7 @@ impl Training {
                 }
                 let p = &mut self.players[victim];
                 p.deaths += 1;
-                p.wait = 3.;
-                self.scores[1 - p.team as usize] += 1;
+                self.rules.eliminated(p, &mut self.scores);
                 if self.settings.fx {
                     self.bursts.push(Burst::new(eye, p.position, None));
                 }
@@ -534,16 +569,7 @@ impl Training {
                     self.eliminations.insert(0, (victim, 0.));
                     self.eliminations.truncate(3);
                 }
-                self.feed.insert(
-                    0,
-                    Elimination {
-                        owner,
-                        victim,
-                        age: 0.,
-                        y: 0.,
-                    },
-                );
-                self.feed.truncate(4);
+                self.post(Message::Elimination { owner, victim });
             }
             Event::Impact { contact, kind, .. } if self.settings.fx => {
                 self.bursts.push(Burst::new(eye, contact.point, Some(kind)));
@@ -581,6 +607,10 @@ impl Training {
         }
         self.tick += 1;
         self.sim.events.clear();
+        if self.rules.waiting() {
+            self.advance_round();
+            return;
+        }
         for i in 0..self.players.len() {
             let first = self.sim.events.len();
             if self.players[i].hp == 0 {
@@ -601,10 +631,10 @@ impl Training {
         for i in first..self.sim.events.len() {
             self.feedback(self.sim.events[i]);
         }
-        self.select_ally(0);
         if !staged {
-            self.time = (self.time - DT).max(0.);
+            self.advance_rules(input.assist);
         }
+        self.select_ally(0);
         self.trace();
     }
 

@@ -1,4 +1,4 @@
-//! Team deathmatch decisions from Bots/coach.gd.
+//! Team decisions from Bots/coach.gd.
 mod grid;
 use crate::{
     arena::Arena,
@@ -7,6 +7,7 @@ use crate::{
     random::Random,
     simulation::Simulation,
     throws::{Ballistics, Kind},
+    training::{Mode, Rules},
     weapons::{Arsenal, Gun, Slot},
 };
 use glam::{IVec2, Vec2, Vec3, Vec3Swizzles};
@@ -266,6 +267,39 @@ pub struct Coach {
     random: Random,
 }
 
+/// Shared state at the instant a bot makes its decision.
+pub struct MatchView<'a> {
+    pub players: &'a [Player],
+    pub arena: &'a Arena,
+    pub sim: &'a Simulation,
+    pub rules: &'a Rules,
+    pub tick: u32,
+}
+
+fn objective(p: &Player, players: &[Player], rules: &Rules, pursuit: Vec3) -> Vec3 {
+    let team = p.team as usize;
+    match rules.mode {
+        Mode::Deathmatch => pursuit,
+        Mode::Capture if rules.flags[1 - team] == Some(p.id) => rules.bases[team],
+        Mode::Capture => rules
+            .carrier(team, players)
+            .map_or(rules.bases[1 - team], |carrier| carrier.position),
+        Mode::Freeze => players
+            .iter()
+            .filter(|other| other.team == p.team && other.hp == 0)
+            .min_by(|a, b| {
+                p.position
+                    .distance(a.position)
+                    .total_cmp(&p.position.distance(b.position))
+            })
+            .map_or(pursuit, |mate| mate.position),
+        Mode::League => {
+            let (s, c) = (p.id as f32).sin_cos();
+            Vec3::new(c, 0., s) * 1.6
+        }
+    }
+}
+
 fn wrap(angle: f32) -> f32 {
     (angle + PI).rem_euclid(TAU) - PI
 }
@@ -279,7 +313,7 @@ impl Coach {
         }
     }
 
-    /// Simulate in roster order. Later bots see the movements of earlier players.
+    /// Single-target combat without an objective.
     pub fn think(
         &mut self,
         state: &mut Bot,
@@ -289,6 +323,28 @@ impl Coach {
         sim: &Simulation,
         tick: u32,
     ) -> Command {
+        self.decide(
+            state,
+            index,
+            MatchView {
+                players,
+                arena,
+                sim,
+                tick,
+                rules: &Rules::new(Mode::Deathmatch),
+            },
+        )
+    }
+
+    /// Simulate in roster order. Later bots see the movements of earlier players.
+    pub fn decide(&mut self, state: &mut Bot, index: usize, world: MatchView<'_>) -> Command {
+        let MatchView {
+            players,
+            arena,
+            sim,
+            tick,
+            rules,
+        } = world;
         let p = &players[index];
         let level = self.difficulty as usize;
         let turn = tick + p.id.unsigned_abs() * 17;
@@ -314,9 +370,9 @@ impl Coach {
             }
             m.target = scan.target;
             m.healing = healing;
-            if m.route.needs_plan(scan.goal) {
-                m.route
-                    .plan(scan.goal, self.grid.path(p.position, scan.goal));
+            let goal = objective(p, players, rules, scan.goal);
+            if m.route.needs_plan(goal) {
+                m.route.plan(goal, self.grid.path(p.position, goal));
             }
         }
 
@@ -367,7 +423,7 @@ impl Coach {
             }
             target += target.cross(Vec3::Y).normalize_or_zero() * m.error.x + Vec3::Y * m.error.y;
             look = target.normalize_or_zero();
-            if distance < 9. {
+            if rules.mode == Mode::Deathmatch && distance < 9. {
                 walk = look.cross(Vec3::Y).normalize_or_zero() * (turn as f32 * 0.032).sin()
                     + walk * if distance > 5. { 0.3 } else { -0.6 };
             }
@@ -376,6 +432,9 @@ impl Coach {
                 && f32::from(p.guns.stock(gun)) < f32::from(gun.stats().capacity) * 0.45;
         }
 
+        if rules.mode == Mode::Freeze && p.position.distance(m.route.goal) < 1.9 {
+            walk = Vec3::ZERO;
+        }
         let desired = if look.abs().max_element() < 1e-5 {
             p.yaw
         } else {
