@@ -4,6 +4,7 @@ use glam::Vec3;
 
 use crate::DT;
 use crate::throws::{Ball, Kind, MAX_REWIND};
+use crate::weapons::Arsenal;
 
 pub const WIND_MIN: u8 = 6;
 pub const WIND_MAX: u8 = 48;
@@ -78,6 +79,7 @@ pub struct Player {
     pub recovery_left: u16,
     recovery_fraction: f64,
     pub hand: Hand,
+    pub guns: Arsenal,
     pub ping_ms: u32,
     pub view_age: u8,
     history: VecDeque<Pose>,
@@ -104,6 +106,7 @@ impl Player {
             recovery_left: 0,
             recovery_fraction: 0.,
             hand: Hand::default(),
+            guns: Arsenal::default(),
             ping_ms: 0,
             view_age: 0,
             history: VecDeque::with_capacity(MAX_REWIND + 2),
@@ -115,6 +118,8 @@ impl Player {
         next.hand.kind = self.hand.kind;
         next.hand.bag = self.hand.bag;
         next.hand.shots = self.hand.shots;
+        next.guns = self.guns.clone();
+        next.guns.refill = 0.;
         next.ping_ms = self.ping_ms;
         *self = next;
     }

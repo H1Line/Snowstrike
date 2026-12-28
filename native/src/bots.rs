@@ -1,7 +1,61 @@
-//! Team deathmatch observation and path following from Bots/coach.gd.
-use crate::{arena::Arena, player::Player, simulation::Simulation};
-use glam::{IVec2, Vec3, Vec3Swizzles};
-use std::collections::VecDeque;
+//! Team deathmatch decisions from Bots/coach.gd.
+mod grid;
+use crate::{
+    arena::Arena,
+    movement::{Motion, Movement},
+    player::{Player, Trigger},
+    random::Random,
+    simulation::Simulation,
+    throws::{Ballistics, Kind},
+    weapons::{Arsenal, Gun},
+};
+use glam::{IVec2, Vec2, Vec3, Vec3Swizzles};
+pub use grid::Grid;
+use std::{
+    collections::VecDeque,
+    f32::consts::{PI, TAU},
+};
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Difficulty {
+    Easy,
+    #[default]
+    Medium,
+    Expert,
+}
+
+pub fn loadout(index: usize) -> Arsenal {
+    use Gun::*;
+    const PRIMARY: [Gun; 6] = [Blizzard, Avalanche, Icicle, Snowstorm, Lobber, Polar];
+    Arsenal::new(
+        PRIMARY[index % PRIMARY.len()],
+        if index.is_multiple_of(2) {
+            Frost
+        } else {
+            Flurry
+        },
+    )
+}
+
+fn weapon(guns: &Arsenal, distance: f32) -> Option<Gun> {
+    let (Some(primary), Some(backup)) = (guns.primary, guns.backup) else {
+        return guns.primary.or(guns.backup);
+    };
+    if guns.refill > 0. {
+        return guns.current;
+    }
+    let using_backup = guns.current == Some(backup);
+    let prefer_backup = if primary == Gun::Avalanche {
+        distance > if using_backup { 13. } else { 16. }
+    } else {
+        distance < if using_backup { 8. } else { 6. }
+    };
+    if guns.stock(backup) > 0 && (guns.stock(primary) == 0 || prefer_backup) {
+        Some(backup)
+    } else {
+        Some(primary)
+    }
+}
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Target {
@@ -14,6 +68,10 @@ pub struct Target {
 pub struct Observation {
     pub goal: Vec3,
     pub target: Option<Target>,
+}
+
+fn blocked(bot: &Player, other: &Player, arena: &Arena, sim: &Simulation) -> bool {
+    sim.obscured(bot.eye(), other.eye()) || arena.ray(bot.eye(), other.eye(), false).is_some()
 }
 
 /// Keep the last observation between planning ticks. An unseen enemy can still
@@ -44,11 +102,7 @@ pub fn observe(
             continue;
         }
         let cost = f64::from(distance) * if previous == Some(other.id) { 0.77 } else { 1. };
-        if distance >= 36.
-            || cost >= best
-            || sim.obscured(bot.eye(), other.eye())
-            || arena.ray(bot.eye(), other.eye(), false).is_some()
-        {
+        if distance >= 36. || cost >= best || blocked(bot, other, arena, sim) {
             continue;
         }
         best = cost;
@@ -165,5 +219,197 @@ impl Route {
             self.planned = false;
         }
         command
+    }
+}
+
+struct Mind {
+    route: Route,
+    target: Option<Target>,
+    healing: bool,
+    ready: u32,
+    shots: Option<u32>,
+    error: Vec2,
+}
+
+#[derive(Default)]
+pub struct Bot {
+    pub motion: Motion,
+    mind: Option<Mind>,
+}
+
+#[derive(Debug, Default)]
+pub struct Command {
+    pub movement: Movement,
+    pub yaw: f32,
+    pub pitch: f32,
+    pub gun: Option<Gun>,
+    pub reload: bool,
+    pub fire: Trigger,
+}
+
+impl Command {
+    pub fn equip(&self, bot: &mut Player) {
+        bot.equip(false, None);
+        bot.equip_gun(self.gun, self.reload);
+        bot.yaw = self.yaw;
+        bot.pitch = self.pitch;
+    }
+}
+
+pub struct Coach {
+    grid: Grid,
+    difficulty: Difficulty,
+    random: Random,
+}
+
+fn wrap(angle: f32) -> f32 {
+    (angle + PI).rem_euclid(TAU) - PI
+}
+
+impl Coach {
+    pub fn new(arena: &Arena, difficulty: Difficulty, seed: u64) -> Self {
+        Self {
+            grid: Grid::training(arena),
+            difficulty,
+            random: Random::new(seed),
+        }
+    }
+
+    /// Simulate in roster order. Later bots see the movements of earlier players.
+    pub fn think(
+        &mut self,
+        state: &mut Bot,
+        index: usize,
+        players: &[Player],
+        arena: &Arena,
+        sim: &Simulation,
+        tick: u32,
+    ) -> Command {
+        let p = &players[index];
+        let level = self.difficulty as usize;
+        let turn = tick + p.id.unsigned_abs() * 17;
+        let healing = p.hand.kind == Kind::Healing;
+        let m = state.mind.get_or_insert_with(|| {
+            // new_mind rolls the first maneuver delay even outside the district.
+            self.random.range(17, 70);
+            Mind {
+                route: Route::new(p, tick),
+                target: None,
+                healing: false,
+                ready: 0,
+                shots: None,
+                error: Vec2::ZERO,
+            }
+        });
+        if turn.is_multiple_of([18, 12, 8][level]) || !m.route.planned {
+            let previous = m.target.map(|t| t.id);
+            let scan = observe(p, players, previous, healing, arena, sim);
+            if previous != scan.target.map(|t| t.id) {
+                m.ready = tick + [36, 24, 16][level] + self.random.range(0, 5);
+                m.shots = None;
+            }
+            m.target = scan.target;
+            m.healing = healing;
+            if m.route.needs_plan(scan.goal) {
+                m.route
+                    .plan(scan.goal, self.grid.path(p.position, scan.goal));
+            }
+        }
+
+        let steering = m.route.steer(p, tick, state.motion.grounded);
+        let mut walk = steering.walk;
+        let mut look = walk;
+        let mut cmd = Command {
+            gun: p.guns.current,
+            fire: if p.hand.wind > 0 {
+                Trigger::Cancel
+            } else {
+                Trigger::Up
+            },
+            ..Default::default()
+        };
+        let rival = m
+            .target
+            .filter(|_| m.healing == healing)
+            .and_then(|target| {
+                players
+                    .iter()
+                    .find(|other| other.id == target.id && other.hp > 0)
+                    .map(|other| (target, other))
+            });
+        if let Some((observed, other)) = rival {
+            cmd.gun = weapon(&p.guns, p.position.distance(other.position));
+            let gear = cmd
+                .gun
+                .map_or(Ballistics::HAND, |gun| gun.stats().ballistics);
+            let mut target = observed.tracking - p.eye();
+            let distance = f64::from(target.length());
+            let travel = distance / f64::from(gear.speed);
+            target += observed.velocity * travel as f32 * [0.10, 0.28, 0.50][level];
+            target.y += (gear.gravity * travel * travel * 0.5) as f32;
+            if m.shots != Some(p.hand.shots) {
+                if m.shots.is_some() {
+                    m.ready = tick
+                        + (p.hand.cooldown * 60.).ceil() as u32
+                        + [10, 7, 4][level]
+                        + self.random.range(0, 4);
+                }
+                m.shots = Some(p.hand.shots);
+                let mut width = [0.88, 0.65, 0.46][level] + [0.14, 0.09, 0.057][level] * distance;
+                if !state.motion.grounded || state.motion.slide > 0. {
+                    width *= 1.25;
+                }
+                m.error = Vec2::new(self.random.signed(width), self.random.signed(width) * 0.62);
+            }
+            target += target.cross(Vec3::Y).normalize_or_zero() * m.error.x + Vec3::Y * m.error.y;
+            look = target.normalize_or_zero();
+            if distance < 9. {
+                walk = look.cross(Vec3::Y).normalize_or_zero() * (turn as f32 * 0.032).sin()
+                    + walk * if distance > 5. { 0.3 } else { -0.6 };
+            }
+        } else if let Some(gun) = cmd.gun {
+            cmd.reload = p.guns.refill <= 0.
+                && f32::from(p.guns.stock(gun)) < f32::from(gun.stats().capacity) * 0.45;
+        }
+
+        let desired = if look.abs().max_element() < 1e-5 {
+            p.yaw
+        } else {
+            (-look.x).atan2(-look.z)
+        };
+        let elevation = look.y.clamp(-1., 1.).asin().clamp(-1.47, 1.47);
+        let rate = [3., 4.1, 5.4][level] / 60.;
+        cmd.yaw = wrap(p.yaw + wrap(desired - p.yaw).clamp(-rate, rate));
+        cmd.pitch = p.pitch + (elevation - p.pitch).clamp(-rate, rate);
+        if let Some((_, other)) = rival
+            && tick >= m.ready
+            && wrap(desired - cmd.yaw).abs() < 0.055
+            && (elevation - cmd.pitch).abs() < 0.055
+            && p.position.distance_squared(other.position) < 1024.
+        {
+            let held = if cmd.gun.is_none() {
+                p.hand.wind < 10 + level as u8 * 14
+            } else {
+                turn % 10 < 6 + level as u32 * 2
+            };
+            // Check live visibility on release. The cached observation can be several ticks old.
+            if (cmd.gun.is_some() || !held) && blocked(p, other, arena, sim) {
+                cmd.fire = Trigger::Cancel;
+                m.target = None;
+            } else {
+                cmd.fire = if held { Trigger::Held } else { Trigger::Up };
+            }
+        }
+        cmd.movement = Movement {
+            wish: walk.rotate_y(-cmd.yaw).xz().clamp_length_max(1.),
+            run: steering.run,
+            jump: steering.jump,
+            ..Default::default()
+        };
+        cmd
+    }
+
+    pub fn fire(&mut self, p: &mut Player, trigger: Trigger, sim: &mut Simulation) {
+        p.fire(trigger, &mut self.random, &mut sim.balls);
     }
 }

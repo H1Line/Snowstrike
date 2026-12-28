@@ -1,10 +1,11 @@
-//! Hand throws (inventory slot 7). The sight and the live simulation use the same integrator.
+//! The hand sight and all live projectiles use the same integrator.
 //! Vector components are f32 like the source meshes. Timers, scalars and roots use f64.
 
 use crate::{
     DT,
     arena::{Arena, Surface},
     player::{HULL_RADIUS, Player},
+    weapons::Gun,
 };
 use glam::Vec3;
 
@@ -200,6 +201,7 @@ impl Shot {
 #[derive(Clone, Copy, Debug)]
 pub struct Ball {
     pub shot: Shot,
+    pub gun: Option<Gun>,
     pub position: Vec3,
     pub velocity: Vec3,
     pub gravity: f64,
@@ -217,6 +219,29 @@ pub enum Flight {
 }
 
 impl Ball {
+    pub(crate) fn from_gun(p: &Player, gun: Gun, velocity: Vec3) -> Self {
+        let stats = gun.stats();
+        Self {
+            shot: Shot {
+                owner: p.id,
+                team: p.team,
+                kind: Kind::Snow,
+            },
+            gun: Some(gun),
+            position: p.eye(),
+            velocity,
+            gravity: stats.ballistics.gravity,
+            power: stats.power,
+            remaining: LIFETIME,
+            rewind: if p.view_age > 0 {
+                p.view_age.min(MAX_REWIND as u8)
+            } else {
+                (f64::from(p.ping_ms) * 0.03).round().min(5.) as u8
+            },
+            rebounds: 0,
+        }
+    }
+
     pub fn from_hand(p: &Player) -> Self {
         let params = if p.hand.kind.is_grenade() {
             Ballistics::GRENADE
@@ -239,6 +264,7 @@ impl Ball {
                 team: p.team,
                 kind,
             },
+            gun: None,
             position: p.eye(),
             velocity: params.velocity(p),
             gravity: params.gravity,
@@ -263,6 +289,19 @@ impl Ball {
         let end = self.position + self.velocity * DT as f32
             - Vec3::Y * (0.5 * self.gravity * DT * DT) as f32;
         let hit = self.shot.contact(arena, targets, self.position, end, age);
+        if self.gun == Some(Gun::Avalanche)
+            && let Some(Contact {
+                collider: Collider::Player { .. },
+                point,
+                ..
+            }) = hit
+        {
+            // Count only the travelled part of the final tick, up to 4.33 m long.
+            let elapsed = (LIFETIME - self.remaining - DT).max(0.);
+            let speed = Gun::Avalanche.stats().ballistics.speed;
+            let distance = elapsed * f64::from(speed) + f64::from(self.position.distance(point));
+            self.power = Gun::Avalanche.power_at(distance);
+        }
         self.position = end;
         self.velocity.y = (f64::from(self.velocity.y) - self.gravity * DT) as f32;
         hit

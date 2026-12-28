@@ -1,10 +1,11 @@
-//! Resolve active hand projectiles in launch order, as in Snowballs/simulation.gd.
+//! Resolve active projectiles in launch order, as in Snowballs/simulation.gd.
 
 use crate::{
     DT,
     arena::Arena,
     player::{HULL_RADIUS, Player},
     throws::{Ball, Collider, Contact, Flight, Kind, LIFETIME, Shot},
+    weapons::Gun,
 };
 use glam::{Vec3, vec3};
 
@@ -129,6 +130,7 @@ impl Simulation {
                 let (s, c) = (i as f32 * std::f32::consts::FRAC_PI_4).sin_cos();
                 let (speed, lift) = if i % 2 == 0 { (3.1, 5.) } else { (2.4, 5.6) };
                 self.next.push(Ball {
+                    gun: None,
                     shot: Shot {
                         kind: Kind::Shard,
                         ..shot
@@ -302,6 +304,19 @@ impl Simulation {
                 && let Some(p) = players.iter_mut().find(|p| p.id == id)
             {
                 self.affect(p, shot, ball.power, head);
+            }
+            if ball.gun == Some(Gun::Lobber) {
+                let origin = hit.point + hit.normal * 0.06;
+                for p in &mut *players {
+                    if matches!(hit.collider, Collider::Player { id, .. } if id == p.id) {
+                        continue;
+                    }
+                    let distance = f64::from(p.eye().distance(hit.point));
+                    if distance < 3.6 && arena.ray(origin, p.eye(), false).is_none() {
+                        let power = (f64::from(ball.power) * (1. - distance / 3.6)).round();
+                        self.affect(p, shot, power as u8, false);
+                    }
+                }
             }
         }
         self.balls = std::mem::replace(&mut self.next, current);
