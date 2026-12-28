@@ -18,7 +18,7 @@ use snowstrike::{
 };
 use std::f32::consts::{FRAC_PI_2, FRAC_PI_4, PI, TAU};
 
-const NAMES: [&str; 11] = [
+pub(super) const NAMES: [&str; 11] = [
     "Снег",
     "Лёд",
     "Лечение",
@@ -31,7 +31,7 @@ const NAMES: [&str; 11] = [
     "Обычная граната",
     "Осколочная граната",
 ];
-const SHORT: [&str; 11] = [
+pub(super) const SHORT: [&str; 11] = [
     "Снег",
     "Лёд",
     "Лечение",
@@ -702,26 +702,54 @@ pub fn wheel(c: &mut Canvas, g: &Training) {
     let p = &g.players[0];
     let kinds = g.wheel_kinds();
     let choice = g.wheel.choice(&kinds, p);
+    wheel_ring(c, CENTER, 173., &kinds, choice, Some(p));
+    if let Some(kind) = choice {
+        c.plate([504., 310., 144., 28.], INK, 7.);
+        c.text(
+            SHORT[kind as usize],
+            vec2(576., 330.),
+            14,
+            color(COLORS[kind as usize]),
+            false,
+            Mid,
+        );
+    }
+    let point = CENTER + g.wheel.cursor.clamp_length_max(72.);
+    c.circle(point, 5., INK);
+    c.circle(point, 3.5, SNOW);
+}
+
+/// The equipment editor and HUD share sector boundaries and icon positions.
+pub(super) fn wheel_ring(
+    c: &mut Canvas,
+    center: Vec2,
+    radius: f32,
+    kinds: &[Kind],
+    choice: Option<Kind>,
+    player: Option<&Player>,
+) {
     let count = kinds.len();
     let step = TAU / count as f32;
-    let radius = 173.;
     let gap = if count == 1 { 0. } else { 0.018 };
     let points = 120_usize.div_ceil(count);
     for (i, &kind) in kinds.iter().enumerate() {
         let angle = Wheel::angle(i, count);
         let selected = choice == Some(kind);
-        let empty = !p.hand.available(kind);
+        let empty = player.is_some_and(|p| !p.hand.available(kind));
         let outer = radius + if selected { 4. } else { 0. };
         let inner = radius * 0.48;
         let range = [angle - step * 0.5 + gap, angle + step * 0.5 - gap];
-        let fill = if empty {
-            color(0x272727)
+        let fill = if player.is_none() {
+            color(if selected { 0x4e4e4e } else { 0x606060 })
         } else {
-            color(0x4e4e4e)
-        }
-        .with_w(if selected { 0.85 } else { 0.533 });
+            color(if empty { 0x272727 } else { 0x4e4e4e }).with_w(if selected {
+                0.85
+            } else {
+                0.533
+            })
+        };
         c.arc(
-            CENTER,
+            center,
             (inner + outer) * 0.5,
             range,
             points,
@@ -734,7 +762,7 @@ pub fn wheel(c: &mut Canvas, g: &Training) {
             Tint::ONE.with_w(0.467)
         };
         c.arc(
-            CENTER,
+            center,
             outer - 2.,
             range,
             points,
@@ -742,14 +770,18 @@ pub fn wheel(c: &mut Canvas, g: &Training) {
             if selected { 4. } else { 2. },
         );
         c.arc(
-            CENTER,
+            center,
             inner + 1.,
             range,
             points,
             Tint::ONE.with_w(1. / 3.),
             2.,
         );
-        let pos = CENTER + Vec2::from_angle(angle) * radius * 0.735;
+        let pos = center + Vec2::from_angle(angle) * radius * 0.735;
+        let Some(p) = player else {
+            c.icon(kind as usize, pos, Vec2::splat(37.), false);
+            continue;
+        };
         let at = pos - vec2(0., 9.);
         c.icon(kind as usize, at, Vec2::splat(48.), false);
         if empty {
@@ -769,18 +801,4 @@ pub fn wheel(c: &mut Canvas, g: &Training) {
             Mid,
         );
     }
-    if let Some(kind) = choice {
-        c.plate([504., 310., 144., 28.], INK, 7.);
-        c.text(
-            SHORT[kind as usize],
-            vec2(576., 330.),
-            14,
-            color(COLORS[kind as usize]),
-            false,
-            Mid,
-        );
-    }
-    let point = CENTER + g.wheel.cursor.clamp_length_max(72.);
-    c.circle(point, 5., INK);
-    c.circle(point, 3.5, SNOW);
 }

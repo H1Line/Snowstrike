@@ -1,6 +1,7 @@
 @group(0) @binding(0) var glyphs:texture_2d<f32>;
 @group(0) @binding(1) var icons:texture_2d<f32>;
 @group(0) @binding(2) var linear_sampler:sampler;
+@group(0) @binding(3) var preview:texture_2d<f32>;
 
 struct Varyings {
     @builtin(position) clip:vec4f,
@@ -21,5 +22,8 @@ struct Varyings {
         let mask=textureSampleLevel(glyphs,linear_sampler,v.uv,0.).r;
         return vec4f(v.tint.rgb,v.tint.a*mask);
     }
-    return v.tint*textureSampleLevel(icons,linear_sampler,v.uv-vec2f(2.,0.),0.);
+    if v.uv.x<3.5 {
+        return v.tint*textureSampleLevel(icons,linear_sampler,v.uv-vec2f(2.,0.),0.);
+    }
+    return textureSampleLevel(preview,linear_sampler,v.uv-vec2f(4.,0.),0.);
 }

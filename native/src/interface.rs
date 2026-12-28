@@ -1,4 +1,6 @@
 //! Input and hit testing share the reference HUD's letterboxed 1152 × 648 space.
+pub mod equipment;
+use equipment::{Choice, Equipment, Kit};
 use glam::{Vec2, vec2, vec3};
 use snowstrike::{
     bots::Difficulty,
@@ -175,7 +177,7 @@ impl Default for Identity {
     }
 }
 
-pub const PRACTICE: [&str; 8] = [
+pub const PRACTICE: [&str; 9] = [
     "Имя",
     "Карта",
     "Режим",
@@ -183,6 +185,7 @@ pub const PRACTICE: [&str; 8] = [
     "Сложность",
     "Цвет команды",
     "Начать",
+    "Экипировка",
     "Выйти из игры",
 ];
 pub const PAUSE: [&str; 4] = ["Продолжить", "Настройки", "Перезапустить", "Выйти из игры"];
@@ -226,6 +229,7 @@ impl Page {
             Self::Practice => match i {
                 6 => (427., 43.),
                 7 => (480., 41.),
+                8 => (533., 41.),
                 _ => (108. + i as f32 * 47., 40.),
             },
         };
@@ -247,6 +251,9 @@ pub struct Overlay {
     pub clicked: bool,
     pub bindings: [Button; ACTIONS.len()],
     pub identity: Identity,
+    pub kit: Kit,
+    pub kit_edited: bool,
+    equipment: Option<Equipment>,
     pub bots: usize,
     pub difficulty: Difficulty,
     pub name_missing: bool,
@@ -267,6 +274,9 @@ impl Default for Overlay {
             clicked: false,
             bindings: BINDINGS,
             identity: Identity::default(),
+            kit: Kit::default(),
+            kit_edited: false,
+            equipment: None,
             bots: Practice::default().bots,
             difficulty: Difficulty::default(),
             name_missing: false,
@@ -329,11 +339,16 @@ impl Overlay {
     }
 
     pub fn hover(&mut self, g: &mut Training, cursor: Vec2) {
+        let delta = cursor - self.cursor;
         self.cursor = cursor;
         if !g.paused || self.rebinding {
             return;
         }
-        if self.dragging {
+        if self.page == Page::Practice
+            && let Some(editor) = &mut self.equipment
+        {
+            editor.hover(&self.kit, cursor, delta);
+        } else if self.dragging {
             self.drag(g);
         } else if let Some(i) = self.hit() {
             self.index = i;
@@ -354,6 +369,9 @@ impl Overlay {
 
     pub fn show_practice(&mut self, g: &mut Training) {
         self.open(Page::Practice, 0);
+        self.equipment = None;
+        self.kit.guns = g.players[0].guns.equipped().collect();
+        self.kit.ammo.clone_from(&g.kinds);
         self.from_setup = true;
         self.table = false;
         g.pause(true);
@@ -389,8 +407,8 @@ impl Overlay {
             // The first player with automatic team selection joins Coral on a tie.
             team: self.identity.side.team().unwrap_or(0),
         };
-        let mut game = Training::practice(&g.kinds, setup, crate::match_seed());
-        game.players[0].guns = Arsenal::from_guns(g.players[0].guns.equipped());
+        let mut game = Training::practice(&self.kit.ammo, setup, crate::match_seed());
+        game.players[0].guns = Arsenal::from_guns(self.kit.guns.iter().copied());
         game.settings = g.settings;
         game.players[0].nick.clone_from(&self.identity.nick);
         game
@@ -418,7 +436,8 @@ impl Overlay {
                 *g = self.new_game(g, self.bots);
                 self.open(Page::Pause, 0);
             }
-            7 => self.exit = true,
+            7 => self.equipment = Some(Equipment::default()),
+            8 => self.exit = true,
             _ => {}
         }
     }
@@ -437,8 +456,10 @@ impl Overlay {
         } else {
             match self.page {
                 Page::Pause => g.pause(false),
+                Page::Settings if self.equipment.is_some() => self.open(Page::Practice, 7),
                 Page::Settings => self.open(Page::Pause, 0),
                 Page::Controls => self.open(Page::Settings, 0),
+                Page::Practice if self.equipment.is_some() => self.equipment = None,
                 Page::Practice => self.exit = true,
             }
         }
@@ -519,7 +540,7 @@ impl Overlay {
     }
 
     pub fn adjust(&mut self, g: &mut Training, dir: f32) {
-        if self.rebinding || self.dragging {
+        if self.rebinding || self.dragging || self.equipment().is_some() {
             return;
         }
         if let Some(i) = self.hit()
@@ -534,7 +555,31 @@ impl Overlay {
         }
     }
 
+    pub fn equipment(&self) -> Option<&Equipment> {
+        self.equipment
+            .as_ref()
+            .filter(|_| self.page == Page::Practice)
+    }
+
     fn menu_input(&mut self, g: &mut Training, b: Button) {
+        if self.page == Page::Practice
+            && let Some(editor) = &mut self.equipment
+        {
+            let Some(choice) = editor.input(&self.kit, b, self.cursor) else {
+                return;
+            };
+            self.clicked = true;
+            match choice {
+                Choice::Back => self.equipment = None,
+                Choice::Settings => self.open(Page::Settings, 0),
+                _ => {
+                    let old = self.kit.clone();
+                    editor.choose(&mut self.kit, choice);
+                    self.kit_edited |= self.kit != old;
+                }
+            }
+            return;
+        }
         if self.rebinding {
             self.assign(b);
             return;
@@ -617,6 +662,9 @@ impl Controls {
         self.ducking = false;
         self.ui.table = false;
         self.ui.dragging = false;
+        if let Some(editor) = &mut self.ui.equipment {
+            editor.dragging = false;
+        }
     }
 
     pub fn unfocus(&mut self, g: &mut Training) {
@@ -695,6 +743,9 @@ impl Controls {
             self.held.remove(&key);
             if b == LeftMouse {
                 self.ui.dragging = false;
+                if let Some(editor) = &mut self.ui.equipment {
+                    editor.dragging = false;
+                }
             }
             if key == self.ui.bindings[Action::Reload as usize] && g.wheel.down {
                 if g.wheel.open() {
@@ -840,6 +891,138 @@ mod tests {
     fn tap(c: &mut Controls, g: &mut Training, b: Button) {
         c.button(g, b, true);
         c.button(g, b, false);
+    }
+
+    fn click(c: &mut Controls, g: &mut Training, x: f32, y: f32) {
+        c.ui.hover(g, vec2(x, y));
+        tap(c, g, LeftMouse);
+    }
+
+    #[test]
+    fn loadout_cards_and_catalog_share_one_kit_through_match_and_restart() {
+        use equipment::Panel;
+        let mut g = Training::practice(&[], Default::default(), 32);
+        let mut c = Controls::default();
+        c.ui.show_practice(&mut g);
+        click(&mut c, &mut g, 542., 500.);
+        assert!(!c.ui.kit_edited);
+        click(&mut c, &mut g, 207., 432.);
+        tap(&mut c, &mut g, Key(Enter));
+        assert_eq!(c.ui.kit.guns, [Gun::Blizzard]);
+        click(&mut c, &mut g, 880., 557.);
+        assert_eq!(c.ui.kit.guns, [Gun::Polar]);
+        click(&mut c, &mut g, 576., 202.);
+        click(&mut c, &mut g, 200., 433.);
+        assert_eq!(c.ui.kit.guns, [Gun::Polar, Gun::Frost]);
+        click(&mut c, &mut g, 1050., 338.);
+        assert_eq!(c.ui.kit.guns, [Gun::Polar]);
+        click(&mut c, &mut g, 253., 108.);
+        click(&mut c, &mut g, 138., 591.);
+        click(&mut c, &mut g, 913., 531.);
+        let kit = [Gun::Polar, Gun::Guided];
+        assert!(c.ui.kit_edited);
+        assert_eq!(c.ui.kit.guns, kit);
+        click(&mut c, &mut g, 106., 108.);
+        assert_eq!(
+            c.ui.equipment().unwrap().panel,
+            Panel::Loadout(Slot::Secondary)
+        );
+        click(&mut c, &mut g, 244., 42.);
+        assert!(c.ui.equipment().is_none() && g.paused);
+        click(&mut c, &mut g, 520., 455.);
+        assert!(!g.paused);
+        assert_eq!(g.players[0].guns.equipped().collect::<Vec<_>>(), kit);
+        assert_eq!(c.sample(&g).fire, Trigger::Up);
+        tap(&mut c, &mut g, Key(Digit3));
+        g.step(c.sample(&g));
+        assert_eq!(g.players[0].guns.current(), Some(Gun::Guided));
+        g.restart();
+        assert_eq!(g.players[0].guns.equipped().collect::<Vec<_>>(), kit);
+        assert_eq!(g.players[0].guns.slot, Slot::Hands);
+        tap(&mut c, &mut g, Key(Escape));
+        click(&mut c, &mut g, 552., 347.);
+        assert_eq!(c.ui.kit.guns, kit);
+    }
+
+    #[test]
+    fn editing_the_wheel_preserves_snow_and_updates_the_match_stock() {
+        use equipment::sector;
+        let mut g = Training::practice(
+            &[Kind::Ice, Kind::Stone, Kind::Bounce],
+            Default::default(),
+            32,
+        );
+        let mut c = Controls::default();
+        c.ui.show_practice(&mut g);
+        click(&mut c, &mut g, 542., 500.);
+        click(&mut c, &mut g, 146., 202.);
+        click(&mut c, &mut g, 455., 576.);
+        assert_eq!(
+            c.ui.kit.ammo,
+            [Kind::Snow, Kind::Bounce, Kind::Stone, Kind::Ice]
+        );
+        click(&mut c, &mut g, 610., 576.);
+        assert_eq!(
+            c.ui.kit.ammo,
+            [Kind::Snow, Kind::Ice, Kind::Stone, Kind::Bounce]
+        );
+        let p = sector(2, 4);
+        click(&mut c, &mut g, p.x, p.y);
+        assert_eq!(c.ui.equipment().unwrap().kind, Kind::Stone);
+        click(&mut c, &mut g, 928., 530.);
+        for i in [9, 7, 8, 2, 0] {
+            click(&mut c, &mut g, 130., 177. + i as f32 * 47.);
+            click(&mut c, &mut g, 928., 530.);
+        }
+        let order = [
+            Kind::Snow,
+            Kind::Ice,
+            Kind::Bounce,
+            Kind::Frag,
+            Kind::Grenade,
+            Kind::Smoke,
+        ];
+        assert_eq!(c.ui.kit.ammo, order);
+        tap(&mut c, &mut g, Key(Escape));
+        click(&mut c, &mut g, 520., 455.);
+        assert_eq!(g.kinds, order);
+        assert_eq!(g.players[0].hand.bag[Kind::Stone as usize], 0);
+        assert_eq!(g.players[0].hand.bag[Kind::Smoke as usize], 3);
+        assert_eq!(g.players[0].hand.bag[Kind::Grenade as usize], 4);
+        assert_eq!(g.players[0].hand.bag[Kind::Frag as usize], 2);
+    }
+
+    #[test]
+    fn dragging_a_model_and_opening_settings_never_equips_or_fires_it() {
+        use equipment::Model;
+        let mut g = Training::practice(&[], Default::default(), 32);
+        let mut c = Controls::default();
+        c.ui.show_practice(&mut g);
+        click(&mut c, &mut g, 542., 500.);
+        click(&mut c, &mut g, 249., 110.);
+        let preview = |c: &Controls| c.ui.equipment().unwrap().preview().unwrap();
+        assert_eq!(preview(&c).model, Model::Gun(Gun::Frost));
+        c.ui.hover(&mut g, vec2(550., 350.));
+        c.button(&mut g, LeftMouse, true);
+        c.ui.hover(&mut g, vec2(939., 527.));
+        c.button(&mut g, LeftMouse, false);
+        let rotated = preview(&c);
+        assert!((rotated.angle.x - 2.628).abs() < 0.00001);
+        assert_eq!(rotated.angle.y, 1.48);
+        click(&mut c, &mut g, 1095., 43.);
+        assert_eq!(c.ui.page, Page::Settings);
+        assert!(c.ui.equipment().is_none());
+        tap(&mut c, &mut g, Key(Escape));
+        assert_eq!(preview(&c), rotated);
+        click(&mut c, &mut g, 551., 107.);
+        assert_eq!(preview(&c).model, Model::Orb(Kind::Ice));
+        assert_eq!(preview(&c).angle, vec2(0.46, -0.105));
+        assert!(!c.ui.kit_edited);
+        tap(&mut c, &mut g, Key(Escape));
+        click(&mut c, &mut g, 520., 455.);
+        assert!(!c.ui.exit && !g.paused);
+        assert_eq!(c.sample(&g).fire, Trigger::Up);
+        assert_eq!(g.players[0].guns.equipped().count(), 0);
     }
 
     #[test]

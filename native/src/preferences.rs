@@ -8,6 +8,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
+use crate::interface::equipment::Kit;
 use crate::interface::{ACTIONS, BINDINGS, Button, Identity, Overlay, slider, values};
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -16,6 +17,8 @@ struct Profile {
     bindings: [Button; ACTIONS.len()],
     #[serde(default)]
     identity: Identity,
+    #[serde(default)]
+    kit: Kit,
 }
 
 impl Profile {
@@ -24,11 +27,13 @@ impl Profile {
             settings: *settings,
             bindings: ui.bindings,
             identity: ui.identity.clone(),
+            kit: ui.kit.clone(),
         }
     }
 
     fn read(path: &Path) -> Result<Self> {
         let mut profile: Self = serde_json::from_slice(&fs::read(path)?)?;
+        profile.kit = Kit::new(&profile.kit.guns, &profile.kit.ammo);
         profile.identity.nick = profile
             .identity
             .nick
@@ -93,6 +98,7 @@ impl Preferences {
                     *settings = profile.settings;
                     ui.bindings = profile.bindings;
                     ui.identity = profile.identity;
+                    ui.kit = profile.kit;
                 }
                 Err(e)
                     if e.downcast_ref::<io::Error>()
@@ -114,7 +120,11 @@ impl Preferences {
         if ui.dragging || ui.editing {
             return;
         }
-        let current = Profile::current(settings, ui);
+        let mut current = Profile::current(settings, ui);
+        if !ui.kit_edited {
+            // Command-line overrides belong to this session until edited.
+            current.kit.clone_from(&self.previous.kit);
+        }
         if current == self.previous {
             return;
         }
@@ -138,6 +148,7 @@ mod tests {
         fs::write(&file, old_format.to_string()).unwrap();
         let previous = Profile::read(&file).unwrap();
         assert_eq!(previous.identity, Identity::default());
+        assert_eq!(previous.kit, Kit::default());
         let mut store = Preferences {
             path: Some(file.clone()),
             previous,
@@ -154,6 +165,41 @@ mod tests {
         assert_eq!(restored.identity, ui.identity);
         assert_eq!(restored.settings, settings);
         assert_eq!(restored.bindings, BINDINGS);
+    }
+
+    #[test]
+    fn kit_edits_persist_but_a_session_override_does_not_replace_a_saved_kit() {
+        use snowstrike::{throws::Kind::*, weapons::Gun};
+        let file = env::temp_dir().join(format!("snowstrike-kit-{}.json", std::process::id()));
+        let mut settings = Settings::default();
+        let mut ui = Overlay::default();
+        let mut store = Preferences {
+            path: Some(file.clone()),
+            previous: Profile::current(&settings, &ui),
+        };
+        ui.kit = Kit::new(&[Gun::Guided, Gun::Polar], &[Bounce, Frag, Stone]);
+        ui.kit_edited = true;
+        store.sync(&settings, &ui);
+        let saved = Profile::read(&file).unwrap();
+        assert_eq!(saved.kit, ui.kit);
+        assert_eq!(saved.kit.guns, [Gun::Polar, Gun::Guided]);
+        ui.kit_edited = false;
+        ui.kit = Kit::new(&[Gun::Avalanche], &[Smoke]);
+        settings.volume = 19;
+        store.sync(&settings, &ui);
+        let mut profile = Profile::read(&file).unwrap();
+        assert_eq!(profile.kit, saved.kit);
+        assert_eq!(profile.settings.volume, 19);
+        profile.kit.guns.extend([Gun::Icicle, Gun::Frost]);
+        profile
+            .kit
+            .ammo
+            .extend([Healing, Shard, Stone, Snow, Frost, Lemon, Grenade]);
+        profile.write(&file).unwrap();
+        let repaired = Profile::read(&file).unwrap();
+        fs::remove_file(file).unwrap();
+        assert_eq!(repaired.kit.guns, saved.kit.guns);
+        assert_eq!(repaired.kit.ammo, [Snow, Bounce, Frag, Stone, Frost, Lemon]);
     }
 
     #[test]

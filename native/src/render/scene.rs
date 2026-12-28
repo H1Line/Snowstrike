@@ -2,6 +2,7 @@ use super::{
     mesh::{CLOTH, COLORS, Mesh, PAINT, UNLIT, Vertex, rgb},
     winter::{Bones, Rig, Winter},
 };
+use crate::interface::equipment::{Model, Preview};
 use anyhow::Result;
 use bytemuck::{Pod, Zeroable};
 use glam::{Mat4, Quat, Vec2, Vec3, vec3};
@@ -101,6 +102,7 @@ pub enum Layer {
     Effect,
     Cloud,
     Hands,
+    Preview,
     Icon(usize),
 }
 
@@ -167,7 +169,26 @@ pub struct Scene {
     arms: [Range<u32>; 4],
     batches: Batches,
     icons: Batches,
+    preview_fit: [Mat4; ICON_COUNT],
     pub extents: [Vec2; ICON_COUNT],
+}
+
+// Fit the diagonal of long barrels once so spinning a model cannot zoom it.
+fn preview_fit(mesh: &Mesh) -> Mat4 {
+    let mut lo = Vec3::splat(f32::INFINITY);
+    let mut hi = -lo;
+    for v in &mesh.vertices {
+        let p = Vec3::from(v.position);
+        lo = lo.min(p);
+        hi = hi.max(p);
+    }
+    let span = hi - lo;
+    let size = if span.z > span.x * 1.3 {
+        span.length() * 1.04
+    } else {
+        span.max_element() * 1.62
+    };
+    Mat4::from_scale(Vec3::splat(2. / size.max(0.01))) * Mat4::from_translation(-(lo + hi) * 0.5)
 }
 
 fn uniform_scale(pos: Vec3, size: f32) -> Mat4 {
@@ -242,6 +263,7 @@ impl Scene {
         ))?);
         let mut icons = Batches::default();
         let mut extents = [Vec2::ONE; ICON_COUNT];
+        let mut fits = [Mat4::IDENTITY; ICON_COUNT];
         let blade = library.add(&Mesh::blade(true));
         let mut guns = [const { 0..0 }; 10];
         for gun in Gun::ALL {
@@ -259,6 +281,7 @@ impl Scene {
             let mesh = Mesh::prop(bytes)?;
             let range = library.add(&mesh);
             let icon = GUN_BASE + gun as usize;
+            fits[icon] = preview_fit(&mesh);
             let (pose, size) = silhouette(&mesh, false);
             icons.push(Layer::Icon(icon), &range, Instance::new(pose, PAINT, 3.));
             extents[icon] = size;
@@ -287,6 +310,7 @@ impl Scene {
                 basic.clone()
             };
             mesh.details(kind);
+            fits[kind] = preview_fit(&mesh);
             let range = library.add(&mesh);
             let (model, extent) = silhouette(&mesh, true);
             extents[kind] = extent;
@@ -344,6 +368,7 @@ impl Scene {
             arms,
             batches: Batches::default(),
             icons,
+            preview_fit: fits,
             extents,
         })
     }
@@ -363,11 +388,22 @@ impl Scene {
         queue: &wgpu::Queue,
         game: &Training,
         icons: bool,
+        preview: Option<Preview>,
     ) -> Frame {
         let mut frame = Frame::new(game);
         let b = &mut self.batches;
         b.calls.clear();
         b.instances.clear();
+        if let Some(Preview { model, angle }) = preview {
+            let (mesh, icon) = match model {
+                Model::Gun(gun) => (&self.guns[gun as usize], GUN_BASE + gun as usize),
+                Model::Orb(kind) => (&self.orbs[kind as usize], kind as usize),
+            };
+            let pose = Mat4::from_rotation_x(angle.y)
+                * Mat4::from_rotation_y(angle.x)
+                * self.preview_fit[icon];
+            b.push(Layer::Preview, mesh, Instance::new(pose, PAINT, 3.));
+        }
         for block in &game.arena.blocks {
             if let Some(tile) = block.tile {
                 let model = Mat4::from_scale_rotation_translation(

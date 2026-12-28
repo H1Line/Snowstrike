@@ -350,6 +350,16 @@ impl Canvas {
         }
     }
 
+    pub fn preview(&mut self, center: Vec2) {
+        self.texture(
+            center - Vec2::splat(235.),
+            Vec2::splat(470.),
+            vec2(4., 0.),
+            Vec2::ONE,
+            Tint::ONE,
+        );
+    }
+
     pub fn icon(&mut self, id: usize, at: Vec2, box_size: Vec2, fit: bool) {
         let grid = vec2(ICON_GRID.0 as f32, ICON_GRID.1 as f32);
         let extent = if fit { self.extents[id] } else { Vec2::ONE };

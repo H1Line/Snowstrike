@@ -15,7 +15,7 @@ use snowstrike::{
     DT,
     bots::Difficulty,
     throws::Kind,
-    training::{Input, MAX_BOTS, Practice, SPECIAL, Training},
+    training::{Input, MAX_BOTS, Practice, SPECIAL, Settings, Training},
     weapons::{Arsenal, Gun},
 };
 use winit::{
@@ -145,11 +145,19 @@ impl Options {
         Ok(result)
     }
 
-    fn practice(&self, seed: u64) -> Training {
-        let mut setup = Practice::default();
-        setup.bots = self.bots.unwrap_or(setup.bots);
-        setup.difficulty = self.difficulty.unwrap_or(setup.difficulty);
-        let mut game = Training::practice(&self.ammo, setup, seed);
+    fn start(&self, seed: u64) -> Training {
+        let mut game = if self.lane || self.moving {
+            Training::new(&self.ammo, self.moving)
+        } else {
+            let mut setup = Practice::default();
+            setup.bots = if self.show_setup() {
+                0
+            } else {
+                self.bots.unwrap_or(setup.bots)
+            };
+            setup.difficulty = self.difficulty.unwrap_or(setup.difficulty);
+            Training::practice(&self.ammo, setup, seed)
+        };
         game.players[0].guns = Arsenal::from_guns(self.guns.iter().copied());
         game
     }
@@ -166,7 +174,7 @@ impl Options {
         if self.bots.is_none() {
             return Training::staged(frame);
         }
-        let mut game = self.practice(19898);
+        let mut game = self.start(19898);
         for _ in 0..frame {
             game.step(Input::default());
             game.update_view(DT as f32);
@@ -190,7 +198,7 @@ fn main() -> Result<()> {
         println!("{USAGE}");
         return Ok(());
     }
-    let opts = Options::parse(std::env::args().skip(1))?;
+    let mut opts = Options::parse(std::env::args().skip(1))?;
     if let Some(path) = &opts.shot {
         let frame = opts.frame.unwrap_or(30);
         let game = opts.capture(frame);
@@ -212,31 +220,22 @@ fn main() -> Result<()> {
         }
         return Ok(());
     }
-    let mut game = if opts.lane || opts.moving {
-        let mut lane = Training::new(&opts.ammo, opts.moving);
-        lane.players[0].guns = Arsenal::from_guns(opts.guns.iter().copied());
-        lane
-    } else if opts.show_setup() {
-        let mut lobby = Training::practice(
-            &opts.ammo,
-            Practice {
-                bots: 0,
-                ..Practice::default()
-            },
-            0,
-        );
-        lobby.players[0].guns = Arsenal::from_guns(opts.guns.iter().copied());
-        lobby
-    } else {
-        opts.practice(match_seed())
-    };
+    let mut settings = Settings::default();
     let mut controls = Controls::default();
     let preferences = Preferences::open(
-        &mut game.settings,
+        &mut settings,
         &mut controls.ui,
         opts.volatile,
         opts.windowed,
     );
+    if opts.guns.is_empty() {
+        opts.guns.clone_from(&controls.ui.kit.guns);
+    }
+    if opts.ammo.is_empty() {
+        opts.ammo.clone_from(&controls.ui.kit.ammo);
+    }
+    let mut game = opts.start(match_seed());
+    game.settings = settings;
     if opts.show_setup() {
         controls.ui.show_practice(&mut game);
     }

@@ -4,7 +4,7 @@ mod scene;
 mod ui;
 mod winter;
 
-use crate::interface::{Overlay, Page, viewport};
+use crate::interface::{Overlay, Page, equipment::Preview, viewport};
 use anyhow::{Context, Result, bail, ensure};
 use gpu::{COLOR, DEPTH, Pipeline, color_attachment, depth_attachment};
 use scene::{Layer, Scene};
@@ -120,6 +120,9 @@ struct World {
     shadow: TextureView,
     icons: TextureView,
     icons_ready: bool,
+    preview: TextureView,
+    preview_depth: TextureView,
+    last_preview: Option<Preview>,
 }
 
 impl World {
@@ -206,6 +209,9 @@ impl World {
             shadow,
             icons,
             icons_ready: false,
+            preview: gpu::target(device, "equipment model", (720, 720), COLOR),
+            preview_depth: gpu::target(device, "model depth", (720, 720), DEPTH),
+            last_preview: None,
         })
     }
 
@@ -216,9 +222,16 @@ impl World {
         encoder: &mut CommandEncoder,
         output: &TextureView,
         game: &Training,
-        preview: bool,
+        overlay: &Overlay,
     ) {
-        let frame = self.scene.stage(device, queue, game, !self.icons_ready);
+        let equipment = overlay.equipment();
+        let preview = equipment.and_then(|editor| editor.preview());
+        if equipment.is_some() && self.icons_ready && self.last_preview == preview {
+            return;
+        }
+        let frame = self
+            .scene
+            .stage(device, queue, game, !self.icons_ready, preview);
         queue.write_buffer(&self.globals, 0, bytemuck::bytes_of(&frame));
         {
             let mut pass = encoder.begin_render_pass(&RenderPassDescriptor {
@@ -257,6 +270,25 @@ impl World {
             }
             self.icons_ready = true;
         }
+        self.last_preview = preview;
+        if equipment.is_some() {
+            if preview.is_some() {
+                let mut pass = encoder.begin_render_pass(&RenderPassDescriptor {
+                    label: Some("equipment model"),
+                    color_attachments: &[color_attachment(
+                        &self.preview,
+                        LoadOp::Clear(Color::TRANSPARENT),
+                    )],
+                    depth_stencil_attachment: depth_attachment(&self.preview_depth),
+                    ..Default::default()
+                });
+                pass.set_pipeline(&self.opaque);
+                pass.set_bind_group(0, &self.frame_group, &[]);
+                pass.set_bind_group(1, &self.materials, &[]);
+                self.scene.draw(&mut pass, Layer::Preview);
+            }
+            return;
+        }
         let mut pass = encoder.begin_render_pass(&RenderPassDescriptor {
             label: Some("park"),
             color_attachments: &[color_attachment(output, LoadOp::Clear(Color::BLACK))],
@@ -275,7 +307,7 @@ impl World {
             self.scene.draw(&mut pass, Layer::Cloud);
             pass.set_pipeline(&self.opaque);
         }
-        if !preview {
+        if overlay.page != Page::Practice {
             self.scene.draw(&mut pass, Layer::Hands);
         }
     }
@@ -339,7 +371,7 @@ impl Renderer {
             .map(|s| Display::new(&device, &adapter, s, size, &output))
             .transpose()?;
         let world = World::new(&device, &queue)?;
-        let ui = ui::Ui::new(&device, &world.icons)?;
+        let ui = ui::Ui::new(&device, &world.icons, &world.preview)?;
         let compiler_error = device.pop_error_scope().await;
         if let Some(error) = compiler_error.or(device.pop_error_scope().await) {
             bail!("Не удалось настроить графику ({:?})\n{error}", info.backend);
@@ -387,7 +419,7 @@ impl Renderer {
             &mut encoder,
             &self.output,
             game,
-            overlay.page == Page::Practice,
+            overlay,
         );
         self.ui.prepare(
             &self.device,
@@ -527,6 +559,59 @@ mod tests {
         assert_eq!(rgb(&menu, 628, 125), [255, 208, 136]);
         assert_eq!(rgb(&menu, 725, 363), [133, 219, 255]);
         assert_eq!(rgb(&menu, 608, 448), [67, 67, 67]);
+        Ok(())
+    }
+
+    #[test]
+    #[ignore = "requires a DX12 adapter on Windows or EGL on Linux"]
+    fn render_loadout_rotating_models_and_wheel_without_a_window() -> Result<()> {
+        use crate::interface::{Button::LeftMouse, Controls};
+        use snowstrike::throws::Kind;
+        let mut renderer = pollster::block_on(Renderer::new(None))?;
+        let mut game = Training::practice(&[Kind::Ice, Kind::Stone], Practice::default(), 19);
+        let mut c = Controls::default();
+        c.ui.show_practice(&mut game);
+        let click = |c: &mut Controls, g: &mut Training, x, y| {
+            c.ui.hover(g, glam::vec2(x, y));
+            c.button(g, LeftMouse, true);
+            c.button(g, LeftMouse, false);
+        };
+        click(&mut c, &mut game, 543., 502.);
+        renderer.draw(&game, &c.ui)?;
+        let cards = renderer.pixels()?;
+        assert_eq!(rgb(&cards, 45, 93), [104, 219, 255]);
+        assert_eq!(rgb(&cards, 270, 275), [255, 180, 72]);
+        click(&mut c, &mut game, 207., 107.);
+        click(&mut c, &mut game, 152., 541.);
+        renderer.draw(&game, &c.ui)?;
+        let polar = renderer.pixels()?;
+        assert_eq!(rgb(&polar, 27, 540), [104, 219, 255]);
+        assert_eq!(rgb(&polar, 828, 530), [255, 180, 72]);
+        c.ui.hover(&mut game, glam::vec2(540., 360.));
+        c.button(&mut game, LeftMouse, true);
+        c.ui.hover(&mut game, glam::vec2(725., 404.));
+        c.button(&mut game, LeftMouse, false);
+        renderer.draw(&game, &c.ui)?;
+        let spun = renderer.pixels()?;
+        let changed = (250..510)
+            .flat_map(|y| (332..759).map(move |x| (x, y)))
+            .filter(|&(x, y)| rgb(&polar, x, y) != rgb(&spun, x, y))
+            .count();
+        assert!(
+            changed > 15_000,
+            "{changed} changed pixels in the rotating preview"
+        );
+        renderer.draw(&game, &c.ui)?;
+        assert!(spun == renderer.pixels()?);
+        click(&mut c, &mut game, 552., 110.);
+        renderer.draw(&game, &c.ui)?;
+        let ice = renderer.pixels()?;
+        assert!(rgb(&ice, 545, 380)[2] > 130);
+        click(&mut c, &mut game, 553., 605.);
+        renderer.draw(&game, &c.ui)?;
+        let wheel = renderer.pixels()?;
+        assert_eq!(rgb(&wheel, 544, 280), [96, 96, 96]);
+        assert_eq!(rgb(&wheel, 544, 404), [22, 22, 22]);
         Ok(())
     }
 

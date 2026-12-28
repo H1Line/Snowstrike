@@ -1,4 +1,5 @@
 mod canvas;
+mod equipment;
 mod hud;
 mod menus;
 
@@ -44,7 +45,7 @@ fn upload(device: &Device, queue: &Queue, dest: &mut Buffer, data: &[u8]) {
 }
 
 impl Ui {
-    pub fn new(device: &Device, icons: &TextureView) -> Result<Self> {
+    pub fn new(device: &Device, icons: &TextureView, preview: &TextureView) -> Result<Self> {
         let font = gpu::texture(
             device,
             "Inter",
@@ -58,7 +59,11 @@ impl Ui {
             min_filter: FilterMode::Linear,
             ..Default::default()
         });
-        let layout = gpu::layout(device, "HUD", &[gpu::IMAGE, gpu::IMAGE, gpu::SAMPLER]);
+        let layout = gpu::layout(
+            device,
+            "HUD",
+            &[gpu::IMAGE, gpu::IMAGE, gpu::SAMPLER, gpu::IMAGE],
+        );
         let group = gpu::bind(
             device,
             &layout,
@@ -67,6 +72,7 @@ impl Ui {
                 BindingResource::TextureView(&view),
                 BindingResource::TextureView(icons),
                 BindingResource::Sampler(&sampler),
+                BindingResource::TextureView(preview),
             ],
         );
         let module = gpu::shader(device, "HUD", include_str!("ui.wgsl"));
@@ -101,7 +107,9 @@ impl Ui {
     ) {
         let c = &mut self.canvas;
         c.begin(extents);
-        if game.paused {
+        if let Some(editor) = overlay.equipment() {
+            equipment::draw(c, editor, &overlay.kit);
+        } else if game.paused {
             menus::options(c, game, overlay);
         } else if game.finished() {
             menus::board(c, game, overlay);

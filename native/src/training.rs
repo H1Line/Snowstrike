@@ -59,7 +59,8 @@ pub struct Elimination {
     pub age: f32,
     pub y: f32,
 }
-const SUPPLY: [u8; 11] = [0, 16, 0, 16, 12, 3, 12, 2, 4, 4, 2];
+pub const SUPPLY: [u8; 11] = [0, 16, 0, 16, 12, 3, 12, 2, 4, 4, 2];
+pub const WHEEL_SIZE: usize = 6;
 pub const SPECIAL: [Kind; 9] = [
     Kind::Ice,
     Kind::Lemon,
@@ -71,6 +72,19 @@ pub const SPECIAL: [Kind; 9] = [
     Kind::Smoke,
     Kind::Frag,
 ];
+
+pub fn ammo_order(specials: &[Kind]) -> Vec<Kind> {
+    let mut order = vec![Kind::Snow];
+    for &k in specials {
+        if SPECIAL.contains(&k) && !order.contains(&k) {
+            order.push(k);
+            if order.len() == WHEEL_SIZE {
+                break;
+            }
+        }
+    }
+    order
+}
 
 #[derive(Default, Debug, Clone, Copy)]
 pub struct Input {
@@ -231,12 +245,9 @@ impl Training {
     fn start(specials: &[Kind], mut players: Vec<Player>) -> Self {
         let p = &mut players[0];
         p.nick = "Иней".into();
-        let mut kinds = vec![Kind::Snow];
-        for &k in specials {
-            if SPECIAL.contains(&k) && !kinds.contains(&k) && kinds.len() < 6 {
-                p.hand.bag[k as usize] = SUPPLY[k as usize];
-                kinds.push(k);
-            }
+        let kinds = ammo_order(specials);
+        for &k in &kinds {
+            p.hand.bag[k as usize] = SUPPLY[k as usize];
         }
         let view = View::new(p);
         Self {

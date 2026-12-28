@@ -15,6 +15,7 @@ pub const RADIUS: f64 = 0.11;
 pub const LIFETIME: f64 = 3.8;
 
 #[derive(Debug, Copy, Clone, Default, PartialEq, Eq)]
+#[cfg_attr(feature = "client", derive(serde::Serialize, serde::Deserialize))]
 #[repr(u8)]
 pub enum Kind {
     #[default]
