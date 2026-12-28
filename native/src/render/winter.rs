@@ -8,7 +8,7 @@ use snowstrike::{
     player::Player,
     view::actor::{Action, Actor, Playback},
     view::{ELBOW_Z, Hands, UPPER_ARM, fore_end, rotation, smooth, wide},
-    weapons::{Firearm, Gun},
+    weapons::{Firearm, Gun, Slot},
 };
 use std::f32::consts::{FRAC_PI_2, PI, TAU};
 
@@ -98,9 +98,15 @@ impl Clip {
 
     fn sample(&self, local: &mut [Transform], playback: Playback) {
         let t = match playback.action {
-            Action::Jump | Action::Fall | Action::Land => playback.time.min(self.duration),
+            Action::Jump | Action::Fall | Action::Land | Action::AirDash | Action::Slide => {
+                playback.time.min(self.duration)
+            }
             _ => playback.time.rem_euclid(self.duration),
         };
+        self.mix(local, t, 1.);
+    }
+
+    fn mix(&self, local: &mut [Transform], t: f32, weight: f32) {
         for track in &self.tracks {
             let i = track
                 .times
@@ -116,7 +122,14 @@ impl Clip {
             match &track.keys {
                 Keys::Offset(k) => tr.offset = k[i].lerp(k[j], amount),
                 Keys::Scale(k) => tr.scale = k[i].lerp(k[j], amount),
-                Keys::Rotation(k) => tr.rotation = k[i].slerp(k[j], amount),
+                Keys::Rotation(k) => {
+                    let rotation = k[i].slerp(k[j], amount);
+                    tr.rotation = if weight < 1. {
+                        tr.rotation.slerp(rotation, weight)
+                    } else {
+                        rotation
+                    };
+                }
             }
         }
     }
@@ -126,10 +139,23 @@ pub struct Rig {
     rest: Vec<Transform>,
     parents: Vec<Option<usize>>,
     inverse_bind: Vec<Mat4>,
-    clips: [Clip; 8],
+    clips: [Clip; 13],
+    throwing: Clip,
     pub pivots: [Vec3; 6],
     arms: [Arm; 2],
+    legs: [Leg; 2],
+    hips: usize,
+    neck: usize,
+    spine: usize,
     chest: usize,
+}
+
+#[derive(Clone, Copy)]
+struct Leg {
+    thigh: usize,
+    shin: usize,
+    foot: usize,
+    side: f32,
 }
 
 #[derive(Clone, Copy)]
@@ -138,6 +164,7 @@ struct Arm {
     shoulder: usize,
     forearm: usize,
     hand: usize,
+    fingers: usize,
     side: f32,
 }
 
@@ -267,9 +294,27 @@ impl Winter {
                 shoulder: joint(&format!("UpperArm.{suffix}"))?,
                 forearm: joint(&format!("Forearm.{suffix}"))?,
                 hand: joint(&format!("Hand.{suffix}"))?,
+                fingers: joint(&format!("Fingers.{suffix}"))?,
                 side,
             })
         };
+        let leg_joints = |suffix: &str, side| -> Result<Leg> {
+            Ok(Leg {
+                thigh: joint(&format!("Thigh.{suffix}"))?,
+                shin: joint(&format!("Shin.{suffix}"))?,
+                foot: joint(&format!("Foot.{suffix}"))?,
+                side,
+            })
+        };
+        let mut throwing = clip("ThrowSnowball")?;
+        // Only rotate the upper body, leaving the locomotion clip in charge of the feet.
+        throwing.tracks.retain(|t| {
+            matches!(t.keys, Keys::Rotation(_))
+                && matches!(
+                    names[t.joint].split('.').next(),
+                    Some("Clavicle" | "UpperArm" | "Forearm" | "Hand" | "Chest" | "Spine")
+                )
+        });
         let rig = Rig {
             clips: [
                 clip("Idle")?,
@@ -280,9 +325,19 @@ impl Winter {
                 clip("Jump_InPlace")?,
                 clip("Fall")?,
                 clip("Land")?,
+                clip("CrouchIdle")?,
+                clip("CrouchWalk")?,
+                clip("Slide")?,
+                clip("AirDash")?,
+                clip("Zipline")?,
             ],
+            throwing,
             pivots,
             arms: [arm_joints("L", 1.)?, arm_joints("R", -1.)?],
+            legs: [leg_joints("L", 1.)?, leg_joints("R", -1.)?],
+            hips: joint("Hips")?,
+            neck: joint("Neck")?,
+            spine: joint("Spine")?,
             chest: joint("Chest")?,
             rest,
             parents,
@@ -426,6 +481,98 @@ impl Rig {
         }
     }
 
+    fn crouch(&self, global: &mut [Mat4], amount: f32, throw_weight: f32) {
+        let feet = self.legs.map(|leg| global[leg.foot]);
+        self.adjust(
+            global,
+            self.hips,
+            Mat4::from_translation(vec3(0., -0.66, -0.19) * amount),
+        );
+        for (leg, foot) in self.legs.into_iter().zip(feet) {
+            let at = foot.w_axis.truncate();
+            let delta = at - global[leg.thigh].w_axis.truncate();
+            let axis = delta.normalize_or_zero();
+            let pole = vec3(leg.side * 0.34, 0., 1.);
+            let pole = (pole - axis * axis.dot(pole)).normalize_or_zero();
+            let along = (delta.length_squared() + 0.677 * 0.677 - 0.73 * 0.73)
+                / (2. * delta.length()).max(0.1);
+            let knee = axis * along + pole * (0.677 * 0.677 - along * along).max(0.001).sqrt();
+            self.aim_bone(global, leg.thigh, knee);
+            self.aim_bone(global, leg.shin, at - global[leg.shin].w_axis.truncate());
+            // Preserve the ankle orientation after retargeting the two leg bones.
+            let mut flat = foot;
+            flat.w_axis = global[leg.foot].w_axis;
+            self.adjust(global, leg.foot, flat * global[leg.foot].inverse());
+        }
+        for (index, angle) in [(self.spine, 0.46 * (1. - throw_weight)), (self.neck, -0.39)] {
+            let turn = Quat::from_rotation_x(angle * amount);
+            let at = global[index].w_axis.truncate();
+            self.adjust(
+                global,
+                index,
+                Mat4::from_rotation_translation(turn, at - turn * at),
+            );
+        }
+    }
+
+    fn blade_pose(&self, global: &mut [Mat4], p: &Player, actor: &Actor, rig: Mat4) -> Mat4 {
+        let arm = self.arms[1];
+        let (swing, t) = Hands::slash(actor.recoil);
+        let aim = Quat::from_rotation_x(p.pitch.clamp(-0.85, 0.85));
+        self.aim_bone(
+            global,
+            arm.clavicle,
+            vec3(-0.53, -0.04, 0.21 + 0.23 * swing),
+        );
+        let shoulder = rig.transform_point3(global[arm.shoulder].w_axis.truncate());
+        let mut cut = vec3(-0.21, 0.23, -0.27).lerp(vec3(0.51, -0.14, -0.27), t);
+        cut.z -= 0.19 * (PI * t).sin();
+        let target = rig.transform_point3(global[self.chest].w_axis.truncate())
+            + aim * vec3(0.254, 0.018, -0.308).lerp(cut, swing);
+        let position = shoulder + (target - shoulder).clamp_length_max(1.11 * 0.322);
+        let blade = vec3(-0.71, 0.56, -0.44)
+            .normalize()
+            .slerp(vec3(0.81, -0.44, -0.38).normalize(), t);
+        let rest = rotation(-0.36, 0., 0.22);
+        let turn = Quat::from_rotation_arc(rest * Vec3::Y, blade.normalize());
+        self.reach(global, arm, rig.inverse().transform_point3(position));
+        Mat4::from_rotation_translation(
+            aim * turn.slerp(Quat::IDENTITY, 1. - swing) * rest,
+            position,
+        )
+    }
+
+    fn ball_pose(
+        &self,
+        global: &mut [Mat4],
+        p: &Player,
+        actor: &Actor,
+        rig: Mat4,
+        weight: f32,
+    ) -> Mat4 {
+        let arm = self.arms[1];
+        if actor.portrait {
+            self.reach(global, arm, vec3(-1.32, 2.77, 1.03));
+        } else if weight < 1. {
+            let ready =
+                global[self.chest].w_axis.truncate() + vec3(-0.77, -0.32 + p.pitch * 0.23, 0.84);
+            let fingers = global[arm.fingers].w_axis.truncate();
+            self.reach(global, arm, ready.lerp(fingers, weight));
+        }
+        let hand = global[arm.hand];
+        let ready = Quat::from_rotation_x(FRAC_PI_2 + 0.09);
+        let q = Quat::from_mat4(&hand).normalize().slerp(ready, 1. - weight);
+        let turned = Mat4::from_rotation_translation(q, hand.w_axis.truncate());
+        self.adjust(global, arm.hand, turned * hand.inverse());
+        let ball = rig.transform_point3(turned.transform_point3(vec3(0., 0.27, -0.427)));
+        let rot = if p.guns.slot == Slot::Hands && p.hand.kind.is_grenade() {
+            rotation(0.16 - 0.5 * actor.arc.lift, -0.32, 0.1)
+        } else {
+            Quat::IDENTITY
+        };
+        Mat4::from_scale_rotation_translation(Vec3::splat(1.08), rot, ball)
+    }
+
     fn gun_pose(
         &self,
         global: &mut [Mat4],
@@ -489,35 +636,52 @@ impl Rig {
                 now.scale = old.scale.lerp(now.scale, weight);
             }
         }
+        let mut weight = 0.;
+        let hidden = actor.current.action == Action::Zipline || actor.climbing.x >= 0.2;
+        if p.guns.throwable() && !hidden {
+            let arc = actor.arc;
+            let (at, blend) = if arc.time >= 1. {
+                (4. + 11. * arc.lift, smooth(0., 0.13, arc.lift))
+            } else {
+                (16. + 18. * arc.time, 1. - smooth(0.72, 1., arc.time))
+            };
+            weight = blend;
+            if weight > 0. {
+                self.throwing.mix(&mut local, at / 30., weight);
+            }
+        }
         let mut global = vec![Mat4::IDENTITY; local.len()];
         for (i, transform) in local.iter().enumerate() {
             global[i] = self.parents[i].map_or(Mat4::IDENTITY, |parent| global[parent])
                 * transform.matrix();
         }
-        let world = Mat4::from_rotation_translation(Quat::from_rotation_y(p.yaw), p.position);
+        if actor.lower > 0. {
+            self.crouch(&mut global, actor.lower, weight);
+        }
+        if actor.climbing.x > 0. {
+            for arm in self.arms {
+                let goal = global[arm.shoulder].w_axis.truncate()
+                    + vec3(0., 0.63 - actor.climbing.y, 0.86);
+                self.reach(&mut global, arm, goal);
+            }
+        }
+        let world = Mat4::from_rotation_translation(
+            Quat::from_rotation_y(actor.yaw.unwrap_or(p.yaw)),
+            p.position,
+        );
         let rig = Mat4::from_scale_rotation_translation(
             Vec3::splat(0.322),
             Quat::from_rotation_y(PI),
             Vec3::Y * 0.003,
         );
-        let item = if let Some(gun) = p.guns.firearm() {
+        let item = if hidden {
+            Mat4::IDENTITY
+        } else if let Some(gun) = p.guns.firearm() {
             self.gun_pose(&mut global, p, actor, gun, rig)
+        } else if p.guns.slot == Slot::Blade {
+            self.blade_pose(&mut global, p, actor, rig)
         } else {
-            let arm = self.arms[1];
-            let goal = if actor.portrait {
-                vec3(-1.32, 2.77, 1.03)
-            } else {
-                global[self.chest].w_axis.truncate() + vec3(-0.77, -0.32 + p.pitch * 0.23, 0.84)
-            };
-            self.reach(&mut global, arm, goal);
-            let hand = global[arm.hand];
-            let ready = Mat4::from_rotation_translation(
-                Quat::from_rotation_x(FRAC_PI_2 + 0.09),
-                hand.w_axis.truncate(),
-            );
-            self.adjust(&mut global, arm.hand, ready * hand.inverse());
-            let ball = rig.transform_point3(ready.transform_point3(vec3(0., 0.27, -0.427)));
-            Mat4::from_scale_rotation_translation(Vec3::splat(1.08), Quat::IDENTITY, ball)
+            self.ball_pose(&mut global, p, actor, rig, weight)
         };
         for (i, m) in global.iter().enumerate() {
             bones[i + 1] = (*m * self.inverse_bind[i]).to_cols_array_2d();
@@ -530,6 +694,104 @@ impl Rig {
 mod tests {
     use super::*;
 
+    // Head, right fingers, left foot, item and expression in the original
+    // skeleton's coordinates after 20 frames. The last three include releases.
+    #[test]
+    fn third_person_poses_match_the_original_winter_rig() {
+        use snowstrike::{player::WIND_MAX, view::actor::Locomotion, weapons::Arsenal};
+        let rig = Winter::load().unwrap().rig;
+        let mut bones = [Mat4::IDENTITY.to_cols_array_2d(); 64];
+        let dt = 1. / 60.;
+        #[rustfmt::skip]
+        let reference=[
+            ([-0.00298,1.05310,-0.03751],[0.38627,0.89578,-0.34299],[-0.14039,0.08092,-0.01868],Some([0.38627,1.03265,-0.35615]),0),
+            ([0.00445,1.02592,-0.11321],[0.27064,0.74322,-0.33417],[-0.14261,0.18853,0.07964],Some([0.27064,0.88009,-0.34732]),0),
+            ([-0.00678,1.05271,0.03229],[0.38652,1.18076,0.27442],[-0.14039,0.08092,-0.01868],Some([0.46356,1.22369,0.16894]),9),
+            ([-0.00298,1.05310,-0.03751],[0.07949,0.84603,-0.30955],[-0.14039,0.08092,-0.01868],Some([0.03377,0.94401,-0.38087]),8),
+            ([-0.00765,0.61483,-0.08535],[0.26545,0.37895,-0.21116],[-0.14038,0.08088,-0.01868],Some([0.26545,0.51582,-0.22432]),8),
+            ([-0.01898,0.70364,0.11214],[0.23628,0.46176,-0.24526],[-0.17517,0.11404,-0.44308],Some([0.23628,0.59862,-0.25842]),8),
+            ([-0.00298,1.05310,-0.03751],[0.04901,0.80762,-0.31326],[-0.14039,0.08092,-0.01868],Some([0.04139,0.89077,-0.41336]),8),
+            ([-0.03407,1.02356,0.03616],[0.40659,1.27111,0.02034],[-0.16325,0.18388,0.09974],None,12),
+            ([0.03259,0.94553,-0.24444],[0.27410,0.69189,-0.37917],[-0.16873,0.23579,0.21608],Some([0.27410,0.82876,-0.39233]),12),
+            ([-0.00926,0.64009,-0.09685],[0.25792,0.39841,-0.22576],[-0.14134,0.08086,-0.00509],Some([0.25792,0.53527,-0.23892]),8),
+            ([-0.00298,1.05310,-0.03751],[0.23900,1.05084,-0.31398],[-0.14039,0.08092,-0.01868],None,0),
+            ([-0.00298,1.05310,-0.03751],[0.24863,0.84392,-0.32717],[-0.14039,0.08092,-0.01868],Some([0.24939,0.84413,-0.32315]),8),
+            ([-0.00416,1.05353,-0.03495],[-0.08270,0.99155,-0.37790],[-0.14039,0.08092,-0.01868],Some([-0.07985,0.99089,-0.37570]),8),
+            ([-0.09112,1.02631,-0.11912],[0.18394,0.97376,-0.55987],[-0.14039,0.08092,-0.01868],None,10),
+            ([-0.00571,1.05387,-0.03188],[0.26953,0.73985,-0.25407],[-0.14039,0.08092,-0.01868],Some([0.20301,0.85880,-0.27228]),0),
+        ];
+        for (i, (head, hand, foot, item, face)) in reference.into_iter().enumerate() {
+            let mut p = Player::new(0, 0, Vec3::ZERO, 0.);
+            let mut actor = Actor::default();
+            if matches!(i, 3 | 6) {
+                p.guns = Arsenal::from_guns([Gun::Polar]);
+                p.guns.slot = Slot::Primary;
+                if i == 6 {
+                    p.guns.refill = 1.;
+                }
+            } else if matches!(i, 11 | 12) {
+                p.guns.slot = Slot::Blade;
+            }
+            if matches!(i, 1 | 9) {
+                p.velocity.z = -6.;
+            }
+            p.duck = matches!(i, 4 | 5 | 9);
+            if matches!(i, 2 | 13 | 14) {
+                p.hand.wind = WIND_MAX;
+            }
+            let motion = Locomotion {
+                sliding: i == 5,
+                riding: i == 7,
+                dash: i == 8,
+                climbing: if i == 10 {
+                    glam::vec2(0.6, 0.4)
+                } else {
+                    glam::Vec2::ZERO
+                },
+                ..Default::default()
+            };
+            for _ in 0..20 {
+                actor.advance(&p, motion, dt);
+            }
+            if i == 0 {
+                actor = Actor::portrait(&p, 20. * dt - 0.05, 0);
+            }
+            if i >= 12 {
+                p.hand.shots += 1;
+                p.hand.wind = 0;
+                for _ in 0..[12, 8, 25][i - 12] {
+                    actor.advance(&p, motion, dt);
+                }
+            }
+            let (body, held) = rig.actor(&mut bones, &p, &actor);
+            let point = |joint: usize| {
+                let pose =
+                    Mat4::from_cols_array_2d(&bones[joint + 1]) * rig.inverse_bind[joint].inverse();
+                body.transform_point3(pose.w_axis.truncate())
+            };
+            let mut errors = [0.; 4];
+            for (j, (joint, want)) in [
+                (25, head),
+                (rig.arms[1].fingers, hand),
+                (rig.legs[0].foot, foot),
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                errors[j] = point(joint).distance(Vec3::from_array(want));
+            }
+            if let Some(at) = item {
+                errors[3] = held.w_axis.truncate().distance(Vec3::from_array(at));
+            }
+            assert!(
+                errors.into_iter().all(|distance| distance < 0.0001),
+                "pose {i} {errors:?}"
+            );
+            assert_eq!(actor.show_item(&p), item.is_some());
+            assert_eq!(actor.face as u8, face);
+        }
+    }
+
     #[test]
     fn all_bot_guns_have_finite_grips_and_distinct_reload_poses() {
         let winter = Winter::load().unwrap();
@@ -541,13 +803,13 @@ mod tests {
             p.guns.slot = gun.slot();
             p.guns.refill = 0.;
             p.hand.shots = 0;
-            actor.advance(&p, false, 0.1);
+            actor.advance(&p, Default::default(), 0.1);
             let (_, rest) = winter.rig.actor(&mut bones, &p, &actor);
             p.hand.shots += 1;
-            actor.advance(&p, false, 0.01);
+            actor.advance(&p, Default::default(), 0.01);
             assert_eq!(actor.recoil, 1.);
             p.guns.refill = 1.;
-            actor.advance(&p, false, 0.3);
+            actor.advance(&p, Default::default(), 0.3);
             let (_, reload) = winter.rig.actor(&mut bones, &p, &actor);
             assert_eq!(actor.recoil, 0.);
             assert!(actor.reload > 0.95);
@@ -575,7 +837,7 @@ mod tests {
             p.velocity.z = speed;
             let mut actor = Actor::default();
             for _ in 0..60 {
-                actor.advance(&p, false, 1. / 60.);
+                actor.advance(&p, Default::default(), 1. / 60.);
                 let (_, held) = winter.rig.actor(&mut bones, &p, &actor);
                 assert!(held.is_finite() && held.w_axis.y > 0. && held.w_axis.y < 2.);
             }

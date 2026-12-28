@@ -348,10 +348,14 @@ impl Hands {
         }
     }
 
-    pub fn icicle(action: f32, sway: Vec3, palm: Vec3) -> Self {
+    pub fn slash(action: f32) -> (f32, f32) {
         let time = 1. - action;
         let swing = smooth(0., 0.24, time) * (1. - smooth(0.59, 1., time));
-        let t = smooth(0.24, 0.59, time);
+        (swing, smooth(0.24, 0.59, time))
+    }
+
+    pub fn icicle(action: f32, sway: Vec3, palm: Vec3) -> Self {
+        let (swing, t) = Self::slash(action);
         let s = 1. - t;
         let cut = vec3(-0.035, 0.035, -0.66) * s * s * s
             + 3. * vec3(0.065, -0.03, -0.83) * s * s * t

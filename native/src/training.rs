@@ -678,8 +678,8 @@ impl Training {
         });
         let s = self.settings;
         for (i, p) in self.players.iter().enumerate() {
-            let air = self.motion_for(i).is_some_and(|m| !m.grounded);
-            self.actors[i].advance(p, air, dt);
+            let pose = self.motion_for(i).map(Into::into).unwrap_or_default();
+            self.actors[i].advance(p, pose, dt);
         }
         let motion = match &self.teams {
             Some(teams) if self.focus > 0 => &teams.bots[self.focus - 1].motion,

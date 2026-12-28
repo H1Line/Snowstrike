@@ -195,6 +195,7 @@ pub struct Scene {
     turret_base: Range<u32>,
     turret_head: Range<u32>,
     blade: Range<u32>,
+    world_blade: Range<u32>,
     parts: Vec<Range<u32>>,
     arms: [Range<u32>; 4],
     batches: Batches,
@@ -410,10 +411,11 @@ impl Scene {
             items[gadget as usize] = range;
         }
         let small = Mesh::blade(false);
+        let world_blade = library.add(&small);
         let (pose, size) = silhouette(&small, false);
         icons.push(
             Layer::Icon(BLADE),
-            &library.add(&small),
+            &world_blade,
             Instance::new(pose, PAINT, 3.),
         );
         extents[BLADE] = size;
@@ -491,6 +493,7 @@ impl Scene {
             turret_base,
             turret_head,
             blade,
+            world_blade,
             parts,
             arms,
             batches: Batches::default(),
@@ -540,7 +543,7 @@ impl Scene {
         }
         let projectile =
             |gadget: Gadget| &self.projectiles[gadget as usize - Gadget::Rocket as usize];
-        let held_item = |p: &Player| {
+        let held_item = |p: &Player, close: bool| {
             if let Some(gadget) = p.guns.active_gadget() {
                 if gadget.is_pod() {
                     projectile(gadget)
@@ -550,7 +553,11 @@ impl Scene {
             } else if let Some(gun) = p.guns.current() {
                 &self.items[gun as usize]
             } else if p.guns.slot == Slot::Blade {
-                &self.blade
+                if close {
+                    &self.blade
+                } else {
+                    &self.world_blade
+                }
             } else {
                 &self.orbs[p.hand.kind as usize]
             }
@@ -567,11 +574,13 @@ impl Scene {
                         .actor(bank, actor),
                 );
             }
-            b.push(
-                Layer::World,
-                held_item(target),
-                Instance::new(held, PAINT, 0.),
-            );
+            if actor.show_item(target) {
+                b.push(
+                    Layer::World,
+                    held_item(target, false),
+                    Instance::new(held, PAINT, 0.),
+                );
+            }
         };
         if let Some(stage) = &game.ceremony {
             b.push(
@@ -745,7 +754,7 @@ impl Scene {
             }
         }
         if local.hp > 0 && hands.visible {
-            let item = held_item(local);
+            let item = held_item(local, true);
             let mut instance = Instance::new(
                 hands.ball,
                 PAINT,
