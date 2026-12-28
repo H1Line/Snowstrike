@@ -503,6 +503,61 @@ mod tests {
 
     #[test]
     #[ignore = "requires a DX12 adapter on Windows or EGL on Linux"]
+    fn render_ceremony_fade_winners_and_final_scoreboard() -> Result<()> {
+        let mut renderer = pollster::block_on(Renderer::new(None))?;
+        let mut game = Training::practice(
+            &[],
+            Practice {
+                bots: 9,
+                ..Default::default()
+            },
+            19898,
+        );
+        let mut ui = Overlay::default();
+        ui.show_practice(&mut game);
+        game.pause(false);
+        game.scores = [25, 0];
+        game.end_left = 7.;
+        game.update_view(DT as f32);
+        renderer.draw(&game, &ui)?;
+        assert_eq!(rgb(&renderer.pixels()?, 576, 300), [18; 3]);
+        game.update_view(0.45 - DT as f32);
+        renderer.draw(&game, &ui)?;
+        let approaching = renderer.pixels()?;
+        game.update_view(2.05);
+        renderer.draw(&game, &ui)?;
+        let result = renderer.pixels()?;
+        // Camera moves closer to the winner. The centre visor replaces the cap.
+        assert!(rgb(&approaching, 545, 246)[0] < 110);
+        assert!(rgb(&result, 545, 246)[0] > 155);
+        assert_eq!(rgb(&result, 582, 600), [255, 208, 136]);
+        ui.table = true;
+        renderer.draw(&game, &ui)?;
+        let board = renderer.pixels()?;
+        assert_eq!(rgb(&board, 247, 174), [255, 133, 99]);
+        assert_eq!(rgb(&board, 587, 174), [133, 219, 255]);
+        assert_ne!(rgb(&board, 582, 600), [255, 208, 136]);
+        ui.table = false;
+        game.restart();
+        game.scores = [0, 25];
+        game.end_left = 7.;
+        for p in &mut game.players {
+            if p.team == 1 {
+                p.guns = Arsenal::from_guns([Gun::Blizzard]);
+                p.guns.slot = Slot::Primary;
+                p.kills = p.id.unsigned_abs() as u16;
+            }
+        }
+        game.update_view(2.5);
+        renderer.draw(&game, &ui)?;
+        let loss = renderer.pixels()?;
+        assert!(rgb(&result, 576, 315)[0] > 120);
+        assert!(rgb(&loss, 576, 315)[0] < 100);
+        Ok(())
+    }
+
+    #[test]
+    #[ignore = "requires a DX12 adapter on Windows or EGL on Linux"]
     fn render_all_practice_maps_and_park_speed_meter() -> Result<()> {
         use snowstrike::arena::Map;
         let mut renderer = pollster::block_on(Renderer::new(None))?;

@@ -1,13 +1,17 @@
 //! Match panels. Rows use the very same rectangles as pointer hit testing.
 use glam::vec2;
-use snowstrike::training::Training;
+use snowstrike::{
+    training::{Ceremony, Training},
+    view::smooth,
+};
 
 use super::{
     BLUE, GOLD, INK, RED, SNOW, SOFT,
     canvas::{Align::*, Canvas, Tint, color},
 };
 use crate::interface::{
-    ACTIONS, END_BUTTON, OPTIONS, Overlay, PAUSE, PRACTICE, PROMO, Page, SLIDERS, TRACK, values,
+    ACTIONS, Action, CEREMONY_BUTTON, END_BUTTON, OPTIONS, Overlay, PAUSE, PRACTICE, PROMO, Page,
+    SLIDERS, TRACK, values,
 };
 
 const TEAMS: [&str; 2] = ["Коралл", "Лазурь"];
@@ -233,6 +237,84 @@ pub fn options(c: &mut Canvas, g: &Training, ui: &Overlay) {
         Page::Controls => controls(c, ui),
         Page::Practice => practice(c, ui),
     }
+}
+
+pub fn results(c: &mut Canvas, g: &Training, ui: &Overlay, stage: &Ceremony) {
+    let accent = [RED, BLUE][stage.team];
+    let won = stage.team == g.players[0].team as usize;
+    let t = smooth(0.12, 0.78, stage.time);
+    let dark = color(0x171717).with_w(239. / 255.);
+    c.panel([0., 0., 1152., 130.], dark.with_w(218. / 255.));
+    c.text(
+        if won {
+            "ПОБЕДА"
+        } else {
+            "ПОРАЖЕНИЕ"
+        },
+        vec2(576., 79. - 20. * (1. - t)),
+        56,
+        SNOW,
+        true,
+        Mid,
+    );
+    c.text(
+        &TEAMS[stage.team].to_uppercase(),
+        vec2(576., 114.),
+        20,
+        accent,
+        true,
+        Mid,
+    );
+    for p in &stage.winners {
+        let Some(at) = g.view.camera.screen(p.position) else {
+            continue;
+        };
+        let y = (at.y + 7.).clamp(437., 485.) + 30. * (1. - t);
+        let x = at.x.clamp(95., 1057.);
+        c.card([x - 89., y, 178., 55.], accent, dark, 8.);
+        let mut size = 16;
+        while size > 10 && c.width(&p.nick, size, true) > 164. {
+            size -= 1;
+        }
+        c.text(&p.nick, vec2(x, y + 22.), size, SNOW, true, Mid);
+        c.text("Устр", vec2(x - 76., y + 43.), 13, SOFT, false, Left);
+        c.text(
+            &p.kills.to_string(),
+            vec2(x - 9., y + 43.),
+            14,
+            accent,
+            true,
+            Right,
+        );
+        c.text("Выб", vec2(x + 10., y + 43.), 13, SOFT, false, Left);
+        c.text(
+            &p.deaths.to_string(),
+            vec2(x + 74., y + 43.),
+            14,
+            SNOW,
+            true,
+            Right,
+        );
+    }
+    c.panel([0., 557., 1152., 91.], dark);
+    let key = ui.key_name(Action::Table as usize);
+    let w = c.width(&key, 14, true) + 22.;
+    c.plate([36., 590., w, 28.], SOFT, 4.);
+    c.text(&key, vec2(36. + w * 0.5, 608.9), 14, INK, true, Mid);
+    c.text("Таблица", vec2(48. + w, 610.), 16, SNOW, false, Left);
+    button(c, CEREMONY_BUTTON, ui.leave_label(), true, false, true);
+    c.text(
+        &format!("Осталось {} с", g.end_left.ceil() as u32),
+        vec2(1110., 611.),
+        16,
+        SOFT,
+        false,
+        Right,
+    );
+    c.panel(
+        [0., 0., 1152., 648.],
+        glam::vec4(0.07, 0.07, 0.07, 1. - smooth(0.04, 0.55, stage.time)),
+    );
 }
 
 pub fn board(c: &mut Canvas, g: &Training, ui: &Overlay) {

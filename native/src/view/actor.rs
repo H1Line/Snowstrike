@@ -20,6 +20,71 @@ pub struct Playback {
     pub time: f32,
 }
 
+/// Indices in the 4×4 portrait atlas, in Player/expression.gd order.
+#[derive(Clone, Copy, Default, PartialEq, Eq, Debug)]
+#[repr(u8)]
+pub enum Face {
+    #[default]
+    Rest,
+    Half,
+    Closed,
+    Left,
+    Right,
+    Smile,
+    Grin,
+    Laugh,
+    Focus,
+    Strain,
+    Throw,
+    Hit,
+    Wide,
+    Squint,
+    BlinkFocus,
+    HalfSmile,
+}
+
+impl Face {
+    fn idle(time: f32, menu: bool, focused: bool, fast: bool) -> Self {
+        let t = time.rem_euclid(12.6);
+        let blink = (t - 1.82).abs().min((t - 5.01).abs()).min((t - 9.78).abs());
+        if menu {
+            if t > 2.06 && t < 2.86 {
+                return Self::Left;
+            }
+            if t > 7.72 && t < 8.39 {
+                return Self::Right;
+            }
+            if t > 4.22 && t < 5.84 {
+                if blink < 0.075 {
+                    return Self::Laugh;
+                }
+                if blink < 0.13 {
+                    return Self::HalfSmile;
+                }
+                if t > 4.52 && t < 5.57 {
+                    return Self::Grin;
+                }
+                return Self::Smile;
+            }
+        } else if fast {
+            return Self::Wide;
+        }
+        if blink < 0.041 {
+            if focused {
+                Self::BlinkFocus
+            } else {
+                Self::Closed
+            }
+        } else if blink < 0.091 {
+            if focused { Self::Squint } else { Self::Half }
+        } else if focused {
+            Self::Focus
+        } else {
+            Self::Rest
+        }
+    }
+}
+
 #[derive(Default)]
 pub struct Actor {
     pub current: Playback,
@@ -29,9 +94,23 @@ pub struct Actor {
     shots: u32,
     pub recoil: f32,
     pub reload: f32,
+    pub portrait: bool,
+    pub face: Face,
 }
 
 impl Actor {
+    pub fn portrait(p: &Player, time: f32, rank: usize) -> Self {
+        Self {
+            portrait: true,
+            face: Face::idle(time + rank as f32 * 0.7, true, !p.guns.throwable(), false),
+            current: Playback {
+                action: Action::Idle,
+                time: time + 0.05 + rank as f32 * 0.22,
+            },
+            ..Default::default()
+        }
+    }
+
     pub fn advance(&mut self, p: &Player, air: bool, dt: f32) {
         if p.hp == 0 {
             *self = Self::default();

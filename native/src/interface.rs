@@ -206,6 +206,7 @@ pub const SLIDERS: [[f32; 3]; 3] = [[55., 110., 1.], [0.2, 9., 0.1], [0., 100., 
 pub const TRACK: [f32; 2] = [522., 236.];
 pub const PROMO: [f32; 4] = [304., 465., 342., 44.];
 pub const END_BUTTON: [f32; 4] = [443., 541., 264., 37.];
+pub const CEREMONY_BUTTON: [f32; 4] = [445., 593., 262., 39.];
 
 impl Page {
     pub fn len(self) -> usize {
@@ -388,6 +389,14 @@ impl Overlay {
             "В главное меню"
         } else {
             "Выйти из игры"
+        }
+    }
+
+    fn end_button(&self, g: &Training) -> [f32; 4] {
+        if g.ceremony.is_some() && !self.table {
+            CEREMONY_BUTTON
+        } else {
+            END_BUTTON
         }
     }
 
@@ -788,7 +797,12 @@ impl Controls {
             return;
         }
         if g.finished() {
-            if b == Key(Enter) || (b == LeftMouse && contains(END_BUTTON, self.ui.cursor)) {
+            if key == self.ui.bindings[Action::Table as usize] {
+                self.held.insert(key);
+                self.ui.table = true;
+            } else if b == Key(Enter)
+                || (b == LeftMouse && contains(self.ui.end_button(g), self.ui.cursor))
+            {
                 self.clear();
                 self.ui.leave(g);
             }
@@ -864,7 +878,13 @@ impl Controls {
     }
 
     pub fn sample(&mut self, g: &Training) -> Input {
-        if g.paused || g.finished() {
+        if g.finished() {
+            let table = self.ui.bindings[Action::Table as usize];
+            self.held.retain(|&key| key == table);
+            self.pending = Input::default();
+            return Input::default();
+        }
+        if g.paused {
             self.clear();
             return Input::default();
         }
@@ -1095,6 +1115,39 @@ mod tests {
         assert!(!c.ui.exit && !g.paused);
         assert_eq!(c.sample(&g).fire, Trigger::Up);
         assert_eq!(g.players[0].guns.equipped().count(), 0);
+    }
+
+    #[test]
+    fn results_use_the_bound_scoreboard_key_and_only_the_visible_leave_button() {
+        for leave_from_table in [true, false] {
+            let mut g = Training::practice(&[], Default::default(), 12);
+            let mut c = Controls::default();
+            c.ui.show_practice(&mut g);
+            click(&mut c, &mut g, 542., 445.);
+            g.scores = [0, 25];
+            g.update_view(2.);
+            c.ui.bindings[Action::Table as usize] = Key(KeyB);
+            c.button(&mut g, Key(Tab), true);
+            assert!(!c.ui.table);
+            click(&mut c, &mut g, 552., 560.);
+            assert!(g.finished());
+            c.button(&mut g, Key(KeyB), true);
+            for _ in 0..4 {
+                g.step(c.sample(&g));
+                assert!(c.ui.table);
+            }
+            click(&mut c, &mut g, 552., 612.);
+            assert!(g.finished());
+            if leave_from_table {
+                click(&mut c, &mut g, 552., 560.);
+            } else {
+                c.button(&mut g, Key(KeyB), false);
+                assert!(!c.ui.table);
+                click(&mut c, &mut g, 552., 612.);
+            }
+            assert!(g.paused && !g.finished() && !c.ui.exit && !c.ui.table);
+            assert_eq!(c.ui.page, Page::Practice);
+        }
     }
 
     #[test]

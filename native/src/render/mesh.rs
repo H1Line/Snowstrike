@@ -8,6 +8,7 @@ use std::f32::consts::{FRAC_PI_2, FRAC_PI_4, PI, TAU};
 pub const PAINT: f32 = -1.;
 pub const UNLIT: f32 = -2.;
 pub const LIT: f32 = -3.;
+pub const SOLID: f32 = -4.;
 pub const CLOTH: f32 = 100.;
 pub const COLORS: [u32; 12] = [
     0xfffaff, 0x94ceed, 0x9ccc71, 0xffd051, 0xac71f2, 0xbed9ee, 0x89edbb, 0xffab65, 0x73e9ff,
@@ -166,21 +167,87 @@ impl Mesh {
     }
 
     fn cone(&mut self, y: f32, bottom: f32, top: f32, h: f32, color: u32) {
-        let a = Vec3::Y * (y - h * 0.5);
-        let b = Vec3::Y * (y + h * 0.5);
-        for i in 0..8 {
-            let at = i as f32 * FRAC_PI_4;
+        self.frustum::<false>(Vec3::Y * y, top, bottom, h, color);
+    }
+
+    fn disc(&mut self, center: Vec3, top: f32, bottom: f32, h: f32, color: u32) {
+        self.frustum::<true>(center, top, bottom, h, color);
+    }
+
+    fn frustum<const SMOOTH: bool>(
+        &mut self,
+        center: Vec3,
+        top: f32,
+        bottom: f32,
+        h: f32,
+        color: u32,
+    ) {
+        // Original cylinder meshes use smooth twelve-sided walls. Weapon details
+        // use eight separate, flat-shaded facets.
+        let segments = if SMOOTH { 12 } else { 8 };
+        let a = center - Vec3::Y * (h * 0.5);
+        let b = center + Vec3::Y * (h * 0.5);
+        let step = TAU / segments as f32;
+        for i in 0..segments {
+            let at = i as f32 * step;
             let u = Vec3::Z.rotate_y(at);
-            let v = Vec3::Z.rotate_y(at + FRAC_PI_4);
+            let v = Vec3::Z.rotate_y(at + step);
             let dir = ((u + v).normalize() * h + Vec3::Y * (bottom - top)).normalize();
             self.quad(
                 [a + u * bottom, a + v * bottom, b + v * top, b + u * top],
                 dir,
                 color,
             );
+            if SMOOTH {
+                let first = self.vertices.len() - 4;
+                for (vertex, radial) in self.vertices[first..].iter_mut().zip([u, v, v, u]) {
+                    vertex.normal = (radial * h + Vec3::Y * (bottom - top))
+                        .normalize()
+                        .to_array();
+                }
+            }
             self.quad([a, a + v * bottom, a + u * bottom, a], -Vec3::Y, color);
             self.quad([b, b + u * top, b + v * top, b], Vec3::Y, color);
         }
+    }
+
+    pub fn stage() -> Self {
+        let mut mesh = Self::default();
+        mesh.disc(vec3(0., -0.17, -0.9), 9., 9., 0.31, 0xd4e8fc);
+        for side in [-1., 1.] {
+            for i in 0..9 {
+                let spot = vec3(
+                    side * (1.8 + i as f32 * 1.04),
+                    0.,
+                    -8. + (i % 3) as f32 * 1.5,
+                );
+                let h = 2. + (i * 7 % 5) as f32 * 0.57;
+                for j in [0., 1., 2.] {
+                    mesh.disc(
+                        spot + Vec3::Y * (0.33 + j * 0.23) * h,
+                        0.05,
+                        h * (0.35 - j * 0.055),
+                        h * 0.55,
+                        0x335370,
+                    );
+                    mesh.disc(
+                        spot + Vec3::Y * (0.41 + j * 0.23) * h,
+                        0.025,
+                        h * (0.34 - j * 0.055),
+                        h * 0.49,
+                        0xbfd8ef,
+                    );
+                }
+            }
+        }
+        mesh
+    }
+
+    pub fn podium(accent: u32) -> Self {
+        let mut mesh = Self::default();
+        mesh.disc(Vec3::NEG_Y * 0.019, 0.65, 0.68, 0.045, accent);
+        mesh.disc(Vec3::Y * 0.004, 0.59, 0.6, 0.015, 0xe4f6ff);
+        mesh
     }
 
     fn grid(&mut self, u: u32, v: u32, color: u32, at: impl Fn(f32, f32) -> (Vec3, Vec3)) {

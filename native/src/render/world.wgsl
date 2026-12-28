@@ -25,6 +25,7 @@ struct Scene {
 @group(1) @binding(7) var tile_sampler: sampler;
 @group(1) @binding(8) var shadow_map: texture_depth_2d;
 @group(1) @binding(9) var shadow_sampler: sampler_comparison;
+@group(1) @binding(10) var expressions: texture_2d<f32>;
 
 struct Vertex {
     @location(0) position:vec3f,
@@ -112,8 +113,21 @@ struct Sky {
     return vec4f(mix(sky,vec3f(0.529,0.588,0.718),0.07),1.);
 }
 
-fn wardrobe(v:Varyings,pixel:vec3f,n:vec3f,view:vec3f)->vec3f {
+fn wardrobe(v:Varyings,pixel:vec3f,n:vec3f,view:vec3f,uv_dx:vec2f,uv_dy:vec2f)->vec3f {
     var p=pixel;
+    let frame=i32(v.tint.w);
+    if v.params.x==105. && frame>0 {
+        let size=vec2f(384.,256.);
+        let scale=vec2f(1024.,512.);
+        let roi=(v.uv*scale-vec2f(320.,184.))/size;
+        let cell=vec2f(f32(frame%4),f32(frame/4));
+        let border=min(roi,1.-roi)*size;
+        let dx=uv_dx*(scale/size)*0.25;
+        let dy=uv_dy*(scale/size)*0.25;
+        let fade=smoothstep(8.,30.,min(border.x,border.y))*(1.-smoothstep(0.085,0.18,max(length(dx),length(dy))*4.));
+        let drawing=textureSampleGrad(expressions,paint_sampler,(cell+clamp(roi,vec2f(0.),vec2f(1.)))*0.25,dx,dy).rgb;
+        p=mix(p,drawing,fade);
+    }
     if v.params.z>0.5 {
         let amount=smoothstep(0.04,0.18,p.r-p.b);
         p=mix(p,vec3f(0.05*p.r+0.11*p.g,0.41*p.r+0.45*p.g,0.88*p.r+0.16*p.b),amount);
@@ -197,7 +211,16 @@ fn lamplight(point:vec3f,n:vec3f)->vec3f {
     let haze=vec3f(0.529,0.588,0.718);
     if tile>=100. {
         let p=textureSampleGrad(cloth,paint_sampler,v.uv,i32(tile)-100,uv_dx,uv_dy).rgb;
-        return vec4f(mix(wardrobe(v,p,n,view),haze,fog),1.);
+        return vec4f(mix(wardrobe(v,p,n,view,uv_dx,uv_dy),haze,fog),1.);
+    }
+    if tile== -4. {
+        let direct=max(0.,dot(n,vec3f(-0.365,0.629,0.686)))*visibility(v.world);
+        let sky=vec3f(0.477,0.519,0.618)+vec3f(0.743,0.615,0.497)*direct;
+        let base=pow(max(v.color,vec3f(0.)),vec3f(0.45455));
+        // Grazing light on the snow and indirect fill under the tree boughs.
+        let rim=pow(1.-clamp(dot(n,view),0.,1.),5.);
+        let reflected=0.48*direct*rim+0.14*max(0.,-n.y);
+        return vec4f(mix(base*(sky+lamplight(v.world,n)+vec3f(reflected)),haze,fog),1.);
     }
     let atlas=(vec2f(f32(i32(tile)%8),floor(tile/8.))+fract(coords*0.72))/8.;
     var base=select(textureSampleLevel(polar,tile_sampler,atlas,0.).rgb,pow(max(v.color,vec3f(0.)),vec3f(0.45455)),painted);

@@ -335,6 +335,7 @@ pub fn materials(
         true,
     )?;
     let orm = paintings(device, queue, "SurfaceORM", &[paint!("SurfaceORM")], true)?;
+    let expressions = paintings(device, queue, "Expressions", &[paint!("Expressions")], true)?;
     let wrap = SamplerDescriptor {
         address_mode_u: AddressMode::Repeat,
         address_mode_v: AddressMode::Repeat,
@@ -375,6 +376,7 @@ pub fn materials(
                 multisampled: false,
             },
             BindingType::Sampler(SamplerBindingType::Comparison),
+            IMAGE,
         ],
     );
     use BindingResource::{Sampler as S, TextureView as V};
@@ -393,6 +395,7 @@ pub fn materials(
             S(&nearest),
             V(shadow),
             S(&comparison),
+            V(&expressions),
         ],
     );
     Ok((layout, group))

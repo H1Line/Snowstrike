@@ -1,5 +1,5 @@
 use super::{
-    mesh::{CLOTH, COLORS, LIT, Mesh, PAINT, UNLIT, Vertex, rgb},
+    mesh::{CLOTH, COLORS, LIT, Mesh, PAINT, SOLID, UNLIT, Vertex, rgb},
     winter::{Bones, Rig, Winter},
 };
 use crate::interface::equipment::{Model, Preview};
@@ -11,7 +11,7 @@ use snowstrike::{
     player::Player,
     throws::{Kind, Launcher},
     training::{MAX_BOTS, Mode, Rules, Training},
-    view::{GRIP_TWIST, Hands, palm_frame, smooth},
+    view::{GRIP_TWIST, Hands, actor::Actor, palm_frame, smooth},
     weapons::{Gadget, Gun, Slot},
 };
 use std::{collections::BTreeMap, ops::Range};
@@ -44,22 +44,33 @@ impl Frame {
         let c = game.view.camera;
         let vp = c.projection();
         let sun = vec3(-0.365, 0.629, 0.686);
-        let light = Mat4::orthographic_rh(-44., 44., -40., 40., 1., 145.)
+        let (w, h) = if game.ceremony.is_some() {
+            (12., 10.)
+        } else {
+            (44., 40.)
+        };
+        let light = Mat4::orthographic_rh(-w, w, -h, h, 1., 145.)
             * Mat4::look_at_rh(sun * 70., Vec3::ZERO, Vec3::Y);
         let mut lights = [[[0.; 4]; 2]; 9];
-        for (pair, light) in lights.iter_mut().zip(&game.arena.lights) {
-            let tint = Vec3::from(light.tint.map(f32::from)) * (light.energy / 255.);
-            *pair = [
-                light.position.extend(light.range).to_array(),
-                tint.extend(light.attenuation).to_array(),
-            ];
-        }
+        let count = if game.ceremony.is_some() {
+            lights[0] = [[0., 3.8, 2.4, 10.], [2., 2., 2., 1.]];
+            1
+        } else {
+            for (pair, light) in lights.iter_mut().zip(&game.arena.lights) {
+                let tint = Vec3::from(light.tint.map(f32::from)) * (light.energy / 255.);
+                *pair = [
+                    light.position.extend(light.range).to_array(),
+                    tint.extend(light.attenuation).to_array(),
+                ];
+            }
+            game.arena.lights.len()
+        };
         Self {
             projection: vp.to_cols_array_2d(),
             inv_projection: vp.inverse().to_cols_array_2d(),
             camera: Mat4::from_rotation_translation(c.orientation, c.eye).to_cols_array_2d(),
             light: light.to_cols_array_2d(),
-            eye: c.eye.extend(game.arena.lights.len() as f32).to_array(),
+            eye: c.eye.extend(count as f32).to_array(),
             lights,
             bones: [[Mat4::IDENTITY.to_cols_array_2d(); 64]; MAX_BOTS + 1],
         }
@@ -103,8 +114,9 @@ impl Instance {
         self
     }
 
-    fn actor(mut self, bank: usize) -> Self {
+    fn actor(mut self, bank: usize, pose: &Actor) -> Self {
         self.params[3] = (bank * 64) as f32;
+        self.tint[3] = pose.face as u8 as f32;
         self
     }
 }
@@ -172,6 +184,8 @@ pub struct Scene {
     instances: wgpu::Buffer,
     rig: Rig,
     cube: Range<u32>,
+    stage: Range<u32>,
+    podium: [Range<u32>; 2],
     sphere: Range<u32>,
     props: BTreeMap<PropKind, (Range<u32>, f32)>,
     frozen: Range<u32>,
@@ -276,6 +290,8 @@ impl Scene {
         ];
         let mitten = library.add(&winter.icon);
         let cube = library.add(&Mesh::cube());
+        let stage = library.add(&Mesh::stage());
+        let podium = [0xf46d50, 0x42bffe].map(|accent| library.add(&Mesh::podium(accent)));
         let sphere = library.add(&Mesh::sphere(9, 6));
         // Assets/kit.gd uses painted materials on front/ meshes. Other props
         // also have vertex colours, but retain the scene's full illumination.
@@ -464,6 +480,8 @@ impl Scene {
             instances,
             rig: winter.rig,
             cube,
+            stage,
+            podium,
             sphere,
             props,
             frozen,
@@ -537,6 +555,41 @@ impl Scene {
                 &self.orbs[p.hand.kind as usize]
             }
         };
+        let mut skater = |b: &mut Batches, bank: usize, target: &Player, actor: &Actor| {
+            let (model, held) = self.rig.actor(&mut frame.bones[bank], target, actor);
+            for (i, part) in self.parts.iter().enumerate() {
+                let blue = target.team == 1 && matches!(i, 1..=3);
+                b.push(
+                    Layer::World,
+                    part,
+                    Instance::new(model, CLOTH + i as f32, 0.)
+                        .team(blue)
+                        .actor(bank, actor),
+                );
+            }
+            b.push(
+                Layer::World,
+                held_item(target),
+                Instance::new(held, PAINT, 0.),
+            );
+        };
+        if let Some(stage) = &game.ceremony {
+            b.push(
+                Layer::World,
+                &self.stage,
+                Instance::new(Mat4::IDENTITY, SOLID, 0.),
+            );
+            for (rank, p) in stage.winners.iter().enumerate() {
+                b.push(
+                    Layer::World,
+                    &self.podium[stage.team],
+                    Instance::new(Mat4::from_translation(p.position), SOLID, 0.),
+                );
+                skater(b, rank + 1, p, &Actor::portrait(p, stage.time, rank));
+            }
+            self.upload(device, queue, icons);
+            return frame;
+        }
         for u in &game.arena.units {
             let pose = Mat4::from_rotation_translation(Quat::from_rotation_y(u.yaw), u.position);
             if u.gadget == Gadget::Turret {
@@ -635,24 +688,7 @@ impl Scene {
                 );
             } else {
                 bank += 1;
-                let (model, held) =
-                    self.rig
-                        .actor(&mut frame.bones[bank], target, &game.actors[index]);
-                for (i, part) in self.parts.iter().enumerate() {
-                    let blue = target.team == 1 && matches!(i, 1..=3);
-                    b.push(
-                        Layer::World,
-                        part,
-                        Instance::new(model, CLOTH + i as f32, 0.)
-                            .team(blue)
-                            .actor(bank),
-                    );
-                }
-                b.push(
-                    Layer::World,
-                    held_item(target),
-                    Instance::new(held, PAINT, 0.),
-                );
+                skater(b, bank, target, &game.actors[index]);
             }
         }
 
@@ -789,6 +825,12 @@ impl Scene {
                 );
             }
         }
+        self.upload(device, queue, icons);
+        frame
+    }
+
+    fn upload(&mut self, device: &wgpu::Device, queue: &wgpu::Queue, icons: bool) {
+        let b = &mut self.batches;
         if icons {
             for call in &self.icons.calls {
                 for i in call.instances.clone() {
@@ -801,7 +843,6 @@ impl Scene {
             self.instances = Self::instance_buffer(device, b.instances.len().next_power_of_two());
         }
         queue.write_buffer(&self.instances, 0, bytes);
-        frame
     }
 
     pub fn draw(&self, pass: &mut wgpu::RenderPass<'_>, layer: Layer) {

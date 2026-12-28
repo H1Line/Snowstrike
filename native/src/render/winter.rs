@@ -504,8 +504,11 @@ impl Rig {
             self.gun_pose(&mut global, p, actor, gun, rig)
         } else {
             let arm = self.arms[1];
-            let goal =
-                global[self.chest].w_axis.truncate() + vec3(-0.77, -0.32 + p.pitch * 0.23, 0.84);
+            let goal = if actor.portrait {
+                vec3(-1.32, 2.77, 1.03)
+            } else {
+                global[self.chest].w_axis.truncate() + vec3(-0.77, -0.32 + p.pitch * 0.23, 0.84)
+            };
             self.reach(&mut global, arm, goal);
             let hand = global[arm.hand];
             let ready = Mat4::from_rotation_translation(

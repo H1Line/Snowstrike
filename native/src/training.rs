@@ -1,4 +1,5 @@
 //! Offline team matches, plus the Tests/throws.gd reference lane.
+mod ceremony;
 mod rules;
 use crate::{
     DT,
@@ -11,6 +12,7 @@ use crate::{
     view::{ArcGuide, View, actor::Actor},
     weapons::{Arsenal, Slot},
 };
+pub use ceremony::Ceremony;
 use glam::{Vec2, Vec3, vec3};
 pub use rules::{Mode, Rules};
 use std::f32::consts::{FRAC_PI_2, PI, TAU};
@@ -183,6 +185,7 @@ pub struct Training {
     pub end_left: f64,
     pub scores: [u8; 2],
     pub rules: Rules,
+    pub ceremony: Option<Ceremony>,
     pub hit_left: f32,
     pub hurt_left: f32,
     pub damage_direction: f32,
@@ -279,6 +282,7 @@ impl Training {
             tick: 0,
             time: mode.duration(),
             rules: Rules::on_map(mode, map),
+            ceremony: None,
             end_left: 9.,
             scores: [0; 2],
             hit_left: 0.,
@@ -644,6 +648,15 @@ impl Training {
 
     pub fn update_view(&mut self, dt: f32) {
         if self.paused {
+            return;
+        }
+        if self.ceremony.is_none()
+            && let Some(team) = self.winner()
+        {
+            self.ceremony = Ceremony::new(team, &self.players);
+        }
+        if let Some(stage) = &mut self.ceremony {
+            self.view.camera = stage.advance(dt);
             return;
         }
         self.hit_left = (self.hit_left - dt).max(0.);

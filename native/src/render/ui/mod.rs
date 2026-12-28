@@ -113,7 +113,13 @@ impl Ui {
         } else if game.paused {
             menus::options(c, game, overlay);
         } else if game.finished() {
-            menus::board(c, game, overlay);
+            if let Some(stage) = &game.ceremony
+                && !overlay.table
+            {
+                menus::results(c, game, overlay, stage);
+            } else {
+                menus::board(c, game, overlay);
+            }
         } else {
             hud::draw(c, game, overlay);
             if game.wheel.open() {
