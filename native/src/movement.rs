@@ -438,6 +438,9 @@ impl Motion {
         self.slope = Vec3::Y;
         let height = p.pose().height;
         let mut travel = p.velocity * TICK;
+        if !map.pieces.is_empty() {
+            p.position = map.resolve_banks(p.position, height);
+        }
         for _ in 0..6 {
             if travel.length_squared() < 1e-12 {
                 break;
@@ -460,9 +463,14 @@ impl Motion {
                 blocked = true;
                 if n.y > -FLOOR {
                     self.wall = flat(n).normalize_or_zero();
+                    // CharacterBody3D preserves the fall speed while sliding
+                    // across a wall, including rounded roof-edge contacts.
+                    p.velocity -= self.wall * p.velocity.dot(self.wall).min(0.);
+                    travel -= self.wall * travel.dot(self.wall).min(0.);
+                } else {
+                    p.velocity -= n * p.velocity.dot(n).min(0.);
                 }
-                travel -= n * travel.dot(n);
-                p.velocity -= n * p.velocity.dot(n).min(0.);
+                travel -= n * travel.dot(n).min(0.);
             }
         }
         if !self.grounded

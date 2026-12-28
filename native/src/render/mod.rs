@@ -597,6 +597,7 @@ mod tests {
                         }
                         Map::Fortress => assert!(rgb(&pixels, 844, 347)[0] > 145),
                         Map::Park => assert!(rgb(&pixels, 844, 347)[0] < 100),
+                        Map::District => unreachable!("checked with the assault objectives"),
                     }
                 }
             }

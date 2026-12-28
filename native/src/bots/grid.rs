@@ -100,11 +100,26 @@ pub struct Grid {
 
 impl Grid {
     pub fn training(arena: &Arena) -> Self {
-        let edge = arena.map.extents() - IVec2::ONE;
+        let edge = arena.map.extents()
+            - if arena.district.is_some() {
+                IVec2::ZERO
+            } else {
+                IVec2::ONE
+            };
         let width = (edge.x * 2 + 1) as usize;
         let count = width * (edge.y * 2 + 1) as usize;
         let region = Region { edge, width };
-        let mut solid = vec![false; count];
+        let mut grid = Self {
+            region,
+            solid: vec![false; count],
+            cost: vec![f32::INFINITY; count],
+            previous: vec![IVec2::ZERO; count],
+            open: Frontier::default(),
+        };
+        if arena.district.is_some() {
+            grid.refresh(arena);
+            return grid;
+        }
         for b in &arena.blocks {
             let half = b.size * 0.5;
             if b.surface.is_none() || b.center.y - half.y >= 1.65 || b.center.y + half.y <= 0.42 {
@@ -123,20 +138,51 @@ impl Grid {
             let hi = hi.ceil().as_ivec2().min(edge + IVec2::ONE);
             for z in lo.y..hi.y {
                 for x in lo.x..hi.x {
-                    solid[region.index(ivec2(x, z))] = true;
+                    grid.solid[region.index(ivec2(x, z))] = true;
                 }
             }
         }
-        Self {
-            region,
-            solid,
-            cost: vec![f32::INFINITY; count],
-            previous: vec![IVec2::ZERO; count],
-            open: Frontier::default(),
+        grid
+    }
+
+    /// District gates affect navigation until the last player clears the door.
+    pub fn refresh(&mut self, arena: &Arena) {
+        let layout = arena.district.as_ref().unwrap();
+        self.solid.fill(true);
+        let edge = self.region.edge;
+        let mut fill = |lo: Vec3, hi: Vec3, margin: f32, solid: bool| {
+            if lo.y > 1.7 || hi.y < 0.4 {
+                return;
+            }
+            let first = (lo.xz() - Vec2::splat(margin)).ceil().as_ivec2().max(-edge);
+            let last = (hi.xz() + Vec2::splat(margin)).floor().as_ivec2().min(edge);
+            for z in first.y..=last.y {
+                for x in first.x..=last.x {
+                    self.solid[self.region.index(ivec2(x, z))] = solid;
+                }
+            }
+        };
+        for (i, s) in layout.sections.iter().enumerate() {
+            if layout.traversable(i as u8) {
+                let area = s.bounds;
+                fill(
+                    area.center - area.size * 0.5,
+                    area.center + area.size * 0.5,
+                    0.,
+                    false,
+                );
+            }
+        }
+        for b in &arena.blocks {
+            if matches!(b.surface, None | Some(crate::arena::Surface::Placed(_))) {
+                continue;
+            }
+            let (lo, hi) = b.bounds();
+            fill(lo, hi, 0.55, true);
         }
     }
 
-    fn clear(&self, at: IVec2) -> bool {
+    pub fn clear(&self, at: IVec2) -> bool {
         at.abs().cmple(self.region.edge).all() && !self.solid[self.region.index(at)]
     }
 

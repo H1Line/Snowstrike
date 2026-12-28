@@ -1,6 +1,11 @@
 //! Movement, navigation, projectiles and rendering share one copy of the map.
+pub mod district;
+mod hull;
 mod layout;
+mod spatial;
+mod town;
 pub use layout::{Light, Map, Prop, PropKind};
+pub use town::{Part, Piece};
 
 use crate::simulation::Unit;
 use glam::{Mat3, Vec3, Vec3Swizzles, vec3};
@@ -20,6 +25,8 @@ pub(crate) enum Shape {
     Roll(f32),
     Pitch(f32),
     Wall(f32),
+    Ramp { yaw: f32, pitch: f32 },
+    Bank { yaw: f32, hull: &'static hull::Hull },
     Cylinder,
 }
 
@@ -56,6 +63,8 @@ impl Block {
             Shape::Wall(yaw) => Mat3::from_rotation_y(yaw),
             Shape::Roll(angle) => Mat3::from_rotation_z(angle),
             Shape::Pitch(angle) => Mat3::from_rotation_x(angle),
+            Shape::Ramp { yaw, pitch } => Mat3::from_rotation_y(yaw) * Mat3::from_rotation_x(pitch),
+            Shape::Bank { yaw, .. } => Mat3::from_rotation_y(yaw),
             _ => Mat3::IDENTITY,
         }
     }
@@ -69,6 +78,9 @@ impl Block {
         let basis = self.basis();
         let p = basis.transpose() * (from - self.center);
         let d = basis.transpose() * delta;
+        if let Shape::Bank { hull, .. } = self.shape {
+            return hull.intersect(p, d).map(|(t, n)| (t, basis * n));
+        }
         let half = self.size * 0.5;
         let (mut near, mut far) = (0.0_f32, 1.0_f32);
         let mut normal = Vec3::ZERO;
@@ -141,7 +153,10 @@ impl Block {
 #[derive(Default)]
 pub struct Arena {
     pub blocks: Vec<Block>,
+    index: spatial::Spatial,
     pub transit: crate::movement::transit::Routes,
+    pub district: Option<Box<district::District>>,
+    pub pieces: Vec<Piece>,
     pub map: Map,
     pub props: Vec<Prop>,
     pub decorations: Vec<Block>,
@@ -164,7 +179,7 @@ impl Arena {
         let delta = to - from;
         let mut nearest = f32::INFINITY;
         let mut result = None;
-        for block in &self.blocks {
+        for block in self.candidates(from.min(to), from.max(to)) {
             let Some(surface) = block.surface else {
                 continue;
             };
