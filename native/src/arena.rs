@@ -79,6 +79,15 @@ pub struct Arena {
 }
 
 impl Arena {
+    pub fn training_start(team: u8, rank: usize) -> (Vec3, f32) {
+        let side = if team == 0 { -1. } else { 1. };
+        let z = [-5., 5., 0., 7., -7.][rank % 5];
+        (
+            vec3(23. * side, 0.12, z),
+            side * std::f32::consts::FRAC_PI_2,
+        )
+    }
+
     pub fn ray(&self, from: Vec3, to: Vec3, pierce_soft: bool) -> Option<RayHit> {
         let delta = to - from;
         let mut nearest = f32::INFINITY;

@@ -31,6 +31,19 @@ pub struct Stats {
 }
 
 impl Gun {
+    pub fn title(self) -> &'static str {
+        match self {
+            Self::Frost => "Frost",
+            Self::Blizzard => "Blizzard",
+            Self::Flurry => "Flurry",
+            Self::Avalanche => "Avalanche",
+            Self::Icicle => "Icicle",
+            Self::Snowstorm => "Snowstorm",
+            Self::Lobber => "Snow Lobber",
+            Self::Polar => "Polar",
+        }
+    }
+
     pub const ALL: [Gun; 8] = [
         Self::Frost,
         Self::Blizzard,

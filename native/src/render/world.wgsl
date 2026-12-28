@@ -6,7 +6,7 @@ struct Scene {
     camera: mat4x4f,
     light: mat4x4f,
     eye: vec4f,
-    bones: array<mat4x4f,64>,
+    bones: array<mat4x4f,640>,
 }
 @group(0) @binding(0) var<uniform> scene: Scene;
 @group(1) @binding(0) var cloth: texture_2d_array<f32>;
@@ -51,8 +51,9 @@ struct Varyings {
 fn transform(v:Vertex) -> mat4x4f {
     let model=mat4x4f(v.mx,v.my,v.mz,v.mw);
     if all(v.joints==vec4u(0u)) {return model;}
-    let skin=scene.bones[v.joints.x]*v.weights.x + scene.bones[v.joints.y]*v.weights.y
-        + scene.bones[v.joints.z]*v.weights.z + scene.bones[v.joints.w]*v.weights.w;
+    let joints=v.joints+vec4u(u32(v.params.w));
+    let skin=scene.bones[joints.x]*v.weights.x + scene.bones[joints.y]*v.weights.y
+        + scene.bones[joints.z]*v.weights.z + scene.bones[joints.w]*v.weights.w;
     return model*skin;
 }
 

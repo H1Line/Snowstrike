@@ -109,7 +109,7 @@ fn elimination_respawn_and_restart_keep_the_kit_rules() {
     for _ in 0..4 {
         game.step(Input::default());
     }
-    assert_eq!((game.score, game.players[1].hp), (1, 0));
+    assert_eq!((game.scores, game.players[1].hp), ([1, 0], 0));
     assert_eq!(game.players[0].hand.bag[7], 1);
     for _ in 0..181 {
         game.step(Input::default());
@@ -118,6 +118,6 @@ fn elimination_respawn_and_restart_keep_the_kit_rules() {
     assert!(game.players[1].shield > 0.);
     game.restart();
     assert_eq!(game.players[0].hand.bag[7], 2);
-    assert_eq!(game.score, 0);
+    assert_eq!(game.scores, [0, 0]);
     assert_eq!(game.time, 900.);
 }

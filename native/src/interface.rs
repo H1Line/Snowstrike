@@ -438,7 +438,7 @@ impl Controls {
     }
 
     pub fn motion(&mut self, g: &mut Training, delta: Vec2) {
-        if g.paused || g.finished() {
+        if g.paused || g.finished() || g.players[0].hp == 0 {
             return;
         }
         if g.wheel.open() {
@@ -454,6 +454,8 @@ impl Controls {
         }
         if g.paused {
             self.ui.adjust(g, dir.signum());
+        } else if g.players[0].hp == 0 {
+            g.select_ally(if dir < 0. { 1 } else { -1 });
         } else {
             g.wheel = Wheel::default();
             self.pending.icicle = Some(!self.pending.icicle.unwrap_or(g.icicle));
@@ -505,6 +507,15 @@ impl Controls {
             self.ui.menu_input(g, key);
             return;
         }
+        if g.players[0].hp == 0 {
+            if b == LeftMouse {
+                g.select_ally(1);
+            } else if key == self.ui.bindings[Action::Table as usize] {
+                self.held.insert(key);
+                self.ui.table = true;
+            }
+            return;
+        }
         if b == Key(AltRight)
             && self.held(Action::Crouch)
             && !self.ducking
@@ -547,6 +558,11 @@ impl Controls {
             self.clear();
             return Input::default();
         }
+        if g.players[0].hp == 0 {
+            self.pending = Input::default();
+            self.held.remove(&LeftMouse);
+            return Input::default();
+        }
         let mut input = std::mem::take(&mut self.pending);
         if !self.held(Action::Crouch) || !self.held(Action::Dash) {
             self.altgr = false;
@@ -579,6 +595,35 @@ mod tests {
     fn tap(c: &mut Controls, g: &mut Training, b: Button) {
         c.button(g, b, true);
         c.button(g, b, false);
+    }
+
+    #[test]
+    fn spectator_clicks_and_scrolling_never_charge_a_throw_or_swap_weapons() {
+        let mut g = Training::practice(
+            &[],
+            snowstrike::training::Practice {
+                bots: 5,
+                ..Default::default()
+            },
+            42,
+        );
+        let mut c = Controls::default();
+        g.players[0].hp = 0;
+        g.select_ally(0);
+        assert_eq!(g.focus(), 4);
+        c.button(&mut g, LeftMouse, true);
+        assert_eq!(g.focus(), 2);
+        c.scroll(&mut g, 1.);
+        assert_eq!(g.focus(), 4);
+        tap(&mut c, &mut g, Key(Digit4));
+        c.button(&mut g, Key(Tab), true);
+        assert!(c.ui.table);
+        c.button(&mut g, Key(Tab), false);
+        assert!(!c.ui.table);
+        g.players[0].hp = 100;
+        let input = c.sample(&g);
+        assert_eq!(input.fire, Trigger::Up);
+        assert_eq!(input.icicle, None);
     }
 
     #[test]

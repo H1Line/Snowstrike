@@ -168,7 +168,22 @@ impl Canvas {
     }
 
     pub fn quad(&mut self, points: [Vec2; 4], tint: Tint) {
+        self.gradient(points, [tint; 4]);
+    }
+
+    pub fn gradient(&mut self, points: [Vec2; 4], colors: [Tint; 4]) {
         self.quad_indices(self.vertices.len() as u32);
+        self.vertices.extend(
+            points
+                .into_iter()
+                .zip(colors)
+                .map(|(v, tint)| Vertex::new(v, SOLID, tint)),
+        );
+    }
+
+    pub fn triangle(&mut self, points: [Vec2; 3], tint: Tint) {
+        let i = self.vertices.len() as u32;
+        self.indices.extend([i, i + 1, i + 2]);
         self.vertices
             .extend(points.map(|v| Vertex::new(v, SOLID, tint)));
     }

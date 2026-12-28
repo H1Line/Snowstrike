@@ -9,9 +9,12 @@ use glam::Vec3;
 use snowstrike::{
     DT,
     arena::Surface,
+    movement::Motion,
+    player::Player,
     simulation::Event,
     throws::{Collider, Kind},
     training::Training,
+    weapons::Gun,
 };
 use std::sync::{
     Arc,
@@ -35,6 +38,9 @@ macro_rules! bank {
 bank! {
     Wind=>"wind", Click=>"click", Start=>"start", End=>"end",
     Throw=>"gear7", Blast=>"gear6", Dash=>"dash", Heal=>"heal",
+    Frost=>"gear0", Blizzard=>"gear1", Flurry=>"gear2", Avalanche=>"gear3",
+    Icicle=>"gear4", Snowstorm=>"gear5", Polar=>"gear8",
+    Hurt=>"hurt", Hurt2=>"hurt2", MagOut=>"mag_out", MagLock=>"mag_lock",
     Jump=>"jump", Slide=>"slide", Land=>"land", Land2=>"land2",
     Step=>"step", Step1=>"step1", Step2=>"step2", Step3=>"step3", Ice=>"ice",
     Hit=>"hit", Hit2=>"hit2", Glass=>"glass", Snow=>"snow", Snow2=>"snow2",
@@ -42,6 +48,20 @@ bank! {
     Kind0=>"kind0", Kind1=>"kind1", Kind2=>"kind2", Kind3=>"kind3", Kind4=>"kind4", Kind5=>"kind5",
 }
 
+impl Clip {
+    fn gun(gun: Gun) -> Self {
+        match gun {
+            Gun::Frost => Self::Frost,
+            Gun::Blizzard => Self::Blizzard,
+            Gun::Flurry => Self::Flurry,
+            Gun::Avalanche => Self::Avalanche,
+            Gun::Icicle => Self::Icicle,
+            Gun::Snowstorm => Self::Snowstorm,
+            Gun::Lobber => Self::Blast,
+            Gun::Polar => Self::Polar,
+        }
+    }
+}
 const RATE: f32 = 48000.;
 const MAX_VOICES: usize = 48;
 
@@ -176,9 +196,7 @@ struct Footfalls {
 }
 
 impl Footfalls {
-    fn tick(&mut self, g: &Training) -> Option<Clip> {
-        let p = &g.players[0];
-        let m = &g.motion;
+    fn tick(&mut self, p: &Player, m: &Motion) -> Option<Clip> {
         self.quiet = (self.quiet - DT).max(0.);
         if !m.grounded {
             let jump = self.airborne == 0. && p.velocity.y > 5. && self.quiet < 0.14;
@@ -231,10 +249,10 @@ struct Actions {
     heals: u8,
     dash: u8,
     kind: Kind,
-    score: u8,
+    reload: Option<Gun>,
+    alive: bool,
     cold: bool,
     lemon: bool,
-    finished: bool,
 }
 
 pub struct Audio {
@@ -246,7 +264,8 @@ pub struct Audio {
 struct Cues {
     tx: mpsc::SyncSender<Voice>,
     last: [Option<u32>; Clip::ALL.len()],
-    actions: Actions,
+    actions: Vec<Actions>,
+    finished: bool,
     seed: u32,
     step: usize,
 }
@@ -290,7 +309,8 @@ impl Cues {
         Self {
             tx,
             last: [None; Clip::ALL.len()],
-            actions: Actions::default(),
+            actions: Vec::new(),
+            finished: false,
             seed: 0x9b8c5a01,
             step: 0,
         }
@@ -323,11 +343,23 @@ impl Cues {
                 [Clip::Step, Clip::Step1, Clip::Step2, Clip::Step3][self.step]
             }
             Clip::Hit if alternate => Clip::Hit2,
+            Clip::Hurt if alternate => Clip::Hurt2,
             Clip::Snow if alternate => Clip::Snow2,
             Clip::Land if alternate => Clip::Land2,
             _ => key,
         };
-        let pitch = if matches!(clip, Clip::Throw | Clip::Blast) {
+        let pitch = if matches!(
+            clip,
+            Clip::Throw
+                | Clip::Blast
+                | Clip::Frost
+                | Clip::Blizzard
+                | Clip::Flurry
+                | Clip::Avalanche
+                | Clip::Icicle
+                | Clip::Snowstorm
+                | Clip::Polar
+        ) {
             0.91 + self.random() * 0.18
         } else {
             0.95 + self.random() * 0.095
@@ -338,57 +370,22 @@ impl Cues {
     }
 
     fn tick(&mut self, g: &Training) {
-        if g.tick == 0 || g.finished() && self.actions.finished {
+        if g.tick == 0 || g.finished() && self.finished {
             return;
         }
         if g.tick == 1 {
-            self.actions = Actions::default();
+            self.actions.clear();
             self.last.fill(None);
             self.play(g, Clip::Start, None, 0.);
         }
-        let p = &g.players[0];
-        let other = &g.players[1];
-        let mut a = std::mem::take(&mut self.actions);
-        if let Some(key) = a.feet.tick(g) {
-            self.play(
-                g,
-                key,
-                Some(p.position),
-                if matches!(key, Clip::Ice | Clip::Step) {
-                    -7.
-                } else {
-                    -4.
-                },
-            );
+        let mut actions = std::mem::take(&mut self.actions);
+        actions.resize_with(g.players.len(), Actions::default);
+        for (i, a) in actions.iter_mut().enumerate() {
+            self.actor(g, i, a);
         }
-        if p.hand.shots > a.shots {
-            if g.icicle {
-                self.play(g, Clip::Dash, Some(p.eye()), -4.);
-            } else {
-                self.play(g, Clip::Throw, Some(p.eye()), 0.);
-            }
-        }
-        if g.motion.dash_ticks > a.dash {
-            self.play(g, Clip::Dash, None, -2.);
-        }
-        if p.heals < a.heals {
-            self.play(g, Clip::Heal, None, -2.);
-        }
-        let kind = if g.icicle { Kind::Snow } else { p.hand.kind };
-        if a.kind != kind {
-            use Clip::*;
-            let clips = [
-                Kind0, Kind1, Kind2, Kind3, Kind4, Kind5, Kind4, Kind3, Kind1, Kind3, Kind5,
-            ];
-            self.play(g, clips[kind as usize], None, 0.);
-        }
-        if !a.cold && other.cold > 0. {
-            self.play(g, Clip::Cold, Some(other.position), 0.);
-        }
-        if !a.lemon && other.lemon > 0. {
-            self.play(g, Clip::Lemon, Some(other.position), 0.);
-        }
+        self.actions = actions;
         let mut confirm = None;
+        let mut eliminated = false;
         for event in &g.sim.events {
             match event {
                 Event::Impact {
@@ -408,17 +405,30 @@ impl Cues {
                     }
                 }
                 Event::Hurt {
-                    owner: 1,
-                    target: 2,
+                    owner,
+                    target,
                     head,
+                    lethal,
                     ..
-                } if *head || confirm.is_none() => {
-                    confirm = Some(if *head { Clip::Head } else { Clip::Confirm });
+                } => {
+                    if *target == g.players[0].id
+                        && self.last[Clip::Hurt as usize].is_none_or(|t| g.tick - t >= 7)
+                    {
+                        self.play(g, Clip::Hurt, None, 0.);
+                    }
+                    if *owner == g.players[0].id && owner != target {
+                        if *head || confirm.is_none() {
+                            confirm = Some(if *head { Clip::Head } else { Clip::Confirm });
+                        }
+                        eliminated |= *lethal;
+                    } else if *lethal && let Some(p) = g.players.iter().find(|p| p.id == *target) {
+                        self.play(g, Clip::Land, Some(p.position), 0.);
+                    }
                 }
                 _ => {}
             }
         }
-        if g.score > a.score {
+        if eliminated {
             self.play(g, Clip::Eliminate, None, 3.);
         } else if let Some(key) = confirm
             && self.last[key as usize].is_none_or(|t| g.tick - t >= 4)
@@ -428,17 +438,82 @@ impl Cues {
         if g.finished() {
             self.play(g, Clip::End, None, 0.);
         }
-        self.actions = Actions {
-            feet: a.feet,
-            shots: p.hand.shots,
-            heals: p.heals,
-            dash: g.motion.dash_ticks,
-            kind,
-            score: g.score,
-            cold: other.cold > 0.,
-            lemon: other.lemon > 0.,
-            finished: g.finished(),
-        };
+        self.finished = g.finished();
+    }
+
+    fn actor(&mut self, g: &Training, i: usize, a: &mut Actions) {
+        let p = &g.players[i];
+        if p.hp == 0 {
+            *a = Actions {
+                shots: p.hand.shots,
+                ..Default::default()
+            };
+            return;
+        }
+        let source = (g.focus() != i).then_some(p.position);
+        if let Some(motion) = g.motion_for(i) {
+            if let Some(key) = a.feet.tick(p, motion) {
+                self.play(
+                    g,
+                    key,
+                    Some(p.position),
+                    if matches!(key, Clip::Step | Clip::Ice) {
+                        -7.
+                    } else {
+                        -4.
+                    },
+                );
+            }
+            if motion.dash_ticks > a.dash {
+                self.play(g, Clip::Dash, source, -2.);
+            }
+            a.dash = motion.dash_ticks;
+        }
+        let blade = i == 0 && g.icicle;
+        if p.hand.shots > a.shots {
+            if blade {
+                self.play(g, Clip::Dash, Some(p.eye()), -4.);
+            } else {
+                self.play(
+                    g,
+                    p.guns.current.map_or(Clip::Throw, Clip::gun),
+                    Some(p.eye()),
+                    0.,
+                );
+            }
+        }
+        if p.heals < a.heals {
+            self.play(g, Clip::Heal, source, -2.);
+        }
+        let reload = p.guns.current.filter(|_| p.guns.refill > 0.);
+        if a.alive && a.reload != reload {
+            if reload.is_some() {
+                self.play(g, Clip::MagOut, source, 0.);
+            } else if a.reload == p.guns.current {
+                self.play(g, Clip::MagLock, source, 0.);
+            }
+        }
+        let kind = if blade { Kind::Snow } else { p.hand.kind };
+        if g.focus() == i && a.kind != kind {
+            use Clip::*;
+            let clips = [
+                Kind0, Kind1, Kind2, Kind3, Kind4, Kind5, Kind4, Kind3, Kind1, Kind3, Kind5,
+            ];
+            self.play(g, clips[kind as usize], None, 0.);
+        }
+        if !a.cold && p.cold > 0. {
+            self.play(g, Clip::Cold, Some(p.position), 0.);
+        }
+        if !a.lemon && p.lemon > 0. {
+            self.play(g, Clip::Lemon, Some(p.position), 0.);
+        }
+        a.shots = p.hand.shots;
+        a.reload = reload;
+        a.heals = p.heals;
+        a.alive = true;
+        a.kind = kind;
+        a.cold = p.cold > 0.;
+        a.lemon = p.lemon > 0.;
     }
 }
 
@@ -446,6 +521,40 @@ impl Cues {
 mod tests {
     use super::*;
     use snowstrike::{player::Trigger, training::Input};
+
+    #[test]
+    fn gunfire_and_reload_follow_each_bot_and_reset_for_a_new_match() {
+        let (tx, rx) = mpsc::sync_channel(MAX_VOICES);
+        let mut cues = Cues::new(tx);
+        let mut g = Training::practice(&[], Default::default(), 42);
+        g.step(Input::default());
+        cues.tick(&g);
+        assert_eq!(cues.actions.len(), 4);
+        rx.try_iter().for_each(drop);
+        g.tick += 1;
+        g.players[1].guns.current = Some(Gun::Blizzard);
+        g.players[2].guns.current = Some(Gun::Avalanche);
+        for p in &mut g.players[1..3] {
+            p.hand.shots += 1;
+        }
+        cues.tick(&g);
+        assert_eq!(cues.last[Clip::Blizzard as usize], None); // outside 38 m
+        assert_eq!(cues.last[Clip::Avalanche as usize], Some(2));
+        assert_eq!(rx.try_iter().count(), 1);
+        g.tick += 1;
+        g.players[2].guns.refill = 1.;
+        cues.tick(&g);
+        assert_eq!(cues.last[Clip::MagOut as usize], Some(3));
+        g.tick += 60;
+        g.players[2].guns.refill = 0.;
+        cues.tick(&g);
+        assert_eq!(cues.last[Clip::MagLock as usize], Some(63));
+        g.restart();
+        g.step(Input::default());
+        cues.tick(&g);
+        assert_eq!(cues.last[Clip::Start as usize], Some(1));
+        assert_eq!(cues.last[Clip::MagLock as usize], None);
+    }
 
     #[test]
     fn embedded_waves_have_the_expected_pcm_layout() {
@@ -542,15 +651,15 @@ mod tests {
         let mut g = Training::new(&[], false);
         let mut feet = Footfalls::default();
         g.players[0].velocity.y = -6.;
-        assert_eq!(feet.tick(&g), None);
+        assert_eq!(feet.tick(&g.players[0], &g.motion), None);
         g.motion.grounded = true;
-        assert_eq!(feet.tick(&g), None);
+        assert_eq!(feet.tick(&g.players[0], &g.motion), None);
         g.motion.grounded = false;
         for _ in 0..10 {
-            assert_eq!(feet.tick(&g), None);
+            assert_eq!(feet.tick(&g.players[0], &g.motion), None);
         }
         g.motion.grounded = true;
-        assert_eq!(feet.tick(&g), Some(Clip::Land));
-        assert_eq!(feet.tick(&g), None);
+        assert_eq!(feet.tick(&g.players[0], &g.motion), Some(Clip::Land));
+        assert_eq!(feet.tick(&g.players[0], &g.motion), None);
     }
 }

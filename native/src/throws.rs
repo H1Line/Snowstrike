@@ -107,10 +107,10 @@ fn entry(offset: Vec3, delta: Vec3, radius: f64) -> f64 {
     c / (-b + (b * b - a * c).sqrt())
 }
 
-fn player_contact(start: Vec3, end: Vec3, height: f32) -> f64 {
+fn player_contact(start: Vec3, end: Vec3, height: f32, extra_radius: f64) -> f64 {
     let bottom = f64::from(HULL_RADIUS);
     let top = f64::from(height) - bottom;
-    let radius = bottom + RADIUS;
+    let radius = bottom + extra_radius;
     let delta = end - start;
     let flat = |v: Vec3| Vec3::new(v.x, 0., v.z);
     let t = entry(flat(start), flat(delta), radius);
@@ -123,6 +123,18 @@ fn player_contact(start: Vec3, end: Vec3, height: f32) -> f64 {
     }
     let cap = if y < bottom { bottom } else { top };
     entry(start - Vec3::Y * cap as f32, delta, radius)
+}
+
+impl Player {
+    /// Name tags use a thin ray against the current hull, without the snowball radius.
+    pub fn blocks_sight(&self, from: Vec3, to: Vec3) -> bool {
+        player_contact(
+            from - self.position,
+            to - self.position,
+            self.pose().height,
+            0.,
+        ) <= 1.
+    }
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -172,7 +184,7 @@ impl Shot {
             {
                 continue;
             }
-            let t = player_contact(start, to - pose.feet, pose.height);
+            let t = player_contact(start, to - pose.feet, pose.height, RADIUS);
             if t > 1. || t >= fraction {
                 continue;
             }

@@ -62,7 +62,11 @@ pub struct Pose {
 #[derive(Debug, Clone)]
 pub struct Player {
     pub id: i32,
+    pub nick: String,
     pub team: u8,
+    pub kills: u8,
+    pub deaths: u8,
+    pub wait: f64,
     pub position: Vec3,
     pub velocity: Vec3,
     pub yaw: f32,
@@ -89,7 +93,11 @@ impl Player {
     pub fn new(id: i32, team: u8, position: Vec3, yaw: f32) -> Self {
         Self {
             id,
+            nick: String::new(),
             team,
+            kills: 0,
+            deaths: 0,
+            wait: 0.,
             position,
             yaw,
             pitch: 0.,
@@ -115,6 +123,9 @@ impl Player {
 
     pub fn respawn(&mut self, position: Vec3, yaw: f32) {
         let mut next = Self::new(self.id, self.team, position, yaw);
+        next.nick = std::mem::take(&mut self.nick);
+        next.kills = self.kills;
+        next.deaths = self.deaths;
         next.hand.kind = self.hand.kind;
         next.hand.bag = self.hand.bag;
         next.hand.shots = self.hand.shots;

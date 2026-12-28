@@ -3,14 +3,19 @@ mod interface;
 mod preferences;
 mod render;
 
-use std::{path::PathBuf, sync::Arc, time::Instant};
+use std::{
+    path::PathBuf,
+    sync::Arc,
+    time::{Instant, SystemTime, UNIX_EPOCH},
+};
 
 use anyhow::{Context, Result, bail, ensure};
 use glam::vec2;
 use snowstrike::{
     DT,
+    bots::Difficulty,
     throws::Kind,
-    training::{SPECIAL, Training},
+    training::{Input, MAX_BOTS, Practice, SPECIAL, Training},
 };
 use winit::{
     application::ApplicationHandler,
@@ -28,9 +33,13 @@ use render::Renderer;
 const USAGE: &str = "Snowstrike
   --windowed                Открыть в окне 1280 × 720
   --volatile                Не загружать и не сохранять настройки
+  --bots N                  Тренировочный парк, 0–9 ботов (по умолчанию 3)
+  --difficulty N            0 — лёгкий, 1 — средний, 2 — эксперт
+  --lane                    Неподвижная мишень
   --moving                  Движущаяся мишень
   --ammo 1,3,4,6,7          До пяти особых типов (1, 3–10)
-  --shot FILE [--frame N]   Сохранить кадр контрольного броска в PNG (по умолчанию 30)";
+  --shot FILE [--frame N]   Сохранить в PNG кадр броска или тренировки с --bots
+                            (по умолчанию кадр 30)";
 
 #[derive(Default)]
 struct Options {
@@ -38,6 +47,9 @@ struct Options {
     frame: Option<u32>,
     windowed: bool,
     volatile: bool,
+    bots: Option<usize>,
+    difficulty: Option<Difficulty>,
+    lane: bool,
     moving: bool,
     ammo: Vec<Kind>,
 }
@@ -53,6 +65,23 @@ impl Options {
             match arg.as_str() {
                 "--windowed" => result.windowed = true,
                 "--volatile" => result.volatile = true,
+                "--bots" => {
+                    let count = value()?.parse::<usize>().context("Количество ботов")?;
+                    ensure!(
+                        count <= MAX_BOTS,
+                        "В тренировке можно выбрать от 0 до {MAX_BOTS} ботов"
+                    );
+                    result.bots = Some(count);
+                }
+                "--difficulty" => {
+                    result.difficulty = Some(match value()?.as_str() {
+                        "0" => Difficulty::Easy,
+                        "1" => Difficulty::Medium,
+                        "2" => Difficulty::Expert,
+                        _ => bail!("Уровень сложности должен быть 0, 1 или 2"),
+                    });
+                }
+                "--lane" => result.lane = true,
                 "--moving" => result.moving = true,
                 "--shot" => result.shot = Some(value()?.into()),
                 "--frame" => result.frame = Some(value()?.parse().context("Номер кадра")?),
@@ -76,8 +105,16 @@ impl Options {
             result.frame.is_none() || result.shot.is_some(),
             "--frame требует --shot"
         );
+        ensure!(!result.lane || !result.moving, "Выберите один режим мишени");
         ensure!(
-            result.shot.is_none() || (!result.moving && result.ammo.is_empty()),
+            !(result.lane || result.moving)
+                || (result.bots.is_none() && result.difficulty.is_none()),
+            "Параметры ботов недоступны в режиме мишени"
+        );
+        ensure!(
+            result.shot.is_none()
+                || result.bots.is_some()
+                || (!result.moving && result.ammo.is_empty() && result.difficulty.is_none()),
             "Для контрольного броска нужны неподвижная мишень и исходное снаряжение"
         );
         ensure!(
@@ -85,6 +122,25 @@ impl Options {
             "Кадр за пределами матча"
         );
         Ok(result)
+    }
+
+    fn practice(&self, seed: u64) -> Training {
+        let mut setup = Practice::default();
+        setup.bots = self.bots.unwrap_or(setup.bots);
+        setup.difficulty = self.difficulty.unwrap_or(setup.difficulty);
+        Training::practice(&self.ammo, setup, seed)
+    }
+
+    fn capture(&self, frame: u32) -> Training {
+        if self.bots.is_none() {
+            return Training::staged(frame);
+        }
+        let mut game = self.practice(19898);
+        for _ in 0..frame {
+            game.step(Input::default());
+            game.update_view(DT as f32);
+        }
+        game
     }
 }
 
@@ -97,21 +153,36 @@ fn main() -> Result<()> {
         return Ok(());
     }
     let opts = Options::parse(std::env::args().skip(1))?;
-    if let Some(path) = opts.shot {
+    if let Some(path) = &opts.shot {
         let frame = opts.frame.unwrap_or(30);
-        let game = Training::staged(frame);
+        let game = opts.capture(frame);
         let mut renderer = pollster::block_on(Renderer::new(None))?;
         renderer.draw(&game, &Overlay::default())?;
         renderer
-            .save_png(&path)
+            .save_png(path)
             .context("Не удалось сохранить кадр")?;
-        println!(
-            "Кадр {frame} · замах {} · ОЗ цели {}",
-            game.players[0].hand.wind, game.players[1].hp
-        );
+        if let Some(count) = opts.bots {
+            println!(
+                "Кадр {frame} · ботов {count} · счёт {}–{}",
+                game.scores[0], game.scores[1]
+            );
+        } else {
+            println!(
+                "Кадр {frame} · замах {} · ОЗ цели {}",
+                game.players[0].hand.wind, game.players[1].hp
+            );
+        }
         return Ok(());
     }
-    let mut game = Training::new(&opts.ammo, opts.moving);
+    let mut game = if opts.lane || opts.moving {
+        Training::new(&opts.ammo, opts.moving)
+    } else {
+        let seed = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_nanos() as u64;
+        opts.practice(seed)
+    };
     let mut controls = Controls::default();
     let preferences = Preferences::open(
         &mut game.settings,
@@ -268,8 +339,12 @@ impl Client {
                 button: MouseButton::Right,
                 state,
                 ..
-            } if screen.focused && game.paused && state.is_pressed() => {
-                controls.ui.adjust(game, -1.);
+            } if screen.focused && state.is_pressed() => {
+                if game.paused {
+                    controls.ui.adjust(game, -1.);
+                } else if !game.finished() && game.players[0].hp == 0 {
+                    game.select_ally(-1);
+                }
             }
             WindowEvent::MouseWheel { delta, .. } if screen.focused => {
                 let dy = match delta {
@@ -359,6 +434,44 @@ impl ApplicationHandler for Client {
                 self.controls
                     .motion(&mut self.game, vec2(x as f32, y as f32) / scale);
             }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn parse(flags: &str) -> Result<Options> {
+        Options::parse(flags.split_whitespace().map(str::to_owned))
+    }
+
+    #[test]
+    fn capture_keeps_the_original_throw_unless_bots_are_explicit() {
+        let lane = parse("--shot hit.png --frame 83").unwrap().capture(83);
+        assert_eq!(lane.players[1].hp, 64);
+        let empty = parse("--bots 0 --shot solo.png").unwrap().capture(30);
+        assert_eq!(empty.players.len(), 1);
+        assert_eq!(empty.tick, 30);
+        let opts = parse("--bots 9 --difficulty 2 --shot team.png").unwrap();
+        assert_eq!(opts.difficulty, Some(Difficulty::Expert));
+        assert_eq!(opts.capture(15).players.len(), 10);
+    }
+
+    #[test]
+    fn reject_invalid_counts_and_mixed_lane_and_practice_flags() {
+        for flags in [
+            "--bots -1",
+            "--bots 10",
+            "--bots",
+            "--difficulty 3",
+            "--moving --lane",
+            "--lane --bots 0",
+            "--moving --difficulty 1",
+            "--difficulty 0 --shot out.png",
+            "--frame 100",
+        ] {
+            assert!(parse(flags).is_err(), "{flags}");
         }
     }
 }

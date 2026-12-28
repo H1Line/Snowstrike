@@ -1,19 +1,63 @@
-//! Offline throwing lane. The moving target follows the lateral speed used in Tests/throws.gd.
-//! This is an isolated slice of the practice arena, without a network or account service.
+//! Offline team deathmatch in the training park, plus the Tests/throws.gd reference lane.
 use crate::{
     DT,
     arena::Arena,
+    bots::{Bot, Coach, Difficulty, loadout},
     movement::{Motion, Movement},
     player::{Player, Trigger, WIND_MIN},
     simulation::{Event, Simulation},
     throws::{Ball, Guide, Kind},
-    view::{ArcGuide, View},
+    view::{ArcGuide, View, actor::Actor},
 };
 use glam::{Vec2, Vec3, vec3};
 use std::f32::consts::{FRAC_PI_2, PI, TAU};
 
 pub const LANE_ORIGIN: Vec3 = vec3(-8., 0.055, 0.);
 pub const LANE_TARGET: Vec3 = vec3(6., 0.055, 0.);
+const BOT_NAMES: [&str; 9] = [
+    "Юла",
+    "Кедр",
+    "Лис",
+    "Норд",
+    "Плюш",
+    "Мох",
+    "Фьорд",
+    "Вьюга",
+    "Шишка",
+];
+pub const MAX_BOTS: usize = BOT_NAMES.len();
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Practice {
+    pub bots: usize,
+    pub difficulty: Difficulty,
+    pub team: u8,
+}
+
+impl Default for Practice {
+    fn default() -> Self {
+        Self {
+            bots: 3,
+            difficulty: Difficulty::Medium,
+            team: 0,
+        }
+    }
+}
+
+struct Teams {
+    setup: Practice,
+    seed: u64,
+    coach: Coach,
+    bots: Vec<Bot>,
+}
+
+#[derive(Debug)]
+pub struct Elimination {
+    pub owner: Option<usize>,
+    pub victim: usize,
+    pub age: f32,
+    pub y: f32,
+}
 const SUPPLY: [u8; 11] = [0, 16, 0, 16, 12, 3, 12, 2, 4, 4, 2];
 pub const SPECIAL: [Kind; 9] = [
     Kind::Ice,
@@ -95,10 +139,12 @@ impl Wheel {
 
 pub struct Training {
     pub arena: Arena,
-    pub players: [Player; 2],
+    pub players: Vec<Player>,
     pub motion: Motion,
     pub sim: Simulation,
     pub view: View,
+    pub actors: Vec<Actor>,
+    focus: usize,
     pub settings: Settings,
     pub kinds: Vec<Kind>,
     pub icicle: bool,
@@ -107,14 +153,17 @@ pub struct Training {
     pub tick: u32,
     pub time: f64,
     pub end_left: f64,
-    pub score: u8,
+    pub scores: [u8; 2],
     pub hit_left: f32,
-    pub out_age: f32,
+    pub hurt_left: f32,
+    pub damage_direction: f32,
+    pub feed: Vec<Elimination>,
+    pub eliminations: Vec<(usize, f32)>,
     pub bursts: Vec<Burst>,
     pub guide: Option<Guide>,
     guide_tick: u32,
     guide_kind: Kind,
-    respawn: f64,
+    teams: Option<Teams>,
     travel: f32,
 }
 
@@ -139,8 +188,47 @@ impl Burst {
 }
 
 impl Training {
+    /// Retain the single target for throw comparisons, including lateral travel at 5 m/s.
     pub fn new(specials: &[Kind], moving: bool) -> Self {
-        let mut p = Player::new(1, 0, LANE_ORIGIN, -FRAC_PI_2);
+        let local = Player::new(1, 0, LANE_ORIGIN, -FRAC_PI_2);
+        let mut target = Player::new(2, 1, LANE_TARGET, FRAC_PI_2);
+        target.nick = "Кедр".into();
+        let mut game = Self::start(specials, vec![local, target]);
+        game.travel = if moving { 5. } else { 0. };
+        game
+    }
+
+    pub fn practice(specials: &[Kind], setup: Practice, seed: u64) -> Self {
+        let count = setup.bots.min(MAX_BOTS);
+        let team = setup.team.min(1);
+        let (at, yaw) = Arena::training_start(team, 0);
+        let mut players = vec![Player::new(1, team, at, yaw)];
+        let mut totals = [0, 0];
+        totals[team as usize] = 1;
+        for (i, &nick) in BOT_NAMES.iter().take(count).enumerate() {
+            // joined() fills the smaller team, preferring Coral on ties.
+            let team = u8::from(totals[1] < totals[0]);
+            let rank = &mut totals[team as usize];
+            let (at, yaw) = Arena::training_start(team, *rank);
+            *rank += 1;
+            let mut bot = Player::new(-1 - i as i32, team, at, yaw);
+            bot.nick = nick.into();
+            bot.guns = loadout(i);
+            players.push(bot);
+        }
+        let mut game = Self::start(specials, players);
+        game.teams = Some(Teams {
+            setup,
+            seed,
+            coach: Coach::new(&game.arena, setup.difficulty, seed),
+            bots: (0..count).map(|_| Bot::default()).collect(),
+        });
+        game
+    }
+
+    fn start(specials: &[Kind], mut players: Vec<Player>) -> Self {
+        let p = &mut players[0];
+        p.nick = "Иней".into();
         let mut kinds = vec![Kind::Snow];
         for &k in specials {
             if SPECIAL.contains(&k) && !kinds.contains(&k) && kinds.len() < 6 {
@@ -148,14 +236,15 @@ impl Training {
                 kinds.push(k);
             }
         }
-        let target = Player::new(2, 1, LANE_TARGET, FRAC_PI_2);
-        let view = View::new(&p);
+        let view = View::new(p);
         Self {
             arena: Arena::training(),
-            players: [p, target],
+            actors: (0..players.len()).map(|_| Actor::default()).collect(),
+            players,
             motion: Motion::default(),
             sim: Simulation::default(),
             view,
+            focus: 0,
             settings: Settings::default(),
             kinds,
             icicle: false,
@@ -164,22 +253,29 @@ impl Training {
             tick: 0,
             time: 900.,
             end_left: 9.,
-            score: 0,
+            scores: [0; 2],
             hit_left: 0.,
-            out_age: f32::INFINITY,
+            hurt_left: 0.,
+            damage_direction: 0.,
+            feed: Vec::new(),
+            eliminations: Vec::new(),
             bursts: Vec::new(),
             guide: None,
             guide_tick: 0,
             guide_kind: Kind::Snow,
-            respawn: 0.,
-            travel: if moving { 5. } else { 0. },
+            teams: None,
+            travel: 0.,
         }
     }
 
     pub fn restart(&mut self) {
-        let settings = self.settings;
-        *self = Self::new(&self.kinds, self.travel != 0.);
-        self.settings = settings;
+        let mut next = match &self.teams {
+            Some(teams) => Self::practice(&self.kinds, teams.setup, teams.seed.wrapping_add(1)),
+            None => Self::new(&self.kinds, self.travel != 0.),
+        };
+        next.players[0].nick = std::mem::take(&mut self.players[0].nick);
+        next.settings = self.settings;
+        *self = next;
     }
 
     pub fn pause(&mut self, paused: bool) {
@@ -190,7 +286,12 @@ impl Training {
     }
 
     pub fn finished(&self) -> bool {
-        self.time <= 0. || self.score >= 25
+        self.time <= 0. || self.scores.iter().any(|&s| s >= 25)
+    }
+
+    pub fn winner(&self) -> Option<usize> {
+        let [red, blue] = self.scores;
+        (self.finished() && red != blue).then_some(usize::from(blue > red))
     }
 
     pub fn arc(&self) -> Option<ArcGuide> {
@@ -213,13 +314,6 @@ impl Training {
 
     fn target_tick(&mut self) {
         let target = &mut self.players[1];
-        if target.hp == 0 {
-            self.respawn -= DT;
-            if self.respawn <= 0. {
-                target.respawn(LANE_TARGET, FRAC_PI_2);
-            }
-            return;
-        }
         target.equip(false, None);
         let speed = self.travel * if target.cold > 0. { 0.55 } else { 1. };
         if target.position.z * speed.signum() >= 5. {
@@ -230,22 +324,90 @@ impl Training {
             (f64::from(target.position.z) + f64::from(target.velocity.z) * DT) as f32;
     }
 
-    fn advance(&mut self, input: Input, staged: bool) {
-        if self.paused {
+    pub fn motion_for(&self, index: usize) -> Option<&Motion> {
+        if index == 0 {
+            Some(&self.motion)
+        } else {
+            self.teams
+                .as_ref()?
+                .bots
+                .get(index - 1)
+                .map(|bot| &bot.motion)
+        }
+    }
+
+    pub fn focus(&self) -> usize {
+        self.focus
+    }
+
+    pub fn viewer(&self) -> &Player {
+        &self.players[self.focus]
+    }
+
+    /// Only living teammates are valid camera targets. The original cycles in
+    /// ascending player ID order, which is the reverse of bot join order.
+    pub fn select_ally(&mut self, direction: i32) {
+        let local = &self.players[0];
+        if local.hp > 0 {
+            self.focus = 0;
             return;
         }
-        if self.finished() {
-            self.end_left -= DT;
-            if self.end_left <= 0. {
-                self.restart();
+        let eligible = |p: &Player| p.hp > 0 && p.team == local.team;
+        if direction == 0 && eligible(self.viewer()) {
+            return;
+        }
+        let mut allies = [0; MAX_BOTS];
+        let mut n = 0;
+        for i in (1..self.players.len()).rev() {
+            if eligible(&self.players[i]) {
+                allies[n] = i;
+                n += 1;
             }
+        }
+        let index = allies[..n]
+            .iter()
+            .position(|&i| i == self.focus)
+            .map_or(0, |i| {
+                (i as i32 + direction.signum()).rem_euclid(n as i32) as usize
+            });
+        self.focus = allies[index];
+        if self.focus != 0 {
+            self.hurt_left = 0.;
+            self.hit_left = 0.;
+        }
+    }
+
+    fn wait_for_spawn(&mut self, i: usize) {
+        let p = &mut self.players[i];
+        if p.wait <= 0. {
             return;
         }
-        self.tick += 1;
-        if !staged {
-            self.time = (self.time - DT).max(0.);
-            self.target_tick();
+        p.wait -= DT;
+        if p.wait > 0. {
+            return;
         }
+        let team = p.team;
+        let (at, yaw) = if let Some(teams) = &mut self.teams {
+            if i > 0 {
+                teams.bots[i - 1] = Bot::default();
+            }
+            let rank = self.players[..i]
+                .iter()
+                .filter(|other| other.team == team)
+                .count();
+            Arena::training_start(team, rank)
+        } else if i == 0 {
+            (LANE_ORIGIN, -FRAC_PI_2)
+        } else {
+            (LANE_TARGET, FRAC_PI_2)
+        };
+        self.players[i].respawn(at, yaw);
+        if i == 0 {
+            self.motion = Motion::default();
+        }
+    }
+
+    fn local_tick(&mut self, input: Input, staged: bool) {
         if self.wheel.down {
             self.wheel.held += DT;
         }
@@ -268,7 +430,7 @@ impl Training {
             self.motion.tick(p, &self.arena, input.movement);
         }
 
-        self.sim.begin_tick(&mut self.players);
+        self.sim.effects(p);
         let fire = if self.wheel.open() {
             Trigger::Cancel
         } else {
@@ -281,33 +443,135 @@ impl Training {
         } else if let Some(ball) = self.players[0].throw_tick(fire) {
             self.sim.balls.push(ball);
         }
-        self.sim.fly(&self.arena, &mut self.players);
-        for event in &self.sim.events {
-            match event {
-                Event::Hurt {
-                    owner: 1,
-                    target: 2,
-                    ..
-                } => self.hit_left = 0.16,
-                Event::Impact { contact, kind, .. } if self.settings.fx => {
-                    self.bursts
-                        .push(Burst::new(self.view.camera.eye, contact.point, Some(*kind)));
+    }
+
+    fn bot_tick(&mut self, i: usize) {
+        let Some(teams) = &mut self.teams else {
+            self.target_tick();
+            self.sim.effects(&mut self.players[i]);
+            return;
+        };
+        let state = &mut teams.bots[i - 1];
+        let command = teams
+            .coach
+            .think(state, i, &self.players, &self.arena, &self.sim, self.tick);
+        let bot = &mut self.players[i];
+        command.equip(bot);
+        state.motion.tick(bot, &self.arena, command.movement);
+        self.sim.effects(bot);
+        teams.coach.fire(bot, command.fire, &mut self.sim);
+    }
+
+    fn feedback(&mut self, event: Event) {
+        let eye = self.view.camera.eye;
+        match event {
+            Event::Hurt {
+                owner,
+                target,
+                lethal,
+                ..
+            } => {
+                let Some(victim) = self.players.iter().position(|p| p.id == target) else {
+                    return;
+                };
+                let owner = self
+                    .players
+                    .iter()
+                    .position(|p| p.id == owner && p.id != target);
+                if owner == Some(0) {
+                    self.hit_left = 0.16;
                 }
-                Event::Warp(1) => self.motion = Motion::default(),
-                _ => {}
+                if victim == 0
+                    && let Some(i) = owner
+                {
+                    let delta = self.players[i].position - self.players[0].position;
+                    self.hurt_left = 0.72;
+                    self.damage_direction = delta.x.atan2(-delta.z);
+                }
+                if !lethal {
+                    return;
+                }
+                let p = &mut self.players[victim];
+                p.deaths += 1;
+                p.wait = 3.;
+                self.scores[1 - p.team as usize] += 1;
+                if self.settings.fx {
+                    self.bursts.push(Burst::new(eye, p.position, None));
+                }
+                if let Some(i) = owner {
+                    self.players[i].kills += 1;
+                }
+                if victim == 0 {
+                    self.wheel = Wheel::default();
+                    self.guide = None;
+                }
+                if owner == Some(0) {
+                    self.eliminations.insert(0, (victim, 0.));
+                    self.eliminations.truncate(3);
+                }
+                self.feed.insert(
+                    0,
+                    Elimination {
+                        owner,
+                        victim,
+                        age: 0.,
+                        y: 0.,
+                    },
+                );
+                self.feed.truncate(4);
+            }
+            Event::Impact { contact, kind, .. } if self.settings.fx => {
+                self.bursts.push(Burst::new(eye, contact.point, Some(kind)));
+            }
+            Event::Warp(id) => {
+                if id == self.players[0].id {
+                    self.motion.on_warp();
+                } else if let Some(teams) = &mut self.teams
+                    && let Some(i) = self.players[1..].iter().position(|p| p.id == id)
+                {
+                    teams.bots[i].motion.on_warp();
+                }
+            }
+            _ => {}
+        }
+    }
+
+    fn advance(&mut self, input: Input, staged: bool) {
+        if self.paused {
+            return;
+        }
+        if self.finished() {
+            self.end_left -= DT;
+            if self.end_left <= 0. {
+                self.restart();
+            }
+            return;
+        }
+        self.tick += 1;
+        self.sim.events.clear();
+        for i in 0..self.players.len() {
+            let first = self.sim.events.len();
+            if self.players[i].hp == 0 {
+                self.wait_for_spawn(i);
+            } else if i == 0 {
+                self.local_tick(input, staged);
+            } else if !staged {
+                self.bot_tick(i);
+            }
+            // Melee damage is immediate. A victim later in the roster already
+            // spends this tick waiting for respawn. Keep events for the audio pass.
+            for n in first..self.sim.events.len() {
+                self.feedback(self.sim.events[n]);
             }
         }
-        if self.players[1].hp == 0 && self.respawn <= 0. {
-            self.score += 1;
-            self.respawn = 3.;
-            self.out_age = 0.;
-            if self.settings.fx {
-                self.bursts.push(Burst::new(
-                    self.view.camera.eye,
-                    self.players[1].position,
-                    None,
-                ));
-            }
+        let first = self.sim.events.len();
+        self.sim.fly(&self.arena, &mut self.players);
+        for i in first..self.sim.events.len() {
+            self.feedback(self.sim.events[i]);
+        }
+        self.select_ally(0);
+        if !staged {
+            self.time = (self.time - DT).max(0.);
         }
         self.trace();
     }
@@ -321,14 +585,41 @@ impl Training {
             return;
         }
         self.hit_left = (self.hit_left - dt).max(0.);
-        self.out_age += dt;
+        self.hurt_left = (self.hurt_left - dt).max(0.);
+        self.feed.retain_mut(|row| {
+            row.age += dt;
+            row.age < 1.98
+        });
+        for (i, row) in self.feed.iter_mut().enumerate() {
+            row.y += (i as f32 * 33. - row.y) * (1. - (-dt * 19.).exp());
+        }
+        self.eliminations.retain_mut(|(_, age)| {
+            *age += dt;
+            *age < 2.
+        });
         self.bursts.retain_mut(|burst| {
             burst.age += dt;
             burst.age < (if burst.big { 0.68 } else { 0.33 }) * burst.scale.sqrt()
         });
         let s = self.settings;
+        for (i, p) in self.players.iter().enumerate() {
+            let air = self.motion_for(i).is_some_and(|m| !m.grounded);
+            self.actors[i].advance(p, air, dt);
+        }
+        let motion = match &self.teams {
+            Some(teams) if self.focus > 0 => &teams.bots[self.focus - 1].motion,
+            _ => &self.motion,
+        };
         self.view
-            .update(&self.players[0], &self.motion, dt, s.fov, s.bob, s.fx);
+            .update(&self.players[self.focus], motion, dt, s.fov, s.bob, s.fx);
+        if self.viewer().guns.current.is_some() {
+            let camera = self.view.camera;
+            let end = camera.eye + camera.orientation * Vec3::NEG_Z * 0.94;
+            let obstruction = self.arena.ray(camera.eye, end, false).map_or(0., |hit| {
+                1. - crate::view::smooth(0.24, 0.94, camera.eye.distance(hit.point))
+            });
+            self.view.tucked += (obstruction - self.view.tucked) * (1. - (-dt * 13.).exp());
+        }
     }
 
     /// The fixed camera and poses used to compare against the original client.

@@ -1,8 +1,10 @@
 //! Camera and throw animation in the original 1152 × 648 viewport.
+pub mod actor;
 use crate::{
     movement::Motion,
     player::{Player, WIND_MIN},
     throws::Guide,
+    weapons::Gun,
 };
 use glam::{EulerRot, Mat3, Mat4, Quat, Vec2, Vec3, vec2, vec3};
 use std::f32::consts::{PI, TAU};
@@ -16,6 +18,15 @@ pub const UPPER_ARM: f32 = 0.50;
 pub const ELBOW_Z: f32 = CUFF.z + FOREARM;
 const SHOULDER: Vec3 = vec3(0.385, -0.38, -0.045);
 const PALM_CENTER: Vec3 = vec3(-0.1425, -0.022, -0.097);
+
+// Shared by the first-person mittens and the Winter character rig.
+pub fn fore_end(gun: Gun) -> f32 {
+    [0.112, 0.206, 0.162, 0.183, 0.254, 0.212, 0.159, 0., 0.273][gun as usize]
+}
+
+pub fn wide(gun: Gun) -> bool {
+    matches!(gun, Gun::Avalanche | Gun::Snowstorm | Gun::Lobber)
+}
 
 pub fn smooth(a: f32, b: f32, t: f32) -> f32 {
     let v = ((t - a) / (b - a)).clamp(0., 1.);
@@ -170,6 +181,62 @@ pub struct Hands {
 }
 
 impl Hands {
+    /// Hip-fire pose used while spectating a teammate (Player/hands.gd).
+    pub fn gun(gun: Gun, refill: f64, view: &View) -> Self {
+        let wide = wide(gun);
+        let compact = gun == Gun::Frost;
+        let kick = (PI * (1. - view.action).powf(0.55)).sin();
+        let fill = view.fill;
+        let tuck = view.tucked;
+        let duration = 0.72 + f64::from(gun.stats().capacity) * 0.019;
+        let progress = (1. - refill / duration).clamp(0., 1.) as f32;
+        let insert = (PI * progress).sin() * fill;
+        let pos = vec3(
+            0.255,
+            if wide { -0.255 } else { -0.236 },
+            if compact { -0.561 } else { -0.598 },
+        ) + view.sway
+            + vec3(
+                -0.041 * fill,
+                0.012 * kick - 0.069 * tuck,
+                0.046 * kick + 0.116 * tuck,
+            );
+        let angle = rotation(
+            0.018 + kick * if compact { 0.104 } else { 0.068 } - 0.53 * tuck + 0.1 * fill,
+            0.164 + fill * 0.31,
+            -0.076 - 0.44 * fill - 0.16 * tuck + 0.028 * kick,
+        );
+        let item = Mat4::from_scale_rotation_translation(
+            Vec3::splat(if wide { 0.60 } else { 0.72 }),
+            angle,
+            pos,
+        );
+        let right = Mat4::from_rotation_translation(
+            angle * rotation(0.71, 0.43, 1.22),
+            item.transform_point3(vec3(0.049, -0.152, 0.105)),
+        );
+        let support = vec3(
+            if wide { -0.149 } else { -0.093 },
+            if wide { -0.176 } else { -0.11 },
+            -fore_end(gun),
+        );
+        let left = Mat4::from_rotation_translation(
+            angle * rotation(0.115 + 0.54 * insert, -0.38, -0.88 + insert * 0.52),
+            item.transform_point3(support.lerp(vec3(-0.064, -0.22, 0.024), insert))
+                + vec3(-0.044, -0.066, 0.022) * (PI * insert).sin(),
+        );
+        Self {
+            left,
+            right,
+            sleeve: right,
+            upper: Mat4::IDENTITY,
+            ball: item,
+            visible: true,
+            squeeze: 0.46,
+            wind: 0.,
+        }
+    }
+
     fn solve(
         wrist: Vec3,
         wind: f32,
@@ -300,6 +367,9 @@ pub struct View {
     pub sway: Vec3,
     pub run: f32,
     pub action: f32,
+    pub fill: f32,
+    pub tucked: f32,
+    focus: i32,
     height: f32,
     step: f32,
     last_y: f32,
@@ -311,6 +381,7 @@ pub struct View {
     angles: Vec2,
     last_shots: u32,
     last_kind: crate::throws::Kind,
+    last_gun: Option<Gun>,
 }
 
 impl View {
@@ -326,6 +397,9 @@ impl View {
             sway: Vec3::ZERO,
             run: 0.,
             action: 0.,
+            fill: 0.,
+            tucked: 0.,
+            focus: p.id,
             height: if p.duck { 0.98 } else { 1.57 },
             step: 0.,
             last_y: p.position.y,
@@ -337,11 +411,24 @@ impl View {
             angles: vec2(p.yaw, p.pitch),
             last_shots: p.hand.shots,
             last_kind: p.hand.kind,
+            last_gun: p.guns.current,
         }
     }
 
     pub fn update(&mut self, p: &Player, m: &Motion, dt: f32, fov: f32, bob: bool, fx: bool) {
+        if self.focus != p.id {
+            let (timer, fov) = (self.timer, self.camera.fov);
+            *self = Self::new(p);
+            self.timer = timer;
+            self.camera.fov = fov;
+        }
         self.timer += dt;
+        let mut angles = vec2(p.yaw, p.pitch);
+        if p.id < 0 {
+            let mut delta = angles - self.angles;
+            delta.x = (delta.x + PI).rem_euclid(TAU) - PI;
+            angles = self.angles + delta * (1. - (-dt * 24.).exp());
+        }
         let speed = vec2(p.velocity.x, p.velocity.z).length();
         self.step += speed * dt * 1.52;
         let bump = if bob && m.grounded {
@@ -357,24 +444,38 @@ impl View {
         self.last_y = p.position.y;
         self.stairs = blend(self.stairs, 0., 17., dt);
         self.camera.eye = p.position + Vec3::Y * (self.height + bump + self.stairs);
-        self.camera.orientation =
-            rotation(p.pitch, p.yaw, if fx && m.slide > 0. { 0.057 } else { 0. });
+        self.camera.orientation = rotation(
+            angles.y,
+            angles.x,
+            if fx && m.slide > 0. { 0.057 } else { 0. },
+        );
+        if p.hp == 0 {
+            self.camera.eye.y = p.position.y + 2.35;
+            self.camera.orientation = rotation(-0.24, angles.x, 0.);
+        }
         let mut boost = if m.slide > 0. {
             2.5
         } else {
             ((speed - 7.) * 0.2).clamp(0., 1.2)
         };
         boost = boost.max(4. * (f32::from(m.dash_ticks) / 6.).min(1.));
-        self.camera.fov = blend(self.camera.fov, fov + if fx { boost } else { 0. }, 12., dt);
+        self.camera.fov = blend(
+            self.camera.fov,
+            fov + if fx && p.hp > 0 { boost } else { 0. },
+            12.,
+            dt,
+        );
 
-        let angles = vec2(p.yaw, p.pitch);
-        if p.hand.kind != self.last_kind {
+        if p.hand.kind != self.last_kind || p.guns.current != self.last_gun {
+            self.last_gun = p.guns.current;
             self.last_kind = p.hand.kind;
             self.angles = angles;
             self.change = 0.23;
+            self.action = 0.;
         }
         self.change = (self.change - dt).max(0.);
-        let dip = (self.change * PI / 0.46).sin() * 0.21;
+        self.fill = blend(self.fill, if p.guns.refill > 0. { 1. } else { 0. }, 13., dt);
+        let dip = (self.change * PI / 0.46).sin() * 0.21 + self.fill * 0.065;
         let step = if bob && m.grounded && m.slide <= 0. {
             (speed / 9.).min(1.)
         } else {
@@ -415,8 +516,16 @@ impl View {
         if release {
             self.action = 1.;
         }
-        self.action = (self.action - dt / 0.55).max(0.);
-        self.pose.advance(dt, p.hand.draw_amount(), release);
+        let recovery = p
+            .guns
+            .current
+            .map_or(0.55, |gun| (gun.stats().delay as f32).min(0.28));
+        self.action = (self.action - dt / recovery).max(0.);
+        self.pose.advance(
+            dt,
+            p.hand.draw_amount(),
+            release && p.guns.current.is_none(),
+        );
         self.last_shots = p.hand.shots;
     }
 }

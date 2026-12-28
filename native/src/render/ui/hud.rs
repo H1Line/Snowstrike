@@ -52,37 +52,72 @@ fn reserve(p: &Player, k: Kind) -> String {
     }
 }
 
-fn tag(c: &mut Canvas, g: &Training) {
-    let other = &g.players[1];
-    let camera = g.view.camera;
-    let eye = other.eye();
-    if other.hp == 0
-        || eye.distance_squared(camera.eye) > 24. * 24.
-        || g.sim.obscured(camera.eye, eye)
-        || g.arena.ray(camera.eye, eye, false).is_some()
-    {
-        return;
-    }
-    let top = other.position + Vec3::Y * (other.pose().height + 0.27);
-    let Some(mut at) = camera.screen(top) else {
-        return;
-    };
-    if !(20. ..=1132.).contains(&at.x) || !(64. ..=550.).contains(&at.y) {
-        return;
-    }
-    let w = c.width("Кедр", 14, false) + 14.;
-    at.x = at.x.clamp(w * 0.5 + 5., 1147. - w * 0.5);
-    c.plate([at.x - w * 0.5 - 3., at.y - 15., w + 6., 21.], SHADE, 4.);
-    c.text("Кедр", at + Vec2::Y, 14, BLUE, false, Mid);
+fn team(p: &Player) -> Tint {
+    if p.team == 0 { RED } else { BLUE }
 }
 
-fn events(c: &mut Canvas, age: f32) {
-    if age >= 2. {
-        return;
+fn tags(c: &mut Canvas, g: &Training) {
+    let viewer = g.viewer();
+    let camera = g.view.camera;
+    let mut visible = Vec::new();
+    for other in &g.players {
+        if other.id == viewer.id || other.hp == 0 {
+            continue;
+        }
+        let head = other.position + Vec3::Y * (other.pose().height - 0.23);
+        let distance = head.distance_squared(camera.eye);
+        if (distance > 24. * 24. && other.team != viewer.team)
+            || camera.screen(head).is_none()
+            || g.sim.obscured(camera.eye, head)
+            || g.arena.ray(camera.eye, head, false).is_some()
+            || g.players
+                .iter()
+                .any(|p| p.id != other.id && p.id != viewer.id && p.blocks_sight(camera.eye, head))
+        {
+            continue;
+        }
+        if let Some(at) = camera.screen(head + Vec3::Y * 0.5) {
+            visible.push((distance, at, other));
+        }
     }
+    visible.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let mut occupied: Vec<(Vec2, f32)> = Vec::new();
+    for (distance, mut at, other) in visible {
+        if distance > 24. * 24. {
+            if at.y > 62. && at.y < 545. {
+                c.triangle(
+                    [at + vec2(-5., -4.), at + vec2(5., -4.), at + vec2(0., 3.)],
+                    team(other),
+                );
+            }
+            continue;
+        }
+        if !(20. ..=1132.).contains(&at.x) || !(64. ..=550.).contains(&at.y) {
+            continue;
+        }
+        let w = c.width(&other.nick, 14, false) + 14.;
+        at.x = at.x.clamp(w * 0.5 + 5., 1147. - w * 0.5);
+        for offset in 0..3 {
+            if !occupied.iter().any(|&(p, width)| {
+                (at.y - p.y).abs() < 23. && (at.x - p.x).abs() < (w + width) * 0.5 + 8.
+            }) {
+                occupied.push((at, w));
+                c.plate([at.x - w * 0.5 - 3., at.y - 15., w + 6., 21.], SHADE, 4.);
+                c.text(&other.nick, at + Vec2::Y, 14, team(other), false, Mid);
+                break;
+            }
+            if offset == 2 || at.y < 88. {
+                break;
+            }
+            at.y -= 24.;
+        }
+    }
+}
+
+fn elimination(c: &mut Canvas, name: &str, age: f32, row: usize) {
     let t = smooth(0., 0.16, age) * (1. - smooth(1.7, 2., age));
-    let y = 526. + 24. * (1. - t);
-    let w = c.width("Кедр", 16, true) + 64.;
+    let y = 526. - 38. * row as f32 + 24. * (1. - t);
+    let w = c.width(name, 16, true) + 64.;
     let x = 576. - w * 0.5;
     c.plate([x, y - 20., w, 33.], INK.with_w(t * 0.96), 6.);
     let skull = vec2(x + 21., y - 6.);
@@ -92,44 +127,78 @@ fn events(c: &mut Canvas, age: f32) {
         c.circle(skull + vec2(3.5 * side, 1.), 2.3, INK.with_w(t));
         c.panel([x + 20. + side * 2., y + 3., 1., 3.], INK.with_w(t));
     }
-    c.text(
-        "Кедр",
-        vec2(x + 41., y + 2.),
-        16,
-        SNOW.with_w(t),
-        true,
-        Left,
-    );
-    let alpha = smooth(0., 0.13, age) * smooth(0., 0.15, 1.98 - age);
-    let edge = 1136. + ((1. - alpha) * 48.).round();
-    let w = c.width("Кедр", 16, false).ceil() + 32.;
-    c.plate(
-        [edge - w, 17., w, 30.],
-        INK.lerp(RED, 0.28).with_w(alpha),
-        7.,
-    );
-    c.text(
-        "Кедр",
-        vec2(edge - 16., 38.),
-        16,
-        SNOW.with_w(alpha),
-        false,
-        Right,
-    );
-    let edge = edge - w - 3.;
-    let w = c.width("Иней", 16, false).ceil() + 32.;
-    c.plate([edge - w, 17., w, 30.], SHADE.with_w(0.93 * alpha), 7.);
-    c.text(
-        "Иней",
-        vec2(edge - w + 16., 38.),
-        16,
-        BLUE.with_w(alpha),
-        false,
-        Left,
-    );
+    c.text(name, vec2(x + 41., y + 2.), 16, SNOW.with_w(t), true, Left);
 }
 
-fn health(c: &mut Canvas, p: &Player, heal_key: &str) {
+fn events(c: &mut Canvas, g: &Training) {
+    for row in &g.feed {
+        let victim = &g.players[row.victim].nick;
+        let owner = row.owner.map_or("Снег", |i| g.players[i].nick.as_str());
+        let alpha = smooth(0., 0.13, row.age) * smooth(0., 0.15, 1.98 - row.age);
+        let edge = 1136. + ((1. - alpha) * 48.).round();
+        let y = (17. + row.y).round();
+        let w = c.width(victim, 16, false).ceil() + 32.;
+        c.plate([edge - w, y, w, 30.], INK.lerp(RED, 0.28).with_w(alpha), 7.);
+        c.text(
+            victim,
+            vec2(edge - 16., y + 21.),
+            16,
+            SNOW.with_w(alpha),
+            false,
+            Right,
+        );
+        let edge = edge - w - 3.;
+        let w = c.width(owner, 16, false).ceil() + 32.;
+        c.plate([edge - w, y, w, 30.], SHADE.with_w(0.93 * alpha), 7.);
+        c.text(
+            owner,
+            vec2(edge - w + 16., y + 21.),
+            16,
+            BLUE.with_w(alpha),
+            false,
+            Left,
+        );
+    }
+}
+
+fn feedback(c: &mut Canvas, g: &Training) {
+    let p = &g.players[0];
+    if g.settings.fx && p.hp <= 30 {
+        let alpha = (0.13 + 0.045 * (g.view.timer * 4.5).sin()) * (1. - f32::from(p.hp) / 45.);
+        let edge = vec4(1., 0.12, 0.16, alpha * 2.);
+        let clear = edge.with_w(0.);
+        let corners = [
+            Vec2::ZERO,
+            vec2(1152., 0.),
+            vec2(1152., 648.),
+            vec2(0., 648.),
+        ];
+        for i in 0..4 {
+            let (a, b) = (corners[i], corners[(i + 1) % 4]);
+            c.gradient(
+                [a, b, b.lerp(CENTER, 0.32), a.lerp(CENTER, 0.32)],
+                [edge, edge, clear, clear],
+            );
+        }
+    }
+    if g.hurt_left > 0. {
+        let angle = g.damage_direction + p.yaw - FRAC_PI_2;
+        let alpha = (g.hurt_left * 3.).min(1.);
+        let tint = color(0xff684d).with_w(alpha);
+        for (width, col) in [(7., INK.with_w(alpha)), (4., tint)] {
+            c.arc(CENTER, 62., [angle - 0.44, angle + 0.44], 21, col, width);
+        }
+        let forward = Vec2::from_angle(angle);
+        let base = CENTER + forward * 67.;
+        let side = forward.perp() * 8.;
+        c.triangle([base + side, base + forward * 11., base - side], tint);
+    }
+    for (i, &(victim, age)) in g.eliminations.iter().enumerate() {
+        elimination(c, &g.players[victim].nick, age, i);
+    }
+}
+
+fn health(c: &mut Canvas, p: &Player, heal_key: Option<&str>) {
     let green = color(COLORS[2]);
     c.card(
         [19., 565., 166., 60.],
@@ -137,7 +206,7 @@ fn health(c: &mut Canvas, p: &Player, heal_key: &str) {
         SHADE,
         8.,
     );
-    c.plate([26., 569., 43., 38.], RED, 7.);
+    c.plate([26., 569., 43., 38.], team(p), 7.);
     c.panel([36., 585., 22., 6.], INK);
     c.panel([44., 577., 6., 22.], INK);
     c.text(&p.hp.to_string(), vec2(76., 601.), 32, SNOW, true, Left);
@@ -158,9 +227,10 @@ fn health(c: &mut Canvas, p: &Player, heal_key: &str) {
         c.panel([x, 611., 13., 8.], color(0x515151));
         let amount = f32::from(p.hp.saturating_sub(i * 10)).min(10.) / 10.;
         if amount > 0. {
-            c.panel([x, 611., 13. * amount, 8.], RED);
+            c.panel([x, 611., 13. * amount, 8.], team(p));
         }
     }
+    let Some(heal_key) = heal_key else { return };
     c.card(
         [191., 567., 58., 58.],
         if p.heals > 0 { green } else { SOFT },
@@ -199,7 +269,8 @@ fn health(c: &mut Canvas, p: &Player, heal_key: &str) {
 
 fn slots(c: &mut Canvas, g: &Training) {
     let team_base = color(0x101c32);
-    let light = RED.lerp(Tint::ONE, 0.18);
+    let accent = team(&g.players[0]);
+    let light = accent.lerp(Tint::ONE, 0.18);
     let kind = g.players[0].hand.kind as usize;
     c.quad(
         [
@@ -208,18 +279,18 @@ fn slots(c: &mut Canvas, g: &Training) {
             vec2(824., 648.),
             vec2(328., 648.),
         ],
-        color(0x101b30).lerp(RED, 0.24).with_w(0.94),
+        color(0x101b30).lerp(accent, 0.24).with_w(0.94),
     );
-    c.line(vec2(329., 648.), vec2(386., 590.), RED, 2.);
-    c.line(vec2(823., 648.), vec2(766., 590.), RED, 2.);
+    c.line(vec2(329., 648.), vec2(386., 590.), accent, 2.);
+    c.line(vec2(823., 648.), vec2(766., 590.), accent, 2.);
     for (number, x) in [(1, 391.), (2, 479.), (3, 575.), (4, 671.), (5, 781.)] {
         let selected = number == if g.icicle { 4 } else { 1 };
         let edge = if selected {
             light
         } else {
-            team_base.lerp(RED, 0.7)
+            team_base.lerp(accent, 0.7)
         };
-        let fill = team_base.lerp(RED, if selected { 0.38 } else { 0.18 });
+        let fill = team_base.lerp(accent, if selected { 0.38 } else { 0.18 });
         let pos = vec2(x, 583.);
         match number {
             1 => {
@@ -261,12 +332,12 @@ fn slots(c: &mut Canvas, g: &Training) {
                 if number == 4 {
                     c.icon(BLADE, pos, vec2(68., 47.), true);
                 } else {
-                    c.text("–", vec2(x, 589.), 20, RED, false, Mid);
+                    c.text("–", vec2(x, 589.), 20, accent, false, Mid);
                 }
             }
         }
         let accent = if number == 1 || number == 4 {
-            RED
+            accent
         } else {
             color(0x829ab4)
         };
@@ -311,20 +382,23 @@ fn slots(c: &mut Canvas, g: &Training) {
 }
 
 fn equipment(c: &mut Canvas, g: &Training) {
-    let p = &g.players[0];
-    let kind = if g.icicle { 0 } else { p.hand.kind as usize };
+    let p = g.viewer();
+    let icicle = g.focus() == 0 && g.icicle;
+    let kind = if icicle { 0 } else { p.hand.kind as usize };
     let col = color(COLORS[kind]);
     c.card([854., 565., 279., 60.], col, SHADE, 8.);
     c.plate([858., 569., 51., 52.], color(0x3d3d3d), 7.);
     c.icon(
-        if g.icicle { BLADE } else { kind },
+        if icicle { BLADE } else { kind },
         vec2(884., 594.),
         Vec2::splat(52.),
         true,
     );
     c.text(
-        if g.icicle {
+        if icicle {
             "Ближний бой"
+        } else if p.guns.current.is_some() {
+            SHORT[kind]
         } else {
             NAMES[kind]
         },
@@ -335,8 +409,10 @@ fn equipment(c: &mut Canvas, g: &Training) {
         Left,
     );
     c.text(
-        if g.icicle {
+        if icicle {
             "Обычная сосулька"
+        } else if let Some(gun) = p.guns.current {
+            gun.title()
         } else {
             "Руки"
         },
@@ -346,8 +422,32 @@ fn equipment(c: &mut Canvas, g: &Training) {
         true,
         Left,
     );
-    if g.icicle {
+    if icicle {
         c.text("Холодное", vec2(1117., 587.), 14, SOFT, false, Right);
+    } else if let Some(gun) = p.guns.current {
+        let slot = if p.guns.primary == Some(gun) {
+            "Основное"
+        } else {
+            "Вторичное"
+        };
+        c.text(slot, vec2(1117., 587.), 14, SOFT, false, Right);
+        c.text(
+            &p.guns.stock(gun).to_string(),
+            vec2(1070., 613.),
+            18,
+            SNOW,
+            true,
+            Right,
+        );
+        c.plate([1077., 594., 42., 23.], col, 4.);
+        c.text(
+            &reserve(p, p.hand.kind),
+            vec2(1098., 611.),
+            15,
+            INK,
+            true,
+            Mid,
+        );
     } else {
         c.text(
             &reserve(p, p.hand.kind),
@@ -435,7 +535,8 @@ fn sight(c: &mut Canvas, g: &Training) {
 }
 
 pub fn draw(c: &mut Canvas, g: &Training, ui: &Overlay) {
-    let p = &g.players[0];
+    let p = g.viewer();
+    let local = &g.players[0];
     let speed = vec2(p.velocity.x, p.velocity.z).length();
     if g.settings.fx && speed > 11. {
         for j in 0..28 {
@@ -443,12 +544,31 @@ pub fn draw(c: &mut Canvas, g: &Training, ui: &Overlay) {
             c.line(CENTER + v, CENTER + v * 0.79, Tint::ONE.with_w(0.27), 2.);
         }
     }
-    tag(c, g);
+    if p.hp > 0 {
+        tags(c, g);
+    }
+    if local.hp > 0 {
+        feedback(c, g);
+    }
     c.plate([477., 15., 198., 36.], SHADE, 7.);
     c.plate([477., 15., 47., 36.], RED, 7.);
     c.plate([628., 15., 47., 36.], BLUE, 7.);
-    c.text(&g.score.to_string(), vec2(500., 41.), 21, INK, true, Mid);
-    c.text("0", vec2(652., 41.), 21, INK, true, Mid);
+    c.text(
+        &g.scores[0].to_string(),
+        vec2(500., 41.),
+        21,
+        INK,
+        true,
+        Mid,
+    );
+    c.text(
+        &g.scores[1].to_string(),
+        vec2(652., 41.),
+        21,
+        INK,
+        true,
+        Mid,
+    );
     let seconds = g.time.ceil() as u32;
     c.text(
         &format!("{:02}:{:02}", seconds / 60, seconds % 60),
@@ -458,9 +578,12 @@ pub fn draw(c: &mut Canvas, g: &Training, ui: &Overlay) {
         true,
         Mid,
     );
-    events(c, g.out_age);
-    health(c, p, &ui.key_name(Action::Heal as usize));
-    slots(c, g);
+    events(c, g);
+    let key = ui.key_name(Action::Heal as usize);
+    health(c, p, (local.hp > 0).then_some(key.as_str()));
+    if local.hp > 0 {
+        slots(c, g);
+    }
     equipment(c, g);
     c.plate([20., 18., 142., 24.], SHADE, 7.);
     c.text(
@@ -471,7 +594,37 @@ pub fn draw(c: &mut Canvas, g: &Training, ui: &Overlay) {
         false,
         Mid,
     );
-    sight(c, g);
+    if local.hp > 0 {
+        sight(c, g);
+    } else {
+        let waiting = format!("Возврат через {} с", local.wait.ceil() as u32);
+        if g.focus() == 0 {
+            c.plate([457., 499., 238., 32.], SHADE, 7.);
+            c.text(&waiting, vec2(576., 521.), 16, SNOW, false, Mid);
+        } else {
+            c.plate([328., 552., 496., 68.], SHADE, 7.);
+            c.text("Наблюдение", vec2(349., 577.), 15, SOFT, false, Left);
+            c.text(&p.nick, vec2(469., 577.), 17, GOLD, true, Left);
+            c.text(&waiting, vec2(349., 605.), 15, SNOW, false, Left);
+            if g.players
+                .iter()
+                .any(|o| o.id != p.id && o.hp > 0 && o.team == local.team)
+            {
+                for x in [604., 659.] {
+                    c.plate([x, 587., 50., 24.], SNOW, 4.);
+                    c.text(
+                        if x == 604. { "ЛКМ" } else { "ПКМ" },
+                        vec2(x + 25., 605.),
+                        14,
+                        INK,
+                        true,
+                        Mid,
+                    );
+                }
+                c.text("Сменить", vec2(717., 605.), 15, SNOW, false, Left);
+            }
+        }
+    }
 }
 
 pub fn wheel(c: &mut Canvas, g: &Training) {

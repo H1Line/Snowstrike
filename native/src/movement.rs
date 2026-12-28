@@ -138,6 +138,14 @@ impl Climb {
 }
 
 impl Motion {
+    pub(crate) fn on_warp(&mut self) {
+        self.climb.frame = 0;
+        self.slide = 0.;
+        self.dash_ticks = 0;
+        self.grounded = false;
+        self.grace = 0.;
+    }
+
     pub fn climb_pose(&self) -> Vec2 {
         let c = &self.climb;
         if c.frame == 0 {

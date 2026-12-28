@@ -23,6 +23,7 @@ pub enum Event {
         owner: i32,
         amount: u8,
         head: bool,
+        lethal: bool,
     },
     Warp(i32),
 }
@@ -62,6 +63,7 @@ impl Simulation {
             owner,
             amount,
             head,
+            lethal: p.hp == 0,
         });
     }
 
@@ -201,18 +203,21 @@ impl Simulation {
 
     /// Events belong to one tick. Move and equip all players before stepping.
     pub fn step(&mut self, arena: &Arena, players: &mut [Player]) {
-        self.begin_tick(players);
+        self.events.clear();
+        for p in &mut *players {
+            self.effects(p);
+        }
         self.fly(arena, players);
     }
 
-    pub(crate) fn begin_tick(&mut self, players: &mut [Player]) {
-        self.events.clear();
-        for p in players {
-            if p.hp > 0
-                && let Some(owner) = p.step_effects()
-            {
-                self.hurt(p, 3, owner, false);
-            }
+    pub(crate) fn effects(&mut self, p: &mut Player) {
+        if p.hp > 0
+            && let Some(owner) = p.step_effects()
+        {
+            self.hurt(p, 3, owner, false);
+        }
+        if p.position.y < -6. {
+            self.hurt(p, 100, 0, false);
         }
     }
 

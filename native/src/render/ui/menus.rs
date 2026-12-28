@@ -209,17 +209,17 @@ pub fn board(c: &mut Canvas, g: &Training) {
     );
     let heading = if !g.finished() {
         "ТАБЛИЦА"
-    } else if g.score == 0 {
+    } else if g.winner().is_none() {
         "НИЧЬЯ"
     } else {
         "ПОБЕДА"
     };
-    if g.finished() && g.score > 0 {
+    if let Some(team) = g.winner() {
         c.text(
-            &TEAMS[0].to_uppercase(),
+            &TEAMS[team].to_uppercase(),
             vec2(576., 124.),
             16,
-            RED,
+            [RED, BLUE][team],
             true,
             Mid,
         );
@@ -231,21 +231,35 @@ pub fn board(c: &mut Canvas, g: &Training) {
         for (dx, label) in [(219., "Устр."), (267., "Выб."), (319., "Пинг")] {
             c.text(label, vec2(x + dx, 150.), 14, SOFT, false, Right);
         }
-        let p = &g.players[i];
-        let (name, kills, deaths, fill) = if i == 0 {
-            ("Иней", g.score, 0, 0x424242)
-        } else {
-            ("Кедр", 0, g.score, 0x2a2a2a)
-        };
-        c.plate([x, 160., 329., 28.], color(fill), 7.);
-        c.plate([x, 160., 10., 28.], tint, 4.);
-        c.text(name, vec2(x + 14., 181.), 15, tint, false, Left);
-        for (dx, value) in [
-            (219., kills.to_string()),
-            (267., deaths.to_string()),
-            (319., p.ping_ms.to_string()),
-        ] {
-            c.text(&value, vec2(x + dx, 181.), 15, SNOW, false, Right);
+        for (row, p) in g
+            .players
+            .iter()
+            .filter(|p| p.team as usize == i)
+            .enumerate()
+        {
+            let y = 181. + 31. * row as f32;
+            let fill = if p.id == g.players[0].id {
+                0x424242
+            } else {
+                0x2a2a2a
+            };
+            c.plate([x, y - 21., 329., 28.], color(fill), 7.);
+            c.plate([x, y - 21., 10., 28.], tint, 4.);
+            c.text(&p.nick, vec2(x + 14., y), 15, tint, false, Left);
+            for (dx, value) in [
+                (219., p.kills.to_string()),
+                (267., p.deaths.to_string()),
+                (
+                    319.,
+                    if p.id < 0 {
+                        "БОТ".to_owned()
+                    } else {
+                        p.ping_ms.to_string()
+                    },
+                ),
+            ] {
+                c.text(&value, vec2(x + dx, y), 15, SNOW, false, Right);
+            }
         }
     }
     if g.finished() {

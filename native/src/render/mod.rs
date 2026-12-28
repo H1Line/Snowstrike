@@ -449,16 +449,74 @@ impl Renderer {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use snowstrike::{
+        DT,
+        training::{Input, MAX_BOTS, Practice},
+    };
+
+    fn rgb(pixels: &[u8], x: usize, y: usize) -> [u8; 3] {
+        let i = 4 * (y * SIZE.0 as usize + x);
+        pixels[i..i + 3].try_into().unwrap()
+    }
+
+    #[test]
+    #[ignore = "requires a DX12 adapter on Windows or EGL on Linux"]
+    fn render_full_teams_spectator_and_empty_park() -> Result<()> {
+        let mut renderer = pollster::block_on(Renderer::new(None))?;
+        let mut ui = Overlay::default();
+        let mut game = Training::practice(
+            &[],
+            Practice {
+                bots: MAX_BOTS,
+                ..Practice::default()
+            },
+            19898,
+        );
+        for _ in 0..212 {
+            game.step(Input::default());
+            game.update_view(DT as f32);
+        }
+        renderer.draw(&game, &ui)?;
+        let active = renderer.pixels()?;
+        ui.table = true;
+        renderer.draw(&game, &ui)?;
+        let board = renderer.pixels()?;
+        for row in 0..5 {
+            let y = 174 + row * 31;
+            assert_eq!(rgb(&board, 247, y), [255, 133, 99]);
+            assert_eq!(rgb(&board, 587, y), [133, 219, 255]);
+        }
+        ui.table = false;
+        game.players[0].hp = 0;
+        game.players[0].wait = 3.;
+        game.select_ally(0);
+        game.update_view(DT as f32);
+        assert!(game.viewer().guns.current.is_some());
+        renderer.draw(&game, &ui)?;
+        let spectating = renderer.pixels()?;
+        assert_ne!(rgb(&active, 612, 598), [244, 250, 255]);
+        assert_eq!(rgb(&spectating, 612, 598), [244, 250, 255]);
+        let solo = Training::practice(
+            &[],
+            Practice {
+                bots: 0,
+                ..Practice::default()
+            },
+            42,
+        );
+        ui.table = true;
+        renderer.draw(&solo, &ui)?;
+        let empty = renderer.pixels()?;
+        assert_eq!(rgb(&empty, 247, 174), [255, 133, 99]);
+        assert_ne!(rgb(&empty, 587, 174), [133, 219, 255]);
+        Ok(())
+    }
 
     #[test]
     #[ignore = "requires a DX12 adapter on Windows or EGL on Linux"]
     fn render_throw_and_pause() -> Result<()> {
         let mut renderer = pollster::block_on(Renderer::new(None))?;
         let ui = Overlay::default();
-        let rgb = |pixels: &[u8], x: usize, y: usize| -> [u8; 3] {
-            let i = 4 * (y * SIZE.0 as usize + x);
-            pixels[i..i + 3].try_into().unwrap()
-        };
         let mut image = |game: &Training| -> Result<Vec<u8>> {
             renderer.draw(game, &ui)?;
             let pixels = renderer.pixels()?;

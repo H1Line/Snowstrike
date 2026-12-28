@@ -7,8 +7,9 @@ use bytemuck::{Pod, Zeroable};
 use glam::{Mat4, Quat, Vec2, Vec3, vec3};
 use snowstrike::{
     throws::Kind,
-    training::Training,
+    training::{MAX_BOTS, Training},
     view::{GRIP_TWIST, Hands, palm_frame},
+    weapons::Gun,
 };
 use std::ops::Range;
 use wgpu::util::DeviceExt;
@@ -26,7 +27,9 @@ pub struct Frame {
     camera: [[f32; 4]; 4],
     light: [[f32; 4]; 4],
     eye: [f32; 4],
-    bones: Bones,
+    // Bank zero holds the view arms and inventory icons. One more bank per
+    // third-person character keeps all poses available in the shadow pass.
+    bones: [Bones; MAX_BOTS + 1],
 }
 
 impl Frame {
@@ -42,7 +45,7 @@ impl Frame {
             camera: Mat4::from_rotation_translation(c.orientation, c.eye).to_cols_array_2d(),
             light: light.to_cols_array_2d(),
             eye: c.eye.extend(1.).to_array(),
-            bones: [Mat4::IDENTITY.to_cols_array_2d(); 64],
+            bones: [[Mat4::IDENTITY.to_cols_array_2d(); 64]; MAX_BOTS + 1],
         }
     }
 }
@@ -81,6 +84,11 @@ impl Instance {
     }
     fn team(mut self, blue: bool) -> Self {
         self.params[2] = if blue { 1. } else { 0. };
+        self
+    }
+
+    fn actor(mut self, bank: usize) -> Self {
+        self.params[3] = (bank * 64) as f32;
         self
     }
 }
@@ -151,6 +159,7 @@ pub struct Scene {
     fir: Range<u32>,
     snowman: Range<u32>,
     orbs: Vec<Range<u32>>,
+    guns: [Range<u32>; 9],
     blade: Range<u32>,
     parts: Vec<Range<u32>>,
     arms: [Range<u32>; 4],
@@ -232,6 +241,20 @@ impl Scene {
         let mut icons = Batches::default();
         let mut extents = [Vec2::ONE; 24];
         let blade = library.add(&Mesh::blade(true));
+        let mut guns = [const { 0..0 }; 9];
+        for gun in Gun::ALL {
+            let bytes: &[u8] = match gun {
+                Gun::Frost => include_bytes!("../../../Assets/models/front/mini.glb"),
+                Gun::Blizzard => include_bytes!("../../../Assets/models/front/standard.glb"),
+                Gun::Flurry => include_bytes!("../../../Assets/models/front/flurry.glb"),
+                Gun::Avalanche => include_bytes!("../../../Assets/models/front/heavy.glb"),
+                Gun::Icicle => include_bytes!("../../../Assets/models/front/icicle.glb"),
+                Gun::Snowstorm => include_bytes!("../../../Assets/models/front/snowstorm.glb"),
+                Gun::Lobber => include_bytes!("../../../Assets/models/front/lobber.glb"),
+                Gun::Polar => include_bytes!("../../../Assets/models/front/polar.glb"),
+            };
+            guns[gun as usize] = library.add(&Mesh::prop(bytes)?);
+        }
         let small = Mesh::blade(false);
         let (pose, size) = silhouette(&small, false);
         icons.push(
@@ -306,6 +329,7 @@ impl Scene {
             fir,
             snowman,
             orbs,
+            guns,
             blade,
             parts,
             arms,
@@ -357,31 +381,47 @@ impl Scene {
             );
         }
 
-        let target = &game.players[1];
-        if target.hp == 0 {
-            b.push(
-                Layer::World,
-                &self.snowman,
-                Instance::new(
-                    Mat4::from_rotation_translation(
-                        Quat::from_rotation_y(target.yaw),
-                        target.position,
-                    ),
-                    PAINT,
-                    0.,
-                ),
-            );
-        } else {
-            let (model, held) = self.rig.actor(&mut frame.bones, target, game.view.timer);
-            for (i, part) in self.parts.iter().enumerate() {
-                let blue = target.team == 1 && matches!(i, 1..=3);
+        let mut bank = 0;
+        for (index, target) in game.players.iter().enumerate() {
+            if index == game.focus() {
+                continue;
+            }
+            if target.hp == 0 {
                 b.push(
                     Layer::World,
-                    part,
-                    Instance::new(model, CLOTH + i as f32, 0.).team(blue),
+                    &self.snowman,
+                    Instance::new(
+                        Mat4::from_rotation_translation(
+                            Quat::from_rotation_y(target.yaw),
+                            target.position,
+                        ),
+                        PAINT,
+                        0.,
+                    ),
                 );
+            } else {
+                bank += 1;
+                let (model, held) =
+                    self.rig
+                        .actor(&mut frame.bones[bank], target, &game.actors[index]);
+                for (i, part) in self.parts.iter().enumerate() {
+                    let blue = target.team == 1 && matches!(i, 1..=3);
+                    b.push(
+                        Layer::World,
+                        part,
+                        Instance::new(model, CLOTH + i as f32, 0.)
+                            .team(blue)
+                            .actor(bank),
+                    );
+                }
+                let item = target
+                    .guns
+                    .current
+                    .map_or(&self.orbs[target.hand.kind as usize], |gun| {
+                        &self.guns[gun as usize]
+                    });
+                b.push(Layer::World, item, Instance::new(held, PAINT, 0.));
             }
-            b.push(Layer::World, &self.orbs[0], Instance::new(held, PAINT, 0.));
         }
 
         for ball in &game.sim.balls {
@@ -409,34 +449,49 @@ impl Scene {
             );
         }
 
-        let local = &game.players[0];
+        let local = game.viewer();
         let v = &game.view;
         let palm = self.rig.pivots[1];
-        let hands = if game.icicle {
+        let blade = game.icicle && game.focus() == 0;
+        let hands = if let Some(gun) = local.guns.current {
+            Hands::gun(gun, local.guns.refill, v)
+        } else if blade {
             Hands::icicle(v.action, v.sway, palm)
         } else {
             Hands::overhand(local, &game.motion, v.pose, v.sway, v.run, palm)
         };
-        self.rig.hands(&mut frame.bones, &hands, game.icicle);
-        let poses = [hands.left, hands.left, hands.sleeve, hands.right];
-        for (i, mesh) in self.arms.iter().enumerate() {
-            b.push(
-                Layer::Hands,
-                mesh,
-                Instance::new(poses[i], CLOTH + 2. + (i % 2) as f32, 1.).team(local.team == 1),
-            );
-        }
-        if hands.visible {
-            let item = if game.icicle {
-                &self.blade
-            } else {
-                &self.orbs[local.hand.kind as usize]
-            };
-            b.push(
-                Layer::Hands,
-                item,
-                Instance::new(hands.ball, PAINT, if game.icicle { 1. } else { 2. }),
-            );
+        self.rig.hands(&mut frame.bones[0], &hands, blade);
+        if local.hp > 0 {
+            let poses = [hands.left, hands.left, hands.sleeve, hands.right];
+            for (i, mesh) in self.arms.iter().enumerate() {
+                b.push(
+                    Layer::Hands,
+                    mesh,
+                    Instance::new(poses[i], CLOTH + 2. + (i % 2) as f32, 1.).team(local.team == 1),
+                );
+            }
+            if hands.visible {
+                let item = if let Some(gun) = local.guns.current {
+                    &self.guns[gun as usize]
+                } else if blade {
+                    &self.blade
+                } else {
+                    &self.orbs[local.hand.kind as usize]
+                };
+                b.push(
+                    Layer::Hands,
+                    item,
+                    Instance::new(
+                        hands.ball,
+                        PAINT,
+                        if blade || local.guns.current.is_some() {
+                            1.
+                        } else {
+                            2.
+                        },
+                    ),
+                );
+            }
         }
 
         if game.settings.fx {
