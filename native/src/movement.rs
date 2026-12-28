@@ -1,4 +1,5 @@
-//! The movement rules used on the training map (Movement/motion.gd and tuning.gd).
+//! Movement/motion.gd and tuning.gd, advanced once per physics tick.
+pub mod transit;
 use crate::{
     DT,
     arena::{Arena, Surface},
@@ -10,6 +11,10 @@ pub const DASH_COOLDOWN: u8 = 75;
 const WALK: f32 = 4.5;
 const SPRINT: f32 = 7.3;
 const BOOST: f32 = 3.5;
+const GRAVITY: f32 = 23.;
+const CAP: f32 = 18.5;
+const JUMP: f32 = 8.5;
+const CROUCH: f32 = 2.7;
 const STEP: f32 = 0.47;
 const FLOOR: f32 = std::f32::consts::FRAC_1_SQRT_2;
 const TICK: f32 = DT as f32;
@@ -23,6 +28,9 @@ pub struct Movement {
     pub jump: bool,
     pub jump_pressed: bool,
     pub dash_pressed: bool,
+    pub board: bool,
+    pub grab: bool,
+    pub grab_pressed: bool,
 }
 
 #[derive(Default, Debug, Clone, Copy)]
@@ -36,6 +44,8 @@ struct Climb {
 
 #[derive(Clone, Debug)]
 pub struct Motion {
+    pub transit: transit::Transit,
+    pub landing_speed: f32,
     pub grounded: bool,
     pub landed: bool,
     pub jumped: bool,
@@ -58,6 +68,8 @@ pub struct Motion {
 impl Default for Motion {
     fn default() -> Self {
         Self {
+            transit: Default::default(),
+            landing_speed: 0.,
             grounded: false,
             landed: false,
             jumped: false,
@@ -199,6 +211,7 @@ impl Motion {
     }
 
     pub fn tick(&mut self, p: &mut Player, map: &Arena, input: Movement) {
+        self.landing_speed = 0.;
         self.dash_ticks = self.dash_ticks.saturating_sub(1);
         self.dash_cooldown = self.dash_cooldown.saturating_sub(1);
         self.jump_buffer = self.jump_buffer.saturating_sub(1);
@@ -211,6 +224,12 @@ impl Motion {
             self.climb_tick(p, map, jump);
             return;
         }
+        if !map.transit.is_empty() && self.transit_tick(p, map, input, jump_edge) {
+            self.jump_buffer = 0;
+            self.climb.window = 0;
+            self.sprint_ticks = 0;
+            return;
+        }
         self.climb.window = self.climb.window.saturating_sub(1);
         if !jump {
             self.climb.release = false;
@@ -221,7 +240,13 @@ impl Motion {
             if !self.climb.release {
                 self.jump_buffer = 6;
             }
-            if second && !p.duck && !input.duck && self.climb.begin(p, map) {
+            if second
+                && !self.transit.gliding
+                && self.transit.flight == 0
+                && !p.duck
+                && !input.duck
+                && self.climb.begin(p, map)
+            {
                 self.climb_tick(p, map, jump);
                 return;
             }
@@ -271,7 +296,7 @@ impl Motion {
         }
         self.sprint_ticks = self.sprint_ticks.saturating_sub(1);
         if !self.climb.release && self.grace > 0. && (self.jump_buffer > 0 || (jump && !p.duck)) {
-            vy = 8.5;
+            vy = JUMP;
             if self.slide > 0. {
                 h = h.normalize_or_zero()
                     * h.length()
@@ -281,10 +306,16 @@ impl Motion {
             self.grace = 0.;
             self.slide = 0.;
             self.jumped = true;
-        } else if !self.grounded && jump_edge && self.wall_cd <= 0. && self.wall.length() > 0.5 {
+        } else if !self.grounded
+            && !self.transit.gliding
+            && self.transit.flight == 0
+            && jump_edge
+            && self.wall_cd <= 0.
+            && self.wall.length() > 0.5
+        {
             h += self.wall * (9. - h.dot(self.wall));
             self.wall_cd = 0.33;
-            vy = 8.5;
+            vy = JUMP;
             self.jumped = true;
         }
         if self.jumped {
@@ -293,7 +324,7 @@ impl Motion {
 
         let uphill = self.ice && wish.dot(self.slope) < -0.001;
         if self.grounded && !self.jumped && (!self.ice || uphill) && self.slide <= 0. {
-            let target = wish * (if p.duck { 2.7 } else { speed }) * slow;
+            let target = wish * (if p.duck { CROUCH } else { speed }) * slow;
             let rate = if !moving {
                 120.
             } else if !p.duck
@@ -305,7 +336,7 @@ impl Motion {
                 56.
             };
             h = h.move_towards(target, rate * TICK);
-        } else {
+        } else if self.transit.flight == 0 {
             if self.grounded && !self.jumped {
                 h = h.move_towards(Vec3::ZERO, TICK * if self.ice { 2.2 } else { 4. });
                 h += flat(self.slope) * TICK * 33.;
@@ -322,10 +353,12 @@ impl Motion {
             }
         }
         if (!self.grounded || self.jumped)
+            && !self.transit.gliding
             && input.dash_pressed
             && self.air_dash
             && self.dash_cooldown == 0
         {
+            self.transit.flight = 0;
             h += (if moving {
                 wish
             } else {
@@ -336,12 +369,30 @@ impl Motion {
             self.dash_ticks = 12;
             self.dash_cooldown = DASH_COOLDOWN;
         }
-        h = h.clamp_length_max(18.5 * slow);
-        p.velocity = h + Vec3::Y * (vy - 23. * TICK).max(-40.);
+        if self.transit.flight == 0 {
+            h = h.clamp_length_max(CAP * slow);
+        }
+        vy = (vy - GRAVITY * TICK).max(-40.);
+        if self.transit.gliding {
+            h = flat(p.velocity).move_towards(wish * 20., 42. * TICK);
+            vy = vy.max(if input.duck { -11. } else { -2. });
+        }
+        p.velocity = h + Vec3::Y * vy;
         if self.grounded && !self.jumped && h.length_squared() > 1. {
             self.try_step(p, map, h);
         }
-        self.move_and_slide(p, map);
+        let blocked = self.move_and_slide(p, map);
+        if self.landed && !self.transit.gliding && self.transit.flight == 0 {
+            self.landing_speed = (-vy).max(0.);
+        }
+        if self.grounded {
+            self.transit.gliding = false;
+        }
+        self.transit.flight = if self.grounded || blocked {
+            0
+        } else {
+            self.transit.flight.saturating_sub(1)
+        };
         if self.grounded && input.run && !p.duck && moving && h.length() > 5.5 {
             self.sprint_ticks = 90;
         } else if self.grounded && (p.duck || flat(p.velocity).length_squared() < 0.01) {
@@ -377,7 +428,9 @@ impl Motion {
         }
     }
 
-    fn move_and_slide(&mut self, p: &mut Player, map: &Arena) {
+    /// True on wall or ceiling contact, including contacts with no horizontal component.
+    fn move_and_slide(&mut self, p: &mut Player, map: &Arena) -> bool {
+        let mut blocked = false;
         let was_grounded = self.grounded;
         self.grounded = false;
         self.ice = false;
@@ -404,6 +457,7 @@ impl Motion {
                 travel = (planar - n * n.dot(planar)).normalize_or_zero() * planar.length();
                 p.velocity.y = 0.;
             } else {
+                blocked = true;
                 if n.y > -FLOOR {
                     self.wall = flat(n).normalize_or_zero();
                 }
@@ -424,5 +478,6 @@ impl Motion {
             self.ice = floor.surface == Surface::Ice;
         }
         self.landed = !was_grounded && self.grounded;
+        blocked
     }
 }

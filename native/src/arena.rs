@@ -141,6 +141,7 @@ impl Block {
 #[derive(Default)]
 pub struct Arena {
     pub blocks: Vec<Block>,
+    pub transit: crate::movement::transit::Routes,
     pub map: Map,
     pub props: Vec<Prop>,
     pub decorations: Vec<Block>,

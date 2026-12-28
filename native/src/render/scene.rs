@@ -1,5 +1,5 @@
 use super::{
-    mesh::{CLOTH, COLORS, LIT, Mesh, PAINT, SOLID, UNLIT, Vertex, rgb},
+    mesh::{CLOTH, COLORS, LIT, Mesh, PAINT, SLEEVE, SOLID, UNLIT, Vertex, rgb},
     winter::{Bones, Rig, Winter},
 };
 use crate::interface::equipment::{Model, Preview};
@@ -187,6 +187,7 @@ pub struct Scene {
     stage: Range<u32>,
     podium: [Range<u32>; 2],
     sphere: Range<u32>,
+    sleeve: Range<u32>,
     props: BTreeMap<PropKind, (Range<u32>, f32)>,
     frozen: Range<u32>,
     orbs: Vec<Range<u32>>,
@@ -294,6 +295,7 @@ impl Scene {
         let stage = library.add(&Mesh::stage());
         let podium = [0xf46d50, 0x42bffe].map(|accent| library.add(&Mesh::podium(accent)));
         let sphere = library.add(&Mesh::sphere(9, 6));
+        let sleeve = library.add(&Mesh::sleeve());
         // Assets/kit.gd uses painted materials on front/ meshes. Other props
         // also have vertex colours, but retain the scene's full illumination.
         macro_rules! prop {
@@ -485,6 +487,7 @@ impl Scene {
             stage,
             podium,
             sphere,
+            sleeve,
             props,
             frozen,
             orbs,
@@ -642,6 +645,16 @@ impl Scene {
                 prop.at,
             );
             b.push(Layer::World, mesh, Instance::new(pose, *material, 0.));
+        }
+        if let Some(i) = game.motion.transit.highlight {
+            let [a, z] = game.arena.transit.lines[i].wire;
+            let span = z - a;
+            let pose = Mat4::from_scale_rotation_translation(
+                vec3(1., span.length(), 1.),
+                Quat::from_rotation_arc(Vec3::Y, span.normalize()),
+                (a + z) * 0.5,
+            );
+            b.push(Layer::World, &self.sleeve, Instance::new(pose, SLEEVE, 0.));
         }
         let snowman = &self.props[&PropKind::Snowman].0;
 

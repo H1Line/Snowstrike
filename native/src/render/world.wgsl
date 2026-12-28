@@ -183,7 +183,7 @@ fn lamplight(point:vec3f,n:vec3f)->vec3f {
     return radiance;
 }
 
-@fragment fn world_fs(v:Varyings)->@location(0) vec4f {
+@fragment fn world_fs(v:Varyings, @builtin(front_facing) front:bool)->@location(0) vec4f {
     let tile=v.params.x;
     let in_world=v.params.y==0.;
     let icon=v.params.y==3.;
@@ -207,6 +207,11 @@ fn lamplight(point:vec3f,n:vec3f)->vec3f {
         discard;
     }
     if tile== -2. {return v.tint;}
+    // The cable hides the back of the wider sleeve, leaving a white outline.
+    if tile== -5. {
+        if front {discard;}
+        return vec4f(1.);
+    }
     let fog=select(0.,1.-exp(-distance(scene.eye.xyz,v.world)*0.008),in_world);
     let haze=vec3f(0.529,0.588,0.718);
     if tile>=100. {

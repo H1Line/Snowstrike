@@ -729,6 +729,20 @@ pub fn draw(c: &mut Canvas, g: &Training, ui: &Overlay) {
     }
     if local.hp > 0 {
         sight(c, g);
+        if g.motion.transit.highlight.is_some() {
+            let key = ui.key_name(Action::Use as usize);
+            let width = (c.width(&key, 16, false) + 14.).max(28.);
+            c.panel([576. - width * 0.5, 350., width, 26.], Tint::ONE);
+            c.panel([578. - width * 0.5, 352., width - 4., 22.], INK);
+            c.text(&key, vec2(576., 369.), 16, Tint::ONE, true, Mid);
+        } else if g.motion.transit.ride.is_none() && g.arena.transit.near_line(p.position).is_some()
+        {
+            let key = ui.key_name(Action::Assist as usize);
+            let width = c.width(&key, 14, true) + 16.;
+            c.plate([1025. - width, 489., width, 25.], SNOW, 4.);
+            c.text(&key, vec2(1025. - width * 0.5, 506.4), 14, INK, true, Mid);
+            c.text("Зиплайн", vec2(1112., 508.), 16, SNOW, false, Right);
+        }
     } else {
         let waiting = match g.rules.mode {
             Mode::Freeze => "Заморозка".to_owned(),

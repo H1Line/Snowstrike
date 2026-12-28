@@ -313,6 +313,7 @@ impl Training {
 
     pub fn pause(&mut self, paused: bool) {
         self.paused = paused;
+        self.motion.transit.clear_input();
         self.view.cancel_aim();
         self.wheel = Wheel::default();
         self.guide = None;
@@ -465,7 +466,13 @@ impl Training {
             self.view.cancel_aim();
         }
         if !staged {
-            self.motion.tick(p, &self.arena, input.movement);
+            let mut movement = input.movement;
+            movement.board |= input.assist;
+            if self.wheel.open() {
+                self.motion.transit.clear_input();
+                movement.grab_pressed = false;
+            }
+            self.motion.tick(p, &self.arena, movement);
         }
 
         self.sim.effects(p);
@@ -611,6 +618,9 @@ impl Training {
         }
         self.tick += 1;
         self.sim.events.clear();
+        if self.players[0].hp == 0 || self.rules.waiting() {
+            self.motion.transit.clear_input();
+        }
         if self.rules.waiting() {
             self.advance_round();
             return;
@@ -677,6 +687,14 @@ impl Training {
             burst.age < (if burst.big { 0.68 } else { 0.33 }) * burst.scale.sqrt()
         });
         let s = self.settings;
+        if self.players[0].hp > 0 && !self.wheel.open() && !self.rules.waiting() && !self.finished()
+        {
+            self.motion
+                .transit
+                .update_highlight(&self.players[0], &self.arena);
+        } else {
+            self.motion.transit.clear_input();
+        }
         for (i, p) in self.players.iter().enumerate() {
             let pose = self.motion_for(i).map(Into::into).unwrap_or_default();
             self.actors[i].advance(p, pose, dt);

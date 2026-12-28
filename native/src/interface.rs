@@ -97,7 +97,8 @@ pub enum Action {
     Dash,
     Reload,
     Assist,
-    Table = 11,
+    Use,
+    Table,
     Fire,
     Heal,
 }
@@ -874,6 +875,9 @@ impl Controls {
             if pressed(Action::Assist) {
                 self.pending.assist = true;
             }
+            if pressed(Action::Use) {
+                self.pending.movement.grab_pressed = true;
+            }
         }
     }
 
@@ -908,6 +912,7 @@ impl Controls {
             duck: self.ducking,
             run: self.held(Action::Run),
             jump: self.held(Action::Jump),
+            grab: self.held(Action::Use),
             ..input.movement
         };
         if self.held(Action::Fire) {
@@ -931,6 +936,25 @@ mod tests {
     fn click(c: &mut Controls, g: &mut Training, x: f32, y: f32) {
         c.ui.hover(g, vec2(x, y));
         tap(c, g, LeftMouse);
+    }
+
+    #[test]
+    fn rebound_post_and_wire_taps_survive_release_between_ticks() {
+        let mut g = Training::new(&[], false);
+        let mut c = Controls::default();
+        c.ui.bindings
+            .swap(Action::Use as usize, Action::Assist as usize);
+        tap(&mut c, &mut g, Key(KeyF));
+        let post = c.sample(&g);
+        assert!(post.assist && !post.movement.grab_pressed);
+        tap(&mut c, &mut g, Key(KeyE));
+        let tap = c.sample(&g);
+        assert!(tap.movement.grab_pressed && !tap.movement.grab && !tap.assist);
+        assert!(!c.sample(&g).movement.grab_pressed);
+        c.button(&mut g, Key(KeyE), true);
+        assert!(c.sample(&g).movement.grab_pressed);
+        let held = c.sample(&g);
+        assert!(held.movement.grab && !held.movement.grab_pressed);
     }
 
     #[test]

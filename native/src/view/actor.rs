@@ -38,7 +38,7 @@ impl From<&Motion> for Locomotion {
             sliding: m.slide > 0.,
             dash: m.dash_ticks > 0,
             climbing: m.climb_pose(),
-            riding: false,
+            riding: m.transit.ride.is_some(),
         }
     }
 }

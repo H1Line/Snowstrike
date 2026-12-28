@@ -9,6 +9,7 @@ pub const PAINT: f32 = -1.;
 pub const UNLIT: f32 = -2.;
 pub const LIT: f32 = -3.;
 pub const SOLID: f32 = -4.;
+pub const SLEEVE: f32 = -5.;
 pub const CLOTH: f32 = 100.;
 pub const COLORS: [u32; 12] = [
     0xfffaff, 0x94ceed, 0x9ccc71, 0xffd051, 0xac71f2, 0xbed9ee, 0x89edbb, 0xffab65, 0x73e9ff,
@@ -271,6 +272,15 @@ impl Mesh {
             let n = dir * (v * TAU).cos() + Vec3::Y * (v * TAU).sin();
             (center + rot * (dir * r + n * w), rot * n)
         });
+    }
+
+    pub fn sleeve() -> Self {
+        let mut mesh = Self::default();
+        mesh.grid(16, 1, 0xffffff, |u, v| {
+            let normal = Vec3::Z.rotate_y(TAU * u);
+            (normal * 0.105 + Vec3::Y * (v - 0.5), normal)
+        });
+        mesh
     }
 
     pub fn sphere(segs: u32, rings: u32) -> Self {
