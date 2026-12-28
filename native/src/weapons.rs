@@ -20,7 +20,13 @@ pub enum Slot {
 }
 
 impl Slot {
-    pub const ORDER: [Self; 4] = [Self::Hands, Self::Primary, Self::Secondary, Self::Blade];
+    pub const ORDER: [Self; 5] = [
+        Self::Hands,
+        Self::Primary,
+        Self::Secondary,
+        Self::Blade,
+        Self::Gadget,
+    ];
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -83,6 +89,19 @@ pub enum Gun {
     Lobber = 6,
     Polar = 8,
     Guided = 9,
+}
+
+/// Aimed items use the same two-handed pose. Only regular guns have magazines.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Firearm {
+    Gun(Gun),
+    Rocket,
+}
+
+impl From<Gun> for Firearm {
+    fn from(gun: Gun) -> Self {
+        Self::Gun(gun)
+    }
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -228,8 +247,12 @@ impl Arsenal {
         self.slot == Slot::Hands || self.active_gadget().is_some_and(Gadget::is_pod)
     }
 
-    pub fn can_aim(&self) -> bool {
-        self.current().is_some() || self.active_gadget() == Some(Gadget::Rocket)
+    pub fn firearm(&self) -> Option<Firearm> {
+        if self.active_gadget() == Some(Gadget::Rocket) {
+            Some(Firearm::Rocket)
+        } else {
+            self.current().map(Firearm::Gun)
+        }
     }
 
     pub(crate) fn respawn(&mut self) {

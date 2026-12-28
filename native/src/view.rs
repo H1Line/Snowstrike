@@ -4,7 +4,7 @@ use crate::{
     movement::Motion,
     player::{Player, WIND_MIN},
     throws::Guide,
-    weapons::{Gun, Slot},
+    weapons::{Firearm, Gun, Slot},
 };
 use glam::{EulerRot, Mat3, Mat4, Quat, Vec2, Vec3, vec2, vec3};
 use std::f32::consts::{PI, TAU};
@@ -21,14 +21,20 @@ const SHOULDER: Vec3 = vec3(0.385, -0.38, -0.045);
 const PALM_CENTER: Vec3 = vec3(-0.1425, -0.022, -0.097);
 
 // Shared by the first-person mittens and the Winter character rig.
-pub fn fore_end(gun: Gun) -> f32 {
+pub fn fore_end(item: Firearm) -> f32 {
+    let Firearm::Gun(gun) = item else {
+        return 0.214;
+    };
     [
         0.112, 0.206, 0.162, 0.183, 0.254, 0.212, 0.159, 0., 0.273, 0.115,
     ][gun as usize]
 }
 
-pub fn wide(gun: Gun) -> bool {
-    matches!(gun, Gun::Avalanche | Gun::Snowstorm | Gun::Lobber)
+pub fn wide(item: Firearm) -> bool {
+    matches!(
+        item,
+        Firearm::Rocket | Firearm::Gun(Gun::Avalanche | Gun::Snowstorm | Gun::Lobber)
+    )
 }
 
 pub fn smooth(a: f32, b: f32, t: f32) -> f32 {
@@ -185,14 +191,18 @@ pub struct Hands {
 
 impl Hands {
     /// Move the aperture to the projectile axis, keeping the support hand on the barrel.
-    pub fn gun(gun: Gun, refill: f64, view: &View) -> Self {
+    pub fn gun(gun: impl Into<Firearm>, refill: f64, view: &View) -> Self {
+        let gun = gun.into();
         let wide = wide(gun);
-        let compact = matches!(gun, Gun::Frost | Gun::Guided);
+        let compact = matches!(gun, Firearm::Gun(Gun::Frost | Gun::Guided));
         let kick = (PI * (1. - view.action).powf(0.55)).sin();
         let fill = view.fill;
         let aim = view.aim;
         let tuck = view.tucked * (1. - aim);
-        let progress = (1. - refill / gun.reload_time()).clamp(0., 1.) as f32;
+        let progress = match gun {
+            Firearm::Gun(g) => (1. - refill / g.reload_time()).clamp(0., 1.) as f32,
+            Firearm::Rocket => 1.,
+        };
         let insert = (PI * progress).sin() * fill;
         let pos = vec3(
             0.255,
@@ -210,12 +220,12 @@ impl Hands {
             -0.076 - 0.44 * fill - 0.16 * tuck + 0.028 * kick,
         );
         let rest_y = match gun {
-            Gun::Blizzard | Gun::Icicle => 0.201 * 0.72,
-            Gun::Polar => 0.226 * 0.72,
+            Firearm::Gun(Gun::Blizzard | Gun::Icicle) => 0.201 * 0.72,
+            Firearm::Gun(Gun::Polar) => 0.226 * 0.72,
             _ if wide => 0.237 * 0.60,
             _ => 0.186 * 0.72,
         };
-        let depth = if gun == Gun::Polar {
+        let depth = if gun == Firearm::Gun(Gun::Polar) {
             0.324
         } else {
             (if wide { 0.56 } else { 0.48 }) - 0.018 * kick
@@ -332,7 +342,7 @@ impl Hands {
             sleeve,
             upper,
             ball,
-            visible: pose.time > 0.82 && p.hand.available(p.hand.kind),
+            visible: pose.time > 0.82 && p.throwable_available(),
             squeeze,
             wind,
         }
@@ -450,7 +460,7 @@ impl View {
     }
 
     fn update_aim(&mut self, p: &Player, dt: f32) {
-        if p.hp == 0 || p.guns.current().is_none() {
+        if p.hp == 0 || p.guns.firearm().is_none() {
             self.cancel_aim();
             return;
         }
@@ -582,16 +592,15 @@ impl View {
         if release {
             self.action = 1.;
         }
-        let recovery = p
-            .guns
-            .current()
-            .map_or(0.55, |gun| (gun.stats().delay as f32).min(0.28));
+        let recovery = match p.guns.firearm() {
+            Some(Firearm::Gun(gun)) => (gun.stats().delay as f32).min(0.28),
+            Some(Firearm::Rocket) => 0.28,
+            None if p.guns.throwable() => 0.465,
+            None => 0.55,
+        };
         self.action = (self.action - dt / recovery).max(0.);
-        self.pose.advance(
-            dt,
-            p.hand.draw_amount(),
-            release && p.guns.slot == Slot::Hands,
-        );
+        self.pose
+            .advance(dt, p.hand.draw_amount(), release && p.guns.throwable());
         self.last_shots = p.hand.shots;
     }
 }

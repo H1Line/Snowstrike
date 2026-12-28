@@ -7,10 +7,11 @@ use anyhow::Result;
 use bytemuck::{Pod, Zeroable};
 use glam::{Mat4, Quat, Vec2, Vec3, vec3};
 use snowstrike::{
-    throws::Kind,
+    player::Player,
+    throws::{Kind, Launcher},
     training::{MAX_BOTS, Training},
     view::{GRIP_TWIST, Hands, palm_frame, smooth},
-    weapons::{Gun, Slot},
+    weapons::{Gadget, Gun, Slot},
 };
 use std::ops::Range;
 use wgpu::util::DeviceExt;
@@ -19,7 +20,7 @@ pub const ICON_GRID: (u32, u32) = (6, 6);
 pub const ICON_COUNT: usize = (ICON_GRID.0 * ICON_GRID.1) as usize;
 pub const CELL: u32 = 160;
 pub const HAND_BASE: usize = 12;
-pub const GUN_BASE: usize = 23;
+pub const ITEM_BASE: usize = 23;
 pub const BLADE: usize = 11;
 
 #[repr(C)]
@@ -163,7 +164,10 @@ pub struct Scene {
     fir: Range<u32>,
     snowman: Range<u32>,
     orbs: Vec<Range<u32>>,
-    guns: [Range<u32>; 10],
+    items: [Range<u32>; 13],
+    projectiles: [Range<u32>; 3],
+    turret_base: Range<u32>,
+    turret_head: Range<u32>,
     blade: Range<u32>,
     parts: Vec<Range<u32>>,
     arms: [Range<u32>; 4],
@@ -198,10 +202,16 @@ fn uniform_scale(pos: Vec3, size: f32) -> Mat4 {
 // Orthographic preview cameras in UI/career_menu.gd. Center a projectile using
 // its transformed bounding box and the blade using its projected vertices.
 fn silhouette(mesh: &Mesh, round: bool) -> (Mat4, Vec2) {
+    silhouette_at(mesh, round, 0.)
+}
+
+fn silhouette_at(mesh: &Mesh, round: bool, yaw: f32) -> (Mat4, Vec2) {
     let view = if round {
         Mat4::look_at_rh(vec3(2., 1., 3.), Vec3::ZERO, Vec3::Y)
     } else {
-        Mat4::from_rotation_z(0.19) * Mat4::look_at_rh(vec3(3., 1.15, -1.15), Vec3::ZERO, Vec3::Y)
+        Mat4::from_rotation_z(0.19)
+            * Mat4::look_at_rh(vec3(3., 1.15, -1.15), Vec3::ZERO, Vec3::Y)
+            * Mat4::from_rotation_y(yaw)
     };
     let mut lo = Vec3::splat(f32::INFINITY);
     let mut hi = -lo;
@@ -265,7 +275,7 @@ impl Scene {
         let mut extents = [Vec2::ONE; ICON_COUNT];
         let mut fits = [Mat4::IDENTITY; ICON_COUNT];
         let blade = library.add(&Mesh::blade(true));
-        let mut guns = [const { 0..0 }; 10];
+        let mut items = [const { 0..0 }; 13];
         for gun in Gun::ALL {
             let bytes: &[u8] = match gun {
                 Gun::Frost => include_bytes!("../../../Assets/models/front/mini.glb"),
@@ -280,12 +290,58 @@ impl Scene {
             };
             let mesh = Mesh::prop(bytes)?;
             let range = library.add(&mesh);
-            let icon = GUN_BASE + gun as usize;
+            let icon = ITEM_BASE + gun as usize;
             fits[icon] = preview_fit(&mesh);
             let (pose, size) = silhouette(&mesh, false);
             icons.push(Layer::Icon(icon), &range, Instance::new(pose, PAINT, 3.));
             extents[icon] = size;
-            guns[gun as usize] = range;
+            items[gun as usize] = range;
+        }
+        let projectiles = [
+            library.add(&Mesh::prop(include_bytes!(
+                "../../../Assets/models/front/jet.glb"
+            ))?),
+            library.add(&Mesh::prop(include_bytes!(
+                "../../../Assets/models/front/sentry_pod.glb"
+            ))?),
+            library.add(&Mesh::prop(include_bytes!(
+                "../../../Assets/models/front/fort_pod.glb"
+            ))?),
+        ];
+        let mut turret = Mesh::prop(include_bytes!(
+            "../../../Assets/models/front/sentry_base.glb"
+        ))?;
+        let head = Mesh::prop(include_bytes!(
+            "../../../Assets/models/front/sentry_head.glb"
+        ))?;
+        // Adjacent ranges draw together in the catalog. In a match the head
+        // rotates independently, with the original base fixed to the floor.
+        let turret_base = library.add(&turret);
+        let turret_head = library.add(&head);
+        turret.vertices.extend(head.vertices);
+        for (gadget, mesh) in [
+            (
+                Gadget::Rocket,
+                Mesh::prop(include_bytes!("../../../Assets/models/front/rocket.glb"))?,
+            ),
+            (Gadget::Turret, turret),
+            (
+                Gadget::Fort,
+                Mesh::prop(include_bytes!("../../../Assets/models/front/igloo.glb"))?,
+            ),
+        ] {
+            let range = if gadget == Gadget::Turret {
+                turret_base.start..turret_head.end
+            } else {
+                library.add(&mesh)
+            };
+            let icon = ITEM_BASE + gadget as usize;
+            let yaw = if gadget == Gadget::Fort { 1.36 } else { 0. };
+            let (pose, size) = silhouette_at(&mesh, false, yaw);
+            icons.push(Layer::Icon(icon), &range, Instance::new(pose, PAINT, 3.));
+            fits[icon] = preview_fit(&mesh);
+            extents[icon] = size;
+            items[gadget as usize] = range;
         }
         let small = Mesh::blade(false);
         let (pose, size) = silhouette(&small, false);
@@ -362,7 +418,10 @@ impl Scene {
             fir,
             snowman,
             orbs,
-            guns,
+            items,
+            projectiles,
+            turret_base,
+            turret_head,
             blade,
             parts,
             arms,
@@ -396,13 +455,58 @@ impl Scene {
         b.instances.clear();
         if let Some(Preview { model, angle }) = preview {
             let (mesh, icon) = match model {
-                Model::Gun(gun) => (&self.guns[gun as usize], GUN_BASE + gun as usize),
+                Model::Gun(gun) => (&self.items[gun as usize], ITEM_BASE + gun as usize),
+                Model::Gadget(g) => (&self.items[g as usize], ITEM_BASE + g as usize),
                 Model::Orb(kind) => (&self.orbs[kind as usize], kind as usize),
             };
             let pose = Mat4::from_rotation_x(angle.y)
                 * Mat4::from_rotation_y(angle.x)
                 * self.preview_fit[icon];
             b.push(Layer::Preview, mesh, Instance::new(pose, PAINT, 3.));
+            if !icons {
+                // Only the spinning model changes during a drag. There is one
+                // instance and the atlas has already been populated.
+                queue.write_buffer(&self.instances, 0, bytemuck::cast_slice(&b.instances));
+                return frame;
+            }
+        }
+        let projectile =
+            |gadget: Gadget| &self.projectiles[gadget as usize - Gadget::Rocket as usize];
+        let held_item = |p: &Player| {
+            if let Some(gadget) = p.guns.active_gadget() {
+                if gadget.is_pod() {
+                    projectile(gadget)
+                } else {
+                    &self.items[gadget as usize]
+                }
+            } else if let Some(gun) = p.guns.current() {
+                &self.items[gun as usize]
+            } else if p.guns.slot == Slot::Blade {
+                &self.blade
+            } else {
+                &self.orbs[p.hand.kind as usize]
+            }
+        };
+        for u in &game.arena.units {
+            let pose = Mat4::from_rotation_translation(Quat::from_rotation_y(u.yaw), u.position);
+            if u.gadget == Gadget::Turret {
+                b.push(
+                    Layer::World,
+                    &self.turret_base,
+                    Instance::new(Mat4::from_translation(u.position), PAINT, 0.),
+                );
+                b.push(
+                    Layer::World,
+                    &self.turret_head,
+                    Instance::new(pose, PAINT, 0.),
+                );
+            } else {
+                b.push(
+                    Layer::World,
+                    &self.items[u.gadget as usize],
+                    Instance::new(pose, PAINT, 0.),
+                );
+            }
         }
         for block in &game.arena.blocks {
             if let Some(tile) = block.tile {
@@ -459,13 +563,11 @@ impl Scene {
                             .actor(bank),
                     );
                 }
-                let item = target
-                    .guns
-                    .current()
-                    .map_or(&self.orbs[target.hand.kind as usize], |gun| {
-                        &self.guns[gun as usize]
-                    });
-                b.push(Layer::World, item, Instance::new(held, PAINT, 0.));
+                b.push(
+                    Layer::World,
+                    held_item(target),
+                    Instance::new(held, PAINT, 0.),
+                );
             }
         }
 
@@ -478,19 +580,22 @@ impl Scene {
                 Quat::IDENTITY
             };
             let model = Mat4::from_rotation_translation(q, ball.position);
-            let mesh = if ball.shot.kind == Kind::Shard { 0 } else { k };
-            b.push(
-                Layer::World,
-                &self.orbs[mesh],
-                Instance::new(model, PAINT, 0.),
-            );
-            let trail = model
-                * Mat4::from_translation(Vec3::Z * 0.19)
-                * Mat4::from_scale(vec3(0.059, 0.059, 0.36));
+            let mesh = match ball.launcher {
+                Launcher::Gadget(gadget) => projectile(gadget),
+                _ if ball.shot.kind == Kind::Shard => &self.orbs[0],
+                _ => &self.orbs[k],
+            };
+            b.push(Layer::World, mesh, Instance::new(model, PAINT, 0.));
+            let (offset, size, col) = if ball.launcher == Launcher::Gadget(Gadget::Rocket) {
+                (0.61, vec3(0.085, 0.085, 1.05), 0xffaf48)
+            } else {
+                (0.19, vec3(0.059, 0.059, 0.36), COLORS[k])
+            };
+            let trail = model * Mat4::from_translation(Vec3::Z * offset) * Mat4::from_scale(size);
             b.push(
                 Layer::Effect,
                 &self.cube,
-                Instance::unlit(trail, Vec3::from(rgb(COLORS[k])).extend(1.).to_array()),
+                Instance::unlit(trail, Vec3::from(rgb(col)).extend(1.).to_array()),
             );
         }
 
@@ -498,8 +603,8 @@ impl Scene {
         let v = &game.view;
         let palm = self.rig.pivots[1];
         let blade = local.guns.slot == Slot::Blade;
-        let gun = local.guns.current();
-        let scope = gun == Some(Gun::Polar);
+        let gun = local.guns.firearm();
+        let scope = local.guns.current() == Some(Gun::Polar);
         let hands = if let Some(gun) = gun {
             Hands::gun(gun, local.guns.refill, v)
         } else if blade {
@@ -519,13 +624,7 @@ impl Scene {
             }
         }
         if local.hp > 0 && hands.visible {
-            let item = if let Some(gun) = gun {
-                &self.guns[gun as usize]
-            } else if blade {
-                &self.blade
-            } else {
-                &self.orbs[local.hand.kind as usize]
-            };
+            let item = held_item(local);
             let mut instance = Instance::new(
                 hands.ball,
                 PAINT,

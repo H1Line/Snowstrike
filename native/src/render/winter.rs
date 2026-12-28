@@ -8,7 +8,7 @@ use snowstrike::{
     player::Player,
     view::actor::{Action, Actor, Playback},
     view::{ELBOW_Z, Hands, UPPER_ARM, fore_end, rotation, smooth, wide},
-    weapons::Gun,
+    weapons::{Firearm, Gun},
 };
 use std::f32::consts::{FRAC_PI_2, PI, TAU};
 
@@ -431,13 +431,13 @@ impl Rig {
         global: &mut [Mat4],
         p: &Player,
         actor: &Actor,
-        gun: Gun,
+        gun: Firearm,
         rig: Mat4,
     ) -> Mat4 {
         let [left, right] = self.arms;
         self.aim_bone(global, left.clavicle, vec3(0.48, -0.04, 0.36));
         self.aim_bone(global, right.clavicle, vec3(-0.56, -0.04, 0.18));
-        let compact = matches!(gun, Gun::Frost | Gun::Flurry | Gun::Guided);
+        let compact = matches!(gun, Firearm::Gun(Gun::Frost | Gun::Flurry | Gun::Guided));
         let tilt = (p.pitch - actor.reload * 0.24 + actor.recoil * 0.09).clamp(-0.85, 0.85);
         let aim = rotation(tilt, 0.16, -0.05 - 0.42 * actor.reload);
         let chest = rig.transform_point3(global[self.chest].w_axis.truncate());
@@ -500,7 +500,7 @@ impl Rig {
             Quat::from_rotation_y(PI),
             Vec3::Y * 0.003,
         );
-        let item = if let Some(gun) = p.guns.current() {
+        let item = if let Some(gun) = p.guns.firearm() {
             self.gun_pose(&mut global, p, actor, gun, rig)
         } else {
             let arm = self.arms[1];

@@ -16,7 +16,7 @@ use snowstrike::{
     bots::Difficulty,
     throws::Kind,
     training::{Input, MAX_BOTS, Practice, SPECIAL, Settings, Training},
-    weapons::{Arsenal, Gun},
+    weapons::{Arsenal, Gadget, Gun},
 };
 use winit::{
     application::ApplicationHandler,
@@ -40,6 +40,7 @@ const USAGE: &str = "Snowstrike
   --lane                    Неподвижная мишень
   --moving                  Движущаяся мишень
   --guns 8,9                Основное (1, 3–6, 8) и вторичное (0, 2, 9) оружие
+  --gadget N                10 — ракетница, 11 — турель, 12 — снежная крепость
   --ammo 1,3,4,6,7          До пяти особых типов (1, 3–10)
   --shot FILE [--frame N]   Сохранить в PNG кадр броска или тренировки с --bots
                             (по умолчанию кадр 30)";
@@ -55,6 +56,7 @@ struct Options {
     lane: bool,
     moving: bool,
     guns: Vec<Gun>,
+    gadget: Option<Gadget>,
     ammo: Vec<Kind>,
 }
 
@@ -103,6 +105,16 @@ impl Options {
                         result.guns.push(gun);
                     }
                 }
+                "--gadget" => {
+                    ensure!(result.gadget.is_none(), "Выберите один гаджет");
+                    let id = value()?.parse::<u8>().context("Номер гаджета")?;
+                    result.gadget = Some(
+                        Gadget::ALL
+                            .into_iter()
+                            .find(|&g| g as u8 == id)
+                            .with_context(|| format!("Нет гаджета {id}"))?,
+                    );
+                }
                 "--ammo" => {
                     for id in value()?.split(',') {
                         let n = id.parse::<u8>().context("Номер боеприпаса")?;
@@ -135,6 +147,7 @@ impl Options {
                 || (!result.moving
                     && result.ammo.is_empty()
                     && result.guns.is_empty()
+                    && result.gadget.is_none()
                     && result.difficulty.is_none()),
             "Для контрольного броска нужны неподвижная мишень и исходное снаряжение"
         );
@@ -158,7 +171,8 @@ impl Options {
             setup.difficulty = self.difficulty.unwrap_or(setup.difficulty);
             Training::practice(&self.ammo, setup, seed)
         };
-        game.players[0].guns = Arsenal::from_guns(self.guns.iter().copied());
+        game.players[0].guns =
+            Arsenal::from_guns(self.guns.iter().copied()).with_gadget(self.gadget);
         game
     }
 
@@ -234,6 +248,7 @@ fn main() -> Result<()> {
     if opts.ammo.is_empty() {
         opts.ammo.clone_from(&controls.ui.kit.ammo);
     }
+    opts.gadget = opts.gadget.or(controls.ui.kit.gadget);
     let mut game = opts.start(match_seed());
     game.settings = settings;
     if opts.show_setup() {
@@ -540,6 +555,26 @@ mod tests {
             "--guns 9,9",
             "--guns 2,10",
             "--guns 1 --shot throw.png",
+        ] {
+            assert!(parse(flags).is_err(), "{flags}");
+        }
+    }
+
+    #[test]
+    fn optional_gadget_uses_its_own_slot_and_original_item_number() {
+        for gadget in Gadget::ALL {
+            let opts = parse(&format!("--guns 8,9 --gadget {} --lane", gadget as u8)).unwrap();
+            let game = opts.start(1);
+            let kit = &game.players[0].guns;
+            assert_eq!(kit.gadget, Some(gadget));
+            assert_eq!(kit.charges, gadget.charges());
+            assert_eq!(kit.equipped().count(), 2);
+        }
+        for flags in [
+            "--gadget 9",
+            "--gadget 13",
+            "--gadget 10 --gadget 11",
+            "--gadget 11 --shot x.png",
         ] {
             assert!(parse(flags).is_err(), "{flags}");
         }

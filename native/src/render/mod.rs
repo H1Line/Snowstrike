@@ -233,7 +233,7 @@ impl World {
             .scene
             .stage(device, queue, game, !self.icons_ready, preview);
         queue.write_buffer(&self.globals, 0, bytemuck::bytes_of(&frame));
-        {
+        if equipment.is_none() {
             let mut pass = encoder.begin_render_pass(&RenderPassDescriptor {
                 label: Some("sun depth"),
                 depth_stencil_attachment: depth_attachment(&self.shadow),
@@ -493,7 +493,7 @@ mod tests {
     use snowstrike::{
         DT,
         training::{Input, MAX_BOTS, Practice},
-        weapons::{Arsenal, Gun, Slot},
+        weapons::{Arsenal, Gadget, Gun, Slot},
     };
 
     fn rgb(pixels: &[u8], x: usize, y: usize) -> [u8; 3] {
@@ -612,6 +612,64 @@ mod tests {
         let wheel = renderer.pixels()?;
         assert_eq!(rgb(&wheel, 544, 280), [96, 96, 96]);
         assert_eq!(rgb(&wheel, 544, 404), [22, 22, 22]);
+        Ok(())
+    }
+
+    #[test]
+    #[ignore = "requires a DX12 adapter on Windows or EGL on Linux"]
+    fn render_gadget_catalog_and_deployed_turret() -> Result<()> {
+        use crate::interface::{Button::LeftMouse, Controls};
+        use snowstrike::player::Trigger;
+        let mut renderer = pollster::block_on(Renderer::new(None))?;
+        let mut game = Training::new(&[], false);
+        let mut c = Controls::default();
+        c.ui.show_practice(&mut game);
+        let mut click = |x, y| {
+            c.ui.hover(&mut game, glam::vec2(x, y));
+            c.button(&mut game, LeftMouse, true);
+            c.button(&mut game, LeftMouse, false);
+        };
+        click(543., 502.);
+        click(391., 108.);
+        click(141., 225.);
+        click(939., 531.);
+        assert_eq!(c.ui.kit.gadget, Some(Gadget::Turret));
+        renderer.draw(&game, &c.ui)?;
+        let preview = renderer.pixels()?;
+        assert_eq!(rgb(&preview, 27, 235), [104, 219, 255]);
+        // The blue head and orange base are separate meshes in a single preview.
+        let orange = |p: [u8; 3]| p[0] > 170 && p[1] < 160 && p[2] < 90;
+        assert!(rgb(&preview, 545, 265)[2] > 130);
+        assert!((430..510).any(|y| orange(rgb(&preview, 480, y))));
+
+        game = Training::new(&[], false);
+        game.players[0].guns = Arsenal::default().with_gadget(c.ui.kit.gadget);
+        game.players[0].guns.slot = Slot::Gadget;
+        game.players[0].pitch = -0.35;
+        game.settings.fx = false;
+        let ui = Overlay::default();
+        let mut frame = |game: &mut Training| -> Result<_> {
+            for _ in 0..45 {
+                game.step(Input::default());
+                game.update_view(DT as f32);
+            }
+            renderer.draw(game, &ui)?;
+            renderer.pixels()
+        };
+        let before = frame(&mut game)?;
+        assert_eq!(rgb(&before, 830, 605), [255, 208, 136]);
+        game.step(Input {
+            fire: Trigger::Tap,
+            ..Input::default()
+        });
+        let placed = frame(&mut game)?;
+        assert_eq!(game.players[0].guns.charges, 1);
+        assert_eq!(game.arena.units.len(), 1);
+        // Check the physical model separately from the changed HUD counter.
+        assert!((355..390).any(|y| orange(rgb(&placed, 576, y))));
+        assert!(
+            (600..618).any(|y| { (819..831).any(|x| rgb(&placed, x, y) != rgb(&before, x, y)) })
+        );
         Ok(())
     }
 

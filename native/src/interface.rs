@@ -371,6 +371,7 @@ impl Overlay {
         self.open(Page::Practice, 0);
         self.equipment = None;
         self.kit.guns = g.players[0].guns.equipped().collect();
+        self.kit.gadget = g.players[0].guns.gadget;
         self.kit.ammo.clone_from(&g.kinds);
         self.from_setup = true;
         self.table = false;
@@ -408,7 +409,8 @@ impl Overlay {
             team: self.identity.side.team().unwrap_or(0),
         };
         let mut game = Training::practice(&self.kit.ammo, setup, crate::match_seed());
-        game.players[0].guns = Arsenal::from_guns(self.kit.guns.iter().copied());
+        game.players[0].guns =
+            Arsenal::from_guns(self.kit.guns.iter().copied()).with_gadget(self.kit.gadget);
         game.settings = g.settings;
         game.players[0].nick.clone_from(&self.identity.nick);
         game
@@ -719,7 +721,7 @@ impl Controls {
             if g.players[0].hp == 0 {
                 g.select_ally(-1);
             } else {
-                g.view.aiming = g.players[0].guns.current().is_some();
+                g.view.aiming = g.players[0].guns.firearm().is_some();
             }
         }
     }
@@ -816,7 +818,8 @@ impl Controls {
             return;
         }
         let pressed = |a: Action| self.ui.bindings[a as usize] == key;
-        if pressed(Action::Reload) && g.players[0].guns.slot != Slot::Blade {
+        if pressed(Action::Reload) && !matches!(g.players[0].guns.slot, Slot::Blade | Slot::Gadget)
+        {
             g.wheel.down = true;
         }
         if let Key(k @ (Digit1 | Digit2 | Digit3 | Digit4 | Digit5)) = key {
@@ -826,6 +829,7 @@ impl Controls {
                 Digit2 => Slot::Primary,
                 Digit3 => Slot::Secondary,
                 Digit4 => Slot::Blade,
+                Digit5 => Slot::Gadget,
                 _ => return,
             };
             if g.players[0].guns.has(slot) {
@@ -942,6 +946,63 @@ mod tests {
         tap(&mut c, &mut g, Key(Escape));
         click(&mut c, &mut g, 552., 347.);
         assert_eq!(c.ui.kit.guns, kit);
+    }
+
+    #[test]
+    fn fifth_slot_uses_the_gadget_catalog_and_never_opens_the_ammo_wheel() {
+        use equipment::{Model, Panel};
+        use snowstrike::weapons::Gadget;
+        let mut g = Training::practice(&[Kind::Ice], Default::default(), 4);
+        let mut c = Controls::default();
+        c.ui.show_practice(&mut g);
+        click(&mut c, &mut g, 542., 500.);
+        click(&mut c, &mut g, 1006., 204.);
+        click(&mut c, &mut g, 922., 405.);
+        assert_eq!(c.ui.kit.gadget, Some(Gadget::Fort));
+        click(&mut c, &mut g, 398., 113.);
+        let editor = c.ui.equipment().unwrap();
+        assert_eq!(editor.panel, Panel::Gadgets);
+        let preview = editor.preview().unwrap();
+        assert_eq!(preview.model, Model::Gadget(Gadget::Fort));
+        assert_eq!(preview.angle, vec2(0.8, -0.105));
+        click(&mut c, &mut g, 955., 527.);
+        assert_eq!(c.ui.kit.gadget, None);
+        click(&mut c, &mut g, 136., 234.);
+        click(&mut c, &mut g, 955., 527.);
+        assert_eq!(c.ui.kit.gadget, Some(Gadget::Turret));
+        click(&mut c, &mut g, 94., 105.);
+        assert_eq!(
+            c.ui.equipment().unwrap().panel,
+            Panel::Loadout(Slot::Gadget)
+        );
+        click(&mut c, &mut g, 1011., 338.);
+        assert_eq!(c.ui.kit.gadget, None);
+        click(&mut c, &mut g, 212., 415.);
+        tap(&mut c, &mut g, Key(Escape));
+        click(&mut c, &mut g, 518., 454.);
+        assert_eq!(g.players[0].guns.gadget, Some(Gadget::Rocket));
+        tap(&mut c, &mut g, Key(Digit5));
+        g.step(c.sample(&g));
+        assert_eq!(g.players[0].guns.slot, Slot::Gadget);
+        c.right_mouse(&mut g, true);
+        assert!(g.view.aiming);
+        c.button(&mut g, Key(KeyR), true);
+        for _ in 0..24 {
+            g.step(c.sample(&g));
+        }
+        assert!(!g.wheel.down);
+        c.button(&mut g, Key(KeyR), false);
+        assert!(!c.sample(&g).reload);
+        c.scroll(&mut g, -1.);
+        g.step(c.sample(&g));
+        assert_eq!(g.players[0].guns.slot, Slot::Hands);
+        assert!(!g.view.aiming);
+        c.scroll(&mut g, 1.);
+        g.step(c.sample(&g));
+        assert_eq!(g.players[0].guns.slot, Slot::Gadget);
+        g.players[0].guns.gadget = Some(Gadget::Fort);
+        c.right_mouse(&mut g, true);
+        assert!(!g.view.aiming);
     }
 
     #[test]

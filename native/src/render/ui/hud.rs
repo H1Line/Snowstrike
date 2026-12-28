@@ -1,6 +1,6 @@
 use super::super::{
     mesh::COLORS,
-    scene::{BLADE, GUN_BASE, HAND_BASE},
+    scene::{BLADE, HAND_BASE, ITEM_BASE},
 };
 use super::{
     BLUE, GOLD, INK, RED, SHADE, SNOW, SOFT,
@@ -14,7 +14,7 @@ use snowstrike::{
     throws::Kind,
     training::{Training, Wheel},
     view::{CENTER, ZOOMS, smooth},
-    weapons::{Gun, Slot},
+    weapons::{Gadget, Gun, Slot},
 };
 use std::f32::consts::{FRAC_PI_2, FRAC_PI_4, PI, TAU};
 
@@ -60,6 +60,29 @@ fn team(p: &Player) -> Tint {
 fn tags(c: &mut Canvas, g: &Training) {
     let viewer = g.viewer();
     let camera = g.view.camera;
+    for u in &g.arena.units {
+        if u.gadget != Gadget::Turret {
+            continue;
+        }
+        let point = u.position + Vec3::Y * 1.3;
+        let distance = point.distance(camera.eye);
+        if distance < 22.
+            && g.arena.ray(camera.eye, point, false).is_none()
+            && let Some(at) = camera.screen(point)
+        {
+            let px = (0.005 * 28. * 324. / ((camera.fov.to_radians() * 0.5).tan() * distance))
+                .clamp(7., 48.) as u8;
+            let col = if u.team == 0 { RED } else { BLUE };
+            c.text(
+                &u.hp.to_string(),
+                at + Vec2::Y * (px as f32 * 0.35),
+                px,
+                col,
+                true,
+                Mid,
+            );
+        }
+    }
     let mut visible = Vec::new();
     for other in &g.players {
         if other.id == viewer.id || other.hp == 0 {
@@ -306,28 +329,7 @@ fn slots(c: &mut Canvas, g: &Training) {
                 c.circle(pos, 36., fill);
                 c.icon(HAND_BASE + kind, pos, Vec2::splat(76.), false);
             }
-            5 => {
-                let purple = color(0xbcafff);
-                let top = pos - vec2(0., 39.);
-                let right = pos + vec2(61., 0.);
-                let bottom = pos + vec2(0., 39.);
-                let left = pos - vec2(61., 0.);
-                c.quad([top, right, bottom, left], color(0x333333));
-                c.path(&[top, right, bottom, left, top], 1.6, |_| purple);
-                for side in [-1., 1.] {
-                    let tip = pos + vec2(side * 52., 0.);
-                    c.path(
-                        &[
-                            tip + vec2(-side * 10., -6.),
-                            tip,
-                            tip + vec2(-side * 10., 6.),
-                        ],
-                        2.,
-                        |_| purple,
-                    );
-                }
-                c.text("–", vec2(x, 589.), 20, purple, false, Mid);
-            }
+            5 => super::equipment::gadget_slot(c, pos, guns.gadget, selected, false, false),
             _ => {
                 let d = if selected { 2. } else { 1. };
                 c.plate([x - 46., 552., 92., 62.], edge, 13.);
@@ -339,19 +341,35 @@ fn slots(c: &mut Canvas, g: &Training) {
                 if number == 4 {
                     c.icon(BLADE, pos, vec2(68., 47.), true);
                 } else if let Some(gun) = gun {
-                    c.icon(GUN_BASE + gun as usize, pos, vec2(68., 47.), true);
+                    c.icon(ITEM_BASE + gun as usize, pos, vec2(68., 47.), true);
                 } else {
                     c.text("–", vec2(x, 589.), 20, accent, false, Mid);
                 }
             }
         }
-        let accent = if number == 1 || number == 4 || gun.is_some() {
+        let accent = if number == 5 && guns.gadget.is_some() {
+            let badge = if selected { GOLD } else { BLUE };
+            c.plate([x + 32., 599., 24., 20.], badge, 4.);
+            c.text(
+                &guns.charges.to_string(),
+                vec2(x + 44., 614.),
+                14,
+                INK,
+                true,
+                Mid,
+            );
+            badge
+        } else if number == 1 || number == 4 || gun.is_some() {
             accent
         } else {
             color(0x829ab4)
         };
         if selected {
-            c.plate([x - 17., 624., 34., 22.], light, 5.);
+            c.plate(
+                [x - 17., 624., 34., 22.],
+                if number == 5 { GOLD } else { light },
+                5.,
+            );
         }
         c.text(
             &number.to_string(),
@@ -397,6 +415,25 @@ fn equipment(c: &mut Canvas, g: &Training) {
     let col = color(COLORS[kind]);
     c.card([854., 565., 279., 60.], col, SHADE, 8.);
     c.plate([858., 569., 51., 52.], color(0x3d3d3d), 7.);
+    if let Some(gadget) = p.guns.active_gadget() {
+        c.icon(
+            ITEM_BASE + gadget as usize,
+            vec2(884., 594.),
+            Vec2::splat(52.),
+            true,
+        );
+        let desc = if gadget == Gadget::Rocket {
+            "Реактивный"
+        } else {
+            "Капсула"
+        };
+        c.text(desc, vec2(914., 587.), 13, col, false, Left);
+        c.text("Гаджет", vec2(1117., 587.), 14, SOFT, false, Right);
+        c.text(gadget.title(), vec2(912., 614.), 14, SNOW, true, Left);
+        let left = format!("{} из {}", p.guns.charges, gadget.charges());
+        c.text(&left, vec2(1116., 612.), 17, SNOW, true, Right);
+        return;
+    }
     c.icon(
         if icicle { BLADE } else { kind },
         vec2(884., 594.),
@@ -587,7 +624,7 @@ fn sight(c: &mut Canvas, g: &Training) {
         c.panel([861., 555., (265. * fraction).max(0.01), 5.], BLUE);
     }
     let hand = &p.hand;
-    if p.guns.slot == Slot::Hands && hand.wind >= WIND_MIN {
+    if p.guns.throwable() && hand.wind >= WIND_MIN {
         let power = hand.strength() as f32;
         let pos = mark.map_or(CENTER, |v| v + vec2(0., 13.));
         c.arc(pos, 20., [0.62, PI - 0.62], 19, INK, 5.);

@@ -216,7 +216,8 @@ fn visibility(point:vec3f)->f32 {
             let thumb=1.-smoothstep(0.032,0.096,length(p-vec3f(0.058,0.093,0.017)));
             shade*=1.-0.39*palm-0.32*thumb;
         }
-        color=base*(shade*0.91+illumination*0.08);
+        // The equipment viewports have their own world without the park's sun.
+        color=base*(shade*0.91+select(illumination*0.08,vec3f(0.),icon));
     }
     return vec4f(mix(color,haze,fog),1.);
 }

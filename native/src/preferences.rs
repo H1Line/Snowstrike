@@ -33,7 +33,7 @@ impl Profile {
 
     fn read(path: &Path) -> Result<Self> {
         let mut profile: Self = serde_json::from_slice(&fs::read(path)?)?;
-        profile.kit = Kit::new(&profile.kit.guns, &profile.kit.ammo);
+        profile.kit = Kit::new(&profile.kit.guns, &profile.kit.ammo, profile.kit.gadget);
         profile.identity.nick = profile
             .identity
             .nick
@@ -177,14 +177,18 @@ mod tests {
             path: Some(file.clone()),
             previous: Profile::current(&settings, &ui),
         };
-        ui.kit = Kit::new(&[Gun::Guided, Gun::Polar], &[Bounce, Frag, Stone]);
+        ui.kit = Kit::new(
+            &[Gun::Guided, Gun::Polar],
+            &[Bounce, Frag, Stone],
+            Some(snowstrike::weapons::Gadget::Fort),
+        );
         ui.kit_edited = true;
         store.sync(&settings, &ui);
         let saved = Profile::read(&file).unwrap();
         assert_eq!(saved.kit, ui.kit);
         assert_eq!(saved.kit.guns, [Gun::Polar, Gun::Guided]);
         ui.kit_edited = false;
-        ui.kit = Kit::new(&[Gun::Avalanche], &[Smoke]);
+        ui.kit = Kit::new(&[Gun::Avalanche], &[Smoke], None);
         settings.volume = 19;
         store.sync(&settings, &ui);
         let mut profile = Profile::read(&file).unwrap();

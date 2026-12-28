@@ -2,7 +2,7 @@
 use super::{
     super::{
         mesh::COLORS,
-        scene::{BLADE, GUN_BASE, HAND_BASE},
+        scene::{BLADE, HAND_BASE, ITEM_BASE},
     },
     canvas::{Align::*, Canvas, Tint, color},
     hud::{NAMES, SHORT},
@@ -16,7 +16,7 @@ use snowstrike::{
     throws::Kind,
     training::{SUPPLY, WHEEL_SIZE},
     view::ZOOMS,
-    weapons::{Gun, Slot},
+    weapons::{Gadget, Gun, Slot},
 };
 use std::f32::consts::{PI, TAU};
 
@@ -169,18 +169,18 @@ fn header(c: &mut Canvas, page: Panel, focus: Choice) {
     for (i, (text, key, active)) in [
         (
             "Снаряжение",
-            Some(Choice::Slots),
+            Choice::Slots,
             matches!(page, Panel::Loadout(_)),
         ),
-        ("Оружие", Some(Choice::Weapons), page == Panel::Weapons),
-        ("Гаджеты", None, false),
-        ("Снежки", Some(Choice::Snow), page == Panel::Snow),
+        ("Оружие", Choice::Weapons, page == Panel::Weapons),
+        ("Гаджеты", Choice::Gadgets, page == Panel::Gadgets),
+        ("Снежки", Choice::Snow, page == Panel::Snow),
     ]
     .into_iter()
     .enumerate()
     {
         let x = 29. + 151. * i as f32;
-        let over = key == Some(focus);
+        let over = key == focus;
         if active || over {
             plate(c, [x, 87., 145., 41.], if active { ICE } else { TILE }, 6.);
         }
@@ -252,6 +252,9 @@ fn slot_icons(c: &mut Canvas, selected: Slot, kit: &Kit, focus: Choice) {
             c.circle(at, 52., color(0x737373));
             c.icon(HAND_BASE, at, Vec2::splat(108.), false);
             "Круг выбора"
+        } else if slot == Slot::Gadget {
+            gadget_slot(c, at, kit.gadget, active, over, true);
+            kit.gadget.map_or("", Gadget::title)
         } else {
             let d = if active || over { 2. } else { 1. };
             let fill = if active || over {
@@ -269,7 +272,7 @@ fn slot_icons(c: &mut Canvas, selected: Slot, kit: &Kit, focus: Choice) {
                 c.icon(BLADE, at, vec2(154., 74.), true);
                 "Обычная сосулька"
             } else if let Some(gun) = kit.gun(slot) {
-                c.icon(GUN_BASE + gun as usize, at, vec2(154., 74.), true);
+                c.icon(ITEM_BASE + gun as usize, at, vec2(154., 74.), true);
                 gun.title()
             } else {
                 c.text("+", at + vec2(0., 9.), 30, accent, false, Mid);
@@ -278,17 +281,41 @@ fn slot_icons(c: &mut Canvas, selected: Slot, kit: &Kit, focus: Choice) {
         };
         slot_label(c, slot as usize, x, title, accent);
     }
-    let accent = color(0xbcafff);
-    let (top, right, bottom, left) = (
-        vec2(1006., 147.),
-        vec2(1099., 202.),
-        vec2(1006., 257.),
-        vec2(913., 202.),
+}
+
+pub(super) fn gadget_slot(
+    c: &mut Canvas,
+    at: Vec2,
+    gadget: Option<Gadget>,
+    active: bool,
+    over: bool,
+    large: bool,
+) {
+    let (w, h) = if large { (93., 55.) } else { (61., 39.) };
+    let accent = if active {
+        SUN
+    } else if over {
+        WHITE
+    } else {
+        color(0xbcafff)
+    };
+    let fill = if active || over {
+        color(0x494949)
+    } else {
+        color(0x333333)
+    };
+    let top = at - Vec2::Y * h;
+    let right = at + Vec2::X * w;
+    let bottom = at + Vec2::Y * h;
+    let left = at - Vec2::X * w;
+    c.quad([top, right, bottom, left], fill);
+    c.path(
+        &[top, right, bottom, left, top],
+        if active { 2.5 } else { 1.6 },
+        |_| accent,
     );
-    c.quad([top, right, bottom, left], color(0x333333));
-    c.path(&[top, right, bottom, left, top], 1.6, |_| accent);
     for side in [-1., 1.] {
-        let tip = vec2(1006. + side * 84., 202.);
+        let tip = at + vec2(side * (w - 9.), 0.);
         c.path(
             &[
                 tip + vec2(-side * 10., -6.),
@@ -299,8 +326,18 @@ fn slot_icons(c: &mut Canvas, selected: Slot, kit: &Kit, focus: Choice) {
             |_| accent,
         );
     }
-    c.text("+", vec2(1006., 211.), 30, accent, false, Mid);
-    slot_label(c, 5, 1006., "", ICE);
+    if let Some(gadget) = gadget {
+        c.icon(
+            ITEM_BASE + gadget as usize,
+            at,
+            vec2(w * 0.91, h * 1.04),
+            true,
+        );
+    } else if large {
+        c.text("+", at + vec2(0., 9.), 30, accent, false, Mid);
+    } else {
+        c.text("–", at + vec2(0., 6.), 20, accent, false, Mid);
+    }
 }
 
 fn slot_label(c: &mut Canvas, number: usize, x: f32, title: &str, accent: Tint) {
@@ -355,18 +392,36 @@ fn loadout(c: &mut Canvas, kit: &Kit, selected: Slot, focus: Choice) {
         );
         return;
     }
-    let current = kit.gun(selected);
-    if current.is_some() {
+    if kit.gun(selected).is_some() || (selected == Slot::Gadget && kit.gadget.is_some()) {
         action(c, REMOVE, "Снять", false, focus == Choice::Remove);
     }
-    for (i, gun) in Gun::ALL
+    let guns = Gun::ALL
         .into_iter()
         .filter(|g| g.slot() == selected)
-        .enumerate()
-    {
+        .map(|g| {
+            (
+                Choice::Pick(g),
+                g as usize,
+                g.title(),
+                kit.guns.contains(&g),
+                None,
+            )
+        });
+    let gadgets = Gadget::ALL
+        .into_iter()
+        .filter(|_| selected == Slot::Gadget)
+        .map(|g| {
+            (
+                Choice::PickGadget(g),
+                g as usize,
+                g.title(),
+                kit.gadget == Some(g),
+                Some(g.charges()),
+            )
+        });
+    for (i, (key, id, title, active, charges)) in guns.chain(gadgets).enumerate() {
         let [x, y, w, h] = card(i);
-        let active = Some(gun) == current;
-        let over = focus == Choice::Pick(gun);
+        let over = focus == key;
         let edge = if active {
             ICE
         } else if over {
@@ -386,26 +441,42 @@ fn loadout(c: &mut Canvas, kit: &Kit, selected: Slot, focus: Choice) {
             tick(c, vec2(x + w - 19., y + 18.), NAVY, 0.64);
         }
         let center = x + w * 0.5;
-        c.icon(
-            GUN_BASE + gun as usize,
-            vec2(center, y + h * 0.32),
-            vec2(106., h * 0.47),
-            true,
-        );
-        c.text(gun.title(), vec2(center, y + h - 35.), 17, WHITE, true, Mid);
-        let meta = if active {
-            "Экипирован"
+        // UI/career_menu.gd scales the entire 512 × 264 viewport for these
+        // cards. The square atlas stores the projected silhouette separately.
+        let viewport = vec2(512., 264.);
+        let size = viewport * (vec2(w - 26., h * 0.47) / viewport).min_element() / 1.03;
+        c.icon(ITEM_BASE + id, vec2(center, y + h * 0.32), size, true);
+        c.text(title, vec2(center, y + h - 35.), 17, WHITE, true, Mid);
+        if active {
+            c.text(
+                "Экипирован",
+                vec2(center, y + h - 13.),
+                14,
+                GREEN,
+                false,
+                Mid,
+            );
+        } else if let Some(charges) = charges {
+            c.text(
+                "Зарядов на матч",
+                vec2(center - 17., y + h - 13.),
+                14,
+                DIM,
+                false,
+                Mid,
+            );
+            plate(c, [center + 54., y + h - 30., 32., 23.], NAVY, 4.);
+            c.text(
+                &charges.to_string(),
+                vec2(center + 70., y + h - 13.),
+                14,
+                ICE,
+                true,
+                Mid,
+            );
         } else {
-            CLASS[gun as usize]
-        };
-        c.text(
-            meta,
-            vec2(center, y + h - 13.),
-            14,
-            if active { GREEN } else { ICE },
-            false,
-            Mid,
-        );
+            c.text(CLASS[id], vec2(center, y + h - 13.), 14, ICE, false, Mid);
+        }
     }
 }
 
@@ -510,11 +581,11 @@ fn showroom(c: &mut Canvas, dragging: bool) {
 }
 
 fn list(c: &mut Canvas, editor: &Equipment, kit: &Kit, focus: Choice) {
-    let snow = editor.panel != Panel::Weapons;
-    let len = if snow {
-        bullets().count()
-    } else {
-        Gun::ALL.len()
+    let snow = matches!(editor.panel, Panel::Snow | Panel::Loadout(Slot::Hands));
+    let len = match editor.panel {
+        Panel::Weapons => Gun::ALL.len(),
+        Panel::Gadgets => Gadget::ALL.len(),
+        _ => bullets().count(),
     };
     panel(
         c,
@@ -532,6 +603,16 @@ fn list(c: &mut Canvas, editor: &Equipment, kit: &Kit, focus: Choice) {
                 kind as usize,
                 color(COLORS[kind as usize]),
             )
+        } else if editor.panel == Panel::Gadgets {
+            let g = Gadget::ALL[i];
+            (
+                Choice::Gadget(g),
+                editor.gadget == g,
+                kit.gadget == Some(g),
+                g.title(),
+                ITEM_BASE + g as usize,
+                ICE,
+            )
         } else {
             let gun = Gun::ALL[i];
             (
@@ -539,7 +620,7 @@ fn list(c: &mut Canvas, editor: &Equipment, kit: &Kit, focus: Choice) {
                 editor.gun == gun,
                 kit.guns.contains(&gun),
                 gun.title(),
-                GUN_BASE + gun as usize,
+                ITEM_BASE + gun as usize,
                 ICE,
             )
         };
@@ -674,6 +755,44 @@ fn description(c: &mut Canvas, mut text: &str) {
     }
 }
 
+fn gadget_info(c: &mut Canvas, gadget: Gadget, kit: &Kit, focus: Choice) {
+    details(c, gadget.title(), "Гаджет", None, ICE);
+    description(
+        c,
+        match gadget {
+            Gadget::Rocket => {
+                "Прямое попадание устраняет соперника. Выстрел под ноги подбрасывает вверх."
+            }
+            Gadget::Turret => {
+                "Охраняет участок в радиусе 25 м в течение 15 секунд. У турели 100 ОЗ."
+            }
+            Gadget::Fort => {
+                "Укрытие на 15 секунд. Союзники внутри восстанавливают 10 ОЗ в секунду."
+            }
+        },
+    );
+    c.text("Заряды за матч", vec2(812., 443.), 16, DIM, false, Left);
+    c.text(
+        &gadget.charges().to_string(),
+        vec2(1098., 444.),
+        20,
+        ICE,
+        true,
+        Right,
+    );
+    action(
+        c,
+        USE,
+        if kit.gadget == Some(gadget) {
+            "Снять"
+        } else {
+            "Экипировать"
+        },
+        true,
+        focus == Choice::UseGadget,
+    );
+}
+
 fn snow_info(c: &mut Canvas, kind: Kind, kit: &Kit, editing: bool, focus: Choice) {
     let i = kind as usize;
     let accent = color(COLORS[i]);
@@ -730,6 +849,8 @@ pub fn draw(c: &mut Canvas, editor: &Equipment, kit: &Kit) {
             list(c, editor, kit, focus);
             if panel == Panel::Weapons {
                 gun_info(c, editor.gun, kit, focus);
+            } else if panel == Panel::Gadgets {
+                gadget_info(c, editor.gadget, kit, focus);
             } else {
                 snow_info(c, editor.kind, kit, editing, focus);
             }

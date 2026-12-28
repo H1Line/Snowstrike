@@ -14,7 +14,7 @@ use snowstrike::{
     simulation::Event,
     throws::{Collider, Kind},
     training::Training,
-    weapons::{Gun, Slot},
+    weapons::{Firearm, Gun, Slot},
 };
 use std::sync::{
     Arc,
@@ -476,7 +476,11 @@ impl Cues {
             } else {
                 self.play(
                     g,
-                    p.guns.current().map_or(Clip::Throw, Clip::gun),
+                    match p.guns.firearm() {
+                        Some(Firearm::Rocket) => Clip::Blast,
+                        Some(Firearm::Gun(gun)) => Clip::gun(gun),
+                        None => Clip::Throw,
+                    },
                     Some(p.eye()),
                     0.,
                 );
@@ -553,6 +557,31 @@ mod tests {
         cues.tick(&g);
         assert_eq!(cues.last[Clip::Start as usize], Some(1));
         assert_eq!(cues.last[Clip::MagLock as usize], None);
+    }
+
+    #[test]
+    fn rocket_and_capsules_use_the_original_lobber_and_throw_sounds() {
+        use snowstrike::weapons::{Arsenal, Gadget};
+        for gadget in Gadget::ALL {
+            let (tx, _rx) = mpsc::sync_channel(MAX_VOICES);
+            let mut cues = Cues::new(tx);
+            let mut game = Training::new(&[], false);
+            game.players[0].guns = Arsenal::default().with_gadget(Some(gadget));
+            game.players[0].guns.slot = Slot::Gadget;
+            game.step(Input {
+                fire: Trigger::Tap,
+                ..Input::default()
+            });
+            cues.tick(&game);
+            assert_eq!(
+                cues.last[Clip::Throw as usize],
+                gadget.is_pod().then_some(1)
+            );
+            assert_eq!(
+                cues.last[Clip::Blast as usize],
+                (gadget == Gadget::Rocket).then_some(1)
+            );
+        }
     }
 
     #[test]

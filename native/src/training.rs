@@ -447,7 +447,7 @@ impl Training {
         if previous != p.guns.slot {
             self.wheel = Wheel::default();
         }
-        if self.wheel.open() || !p.guns.can_aim() {
+        if self.wheel.open() || p.guns.firearm().is_none() {
             self.view.cancel_aim();
         }
         if !staged {
@@ -644,7 +644,7 @@ impl Training {
         };
         self.view
             .update(&self.players[self.focus], motion, dt, s.fov, s.bob, s.fx);
-        if self.viewer().guns.current().is_some() {
+        if self.viewer().guns.firearm().is_some() {
             let camera = self.view.camera;
             let end = camera.eye + camera.orientation * Vec3::NEG_Z * 0.94;
             let obstruction = self.arena.ray(camera.eye, end, false).map_or(0., |hit| {

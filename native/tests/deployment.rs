@@ -349,6 +349,23 @@ fn upright_capsules_can_use_the_door_but_cannot_walk_through_the_fort_or_turret(
 }
 
 #[test]
+fn rocket_launcher_tucks_behind_nearby_cover_and_returns_when_aim_is_clear() {
+    let mut game = Training::new(&[], false);
+    game.players[0].guns = Arsenal::default().with_gadget(Some(Gadget::Rocket));
+    game.players[0].guns.slot = Slot::Gadget;
+    game.arena.blocks.push(Block::solid(
+        game.players[0].eye() + Vec3::X * 0.3,
+        vec3(0.2, 1., 1.),
+        Surface::Snow,
+    ));
+    game.update_view(0.3);
+    assert!(game.view.tucked > 0.95);
+    game.players[0].yaw = 0.;
+    game.update_view(0.3);
+    assert!(game.view.tucked < 0.05);
+}
+
+#[test]
 fn rocket_jump_clears_ground_contact_until_landing() {
     let mut g = Training::new(&[], false);
     g.players[0].guns = Arsenal::default().with_gadget(Some(Gadget::Rocket));

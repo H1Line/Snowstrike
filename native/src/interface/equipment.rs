@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use snowstrike::{
     throws::Kind,
     training::{SPECIAL, WHEEL_SIZE, Wheel, ammo_order},
-    weapons::{Arsenal, Gun, Slot},
+    weapons::{Arsenal, Gadget, Gun, Slot},
 };
 use std::f32::consts::{PI, TAU};
 use winit::keyboard::KeyCode::*;
@@ -25,6 +25,7 @@ pub const LATER: Rect = [560., 558., 106., 43.];
 pub struct Kit {
     pub guns: Vec<Gun>,
     pub ammo: Vec<Kind>,
+    pub gadget: Option<Gadget>,
 }
 
 impl Default for Kit {
@@ -32,16 +33,18 @@ impl Default for Kit {
         Self {
             guns: Vec::new(),
             ammo: vec![Kind::Snow],
+            gadget: None,
         }
     }
 }
 
 impl Kit {
-    pub fn new(weapons: &[Gun], ammo: &[Kind]) -> Self {
+    pub fn new(weapons: &[Gun], ammo: &[Kind], gadget: Option<Gadget>) -> Self {
         let arsenal = Arsenal::from_guns(weapons.iter().copied());
         Self {
             guns: arsenal.equipped().collect(),
             ammo: ammo_order(ammo),
+            gadget,
         }
     }
 
@@ -91,6 +94,7 @@ impl Kit {
 pub enum Panel {
     Loadout(Slot),
     Weapons,
+    Gadgets,
     Snow,
 }
 
@@ -101,12 +105,16 @@ pub enum Choice {
     Equipment,
     Slots,
     Weapons,
+    Gadgets,
     Snow,
     Slot(Slot),
     Remove,
     Pick(Gun),
+    PickGadget(Gadget),
     Gun(Gun),
+    Gadget(Gadget),
     UseGun,
+    UseGadget,
     Kind(Kind),
     Sector(Kind),
     UseSnow,
@@ -118,6 +126,7 @@ pub enum Choice {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Model {
     Gun(Gun),
+    Gadget(Gadget),
     Orb(Kind),
 }
 
@@ -156,6 +165,7 @@ pub fn sector(i: usize, n: usize) -> Vec2 {
 pub struct Equipment {
     pub panel: Panel,
     pub gun: Gun,
+    pub gadget: Gadget,
     pub kind: Kind,
     pub dragging: bool,
     selected_slot: Slot,
@@ -168,6 +178,7 @@ impl Default for Equipment {
         Self {
             panel: Panel::Loadout(Slot::Primary),
             gun: Gun::Frost,
+            gadget: Gadget::Rocket,
             kind: Kind::Ice,
             dragging: false,
             selected_slot: Slot::Primary,
@@ -182,6 +193,7 @@ impl Equipment {
         let model = match self.panel {
             Panel::Loadout(_) => return None,
             Panel::Weapons => Model::Gun(self.gun),
+            Panel::Gadgets => Model::Gadget(self.gadget),
             Panel::Snow => Model::Orb(self.kind),
         };
         Some(Preview {
@@ -224,8 +236,14 @@ impl Equipment {
                         [slot_center(slot) - 106., 145., 212., 152.],
                     ));
                 }
-                if kit.gun(selected).is_some() {
+                if kit.gun(selected).is_some() || (selected == Slot::Gadget && kit.gadget.is_some())
+                {
                     result.push((Choice::Remove, REMOVE));
+                }
+                if selected == Slot::Gadget {
+                    for (i, gadget) in Gadget::ALL.into_iter().enumerate() {
+                        result.push((Choice::PickGadget(gadget), card(i)));
+                    }
                 }
                 for (i, gun) in Gun::ALL
                     .into_iter()
@@ -241,12 +259,19 @@ impl Equipment {
                 }
                 result.push((Choice::UseGun, USE));
             }
+            Panel::Gadgets => {
+                for (i, gadget) in Gadget::ALL.into_iter().enumerate() {
+                    result.push((Choice::Gadget(gadget), row(i, false)));
+                }
+                result.push((Choice::UseGadget, USE));
+            }
         }
         result.extend([
             (Choice::Back, [185., 0., 119., 76.]),
             (Choice::Equipment, [304., 0., 166., 76.]),
             (Choice::Slots, [29., 85., 145., 45.]),
             (Choice::Weapons, [180., 85., 145., 45.]),
+            (Choice::Gadgets, [331., 85., 145., 45.]),
             (Choice::Snow, [482., 85., 145., 45.]),
             (Choice::Settings, [1062., 11., 69., 55.]),
         ]);
@@ -312,15 +337,31 @@ impl Equipment {
                 self.panel = Panel::Loadout(self.selected_slot);
             }
             Choice::Weapons => self.panel = Panel::Weapons,
+            Choice::Gadgets => {
+                self.panel = Panel::Gadgets;
+                if let Some(gadget) = kit.gadget {
+                    self.gadget = gadget;
+                }
+            }
             Choice::Snow => self.panel = Panel::Snow,
             Choice::Slot(slot) => self.panel = Panel::Loadout(slot),
             Choice::Pick(gun) => kit.set_gun(gun.slot(), Some(gun)),
+            Choice::PickGadget(gadget) => {
+                self.gadget = gadget;
+                kit.gadget = Some(gadget);
+            }
             Choice::Remove => {
-                if let Panel::Loadout(slot) = self.panel {
+                if self.panel == Panel::Loadout(Slot::Gadget) {
+                    kit.gadget = None;
+                } else if let Panel::Loadout(slot) = self.panel {
                     kit.set_gun(slot, None);
                 }
             }
             Choice::Gun(gun) => self.gun = gun,
+            Choice::Gadget(gadget) => self.gadget = gadget,
+            Choice::UseGadget => {
+                kit.gadget = (kit.gadget != Some(self.gadget)).then_some(self.gadget)
+            }
             Choice::UseGun => {
                 let equipped = kit.gun(self.gun.slot()) == Some(self.gun);
                 kit.set_gun(self.gun.slot(), (!equipped).then_some(self.gun));
@@ -348,10 +389,10 @@ impl Equipment {
         if self.preview() != model {
             self.dragging = false;
             self.angle = vec2(
-                if self.panel == Panel::Snow {
-                    0.46
-                } else {
-                    -2.04
+                match self.panel {
+                    Panel::Snow => 0.46,
+                    Panel::Gadgets if self.gadget == Gadget::Fort => 0.8,
+                    _ => -2.04,
                 },
                 -0.105,
             );
