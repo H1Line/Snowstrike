@@ -1,0 +1,309 @@
+//! Resolve active hand projectiles in launch order, as in Snowballs/simulation.gd.
+
+use crate::{
+    DT,
+    arena::Arena,
+    player::{HULL_RADIUS, Player},
+    throws::{Ball, Collider, Contact, Flight, Kind, LIFETIME, Shot},
+};
+use glam::{Vec3, vec3};
+
+pub const BLAST_RADIUS: f32 = 5.;
+
+#[derive(Clone, Copy, Debug)]
+pub enum Event {
+    Impact {
+        contact: Contact,
+        kind: Kind,
+        melee: bool,
+    },
+    Hurt {
+        target: i32,
+        owner: i32,
+        amount: u8,
+        head: bool,
+    },
+    Warp(i32),
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct Cloud {
+    pub center: Vec3,
+    pub remaining: f64,
+}
+
+#[derive(Default)]
+pub struct Simulation {
+    pub balls: Vec<Ball>,
+    pub clouds: Vec<Cloud>,
+    pub events: Vec<Event>,
+    next: Vec<Ball>,
+}
+
+impl Simulation {
+    pub fn obscured(&self, start: Vec3, end: Vec3) -> bool {
+        let delta = end - start;
+        self.clouds.iter().any(|cloud| {
+            let t = (cloud.center - start).dot(delta) / delta.length_squared().max(1e-10);
+            let closest = start + delta * t.clamp(0., 1.);
+            closest.distance_squared(cloud.center) <= BLAST_RADIUS * BLAST_RADIUS
+        })
+    }
+
+    pub fn hurt(&mut self, p: &mut Player, amount: u8, owner: i32, head: bool) {
+        if p.hp == 0 || amount == 0 {
+            return;
+        }
+        let amount = amount.min(p.hp);
+        p.take_damage(amount);
+        self.events.push(Event::Hurt {
+            target: p.id,
+            owner,
+            amount,
+            head,
+        });
+    }
+
+    fn affect(&mut self, p: &mut Player, shot: Shot, power: u8, head: bool) {
+        if p.hp == 0 {
+            return;
+        }
+        if shot.kind == Kind::Healing {
+            if p.team == shot.team {
+                p.begin_recovery();
+            }
+            return;
+        }
+        if p.team == shot.team || p.shield > 0. {
+            return;
+        }
+        match shot.kind {
+            Kind::Lemon => {
+                p.lemon = 4.1;
+                p.lemon_owner = shot.owner;
+            }
+            Kind::Frost => p.cold = (p.cold + 2.4).min(4.),
+            _ => {}
+        }
+        self.hurt(p, shot.kind.damage(power, p.hp), shot.owner, head);
+    }
+
+    fn detonate(&mut self, arena: &Arena, players: &mut [Player], ball: Ball, hit: Contact) {
+        let point = hit.point + hit.normal * 0.045;
+        let shot = ball.shot;
+        if shot.kind == Kind::Smoke {
+            self.clouds.push(Cloud {
+                center: point,
+                remaining: 3.2,
+            });
+            return;
+        }
+        let (radius, damage) = if shot.kind == Kind::Shard {
+            (1.15, 12)
+        } else {
+            (BLAST_RADIUS, 50)
+        };
+        for p in players {
+            if p.hp == 0 || p.team == shot.team {
+                continue;
+            }
+            let mut closest = p.position;
+            closest.y = point.y.clamp(closest.y, p.eye().y);
+            let chest = p.position + Vec3::Y * (p.pose().height * 0.61);
+            if closest.distance_squared(point) <= radius * radius
+                && arena.ray(point, chest, false).is_none()
+            {
+                self.affect(
+                    p,
+                    Shot {
+                        kind: Kind::Snow,
+                        ..shot
+                    },
+                    damage,
+                    false,
+                );
+            }
+        }
+        if shot.kind == Kind::Frag {
+            for i in 0..8 {
+                let (s, c) = (i as f32 * std::f32::consts::FRAC_PI_4).sin_cos();
+                let (speed, lift) = if i % 2 == 0 { (3.1, 5.) } else { (2.4, 5.6) };
+                self.next.push(Ball {
+                    shot: Shot {
+                        kind: Kind::Shard,
+                        ..shot
+                    },
+                    position: point,
+                    velocity: vec3(c * speed, lift, -s * speed),
+                    gravity: 20.,
+                    power: 12,
+                    remaining: LIFETIME,
+                    rewind: 0,
+                    rebounds: 0,
+                });
+            }
+        }
+    }
+
+    fn transfer(&mut self, arena: &Arena, players: &mut [Player], owner: i32, hit: Contact) {
+        let Some(i) = players.iter().position(|p| p.id == owner && p.hp > 0) else {
+            return;
+        };
+        let fits = |index: usize, at: Vec3, other: Option<usize>| {
+            let height = players[index].pose().height;
+            if !arena.fits(at, height) {
+                return false;
+            }
+            players.iter().enumerate().all(|(j, p)| {
+                if j == index || Some(j) == other {
+                    return true;
+                }
+                let d = p.position - at - Vec3::Y * 0.025;
+                let dy = (d.y + 2. * HULL_RADIUS - height)
+                    .max(2. * HULL_RADIUS - d.y - p.pose().height)
+                    .max(0.);
+                vec3(d.x, dy, d.z).length() >= 2. * HULL_RADIUS
+            })
+        };
+        let destination = if let Collider::Player { id, .. } = hit.collider {
+            let Some(j) = players.iter().position(|p| p.id == id) else {
+                return;
+            };
+            let (a, b) = (players[i].position, players[j].position);
+            if !fits(i, b, Some(j)) || !fits(j, a, Some(i)) {
+                return;
+            }
+            players[j].warp(a);
+            self.events.push(Event::Warp(id));
+            b
+        } else {
+            if hit.normal == Vec3::ZERO {
+                return;
+            }
+            let half = players[i].pose().height * 0.5;
+            let support = HULL_RADIUS + hit.normal.y.abs() * (half - HULL_RADIUS);
+            let near = hit.point + hit.normal * (support + 0.065) - Vec3::Y * half;
+            if fits(i, near, None) {
+                near
+            } else {
+                let above = hit.point + hit.normal * (HULL_RADIUS + 0.08) + Vec3::Y * 0.05;
+                if hit.normal.y < 0. || !fits(i, above, None) {
+                    return;
+                }
+                above
+            }
+        };
+        players[i].warp(destination);
+        self.events.push(Event::Warp(owner));
+    }
+
+    /// Events belong to one tick. Move and equip all players before stepping.
+    pub fn step(&mut self, arena: &Arena, players: &mut [Player]) {
+        self.begin_tick(players);
+        self.fly(arena, players);
+    }
+
+    pub(crate) fn begin_tick(&mut self, players: &mut [Player]) {
+        self.events.clear();
+        for p in players {
+            if p.hp > 0
+                && let Some(owner) = p.step_effects()
+            {
+                self.hurt(p, 3, owner, false);
+            }
+        }
+    }
+
+    // The basic kit includes the icicle in slot four. Its sweep happens before
+    // this tick's history is recorded and never creates a flying projectile.
+    pub(crate) fn strike(&mut self, arena: &Arena, players: &mut [Player], i: usize) {
+        let p = &mut players[i];
+        if p.hp == 0 || p.hand.cooldown > 0. {
+            return;
+        }
+        p.shield = 0.;
+        p.hand.cooldown = 0.55;
+        p.hand.shots += 1;
+        let shot = Shot {
+            owner: p.id,
+            team: p.team,
+            kind: Kind::Snow,
+        };
+        let start = p.eye();
+        let end = start + p.direction() * 2.1;
+        let age = if p.view_age > 0 {
+            p.view_age.min(18)
+        } else {
+            (f64::from(p.ping_ms) * 0.03).round().min(5.) as u8
+        };
+        if let Some(hit) = shot.contact(
+            arena,
+            players,
+            start,
+            end,
+            age.checked_sub(1).map(usize::from),
+        ) {
+            self.events.push(Event::Impact {
+                contact: hit,
+                kind: Kind::Ice,
+                melee: true,
+            });
+            if let Collider::Player { id, .. } = hit.collider
+                && let Some(p) = players.iter_mut().find(|p| p.id == id)
+            {
+                self.affect(p, shot, 35, false);
+            }
+        }
+    }
+
+    pub(crate) fn fly(&mut self, arena: &Arena, players: &mut [Player]) {
+        for p in &mut *players {
+            p.record_pose();
+        }
+        self.clouds.retain_mut(|cloud| {
+            cloud.remaining -= DT;
+            cloud.remaining > 0.
+        });
+        // Balls created by a detonation start moving on the following tick.
+        let mut current = std::mem::take(&mut self.balls);
+        for mut ball in current.drain(..) {
+            let shot = ball.shot;
+            if !players.iter().any(|p| p.id == shot.owner) {
+                continue;
+            }
+            let hit = match ball.step(arena, players) {
+                Flight::Expired => continue,
+                Flight::Flying => {
+                    self.next.push(ball);
+                    continue;
+                }
+                Flight::Impact(hit) => hit,
+            };
+            self.events.push(Event::Impact {
+                contact: hit,
+                kind: shot.kind,
+                melee: false,
+            });
+            if shot.kind.is_grenade() || shot.kind == Kind::Shard {
+                self.detonate(arena, players, ball, hit);
+                continue;
+            }
+            if shot.kind == Kind::Transfer {
+                self.transfer(arena, players, shot.owner, hit);
+                continue;
+            }
+            if ball.rebounds > 0 && hit.normal != Vec3::ZERO {
+                ball.rebounds -= 1;
+                ball.position = hit.point + hit.normal * 0.035;
+                ball.velocity = ball.velocity.reflect(hit.normal.normalize()) * 0.82;
+                self.next.push(ball);
+            }
+            if let Collider::Player { id, head } = hit.collider
+                && let Some(p) = players.iter_mut().find(|p| p.id == id)
+            {
+                self.affect(p, shot, ball.power, head);
+            }
+        }
+        self.balls = std::mem::replace(&mut self.next, current);
+    }
+}

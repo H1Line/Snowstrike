@@ -1,0 +1,484 @@
+mod gpu;
+mod mesh;
+mod scene;
+mod ui;
+mod winter;
+
+use crate::interface::{Overlay, viewport};
+use anyhow::{Context, Result, bail, ensure};
+use gpu::{COLOR, DEPTH, Pipeline, color_attachment, depth_attachment};
+use scene::{Layer, Scene};
+use snowstrike::{training::Training, view::VIEW};
+use std::{
+    fs::File,
+    io::BufWriter,
+    path::Path,
+    sync::{Arc, mpsc},
+};
+use wgpu::*;
+use winit::window::Window;
+
+pub const SIZE: (u32, u32) = (VIEW.x as u32, VIEW.y as u32);
+
+#[cfg(windows)]
+const BACKEND: Backends = Backends::DX12;
+#[cfg(target_os = "linux")]
+const BACKEND: Backends = Backends::GL;
+
+struct Display {
+    surface: Surface<'static>,
+    config: SurfaceConfiguration,
+    pipeline: RenderPipeline,
+    group: BindGroup,
+}
+
+impl Display {
+    fn new(
+        device: &Device,
+        adapter: &Adapter,
+        surface: Surface<'static>,
+        size: (u32, u32),
+        image: &TextureView,
+    ) -> Result<Self> {
+        let mut config = surface
+            .get_default_config(adapter, size.0.max(1), size.1.max(1))
+            .context("unsupported display")?;
+        if let Some(format) = surface
+            .get_capabilities(adapter)
+            .formats
+            .into_iter()
+            .find(|f| !f.is_srgb())
+        {
+            config.format = format;
+        }
+        config.present_mode = PresentMode::AutoVsync;
+        surface.configure(device, &config);
+        let module = gpu::shader(device, "viewport", include_str!("present.wgsl"));
+        let layout = gpu::layout(device, "viewport", &[gpu::IMAGE, gpu::SAMPLER]);
+        let pipeline = Pipeline {
+            module: &module,
+            layouts: &[&layout],
+            buffers: &[],
+            vertex: "vs",
+            fragment: Some(if config.format.is_srgb() {
+                "srgb"
+            } else {
+                "fs"
+            }),
+            format: config.format,
+            depth: None,
+            alpha: false,
+        }
+        .build(device, "viewport");
+        let sampler = device.create_sampler(&SamplerDescriptor {
+            mag_filter: FilterMode::Linear,
+            min_filter: FilterMode::Linear,
+            ..Default::default()
+        });
+        let group = gpu::bind(
+            device,
+            &layout,
+            "viewport",
+            &[
+                BindingResource::TextureView(image),
+                BindingResource::Sampler(&sampler),
+            ],
+        );
+        Ok(Self {
+            surface,
+            config,
+            pipeline,
+            group,
+        })
+    }
+
+    fn present(&self, encoder: &mut CommandEncoder, output: &SurfaceTexture) {
+        let image = output.texture.create_view(&Default::default());
+        let mut pass = encoder.begin_render_pass(&RenderPassDescriptor {
+            label: Some("letterbox"),
+            color_attachments: &[color_attachment(&image, LoadOp::Clear(Color::BLACK))],
+            ..Default::default()
+        });
+        let (origin, size) = viewport(self.config.width, self.config.height);
+        pass.set_viewport(origin.x, origin.y, size.x, size.y, 0., 1.);
+        pass.set_pipeline(&self.pipeline);
+        pass.set_bind_group(0, &self.group, &[]);
+        pass.draw(0..3, 0..1);
+    }
+}
+
+struct World {
+    scene: Scene,
+    globals: Buffer,
+    frame_group: BindGroup,
+    materials: BindGroup,
+    sky: RenderPipeline,
+    opaque: RenderPipeline,
+    smoke: RenderPipeline,
+    shadow_pipeline: RenderPipeline,
+    depth: TextureView,
+    shadow: TextureView,
+    icons: TextureView,
+    icons_ready: bool,
+}
+
+impl World {
+    fn new(device: &Device, queue: &Queue) -> Result<Self> {
+        let shadow = gpu::target(device, "sun depth", (2048, 2048), DEPTH);
+        let depth = gpu::target(device, "scene depth", SIZE, DEPTH);
+        let icons = gpu::target(
+            device,
+            "equipment previews",
+            (
+                scene::CELL * scene::ICON_GRID.0,
+                scene::CELL * scene::ICON_GRID.1,
+            ),
+            COLOR,
+        );
+        let globals = device.create_buffer(&BufferDescriptor {
+            label: Some("camera and bones"),
+            size: size_of::<scene::Frame>() as _,
+            usage: BufferUsages::UNIFORM | BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        });
+        let frame_layout = gpu::layout(
+            device,
+            "frame",
+            &[BindingType::Buffer {
+                ty: BufferBindingType::Uniform,
+                has_dynamic_offset: false,
+                min_binding_size: None,
+            }],
+        );
+        let frame_group = gpu::bind(
+            device,
+            &frame_layout,
+            "frame",
+            &[globals.as_entire_binding()],
+        );
+        let (material_layout, materials) = gpu::materials(device, queue, &shadow)?;
+        let module = gpu::shader(device, "winter", include_str!("world.wgsl"));
+        let buffers = [mesh::Vertex::layout(), scene::Instance::layout()];
+        let world = Pipeline {
+            module: &module,
+            layouts: &[&frame_layout, &material_layout],
+            buffers: &buffers,
+            vertex: "world_vs",
+            fragment: Some("world_fs"),
+            format: COLOR,
+            depth: Some(true),
+            alpha: false,
+        };
+        let opaque = world.build(device, "world");
+        let smoke = Pipeline {
+            alpha: true,
+            depth: Some(false),
+            ..world
+        }
+        .build(device, "smoke");
+        let sky = Pipeline {
+            vertex: "sky_vs",
+            fragment: Some("sky_fs"),
+            buffers: &[],
+            depth: Some(false),
+            layouts: &[&frame_layout],
+            ..world
+        }
+        .build(device, "dusk");
+        let shadow_pipeline = Pipeline {
+            vertex: "shadow_vs",
+            fragment: None,
+            layouts: &[&frame_layout],
+            ..world
+        }
+        .build(device, "sun");
+        let scene = Scene::new(device)?;
+        Ok(Self {
+            scene,
+            globals,
+            frame_group,
+            materials,
+            sky,
+            opaque,
+            smoke,
+            shadow_pipeline,
+            depth,
+            shadow,
+            icons,
+            icons_ready: false,
+        })
+    }
+
+    fn draw(
+        &mut self,
+        device: &Device,
+        queue: &Queue,
+        encoder: &mut CommandEncoder,
+        output: &TextureView,
+        game: &Training,
+    ) {
+        let frame = self.scene.stage(device, queue, game, !self.icons_ready);
+        queue.write_buffer(&self.globals, 0, bytemuck::bytes_of(&frame));
+        {
+            let mut pass = encoder.begin_render_pass(&RenderPassDescriptor {
+                label: Some("sun depth"),
+                depth_stencil_attachment: depth_attachment(&self.shadow),
+                ..Default::default()
+            });
+            pass.set_pipeline(&self.shadow_pipeline);
+            pass.set_bind_group(0, &self.frame_group, &[]);
+            self.scene.draw(&mut pass, Layer::World);
+        }
+        if !self.icons_ready {
+            let depth = gpu::target(
+                device,
+                "icon depth",
+                (
+                    scene::CELL * scene::ICON_GRID.0,
+                    scene::CELL * scene::ICON_GRID.1,
+                ),
+                DEPTH,
+            );
+            let mut pass = encoder.begin_render_pass(&RenderPassDescriptor {
+                label: Some("equipment icons"),
+                color_attachments: &[color_attachment(
+                    &self.icons,
+                    LoadOp::Clear(Color::TRANSPARENT),
+                )],
+                depth_stencil_attachment: depth_attachment(&depth),
+                ..Default::default()
+            });
+            pass.set_pipeline(&self.opaque);
+            pass.set_bind_group(0, &self.frame_group, &[]);
+            pass.set_bind_group(1, &self.materials, &[]);
+            for i in 0..23 {
+                self.scene.draw(&mut pass, Layer::Icon(i));
+            }
+            self.icons_ready = true;
+        }
+        let mut pass = encoder.begin_render_pass(&RenderPassDescriptor {
+            label: Some("park"),
+            color_attachments: &[color_attachment(output, LoadOp::Clear(Color::BLACK))],
+            depth_stencil_attachment: depth_attachment(&self.depth),
+            ..Default::default()
+        });
+        pass.set_pipeline(&self.sky);
+        pass.set_bind_group(0, &self.frame_group, &[]);
+        pass.draw(0..3, 0..1);
+        pass.set_pipeline(&self.opaque);
+        pass.set_bind_group(1, &self.materials, &[]);
+        self.scene.draw(&mut pass, Layer::World);
+        self.scene.draw(&mut pass, Layer::Effect);
+        if !game.sim.clouds.is_empty() {
+            pass.set_pipeline(&self.smoke);
+            self.scene.draw(&mut pass, Layer::Cloud);
+            pass.set_pipeline(&self.opaque);
+        }
+        self.scene.draw(&mut pass, Layer::Hands);
+    }
+}
+
+pub struct Renderer {
+    device: Device,
+    queue: Queue,
+    display: Option<Display>,
+    frame: Texture,
+    output: TextureView,
+    world: World,
+    ui: ui::Ui,
+}
+
+impl Renderer {
+    pub async fn new(window: Option<Arc<Window>>) -> Result<Self> {
+        let instance = Instance::new(&InstanceDescriptor {
+            backends: BACKEND,
+            ..Default::default()
+        });
+        let size = window.as_ref().map_or(SIZE, |w| w.inner_size().into());
+        let surface = window.map(|w| instance.create_surface(w)).transpose()?;
+        let adapter = instance
+            .request_adapter(&RequestAdapterOptions {
+                compatible_surface: surface.as_ref(),
+                power_preference: PowerPreference::HighPerformance,
+                force_fallback_adapter: false,
+            })
+            .await
+            .with_context(|| format!("Нет доступного адаптера {BACKEND:?}"))?;
+        let info = adapter.get_info();
+        ensure!(
+            BACKEND.contains(Backends::from(info.backend)),
+            "Запрошен {BACKEND:?}, получен {:?}",
+            info.backend
+        );
+        eprintln!("Snowstrike · {:?} · {}", info.backend, info.name);
+        let (device, queue) = adapter
+            .request_device(&DeviceDescriptor {
+                label: Some("Snowstrike"),
+                memory_hints: MemoryHints::MemoryUsage,
+                ..Default::default()
+            })
+            .await?;
+        // A platform shader compiler can reject a valid WGSL pipeline. Report
+        // its diagnostic on startup instead of invoking wgpu's panic handler.
+        device.push_error_scope(ErrorFilter::Validation);
+        device.push_error_scope(ErrorFilter::Internal);
+        let frame = gpu::texture(
+            &device,
+            "1152x648",
+            SIZE,
+            COLOR,
+            TextureUsages::RENDER_ATTACHMENT
+                | TextureUsages::TEXTURE_BINDING
+                | TextureUsages::COPY_SRC,
+        );
+        let output = frame.create_view(&Default::default());
+        let display = surface
+            .map(|s| Display::new(&device, &adapter, s, size, &output))
+            .transpose()?;
+        let world = World::new(&device, &queue)?;
+        let ui = ui::Ui::new(&device, &world.icons)?;
+        let compiler_error = device.pop_error_scope().await;
+        if let Some(error) = compiler_error.or(device.pop_error_scope().await) {
+            bail!("Не удалось настроить графику ({:?})\n{error}", info.backend);
+        }
+        Ok(Self {
+            device,
+            queue,
+            display,
+            frame,
+            output,
+            world,
+            ui,
+        })
+    }
+
+    pub fn resize(&mut self, width: u32, height: u32) {
+        if let Some(d) = &mut self.display
+            && width > 0
+            && height > 0
+        {
+            d.config.width = width;
+            d.config.height = height;
+            d.surface.configure(&self.device, &d.config);
+        }
+    }
+
+    pub fn draw(&mut self, game: &Training, overlay: &Overlay) -> Result<()> {
+        let mut encoder = self.device.create_command_encoder(&Default::default());
+        let output = if let Some(display) = &self.display {
+            match display.surface.get_current_texture() {
+                Ok(frame) => Some(frame),
+                Err(SurfaceError::Lost | SurfaceError::Outdated) => {
+                    display.surface.configure(&self.device, &display.config);
+                    return Ok(());
+                }
+                Err(SurfaceError::Timeout) => return Ok(()),
+                Err(error) => return Err(error.into()),
+            }
+        } else {
+            None
+        };
+        self.world
+            .draw(&self.device, &self.queue, &mut encoder, &self.output, game);
+        self.ui.prepare(
+            &self.device,
+            &self.queue,
+            game,
+            overlay,
+            &self.world.scene.extents,
+        );
+        self.ui.draw(&mut encoder, &self.output);
+        if let (Some(display), Some(surface_frame)) = (&self.display, &output) {
+            display.present(&mut encoder, surface_frame);
+        }
+        self.queue.submit([encoder.finish()]);
+        if let Some(frame) = output {
+            frame.present();
+        }
+        Ok(())
+    }
+
+    pub fn pixels(&self) -> Result<Vec<u8>> {
+        // At the original viewport width each RGBA row is already 256-byte aligned.
+        let stride = SIZE.0 * 4;
+        let buffer = self.device.create_buffer(&BufferDescriptor {
+            label: Some("frame readback"),
+            size: u64::from(stride * SIZE.1),
+            usage: BufferUsages::MAP_READ | BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        });
+        let mut encoder = self.device.create_command_encoder(&Default::default());
+        encoder.copy_texture_to_buffer(
+            self.frame.as_image_copy(),
+            TexelCopyBufferInfo {
+                buffer: &buffer,
+                layout: TexelCopyBufferLayout {
+                    offset: 0,
+                    bytes_per_row: Some(stride),
+                    rows_per_image: None,
+                },
+            },
+            self.frame.size(),
+        );
+        self.queue.submit([encoder.finish()]);
+        let (tx, rx) = mpsc::channel();
+        buffer.slice(..).map_async(MapMode::Read, move |res| {
+            let _ = tx.send(res);
+        });
+        self.device.poll(PollType::wait_indefinitely())?;
+        rx.recv()??;
+        let out = buffer.slice(..).get_mapped_range().to_vec();
+        buffer.unmap();
+        Ok(out)
+    }
+
+    pub fn save_png(&self, path: &Path) -> Result<()> {
+        let pixels = self.pixels()?;
+        let file = BufWriter::new(File::create(path)?);
+        let mut encoder = png::Encoder::new(file, SIZE.0, SIZE.1);
+        encoder.set_color(png::ColorType::Rgba);
+        encoder.set_depth(png::BitDepth::Eight);
+        encoder.set_compression(png::Compression::Fast);
+        let mut writer = encoder.write_header()?;
+        writer.write_image_data(&pixels)?;
+        writer.finish()?;
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    #[ignore = "requires a DX12 adapter on Windows or EGL on Linux"]
+    fn render_throw_and_pause() -> Result<()> {
+        let mut renderer = pollster::block_on(Renderer::new(None))?;
+        let ui = Overlay::default();
+        let rgb = |pixels: &[u8], x: usize, y: usize| -> [u8; 3] {
+            let i = 4 * (y * SIZE.0 as usize + x);
+            pixels[i..i + 3].try_into().unwrap()
+        };
+        let mut image = |game: &Training| -> Result<Vec<u8>> {
+            renderer.draw(game, &ui)?;
+            let pixels = renderer.pixels()?;
+            assert_eq!(pixels.len(), (1152 * 648 * 4) as usize);
+            Ok(pixels)
+        };
+        let idle = image(&Training::staged(30))?;
+        assert_eq!(rgb(&idle, 494, 20), [255, 133, 99]);
+        assert_eq!(rgb(&idle, 646, 20), [133, 219, 255]);
+        // The ball moves from the lower right to the raised mitten. The
+        // contact marker covers the centre only after the charge starts.
+        let mut game = Training::staged(78);
+        let held = image(&game)?;
+        assert!(rgb(&idle, 806, 438)[0] > 190 && rgb(&held, 806, 438)[0] < 185);
+        assert!(rgb(&idle, 953, 174)[2] > 100 && rgb(&held, 953, 174)[2] < 100);
+        assert!(rgb(&held, 576, 324).iter().all(|&c| c > 235));
+        game.pause(true);
+        let paused = image(&game)?;
+        assert_eq!(rgb(&paused, 740, 196), [255, 208, 136]);
+        assert_eq!(rgb(&paused, 730, 140), [26, 26, 26]);
+        Ok(())
+    }
+}

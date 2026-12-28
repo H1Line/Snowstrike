@@ -65,3 +65,6 @@ export_credentials.cfg
 *.p12
 *.pfx
 /Tests/results/
+
+# Standalone Rust client
+/native/target/

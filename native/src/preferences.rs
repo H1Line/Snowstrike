@@ -1,0 +1,157 @@
+//! Standalone client settings. Keep the existing game's profile and account
+//! data intact. Captures and --volatile runs never access the preferences file.
+use anyhow::Result;
+use serde::{Deserialize, Serialize};
+use snowstrike::training::Settings;
+use std::{
+    env, fs, io,
+    path::{Path, PathBuf},
+};
+
+use crate::interface::{ACTIONS, BINDINGS, Button, Overlay, slider, values};
+
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+struct Profile {
+    settings: Settings,
+    bindings: [Button; ACTIONS.len()],
+}
+
+impl Profile {
+    fn current(settings: &Settings, ui: &Overlay) -> Self {
+        Self {
+            settings: *settings,
+            bindings: ui.bindings,
+        }
+    }
+
+    fn read(path: &Path) -> Result<Self> {
+        let mut profile: Self = serde_json::from_slice(&fs::read(path)?)?;
+        for (i, value) in values(&profile.settings).into_iter().enumerate() {
+            slider(&mut profile.settings, i, value);
+        }
+        let keys = &mut profile.bindings;
+        for i in 0..keys.len() {
+            keys[i] = keys[i].physical();
+            if keys[i].reserved() || keys[..i].contains(&keys[i]) {
+                profile.bindings = BINDINGS;
+                break;
+            }
+        }
+        Ok(profile)
+    }
+
+    fn write(&self, path: &Path) -> Result<()> {
+        if let Some(dir) = path.parent() {
+            fs::create_dir_all(dir)?;
+        }
+        let temp = path.with_extension(format!("{}.tmp", std::process::id()));
+        fs::write(&temp, serde_json::to_vec_pretty(self)?)?;
+        fs::rename(temp, path)?;
+        Ok(())
+    }
+}
+
+fn path() -> Option<PathBuf> {
+    #[cfg(windows)]
+    let base = env::var_os("APPDATA").map(PathBuf::from);
+    #[cfg(target_os = "linux")]
+    let base = env::var_os("XDG_CONFIG_HOME")
+        .map(PathBuf::from)
+        .filter(|p| p.is_absolute())
+        .or_else(|| env::var_os("HOME").map(|home| PathBuf::from(home).join(".config")));
+    Some(
+        base.filter(|p| p.is_absolute())?
+            .join("Snowstrike")
+            .join("native.json"),
+    )
+}
+
+pub struct Preferences {
+    path: Option<PathBuf>,
+    previous: Profile,
+}
+
+impl Preferences {
+    pub fn open(settings: &mut Settings, ui: &mut Overlay, volatile: bool, windowed: bool) -> Self {
+        let path = if volatile { None } else { path() };
+        if let Some(file) = &path {
+            match Profile::read(file) {
+                Ok(profile) => {
+                    *settings = profile.settings;
+                    ui.bindings = profile.bindings;
+                }
+                Err(e)
+                    if e.downcast_ref::<io::Error>()
+                        .is_some_and(|e| e.kind() == io::ErrorKind::NotFound) => {}
+                Err(e) => eprintln!("Не удалось прочитать настройки · {e}"),
+            }
+        }
+        if windowed {
+            settings.fullscreen = false;
+        }
+        Self {
+            path,
+            previous: Profile::current(settings, ui),
+        }
+    }
+
+    pub fn sync(&mut self, settings: &Settings, ui: &Overlay) {
+        let Some(file) = &self.path else { return };
+        let current = Profile::current(settings, ui);
+        if ui.dragging || current == self.previous {
+            return;
+        }
+        self.previous = current;
+        if let Err(e) = current.write(file) {
+            eprintln!("Не удалось сохранить настройки · {e}");
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn saves_after_releasing_the_slider_and_round_trips_key_swaps() {
+        let file = env::temp_dir().join(format!(
+            "snowstrike-preferences-{}.json",
+            std::process::id()
+        ));
+        let mut settings = Settings::default();
+        let mut ui = Overlay::default();
+        let mut store = Preferences {
+            path: Some(file.clone()),
+            previous: Profile::current(&settings, &ui),
+        };
+        ui.dragging = true;
+        settings.volume = 32;
+        store.sync(&settings, &ui);
+        assert!(!file.exists());
+        ui.dragging = false;
+        ui.bindings.swap(12, 13);
+        settings.bob = false;
+        settings.fullscreen = false;
+        store.sync(&settings, &ui);
+        let restored = Profile::read(&file).unwrap();
+        assert_eq!(restored, Profile::current(&settings, &ui));
+        settings.fov = 1.;
+        settings.volume = 150;
+        ui.bindings[1] = ui.bindings[0];
+        store.sync(&settings, &ui);
+        let restored = Profile::read(&file).unwrap();
+        fs::remove_file(file).unwrap();
+        assert_eq!(restored.settings.volume, 100);
+        assert_eq!(restored.settings.fov, 55.);
+        assert_eq!(restored.bindings, BINDINGS);
+    }
+
+    #[test]
+    fn volatile_sessions_do_not_use_the_settings_file() {
+        let mut settings = Settings::default();
+        let mut ui = Overlay::default();
+        let store = Preferences::open(&mut settings, &mut ui, true, true);
+        assert!(!settings.fullscreen);
+        assert!(store.path.is_none());
+    }
+}

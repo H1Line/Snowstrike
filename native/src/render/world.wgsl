@@ -1,0 +1,216 @@
+// The art is authored for the compatibility renderer's sRGB output. The
+// viewport stores those same display values in an unorm texture.
+struct Scene {
+    projection: mat4x4f,
+    inv_projection: mat4x4f,
+    camera: mat4x4f,
+    light: mat4x4f,
+    eye: vec4f,
+    bones: array<mat4x4f,64>,
+}
+@group(0) @binding(0) var<uniform> scene: Scene;
+@group(1) @binding(0) var cloth: texture_2d_array<f32>;
+@group(1) @binding(1) var polar: texture_2d<f32>;
+@group(1) @binding(2) var gouache: texture_2d<f32>;
+@group(1) @binding(3) var surface_color: texture_2d<f32>;
+@group(1) @binding(4) var surface_normal: texture_2d<f32>;
+@group(1) @binding(5) var surface_orm: texture_2d<f32>;
+@group(1) @binding(6) var paint_sampler: sampler;
+@group(1) @binding(7) var tile_sampler: sampler;
+@group(1) @binding(8) var shadow_map: texture_depth_2d;
+@group(1) @binding(9) var shadow_sampler: sampler_comparison;
+
+struct Vertex {
+    @location(0) position:vec3f,
+    @location(1) normal:vec3f,
+    @location(2) uv:vec2f,
+    @location(3) finish:vec2f,
+    @location(4) color:vec3f,
+    @location(5) joints:vec4u,
+    @location(6) weights:vec4f,
+    @location(7) mx:vec4f,
+    @location(8) my:vec4f,
+    @location(9) mz:vec4f,
+    @location(10) mw:vec4f,
+    @location(11) params:vec4f,
+    @location(12) tint:vec4f,
+}
+
+struct Varyings {
+    @builtin(position) clip:vec4f,
+    @location(0) world:vec3f,
+    @location(1) normal:vec3f,
+    @location(2) uv:vec2f,
+    @location(3) finish:vec2f,
+    @location(4) color:vec3f,
+    @location(5) local:vec3f,
+    @location(6) @interpolate(flat) params:vec4f,
+    @location(7) @interpolate(flat) tint:vec4f,
+}
+
+fn transform(v:Vertex) -> mat4x4f {
+    let model=mat4x4f(v.mx,v.my,v.mz,v.mw);
+    if all(v.joints==vec4u(0u)) {return model;}
+    let skin=scene.bones[v.joints.x]*v.weights.x + scene.bones[v.joints.y]*v.weights.y
+        + scene.bones[v.joints.z]*v.weights.z + scene.bones[v.joints.w]*v.weights.w;
+    return model*skin;
+}
+
+@vertex fn shadow_vs(v:Vertex)->@builtin(position) vec4f {
+    return scene.light * transform(v) * vec4f(v.position,1.);
+}
+
+@vertex fn world_vs(v:Vertex)->Varyings {
+    let model=transform(v);
+    let at=model*vec4f(v.position,1.);
+    var n=normalize((model*vec4f(v.normal,0.)).xyz);
+    var world=at.xyz;
+    var clip=scene.projection*at;
+    // The hand has its own fixed projection, independent of the world FOV.
+    if v.params.y==1. || v.params.y==2. {
+        n=(scene.camera*vec4f(n,0.)).xyz;
+        world=(scene.camera*at).xyz;
+        clip=vec4f(at.xy*vec2f(0.75,1.33333),(-at.z-0.04)*0.07,-at.z);
+    } else if v.params.y==3. {
+        clip=vec4f(at.xy,0.5-at.z*0.1,1.);
+    }
+    return Varyings(clip,world,n,v.uv,v.finish,v.color,v.position,v.params,v.tint);
+}
+
+struct Sky {
+    @builtin(position) clip:vec4f,
+    @location(0) dir:vec3f,
+}
+
+@vertex fn sky_vs(@builtin(vertex_index) i:u32)->Sky {
+    let xy=vec2f(f32((i<<1u)&2u),f32(i&2u))*2.-1.;
+    let far=scene.inv_projection*vec4f(xy,0.5,1.);
+    return Sky(vec4f(xy,1.,1.),far.xyz-scene.eye.xyz*far.w);
+}
+
+// Assets/dusk.gdshader
+@fragment fn sky_fs(input:Sky)->@location(0) vec4f {
+    let d=normalize(input.dir);
+    let h=max(0.,d.y);
+    var sky=mix(vec3f(0.814,0.594,0.575),vec3f(0.267,0.338,0.527),smoothstep(0.,0.32,h));
+    sky=mix(sky,vec3f(0.025,0.055,0.18),smoothstep(0.22,0.85,h));
+    let p=d.xz/max(h+0.15,0.01);
+    let wave=sin(p.x*3.+sin(p.y*4.))*0.045;
+    let glow=exp(-abs(h-0.48+wave)*19.);
+    sky+=glow*vec3f(0.025,0.039,0.081);
+    let m=distance(d,normalize(vec3f(0.65,0.39,-0.75)));
+    sky+=vec3f(0.97,0.78,0.44)*(1.-smoothstep(0.043,0.045,m))+vec3f(0.095*exp(-m*6.));
+    let s=floor(p*95.);
+    if h>0.24 && fract(sin(dot(s,vec2f(63.12,35.14)))*4381.5)>0.998 {sky+=vec3f(0.46);}
+    return vec4f(mix(sky,vec3f(0.529,0.588,0.718),0.07),1.);
+}
+
+fn wardrobe(v:Varyings,pixel:vec3f,n:vec3f,view:vec3f)->vec3f {
+    var p=pixel;
+    if v.params.z>0.5 {
+        let amount=smoothstep(0.04,0.18,p.r-p.b);
+        p=mix(p,vec3f(0.05*p.r+0.11*p.g,0.41*p.r+0.45*p.g,0.88*p.r+0.16*p.b),amount);
+    }
+    let key=dot(n,normalize(vec3f(-0.48,0.78,0.44)));
+    let rim=1.-abs(dot(n,view));
+    var shade=mix(vec3f(0.64,0.62,0.81),vec3f(0.95,0.91,0.94),smoothstep(-0.28,-0.12,key));
+    shade+=vec3f(0.14,0.11,0.075)*smoothstep(0.41,0.57,key);
+    if v.params.x==105. {shade=mix(vec3f(1.),shade,0.52);}
+    return p*shade+vec3f(0.07,0.10,0.135)*smoothstep(0.68,0.95,rim)*smoothstep(-0.36,0.74,n.y);
+}
+
+// Same dry brush plate and wrapped 4 by 2 surface atlas as the source materials.
+fn brush(uv:vec2f,dx:vec2f,dy:vec2f)->vec3f {
+    let plate=textureSampleGrad(gouache,paint_sampler,uv,dx,dy).rgb-vec3f(0.5);
+    let edge=textureSampleGrad(gouache,paint_sampler,uv.yx*2.71,dx.yx*2.71,dy.yx*2.71).g-0.5;
+    return vec3f(plate.r*0.52+plate.g*0.12+plate.b*0.03,plate.g,edge);
+}
+
+fn lay_paint(base:vec3f,stroke:vec3f,light:f32,strength:f32)->vec3f {
+    let value=dot(base,vec3f(0.27,0.59,0.14));
+    let pigment=mix(vec3f(value),base,1.06);
+    let plane=smoothstep(-0.025,0.16,light+stroke.x*0.13);
+    let shadow=vec3f(0.76,0.78,0.95)*pigment+vec3f(0.016,0.01,0.042);
+    let sun=vec3f(1.045,1.01,0.966)*pigment+vec3f(0.017,0.01,0.006);
+    var wash=mix(shadow,sun,plane);
+    wash+=stroke.x*(pigment*0.245+vec3f(0.083,0.065,0.044));
+    wash+=stroke.y*vec3f(0.025,0.017,-0.01)+vec3f(0.015*smoothstep(0.214,0.285,stroke.z)*smoothstep(0.07,0.55,light));
+    return clamp(mix(base,wash,strength),vec3f(0.012,0.012,0.026),vec3f(1.));
+}
+
+fn visibility(point:vec3f)->f32 {
+    let light=scene.light*vec4f(point,1.);
+    let uv=light.xy*vec2f(0.5,-0.5)+vec2f(0.5);
+    if any(uv<vec2f(0.)) || any(uv>vec2f(1.)) { return 1.; }
+    return textureSampleCompareLevel(shadow_map,shadow_sampler,uv,light.z-0.0007);
+}
+
+@fragment fn world_fs(v:Varyings)->@location(0) vec4f {
+    let tile=v.params.x;
+    let in_world=v.params.y==0.;
+    let icon=v.params.y==3.;
+    let close=!in_world && !icon;
+    let painted=tile<0.;
+    let n=normalize(v.normal);
+    let view=select(normalize(scene.eye.xyz-v.world),vec3f(0.,0.,1.),icon);
+    let coords=select(select(v.world.zy,v.world.xy,abs(n.z)>0.65),v.world.xz,abs(n.y)>0.65);
+    let metres=select(coords*0.5,v.uv,painted);
+    let dx=dpdx(metres);
+    let dy=dpdy(metres);
+    let uv_dx=dpdx(v.uv);
+    let uv_dy=dpdy(v.uv);
+    let local=v.local*select(select(0.20,0.41,painted),1.64,close);
+    let brush_uv=vec2f(local.x-0.62*local.z,local.y+0.54*local.z+0.23*local.x);
+    let brush_dx=dpdx(brush_uv);
+    let brush_dy=dpdy(brush_uv);
+    if tile== -2. {return v.tint;}
+    let fog=select(0.,1.-exp(-distance(scene.eye.xyz,v.world)*0.008),in_world);
+    let haze=vec3f(0.529,0.588,0.718);
+    if tile>=100. {
+        let p=textureSampleGrad(cloth,paint_sampler,v.uv,i32(tile)-100,uv_dx,uv_dy).rgb;
+        return vec4f(mix(wardrobe(v,p,n,view),haze,fog),1.);
+    }
+    let atlas=(vec2f(f32(i32(tile)%8),floor(tile/8.))+fract(coords*0.72))/8.;
+    var base=select(textureSampleLevel(polar,tile_sampler,atlas,0.).rgb,pow(max(v.color,vec3f(0.)),vec3f(0.45455)),painted);
+    if tile==34. {
+        let p=v.world.xz;
+        let stripe=1.-smoothstep(0.045,0.085,abs(length(p)-2.5));
+        base=mix(vec3f(0.54,0.724,0.827),base,0.28);
+        if abs(p.x)<12. && abs(p.y)<5.1 {
+            base=mix(base,vec3f(0.56,0.28,0.31),0.69*max(stripe,1.-smoothstep(0.062,0.098,abs(p.x))));
+        }
+    }
+    let slot=select(select(3.,0.,tile==4. || tile==44.),7.,tile==34.);
+    let finish=select(vec2f((slot+0.5)/8.,0.5),v.finish,painted);
+    let id=clamp(floor(finish.x*8.),0.,7.);
+    let grid=vec2f(4.,2.);
+    let texel=(vec2f(f32(i32(id)%4),floor(id/4.))+vec2f(0.03125)+fract(metres)*0.9375)/grid;
+    let span=480.*max(length(dx),length(dy));
+    let detail=1.-smoothstep(8.,32.,span);
+    let footprint=(0.9375/grid)*min(1.,12./max(span,0.001));
+    let stain=textureSampleGrad(surface_color,paint_sampler,texel,dx*footprint,dy*footprint).rgb;
+    let orm=textureSampleGrad(surface_orm,paint_sampler,texel,dx*footprint,dy*footprint).rgb;
+    let bump=textureSampleGrad(surface_normal,paint_sampler,texel,dx*footprint,dy*footprint).rgb;
+    let rim=smoothstep(0.7,1.,finish.y);
+    let shelter=smoothstep(0.17,0.5,finish.y);
+    let wash=mix(vec3f(1.),stain/0.91,detail);
+    base=base*wash*mix(vec3f(0.87,0.89,0.97),vec3f(1.),shelter)*mix(1.,orm.x,0.34)+rim*(0.022+0.025*orm.b)*wash;
+    let light=dot(n,normalize(vec3f(-0.44,0.75,0.49)));
+    base=lay_paint(base,brush(brush_uv,brush_dx,brush_dy),light,select(0.66,0.78,close));
+    let direct=visibility(v.world)*max(0.,dot(n,vec3f(-0.365,0.629,0.686))+(bump.x-bump.y)*detail*0.73);
+    let illumination=vec3f(0.477,0.519,0.618)*orm.r+vec3f(0.743,0.615,0.497)*direct;
+    var color=base*(illumination+vec3f(0.04));
+    if painted {
+        var shade=mix(vec3f(0.79,0.81,0.94),vec3f(1.,0.992,1.),smoothstep(-0.7,0.93,light));
+        if v.params.y==2. {
+            let c=cos(-0.84035);
+            let s=sin(-0.84035);
+            let p=vec3f(c*v.local.x+s*v.local.z,v.local.y,c*v.local.z-s*v.local.x);
+            let palm=smoothstep(0.018,0.104,p.x);
+            let thumb=1.-smoothstep(0.032,0.096,length(p-vec3f(0.058,0.093,0.017)));
+            shade*=1.-0.39*palm-0.32*thumb;
+        }
+        color=base*(shade*0.91+illumination*0.08);
+    }
+    return vec4f(mix(color,haze,fog),1.);
+}

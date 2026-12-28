@@ -1,0 +1,262 @@
+//! Match panels. Rows use the very same rectangles as pointer hit testing.
+use glam::vec2;
+use snowstrike::training::Training;
+
+use super::{
+    BLUE, GOLD, INK, RED, SNOW, SOFT,
+    canvas::{Align::*, Canvas, Tint, color},
+};
+use crate::interface::{
+    ACTIONS, END_BUTTON, OPTIONS, Overlay, PAUSE, PROMO, Page, SLIDERS, TRACK, values,
+};
+
+const TEAMS: [&str; 2] = ["Коралл", "Лазурь"];
+
+fn button(
+    c: &mut Canvas,
+    r: [f32; 4],
+    label: &str,
+    selected: bool,
+    accent: bool,
+    arrow: bool,
+) -> Tint {
+    let [x, y, w, h] = r;
+    let (edge, fill, fg) = if selected {
+        (SNOW, GOLD, INK)
+    } else if accent {
+        (BLUE, color(0x434343), SNOW)
+    } else {
+        (color(0x717171), color(0x2e2e2e), SNOW)
+    };
+    c.card(r, edge, fill, 8.);
+    let at = y + h * 0.5;
+    c.text(
+        label,
+        vec2(x + 18., at + 6.),
+        if h >= 39. { 19 } else { 16 },
+        fg,
+        accent,
+        Left,
+    );
+    if arrow && (accent || selected) {
+        c.text("›", vec2(x + w - 15., at + 7.), 22, fg, true, Right);
+    }
+    if selected { INK } else { BLUE }
+}
+
+fn slider(c: &mut Canvas, y: f32, i: usize, value: f32, ui: &Overlay) {
+    let [min, max, _] = SLIDERS[i];
+    let [start, width] = TRACK;
+    let fill = ((value - min) / (max - min) * width).round();
+    let x = start + fill;
+    let chosen = i == ui.index;
+    let tint = if chosen { INK } else { BLUE };
+    let text = match i {
+        0 => format!("{value:.0}°"),
+        1 => format!("{value:.1}"),
+        _ => format!("{value:.0}%"),
+    };
+    c.panel(
+        [start, y - 4., width, 8.],
+        if chosen {
+            INK.with_w(64. / 255.)
+        } else {
+            color(0x555555)
+        },
+    );
+    c.panel([start, y - 4., fill, 8.], tint);
+    let half = if chosen && ui.dragging { 13. } else { 10. };
+    c.plate([x - 8., y - half, 16., half * 2.], tint, 4.);
+    c.line(
+        vec2(x + 1., y - 5.),
+        vec2(x - 1., y + 5.),
+        if chosen { GOLD } else { INK },
+        2.,
+    );
+    c.text(&text, vec2(802., y + 6.), 18, tint, false, Mid);
+}
+
+fn toggle(c: &mut Canvas, y: f32, value: bool, chosen: bool, tint: Tint) {
+    c.text(
+        if value { "Вкл" } else { "Выкл" },
+        vec2(760., y + 6.),
+        18,
+        tint,
+        false,
+        Mid,
+    );
+    for side in [-1., 1.] {
+        let p = vec2(760. + 56. * side, y);
+        let fill = if chosen {
+            INK.with_w(31. / 255.)
+        } else {
+            Tint::ONE.with_w(38. / 255.)
+        };
+        c.plate([p.x - 19., y - 15., 38., 30.], fill, 5.);
+        c.path(
+            &[
+                p + vec2(-side * 3., -6.),
+                p + vec2(side * 3., 0.),
+                p + vec2(-side * 3., 6.),
+            ],
+            2.5,
+            |_| tint,
+        );
+    }
+}
+
+fn settings(c: &mut Canvas, g: &Training, ui: &Overlay) {
+    let s = &g.settings;
+    for (i, &label) in OPTIONS.iter().enumerate() {
+        let row = ui.page.row(i);
+        let selected = i == ui.index;
+        let tint = button(c, row, label, selected, i == 8, i >= 6);
+        let y = row[1] + row[3] * 0.5;
+        match i {
+            0..=2 => slider(c, y, i, values(s)[i], ui),
+            3..=5 => toggle(c, y, [s.fullscreen, s.bob, s.fx][i - 3], selected, tint),
+            _ => {}
+        }
+    }
+    let [x, y, w, h] = PROMO;
+    c.panel(PROMO, color(if ui.editing { 0x68dbff } else { 0x505050 }));
+    c.panel([x + 2., y + 2., w - 4., h - 4.], color(0x1f1f1f));
+    let (label, tint) = if ui.promo.is_empty() {
+        ("Промокод", SOFT)
+    } else {
+        (ui.promo.as_str(), SNOW)
+    };
+    c.text(label, vec2(x + 12., y + 29.), 18, tint, false, Left);
+    if ui.editing {
+        let at = x + 12. + c.width(&ui.promo, 18, false);
+        c.panel([at, y + 11., 1., 22.], SNOW);
+    }
+    if ui.login_required {
+        c.text(
+            "Требуется вход в аккаунт",
+            vec2(574., 537.),
+            16,
+            GOLD,
+            false,
+            Mid,
+        );
+    }
+}
+
+fn controls(c: &mut Canvas, ui: &Overlay) {
+    for (i, &label) in ACTIONS.iter().enumerate() {
+        let row = ui.page.row(i);
+        let selected = i == ui.index;
+        let tint = button(c, row, label, selected, false, false);
+        let text = if selected && ui.rebinding {
+            "Нажмите…".to_owned()
+        } else {
+            ui.key_name(i)
+        };
+        c.text(&text, vec2(829., row[1] + 20.), 16, tint, false, Right);
+    }
+    c.plate([305., 527., 45., 24.], SNOW, 4.);
+    c.text("1–5", vec2(327.5, 544.), 14, INK, true, Mid);
+    for (x, key, label) in [
+        (355., "Колесо", "Предмет"),
+        (570., "ПКМ", "Прицел"),
+        (731., "Esc", "Меню"),
+    ] {
+        let w = (c.width(key, 14, true) + 16.).max(30.);
+        c.plate([x, 527., w, 24.], SNOW, 4.);
+        c.text(key, vec2(x + w * 0.5, 545.), 14, INK, true, Mid);
+        c.text(label, vec2(x + w + 8., 545.), 15, SNOW, false, Left);
+    }
+    let i = ACTIONS.len();
+    button(c, ui.page.row(i), "Готово", ui.index == i, false, true);
+    if ui.reserved {
+        c.plate([426., 1., 300., 35.], INK, 7.);
+        c.text("Эта клавиша занята", vec2(576., 25.), 17, GOLD, false, Mid);
+    }
+}
+
+pub fn options(c: &mut Canvas, g: &Training, ui: &Overlay) {
+    c.panel([0., 0., 1152., 648.], color(0x090909).with_w(143. / 255.));
+    let h = if ui.page == Page::Pause { 372. } else { 608. };
+    c.card([263., 20., 626., h], color(0x878787), INK, 19.);
+    for (i, tint) in [BLUE, BLUE, RED].into_iter().enumerate() {
+        c.plate([297. + i as f32 * 17., 20., 19., 7.], tint, 4.);
+    }
+    let heading = match ui.page {
+        Page::Pause => "Меню матча",
+        Page::Settings => "Настройки",
+        Page::Controls => "Управление",
+    };
+    c.text(heading, vec2(302., 79.), 33, SNOW, true, Left);
+    match ui.page {
+        Page::Pause => {
+            c.text("Пауза", vec2(310., 121.), 18, SOFT, false, Left);
+            for (i, &label) in PAUSE.iter().enumerate() {
+                button(c, ui.page.row(i), label, ui.index == i, i == 0, true);
+            }
+        }
+        Page::Settings => settings(c, g, ui),
+        Page::Controls => controls(c, ui),
+    }
+}
+
+pub fn board(c: &mut Canvas, g: &Training) {
+    c.card(
+        [217., 54., 718., 537.],
+        color(0x878787),
+        color(0x181818).with_w(249. / 255.),
+        18.,
+    );
+    let heading = if !g.finished() {
+        "ТАБЛИЦА"
+    } else if g.score == 0 {
+        "НИЧЬЯ"
+    } else {
+        "ПОБЕДА"
+    };
+    if g.finished() && g.score > 0 {
+        c.text(
+            &TEAMS[0].to_uppercase(),
+            vec2(576., 124.),
+            16,
+            RED,
+            true,
+            Mid,
+        );
+    }
+    c.text(heading, vec2(576., 100.), 29, SNOW, true, Mid);
+    for (i, tint) in [RED, BLUE].into_iter().enumerate() {
+        let x = 242. + 340. * i as f32;
+        c.text(TEAMS[i], vec2(x + 9., 150.), 16, tint, true, Left);
+        for (dx, label) in [(219., "Устр."), (267., "Выб."), (319., "Пинг")] {
+            c.text(label, vec2(x + dx, 150.), 14, SOFT, false, Right);
+        }
+        let p = &g.players[i];
+        let (name, kills, deaths, fill) = if i == 0 {
+            ("Иней", g.score, 0, 0x424242)
+        } else {
+            ("Кедр", 0, g.score, 0x2a2a2a)
+        };
+        c.plate([x, 160., 329., 28.], color(fill), 7.);
+        c.plate([x, 160., 10., 28.], tint, 4.);
+        c.text(name, vec2(x + 14., 181.), 15, tint, false, Left);
+        for (dx, value) in [
+            (219., kills.to_string()),
+            (267., deaths.to_string()),
+            (319., p.ping_ms.to_string()),
+        ] {
+            c.text(&value, vec2(x + dx, 181.), 15, SNOW, false, Right);
+        }
+    }
+    if g.finished() {
+        c.text(
+            &format!("Следующий матч через {} с", g.end_left.ceil() as u32),
+            vec2(576., 530.),
+            18,
+            SOFT,
+            false,
+            Mid,
+        );
+        button(c, END_BUTTON, "Выйти из игры", true, false, true);
+    }
+}

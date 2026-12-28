@@ -1,0 +1,536 @@
+use super::{
+    mesh::{CLOTH, COLORS, Mesh, PAINT, UNLIT, Vertex, rgb},
+    winter::{Bones, Rig, Winter},
+};
+use anyhow::Result;
+use bytemuck::{Pod, Zeroable};
+use glam::{Mat4, Quat, Vec2, Vec3, vec3};
+use snowstrike::{
+    throws::Kind,
+    training::Training,
+    view::{GRIP_TWIST, Hands, palm_frame},
+};
+use std::ops::Range;
+use wgpu::util::DeviceExt;
+
+pub const ICON_GRID: (u32, u32) = (6, 4);
+pub const CELL: u32 = 160;
+pub const HAND_BASE: usize = 12;
+pub const BLADE: usize = 11;
+
+#[repr(C)]
+#[derive(Clone, Copy, Pod, Zeroable)]
+pub struct Frame {
+    projection: [[f32; 4]; 4],
+    inv_projection: [[f32; 4]; 4],
+    camera: [[f32; 4]; 4],
+    light: [[f32; 4]; 4],
+    eye: [f32; 4],
+    bones: Bones,
+}
+
+impl Frame {
+    fn new(game: &Training) -> Self {
+        let c = game.view.camera;
+        let vp = c.projection();
+        let sun = vec3(-0.365, 0.629, 0.686);
+        let light = Mat4::orthographic_rh(-44., 44., -40., 40., 1., 145.)
+            * Mat4::look_at_rh(sun * 70., Vec3::ZERO, Vec3::Y);
+        Self {
+            projection: vp.to_cols_array_2d(),
+            inv_projection: vp.inverse().to_cols_array_2d(),
+            camera: Mat4::from_rotation_translation(c.orientation, c.eye).to_cols_array_2d(),
+            light: light.to_cols_array_2d(),
+            eye: c.eye.extend(1.).to_array(),
+            bones: [Mat4::IDENTITY.to_cols_array_2d(); 64],
+        }
+    }
+}
+
+#[repr(C)]
+#[derive(Clone, Copy, Pod, Zeroable)]
+pub struct Instance {
+    model: [[f32; 4]; 4],
+    params: [f32; 4],
+    tint: [f32; 4],
+}
+
+impl Instance {
+    pub fn layout() -> wgpu::VertexBufferLayout<'static> {
+        const ATTRIBS: [wgpu::VertexAttribute; 6] = wgpu::vertex_attr_array![
+            7=>Float32x4,8=>Float32x4,9=>Float32x4,10=>Float32x4,11=>Float32x4,12=>Float32x4];
+        wgpu::VertexBufferLayout {
+            array_stride: size_of::<Self>() as _,
+            step_mode: wgpu::VertexStepMode::Instance,
+            attributes: &ATTRIBS,
+        }
+    }
+
+    fn new(model: Mat4, material: f32, mode: f32) -> Self {
+        Self {
+            model: model.to_cols_array_2d(),
+            params: [material, mode, 0., 0.],
+            tint: [1.; 4],
+        }
+    }
+    fn unlit(model: Mat4, tint: [f32; 4]) -> Self {
+        Self {
+            tint,
+            ..Self::new(model, UNLIT, 0.)
+        }
+    }
+    fn team(mut self, blue: bool) -> Self {
+        self.params[2] = if blue { 1. } else { 0. };
+        self
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Layer {
+    World,
+    Effect,
+    Cloud,
+    Hands,
+    Icon(usize),
+}
+
+struct Call {
+    mesh: Range<u32>,
+    instances: Range<u32>,
+    layer: Layer,
+}
+
+#[derive(Default)]
+struct Batches {
+    instances: Vec<Instance>,
+    calls: Vec<Call>,
+}
+
+impl Batches {
+    fn push(&mut self, layer: Layer, mesh: &Range<u32>, instance: Instance) {
+        let at = self.instances.len() as u32;
+        self.instances.push(instance);
+        if let Some(last) = self.calls.last_mut()
+            && last.layer == layer
+            && last.mesh == *mesh
+        {
+            last.instances.end += 1;
+        } else {
+            self.calls.push(Call {
+                mesh: mesh.clone(),
+                instances: at..at + 1,
+                layer,
+            });
+        }
+    }
+}
+
+#[derive(Default)]
+struct Library {
+    vertices: Vec<Vertex>,
+    indices: Vec<u32>,
+}
+
+impl Library {
+    fn add(&mut self, mesh: &Mesh) -> Range<u32> {
+        let first = self.indices.len() as u32;
+        let base = self.vertices.len() as u32;
+        self.vertices.extend_from_slice(&mesh.vertices);
+        self.indices.extend(mesh.indices.iter().map(|&i| i + base));
+        first..self.indices.len() as u32
+    }
+}
+
+pub struct Scene {
+    vertices: wgpu::Buffer,
+    indices: wgpu::Buffer,
+    instances: wgpu::Buffer,
+    rig: Rig,
+    cube: Range<u32>,
+    sphere: Range<u32>,
+    fir: Range<u32>,
+    snowman: Range<u32>,
+    orbs: Vec<Range<u32>>,
+    blade: Range<u32>,
+    parts: Vec<Range<u32>>,
+    arms: [Range<u32>; 4],
+    batches: Batches,
+    icons: Batches,
+    pub extents: [Vec2; 24],
+}
+
+fn uniform_scale(pos: Vec3, size: f32) -> Mat4 {
+    Mat4::from_scale_rotation_translation(Vec3::splat(size), Quat::IDENTITY, pos)
+}
+
+// Orthographic preview cameras in UI/career_menu.gd. Center a projectile using
+// its transformed bounding box and the blade using its projected vertices.
+fn silhouette(mesh: &Mesh, round: bool) -> (Mat4, Vec2) {
+    let view = if round {
+        Mat4::look_at_rh(vec3(2., 1., 3.), Vec3::ZERO, Vec3::Y)
+    } else {
+        Mat4::from_rotation_z(0.19) * Mat4::look_at_rh(vec3(3., 1.15, -1.15), Vec3::ZERO, Vec3::Y)
+    };
+    let mut lo = Vec3::splat(f32::INFINITY);
+    let mut hi = -lo;
+    for v in &mesh.vertices {
+        let mut p = Vec3::from(v.position);
+        if !round {
+            p = view.transform_point3(p);
+        }
+        lo = lo.min(p);
+        hi = hi.max(p);
+    }
+    let mut center = (lo + hi) * 0.5;
+    let mut size = hi - lo;
+    if round {
+        center = view.transform_point3(center);
+        size = view.x_axis.truncate().abs() * size.x
+            + view.y_axis.truncate().abs() * size.y
+            + view.z_axis.truncate().abs() * size.z;
+    }
+    let width = size.truncate().max_element() * 1.03;
+    (
+        Mat4::from_scale(Vec3::splat(2. / width)) * Mat4::from_translation(-center) * view,
+        size.truncate() / width,
+    )
+}
+
+fn buffer<T: Pod>(
+    device: &wgpu::Device,
+    label: &str,
+    items: &[T],
+    usage: wgpu::BufferUsages,
+) -> wgpu::Buffer {
+    device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+        label: Some(label),
+        contents: bytemuck::cast_slice(items),
+        usage,
+    })
+}
+
+impl Scene {
+    pub fn new(device: &wgpu::Device) -> Result<Self> {
+        let mut library = Library::default();
+        let winter = Winter::load()?;
+        let parts = winter.parts.iter().map(|mesh| library.add(mesh)).collect();
+        let arms = [
+            library.add(&winter.left[0]),
+            library.add(&winter.left[1]),
+            library.add(&winter.right[0]),
+            library.add(&winter.right[1]),
+        ];
+        let mitten = library.add(&winter.icon);
+        let cube = library.add(&Mesh::cube());
+        let sphere = library.add(&Mesh::sphere(9, 6));
+        let fir = library.add(&Mesh::prop(include_bytes!(
+            "../../../Assets/models/front/fir.glb"
+        ))?);
+        let snowman = library.add(&Mesh::prop(include_bytes!(
+            "../../../Assets/models/front/snowman.glb"
+        ))?);
+        let mut icons = Batches::default();
+        let mut extents = [Vec2::ONE; 24];
+        let blade = library.add(&Mesh::blade(true));
+        let small = Mesh::blade(false);
+        let (pose, size) = silhouette(&small, false);
+        icons.push(
+            Layer::Icon(BLADE),
+            &library.add(&small),
+            Instance::new(pose, PAINT, 3.),
+        );
+        extents[BLADE] = size;
+        let basic = Mesh::prop(include_bytes!("../../../Assets/models/front/orb0.glb"))?;
+        let variants = [
+            include_bytes!("../../../Assets/models/front/orb1.glb").as_slice(),
+            include_bytes!("../../../Assets/models/front/orb2.glb").as_slice(),
+            include_bytes!("../../../Assets/models/front/orb3.glb").as_slice(),
+            include_bytes!("../../../Assets/models/front/orb4.glb").as_slice(),
+        ];
+        let mut orbs = Vec::new();
+        for kind in 0..=10 {
+            let mut mesh = if (1..=4).contains(&kind) {
+                Mesh::prop(variants[kind - 1])?
+            } else {
+                basic.clone()
+            };
+            mesh.details(kind);
+            let range = library.add(&mesh);
+            let (model, extent) = silhouette(&mesh, true);
+            extents[kind] = extent;
+            icons.push(Layer::Icon(kind), &range, Instance::new(model, PAINT, 3.));
+            let grip = palm_frame(vec3(-0.84, -0.32, 1.85), vec3(-0.39, 0.92, 0.08));
+            let ortho = Mat4::from_scale(Vec3::splat(2. / 0.54));
+            let wrist = Mat4::from_scale_rotation_translation(
+                Vec3::splat(1.08),
+                grip,
+                vec3(0.026, 0.004, 0.),
+            );
+            let held = Mat4::from_scale_rotation_translation(
+                Vec3::splat(0.81),
+                Quat::from_rotation_y(GRIP_TWIST),
+                vec3(-0.077, 0.003, 0.173),
+            );
+            icons.push(
+                Layer::Icon(HAND_BASE + kind),
+                &mitten,
+                Instance::new(ortho * wrist, CLOTH + 3., 3.),
+            );
+            icons.push(
+                Layer::Icon(HAND_BASE + kind),
+                &range,
+                Instance::new(ortho * held, PAINT, 3.),
+            );
+            orbs.push(range);
+        }
+        let vertices = buffer(
+            device,
+            "model vertices",
+            &library.vertices,
+            wgpu::BufferUsages::VERTEX,
+        );
+        let indices = buffer(
+            device,
+            "model indices",
+            &library.indices,
+            wgpu::BufferUsages::INDEX,
+        );
+        let instances = Self::instance_buffer(device, 2048);
+        Ok(Self {
+            vertices,
+            indices,
+            instances,
+            rig: winter.rig,
+            cube,
+            sphere,
+            fir,
+            snowman,
+            orbs,
+            blade,
+            parts,
+            arms,
+            batches: Batches::default(),
+            icons,
+            extents,
+        })
+    }
+
+    fn instance_buffer(device: &wgpu::Device, count: usize) -> wgpu::Buffer {
+        device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("scene instances"),
+            size: (size_of::<Instance>() * count) as _,
+            usage: wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        })
+    }
+
+    pub fn stage(
+        &mut self,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        game: &Training,
+        icons: bool,
+    ) -> Frame {
+        let mut frame = Frame::new(game);
+        let b = &mut self.batches;
+        b.calls.clear();
+        b.instances.clear();
+        for block in &game.arena.blocks {
+            if let Some(tile) = block.tile {
+                let model = Mat4::from_scale_rotation_translation(
+                    block.size,
+                    Quat::from_rotation_z(block.roll),
+                    block.center,
+                );
+                b.push(
+                    Layer::World,
+                    &self.cube,
+                    Instance::new(model, f32::from(tile), 0.),
+                );
+            }
+        }
+        for &(pos, scale) in &game.arena.firs {
+            b.push(
+                Layer::World,
+                &self.fir,
+                Instance::new(uniform_scale(pos, scale), PAINT, 0.),
+            );
+        }
+
+        let target = &game.players[1];
+        if target.hp == 0 {
+            b.push(
+                Layer::World,
+                &self.snowman,
+                Instance::new(
+                    Mat4::from_rotation_translation(
+                        Quat::from_rotation_y(target.yaw),
+                        target.position,
+                    ),
+                    PAINT,
+                    0.,
+                ),
+            );
+        } else {
+            let (model, held) = self.rig.actor(&mut frame.bones, target, game.view.timer);
+            for (i, part) in self.parts.iter().enumerate() {
+                let blue = target.team == 1 && matches!(i, 1..=3);
+                b.push(
+                    Layer::World,
+                    part,
+                    Instance::new(model, CLOTH + i as f32, 0.).team(blue),
+                );
+            }
+            b.push(Layer::World, &self.orbs[0], Instance::new(held, PAINT, 0.));
+        }
+
+        for ball in &game.sim.balls {
+            let k = ball.shot.kind as usize;
+            let dir = ball.velocity.normalize_or_zero();
+            let q = if dir.length_squared() > 0. && dir.y.abs() < 0.998 {
+                Quat::from_mat4(&Mat4::look_to_rh(Vec3::ZERO, dir, Vec3::Y).inverse())
+            } else {
+                Quat::IDENTITY
+            };
+            let model = Mat4::from_rotation_translation(q, ball.position);
+            let mesh = if ball.shot.kind == Kind::Shard { 0 } else { k };
+            b.push(
+                Layer::World,
+                &self.orbs[mesh],
+                Instance::new(model, PAINT, 0.),
+            );
+            let trail = model
+                * Mat4::from_translation(Vec3::Z * 0.19)
+                * Mat4::from_scale(vec3(0.059, 0.059, 0.36));
+            b.push(
+                Layer::Effect,
+                &self.cube,
+                Instance::unlit(trail, Vec3::from(rgb(COLORS[k])).extend(1.).to_array()),
+            );
+        }
+
+        let local = &game.players[0];
+        let v = &game.view;
+        let palm = self.rig.pivots[1];
+        let hands = if game.icicle {
+            Hands::icicle(v.action, v.sway, palm)
+        } else {
+            Hands::overhand(local, &game.motion, v.pose, v.sway, v.run, palm)
+        };
+        self.rig.hands(&mut frame.bones, &hands, game.icicle);
+        let poses = [hands.left, hands.left, hands.sleeve, hands.right];
+        for (i, mesh) in self.arms.iter().enumerate() {
+            b.push(
+                Layer::Hands,
+                mesh,
+                Instance::new(poses[i], CLOTH + 2. + (i % 2) as f32, 1.).team(local.team == 1),
+            );
+        }
+        if hands.visible {
+            let item = if game.icicle {
+                &self.blade
+            } else {
+                &self.orbs[local.hand.kind as usize]
+            };
+            b.push(
+                Layer::Hands,
+                item,
+                Instance::new(hands.ball, PAINT, if game.icicle { 1. } else { 2. }),
+            );
+        }
+
+        if game.settings.fx {
+            let mut seed = 0x65d1b32_u32;
+            let mut random = || {
+                seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+                (seed >> 8) as f32 / 16777216.
+            };
+            for _ in 0..1450 {
+                let t = (random() * 7. + (v.timer * 24.).floor() / 24.).rem_euclid(7.);
+                let pos = vec3(
+                    (random() - 0.5) * 64.,
+                    7. + random() * 6.,
+                    (random() - 0.5) * 46.,
+                ) + vec3(0.6, -1., 0.1).normalize() * (0.45 + random() * 0.6) * t
+                    + vec3(0.18, -0.58, 0.025) * (0.5 * t * t);
+                if pos.y > 0. {
+                    let flake = Mat4::from_scale_rotation_translation(
+                        vec3(0.046, 0.046, 0.001),
+                        v.camera.orientation,
+                        pos,
+                    );
+                    b.push(Layer::Effect, &self.cube, Instance::unlit(flake, [1.; 4]));
+                }
+            }
+            for burst in &game.bursts {
+                let age = burst.age;
+                let scale = burst.scale;
+                let count = ((if burst.big { 37. } else { 18. }) * scale.sqrt()).round() as u32;
+                for i in 0..count {
+                    let direction =
+                        vec3(random() - 0.5, random(), random() - 0.5).normalize_or_zero();
+                    let velocity =
+                        direction * (1.5 + random() * if burst.big { 5.4 } else { 2.3 }) * scale;
+                    let pos = burst.origin + velocity * age - Vec3::Y * 6. * age * age;
+                    let size =
+                        (0.46 + 0.76 * random()) * scale * if burst.big { 0.105 } else { 0.055 };
+                    let model = uniform_scale(pos, size) * Mat4::from_rotation_y(i as f32);
+                    let color = burst.kind.map_or([1.; 3], |k| rgb(COLORS[k as usize]));
+                    b.push(
+                        Layer::Effect,
+                        &self.cube,
+                        Instance::unlit(model, Vec3::from(color).extend(1.).to_array()),
+                    );
+                }
+            }
+        }
+        for cloud in &game.sim.clouds {
+            for i in 0..22 {
+                let y = 1. - (i as f32 + 0.5) / 11.;
+                let axis = Vec3::Z.rotate_y(i as f32 * 2.4);
+                let offset = if i == 0 {
+                    Vec3::ZERO
+                } else {
+                    (axis * (1. - y * y).sqrt() + Vec3::Y * y) * 2.5
+                };
+                let model = uniform_scale(cloud.center + offset, if i == 0 { 8. } else { 5. });
+                b.push(
+                    Layer::Cloud,
+                    &self.sphere,
+                    Instance::unlit(model, [0.87, 0.9, 1., 0.43]),
+                );
+            }
+        }
+        if icons {
+            for call in &self.icons.calls {
+                for i in call.instances.clone() {
+                    b.push(call.layer, &call.mesh, self.icons.instances[i as usize]);
+                }
+            }
+        }
+        let bytes = bytemuck::cast_slice(&b.instances);
+        if self.instances.size() < bytes.len() as u64 {
+            self.instances = Self::instance_buffer(device, b.instances.len().next_power_of_two());
+        }
+        queue.write_buffer(&self.instances, 0, bytes);
+        frame
+    }
+
+    pub fn draw(&self, pass: &mut wgpu::RenderPass<'_>, layer: Layer) {
+        pass.set_vertex_buffer(0, self.vertices.slice(..));
+        pass.set_vertex_buffer(1, self.instances.slice(..));
+        pass.set_index_buffer(self.indices.slice(..), wgpu::IndexFormat::Uint32);
+        for call in &self.batches.calls {
+            if call.layer != layer {
+                continue;
+            }
+            if let Layer::Icon(i) = layer {
+                let x = (i as u32 % ICON_GRID.0) * CELL;
+                let y = (i as u32 / ICON_GRID.0) * CELL;
+                pass.set_viewport(x as f32, y as f32, CELL as f32, CELL as f32, 0., 1.);
+                pass.set_scissor_rect(x, y, CELL, CELL);
+            }
+            pass.draw_indexed(call.mesh.clone(), 0, call.instances.clone());
+        }
+    }
+}
