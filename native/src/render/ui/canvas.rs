@@ -156,6 +156,16 @@ impl Canvas {
         self.vertices.clear();
         self.indices.clear();
         self.extents = *extents;
+        // Edited nicknames can introduce new glyphs throughout the session.
+        // Repack only between frames so existing vertices keep valid UVs.
+        if self.fonts.bottom > ATLAS * 3 / 4 || self.fonts.glyphs.len() > 4096 {
+            self.fonts.glyphs.clear();
+            self.fonts.coverage.fill(0);
+            self.fonts.x = 1;
+            self.fonts.y = 1;
+            self.fonts.bottom = 1;
+            self.fonts.dirty = true;
+        }
     }
 
     pub fn dirty_pixels(&mut self) -> Option<&[u8]> {
@@ -306,6 +316,17 @@ impl Canvas {
             .sum()
     }
 
+    pub fn fit<'a>(&mut self, text: &'a str, px: u8, width: f32) -> &'a str {
+        let mut left = width;
+        for (i, ch) in text.char_indices() {
+            left -= self.fonts.glyph(ch, px, false).advance;
+            if left < 0. {
+                return &text[..i];
+            }
+        }
+        text
+    }
+
     pub fn text(&mut self, s: &str, at: Vec2, px: u8, tint: Tint, heavy: bool, align: Align) {
         let mut p = at
             - Vec2::X
@@ -349,5 +370,24 @@ impl Canvas {
             color(0x111111).with_w(0.502),
         );
         self.texture(origin, size, uv, span, Tint::ONE);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn wide_names_fit_the_scoreboard_on_a_character_boundary() {
+        let mut c = Canvas::new().unwrap();
+        let nick = "Щ".repeat(16);
+        let short = c.fit(&nick, 15, 173.);
+        assert!(short.len() < nick.len());
+        assert!(c.width(short, 15, false) <= 173.);
+        assert!(c.width(&format!("{short}Щ"), 15, false) > 173.);
+        c.fonts.bottom = ATLAS - 1;
+        c.begin(&[Vec2::ONE; 24]);
+        assert_eq!(c.fit(&nick, 15, 173.), short);
+        assert_eq!(c.fit("Иней", 15, 173.), "Иней");
     }
 }

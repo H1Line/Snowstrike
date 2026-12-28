@@ -1,10 +1,11 @@
 //! Input and hit testing share the reference HUD's letterboxed 1152 × 648 space.
-use glam::{Vec2, vec2};
+use glam::{Vec2, vec2, vec3};
 use snowstrike::{
+    bots::Difficulty,
     movement::Movement,
     player::Trigger,
-    training::{Input, Settings, Training, Wheel},
-    view::VIEW,
+    training::{Input, MAX_BOTS, Practice, Settings, Training, Wheel},
+    view::{Camera, VIEW, rotation},
 };
 use std::collections::HashSet;
 use winit::keyboard::KeyCode::{self, *};
@@ -130,8 +131,53 @@ pub enum Page {
     Pause,
     Settings,
     Controls,
+    Practice,
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub enum Side {
+    #[default]
+    Auto,
+    Coral,
+    Azure,
+}
+
+impl Side {
+    pub fn team(self) -> Option<u8> {
+        match self {
+            Self::Auto => None,
+            Self::Coral => Some(0),
+            Self::Azure => Some(1),
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(default)]
+pub struct Identity {
+    pub nick: String,
+    pub side: Side,
+}
+
+impl Default for Identity {
+    fn default() -> Self {
+        Self {
+            nick: "Иней".into(),
+            side: Side::Auto,
+        }
+    }
+}
+
+pub const PRACTICE: [&str; 8] = [
+    "Имя",
+    "Карта",
+    "Режим",
+    "Боты",
+    "Сложность",
+    "Цвет команды",
+    "Начать",
+    "Выйти из игры",
+];
 pub const PAUSE: [&str; 4] = ["Продолжить", "Настройки", "Перезапустить", "Выйти из игры"];
 pub const OPTIONS: [&str; 9] = [
     "Угол обзора",
@@ -155,6 +201,7 @@ impl Page {
             Self::Pause => PAUSE.len(),
             Self::Settings => OPTIONS.len(),
             Self::Controls => ACTIONS.len() + 1,
+            Self::Practice => PRACTICE.len(),
         }
     }
 
@@ -169,6 +216,11 @@ impl Page {
             },
             Self::Controls if i == ACTIONS.len() => (562., 41.),
             Self::Controls => (89. + i as f32 * 31., 28.),
+            Self::Practice => match i {
+                6 => (427., 43.),
+                7 => (480., 41.),
+                _ => (108. + i as f32 * 47., 40.),
+            },
         };
         [304., y, 540., h]
     }
@@ -187,6 +239,12 @@ pub struct Overlay {
     pub exit: bool,
     pub clicked: bool,
     pub bindings: [Button; ACTIONS.len()],
+    pub identity: Identity,
+    pub bots: usize,
+    pub difficulty: Difficulty,
+    pub name_missing: bool,
+    fresh: bool,
+    from_setup: bool,
     cursor: Vec2,
 }
 
@@ -201,6 +259,12 @@ impl Default for Overlay {
             exit: false,
             clicked: false,
             bindings: BINDINGS,
+            identity: Identity::default(),
+            bots: Practice::default().bots,
+            difficulty: Difficulty::default(),
+            name_missing: false,
+            fresh: false,
+            from_setup: false,
             cursor: Vec2::ZERO,
             reserved: false,
             promo: String::new(),
@@ -230,7 +294,13 @@ impl Overlay {
     }
 
     fn hit(&self) -> Option<usize> {
-        (0..self.page.len()).find(|&i| contains(self.page.row(i), self.cursor))
+        (0..self.page.len())
+            .find(|&i| self.selectable(i) && contains(self.page.row(i), self.cursor))
+    }
+
+    fn selectable(&self, index: usize) -> bool {
+        // Only the training park and team deathmatch are available in this client.
+        self.page != Page::Practice || !matches!(index, 1 | 2)
     }
 
     fn drag(&self, g: &mut Training) {
@@ -263,6 +333,77 @@ impl Overlay {
         self.promo.clear();
         self.editing = false;
         self.login_required = false;
+        self.name_missing = false;
+    }
+
+    pub fn show_practice(&mut self, g: &mut Training) {
+        self.open(Page::Practice, 0);
+        self.from_setup = true;
+        self.table = false;
+        g.pause(true);
+        g.view.camera = Camera {
+            eye: vec3(-3.38, 1.1, 1.12),
+            orientation: rotation(-0.22_f32.atan2(3.22), 0., 0.),
+            fov: 57.,
+        };
+    }
+
+    pub fn leave_label(&self) -> &'static str {
+        if self.from_setup {
+            "В главное меню"
+        } else {
+            "Выйти из игры"
+        }
+    }
+
+    fn leave(&mut self, g: &mut Training) {
+        if self.from_setup {
+            self.bots = Practice::default().bots;
+            *g = self.new_game(g, 0);
+            self.show_practice(g);
+        } else {
+            self.exit = true;
+        }
+    }
+
+    fn new_game(&self, g: &Training, bots: usize) -> Training {
+        let setup = Practice {
+            bots,
+            difficulty: self.difficulty,
+            // The first player with automatic team selection joins Coral on a tie.
+            team: self.identity.side.team().unwrap_or(0),
+        };
+        let mut game = Training::practice(&g.kinds, setup, crate::match_seed());
+        game.settings = g.settings;
+        game.players[0].nick.clone_from(&self.identity.nick);
+        game
+    }
+
+    fn practice_action(&mut self, g: &mut Training, dir: f32) {
+        let step = |i: usize, n: usize| (i + if dir < 0. { n - 1 } else { 1 }) % n;
+        self.name_missing = false;
+        match self.index {
+            0 => {
+                self.editing = true;
+                self.fresh = true;
+            }
+            3 => self.bots = step(self.bots, MAX_BOTS + 1),
+            4 => {
+                use Difficulty::*;
+                self.difficulty = [Easy, Medium, Expert][step(self.difficulty as usize, 3)];
+            }
+            5 => {
+                use Side::*;
+                self.identity.side = [Auto, Coral, Azure][step(self.identity.side as usize, 3)];
+            }
+            6 if self.identity.nick.trim().is_empty() => self.name_missing = true,
+            6 => {
+                *g = self.new_game(g, self.bots);
+                self.open(Page::Pause, 0);
+            }
+            7 => self.exit = true,
+            _ => {}
+        }
     }
 
     fn back(&mut self, g: &mut Training) {
@@ -281,6 +422,7 @@ impl Overlay {
                 Page::Pause => g.pause(false),
                 Page::Settings => self.open(Page::Pause, 0),
                 Page::Controls => self.open(Page::Settings, 0),
+                Page::Practice => self.exit = true,
             }
         }
     }
@@ -295,7 +437,7 @@ impl Overlay {
                 0 => g.pause(false),
                 1 => self.open(Page::Settings, 0),
                 2 => g.restart(),
-                _ => self.exit = true,
+                _ => self.leave(g),
             },
             Page::Settings => match i {
                 0..=2 => slider(s, i, values(s)[i] + dir * SLIDERS[i][2]),
@@ -308,6 +450,7 @@ impl Overlay {
             },
             Page::Controls if i == ACTIONS.len() => self.back(g),
             Page::Controls => self.rebinding = true,
+            Page::Practice => self.practice_action(g, dir),
         }
     }
 
@@ -325,6 +468,19 @@ impl Overlay {
 
     pub fn type_text(&mut self, text: &str) {
         if !self.editing {
+            return;
+        }
+        if self.page == Page::Practice {
+            for ch in text.chars().filter(|ch| !ch.is_control()) {
+                if self.fresh {
+                    self.identity.nick.clear();
+                    self.fresh = false;
+                }
+                if self.identity.nick.chars().count() == 16 {
+                    break;
+                }
+                self.identity.nick.push(ch);
+            }
             return;
         }
         self.promo.extend(
@@ -346,10 +502,16 @@ impl Overlay {
     }
 
     pub fn adjust(&mut self, g: &mut Training, dir: f32) {
-        if self.rebinding || self.dragging || self.page != Page::Settings {
+        if self.rebinding || self.dragging {
             return;
         }
-        if let Some(i @ 0..=5) = self.hit() {
+        if let Some(i) = self.hit()
+            && matches!(
+                (self.page, i),
+                (Page::Settings, 0..=5) | (Page::Practice, 3..=5)
+            )
+        {
+            self.editing = false;
             self.index = i;
             self.choose(g, dir);
         }
@@ -368,6 +530,11 @@ impl Overlay {
         }
         if self.editing {
             match b {
+                Key(Backspace) if self.page == Page::Practice => {
+                    self.identity.nick.pop();
+                    self.fresh = false;
+                }
+                Key(Enter | NumpadEnter) if self.page == Page::Practice => self.editing = false,
                 Key(Backspace) => {
                     self.promo.pop();
                     self.login_required = false;
@@ -381,7 +548,12 @@ impl Overlay {
             Key(ArrowUp | ArrowDown) => {
                 let count = self.page.len();
                 let delta = if b == Key(ArrowDown) { 1 } else { count - 1 };
-                self.index = (self.index + delta) % count;
+                loop {
+                    self.index = (self.index + delta) % count;
+                    if self.selectable(self.index) {
+                        break;
+                    }
+                }
             }
             Key(ArrowLeft | ArrowRight) if self.page == Page::Settings && self.index == 7 => {}
             Key(Enter | NumpadEnter | ArrowLeft | ArrowRight) => {
@@ -491,7 +663,7 @@ impl Controls {
             }
             self.clear();
             if g.finished() {
-                self.ui.exit = true;
+                self.ui.leave(g);
             } else {
                 self.ui.back(g);
             }
@@ -499,7 +671,8 @@ impl Controls {
         }
         if g.finished() {
             if b == Key(Enter) || (b == LeftMouse && contains(END_BUTTON, self.ui.cursor)) {
-                self.ui.exit = true;
+                self.clear();
+                self.ui.leave(g);
             }
             return;
         }
@@ -595,6 +768,82 @@ mod tests {
     fn tap(c: &mut Controls, g: &mut Training, b: Button) {
         c.button(g, b, true);
         c.button(g, b, false);
+    }
+
+    #[test]
+    fn practice_menu_cycles_settings_and_uses_the_same_kit_after_leaving() {
+        let mut g = Training::practice(&[Kind::Smoke], Default::default(), 42);
+        g.settings.sensitivity = 4.;
+        let mut c = Controls::default();
+        c.ui.show_practice(&mut g);
+        assert!(g.paused);
+        tap(&mut c, &mut g, Key(Enter));
+        c.ui.type_text("Снежинка");
+        tap(&mut c, &mut g, Key(Enter));
+        assert_eq!(c.ui.identity.nick, "Снежинка");
+        tap(&mut c, &mut g, Key(ArrowDown));
+        assert_eq!(c.ui.index, 3);
+        for _ in 0..4 {
+            tap(&mut c, &mut g, Key(ArrowLeft));
+        }
+        assert_eq!(c.ui.bots, 9);
+        c.ui.hover(&mut g, vec2(552., 317.));
+        c.scroll(&mut g, 1.);
+        assert_eq!(c.ui.difficulty, Difficulty::Expert);
+        c.ui.hover(&mut g, vec2(552., 363.));
+        c.scroll(&mut g, -1.);
+        assert_eq!(c.ui.identity.side, Side::Azure);
+        c.ui.hover(&mut g, vec2(552., 450.));
+        tap(&mut c, &mut g, LeftMouse);
+        assert!(!g.paused);
+        assert_eq!(g.players.len(), 10);
+        assert_eq!(
+            (g.players[0].nick.as_str(), g.players[0].team),
+            ("Снежинка", 1)
+        );
+        assert_eq!(g.kinds, [Kind::Snow, Kind::Smoke]);
+        assert_eq!(g.settings.sensitivity, 4.);
+        assert_eq!(c.sample(&g).fire, Trigger::Up);
+        tap(&mut c, &mut g, Key(Escape));
+        c.ui.hover(&mut g, vec2(552., 347.));
+        tap(&mut c, &mut g, LeftMouse);
+        assert!(g.paused && !c.ui.exit);
+        assert_eq!(c.ui.page, Page::Practice);
+        assert_eq!(c.ui.bots, 3);
+        assert_eq!(c.ui.difficulty, Difficulty::Expert);
+        c.ui.hover(&mut g, vec2(552., 450.));
+        tap(&mut c, &mut g, LeftMouse);
+        assert_eq!(g.players.len(), 4);
+        assert_eq!(g.kinds, [Kind::Snow, Kind::Smoke]);
+        g.scores[1] = 25;
+        tap(&mut c, &mut g, Key(Enter));
+        assert!(g.paused && !g.finished() && !c.ui.exit);
+        assert_eq!(c.ui.page, Page::Practice);
+    }
+
+    #[test]
+    fn practice_rejects_blank_names_and_counts_characters_instead_of_bytes() {
+        let mut g = Training::practice(&[], Default::default(), 12);
+        let mut c = Controls::default();
+        c.ui.show_practice(&mut g);
+        tap(&mut c, &mut g, Key(Enter));
+        c.ui.type_text("  ");
+        c.ui.hover(&mut g, vec2(720., 448.));
+        tap(&mut c, &mut g, LeftMouse);
+        assert!(c.ui.name_missing && g.paused);
+        c.ui.hover(&mut g, vec2(440., 120.));
+        tap(&mut c, &mut g, LeftMouse);
+        c.ui.type_text("1234567890абвгдеёж\n");
+        assert_eq!(c.ui.identity.nick, "1234567890абвгде");
+        tap(&mut c, &mut g, Key(Backspace));
+        c.ui.type_text("ё");
+        tap(&mut c, &mut g, Key(Escape));
+        assert_eq!(c.ui.identity.nick, "1234567890абвгдё");
+        assert!(g.paused && !c.ui.editing && !c.ui.exit);
+        c.ui.hover(&mut g, vec2(720., 448.));
+        tap(&mut c, &mut g, LeftMouse);
+        assert!(!g.paused);
+        assert_eq!(g.players[0].team, 0);
     }
 
     #[test]

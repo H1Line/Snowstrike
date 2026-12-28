@@ -8,12 +8,14 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use crate::interface::{ACTIONS, BINDINGS, Button, Overlay, slider, values};
+use crate::interface::{ACTIONS, BINDINGS, Button, Identity, Overlay, slider, values};
 
-#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 struct Profile {
     settings: Settings,
     bindings: [Button; ACTIONS.len()],
+    #[serde(default)]
+    identity: Identity,
 }
 
 impl Profile {
@@ -21,11 +23,22 @@ impl Profile {
         Self {
             settings: *settings,
             bindings: ui.bindings,
+            identity: ui.identity.clone(),
         }
     }
 
     fn read(path: &Path) -> Result<Self> {
         let mut profile: Self = serde_json::from_slice(&fs::read(path)?)?;
+        profile.identity.nick = profile
+            .identity
+            .nick
+            .chars()
+            .filter(|ch| !ch.is_control())
+            .take(16)
+            .collect();
+        if profile.identity.nick.trim().is_empty() {
+            profile.identity.nick = Identity::default().nick;
+        }
         for (i, value) in values(&profile.settings).into_iter().enumerate() {
             slider(&mut profile.settings, i, value);
         }
@@ -79,6 +92,7 @@ impl Preferences {
                 Ok(profile) => {
                     *settings = profile.settings;
                     ui.bindings = profile.bindings;
+                    ui.identity = profile.identity;
                 }
                 Err(e)
                     if e.downcast_ref::<io::Error>()
@@ -97,20 +111,50 @@ impl Preferences {
 
     pub fn sync(&mut self, settings: &Settings, ui: &Overlay) {
         let Some(file) = &self.path else { return };
-        let current = Profile::current(settings, ui);
-        if ui.dragging || current == self.previous {
+        if ui.dragging || ui.editing {
             return;
         }
-        self.previous = current;
+        let current = Profile::current(settings, ui);
+        if current == self.previous {
+            return;
+        }
         if let Err(e) = current.write(file) {
             eprintln!("Не удалось сохранить настройки · {e}");
         }
+        self.previous = current;
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_existing_native_profile_can_add_a_name_and_a_team() {
+        let file = env::temp_dir().join(format!("snowstrike-practice-{}.json", std::process::id()));
+        let settings = Settings::default();
+        let mut ui = Overlay::default();
+        let old_format = serde_json::json!({"settings": settings, "bindings": BINDINGS});
+        fs::write(&file, old_format.to_string()).unwrap();
+        let previous = Profile::read(&file).unwrap();
+        assert_eq!(previous.identity, Identity::default());
+        let mut store = Preferences {
+            path: Some(file.clone()),
+            previous,
+        };
+        ui.editing = true;
+        ui.identity.nick = "Метель".into();
+        ui.identity.side = crate::interface::Side::Azure;
+        store.sync(&settings, &ui);
+        assert_eq!(Profile::read(&file).unwrap().identity, Identity::default());
+        ui.editing = false;
+        store.sync(&settings, &ui);
+        let restored = Profile::read(&file).unwrap();
+        fs::remove_file(file).unwrap();
+        assert_eq!(restored.identity, ui.identity);
+        assert_eq!(restored.settings, settings);
+        assert_eq!(restored.bindings, BINDINGS);
+    }
 
     #[test]
     fn saves_after_releasing_the_slider_and_round_trips_key_swaps() {

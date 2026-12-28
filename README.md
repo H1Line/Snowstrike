@@ -1,5 +1,7 @@
 # Snowstrike
 
+В ветке `rust-dx12` доступна [автономная тренировка на Rust и DirectX 12](native/README.md). Её можно запустить без Godot и подключения к серверу.
+
 **Снежные бои 5 на 5**  [Скачать игру](https://github.com/H1Line/Snowstrike/releases/latest)  [Управление](#управление)  [Игра по сети](#вместе-с-друзьями)  [Сервер](#vps-на-linux)
 
 ![Матч от первого лица](Tests/results/finalgame.png)

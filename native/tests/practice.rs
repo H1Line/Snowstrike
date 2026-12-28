@@ -241,3 +241,30 @@ fn timer_or_either_team_reaching_25_decides_the_match() {
         assert_eq!(g.winner(), winner);
     }
 }
+
+#[test]
+fn idle_training_reaches_the_score_limit_at_every_difficulty() {
+    for difficulty in [Difficulty::Easy, Difficulty::Medium, Difficulty::Expert] {
+        for bots in [1, 3, MAX_BOTS] {
+            let setup = Practice {
+                bots,
+                difficulty,
+                team: 0,
+            };
+            let mut g = Training::practice(&[], setup, 19898);
+            while !g.finished() && g.tick <= 54000 {
+                g.step(Input::default());
+                for p in &g.players {
+                    assert!(p.position.is_finite() && p.velocity.is_finite());
+                    assert!(p.position.x.abs() <= 30. && p.position.z.abs() <= 21.);
+                }
+            }
+            assert!(g.finished() && g.time > 0., "{setup:?} {:?}", g.scores);
+            for team in 0..=1 {
+                let side = || g.players.iter().filter(|p| p.team as usize == team);
+                assert_eq!(side().map(|p| p.kills).sum::<u8>(), g.scores[team]);
+                assert_eq!(side().map(|p| p.deaths).sum::<u8>(), g.scores[1 - team]);
+            }
+        }
+    }
+}

@@ -4,7 +4,7 @@ mod scene;
 mod ui;
 mod winter;
 
-use crate::interface::{Overlay, viewport};
+use crate::interface::{Overlay, Page, viewport};
 use anyhow::{Context, Result, bail, ensure};
 use gpu::{COLOR, DEPTH, Pipeline, color_attachment, depth_attachment};
 use scene::{Layer, Scene};
@@ -216,6 +216,7 @@ impl World {
         encoder: &mut CommandEncoder,
         output: &TextureView,
         game: &Training,
+        preview: bool,
     ) {
         let frame = self.scene.stage(device, queue, game, !self.icons_ready);
         queue.write_buffer(&self.globals, 0, bytemuck::bytes_of(&frame));
@@ -274,7 +275,9 @@ impl World {
             self.scene.draw(&mut pass, Layer::Cloud);
             pass.set_pipeline(&self.opaque);
         }
-        self.scene.draw(&mut pass, Layer::Hands);
+        if !preview {
+            self.scene.draw(&mut pass, Layer::Hands);
+        }
     }
 }
 
@@ -378,8 +381,14 @@ impl Renderer {
         } else {
             None
         };
-        self.world
-            .draw(&self.device, &self.queue, &mut encoder, &self.output, game);
+        self.world.draw(
+            &self.device,
+            &self.queue,
+            &mut encoder,
+            &self.output,
+            game,
+            overlay.page == Page::Practice,
+        );
         self.ui.prepare(
             &self.device,
             &self.queue,
@@ -509,6 +518,14 @@ mod tests {
         let empty = renderer.pixels()?;
         assert_eq!(rgb(&empty, 247, 174), [255, 133, 99]);
         assert_ne!(rgb(&empty, 587, 174), [133, 219, 255]);
+        let mut lobby = solo;
+        ui.show_practice(&mut lobby);
+        ui.identity.side = crate::interface::Side::Azure;
+        renderer.draw(&lobby, &ui)?;
+        let menu = renderer.pixels()?;
+        assert_eq!(rgb(&menu, 628, 125), [255, 208, 136]);
+        assert_eq!(rgb(&menu, 725, 363), [133, 219, 255]);
+        assert_eq!(rgb(&menu, 608, 448), [67, 67, 67]);
         Ok(())
     }
 

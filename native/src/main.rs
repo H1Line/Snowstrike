@@ -31,6 +31,7 @@ use preferences::Preferences;
 use render::Renderer;
 
 const USAGE: &str = "Snowstrike
+  Без параметров            Открыть меню тренировки
   --windowed                Открыть в окне 1280 × 720
   --volatile                Не загружать и не сохранять настройки
   --bots N                  Тренировочный парк, 0–9 ботов (по умолчанию 3)
@@ -131,6 +132,14 @@ impl Options {
         Training::practice(&self.ammo, setup, seed)
     }
 
+    fn show_setup(&self) -> bool {
+        !self.lane
+            && !self.moving
+            && self.shot.is_none()
+            && self.bots.is_none()
+            && self.difficulty.is_none()
+    }
+
     fn capture(&self, frame: u32) -> Training {
         if self.bots.is_none() {
             return Training::staged(frame);
@@ -142,6 +151,13 @@ impl Options {
         }
         game
     }
+}
+
+fn match_seed() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_nanos() as u64
 }
 
 fn main() -> Result<()> {
@@ -176,12 +192,17 @@ fn main() -> Result<()> {
     }
     let mut game = if opts.lane || opts.moving {
         Training::new(&opts.ammo, opts.moving)
+    } else if opts.show_setup() {
+        Training::practice(
+            &opts.ammo,
+            Practice {
+                bots: 0,
+                ..Practice::default()
+            },
+            0,
+        )
     } else {
-        let seed = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .unwrap_or_default()
-            .as_nanos() as u64;
-        opts.practice(seed)
+        opts.practice(match_seed())
     };
     let mut controls = Controls::default();
     let preferences = Preferences::open(
@@ -190,6 +211,9 @@ fn main() -> Result<()> {
         opts.volatile,
         opts.windowed,
     );
+    if opts.show_setup() {
+        controls.ui.show_practice(&mut game);
+    }
     let mut app = Client {
         game,
         controls,
@@ -444,6 +468,22 @@ mod tests {
 
     fn parse(flags: &str) -> Result<Options> {
         Options::parse(flags.split_whitespace().map(str::to_owned))
+    }
+
+    #[test]
+    fn direct_match_and_capture_flags_skip_the_setup_menu() {
+        for flags in ["", "--volatile --windowed", "--ammo 3,8"] {
+            assert!(parse(flags).unwrap().show_setup());
+        }
+        for flags in [
+            "--moving",
+            "--lane",
+            "--shot menu.png",
+            "--bots 0",
+            "--difficulty 2",
+        ] {
+            assert!(!parse(flags).unwrap().show_setup());
+        }
     }
 
     #[test]

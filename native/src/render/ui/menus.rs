@@ -7,7 +7,7 @@ use super::{
     canvas::{Align::*, Canvas, Tint, color},
 };
 use crate::interface::{
-    ACTIONS, END_BUTTON, OPTIONS, Overlay, PAUSE, PROMO, Page, SLIDERS, TRACK, values,
+    ACTIONS, END_BUTTON, OPTIONS, Overlay, PAUSE, PRACTICE, PROMO, Page, SLIDERS, TRACK, values,
 };
 
 const TEAMS: [&str; 2] = ["Коралл", "Лазурь"];
@@ -175,6 +175,38 @@ fn controls(c: &mut Canvas, ui: &Overlay) {
     }
 }
 
+fn practice(c: &mut Canvas, ui: &Overlay) {
+    let team = ui.identity.side.team();
+    let bots = if ui.bots == 0 {
+        "Выкл.".to_owned()
+    } else {
+        ui.bots.to_string()
+    };
+    let nick = format!("{}{}", ui.identity.nick, if ui.editing { "|" } else { "" });
+    let values = [
+        nick.as_str(),
+        "Тренировочный парк",
+        "Снежное превосходство",
+        &bots,
+        ["Лёгкий", "Средний", "Эксперт"][ui.difficulty as usize],
+        team.map_or("Авто", |t| TEAMS[t as usize]),
+    ];
+    for (i, label) in PRACTICE.iter().enumerate() {
+        let row = ui.page.row(i);
+        let tint = button(c, row, label, ui.index == i, i == 6, i >= 6);
+        if let Some(value) = values.get(i) {
+            c.text(value, vec2(829., row[1] + 26.), 18, tint, false, Right);
+        }
+    }
+    if let Some(t) = team {
+        c.circle(vec2(725., 363.), 7., [RED, BLUE][t as usize]);
+    }
+    if ui.name_missing {
+        c.plate([426., 1., 300., 35.], INK, 7.);
+        c.text("Введите имя", vec2(576., 25.), 17, GOLD, false, Mid);
+    }
+}
+
 pub fn options(c: &mut Canvas, g: &Training, ui: &Overlay) {
     c.panel([0., 0., 1152., 648.], color(0x090909).with_w(143. / 255.));
     let h = if ui.page == Page::Pause { 372. } else { 608. };
@@ -186,21 +218,24 @@ pub fn options(c: &mut Canvas, g: &Training, ui: &Overlay) {
         Page::Pause => "Меню матча",
         Page::Settings => "Настройки",
         Page::Controls => "Управление",
+        Page::Practice => "Тренировка",
     };
     c.text(heading, vec2(302., 79.), 33, SNOW, true, Left);
     match ui.page {
         Page::Pause => {
             c.text("Пауза", vec2(310., 121.), 18, SOFT, false, Left);
             for (i, &label) in PAUSE.iter().enumerate() {
+                let label = if i == 3 { ui.leave_label() } else { label };
                 button(c, ui.page.row(i), label, ui.index == i, i == 0, true);
             }
         }
         Page::Settings => settings(c, g, ui),
         Page::Controls => controls(c, ui),
+        Page::Practice => practice(c, ui),
     }
 }
 
-pub fn board(c: &mut Canvas, g: &Training) {
+pub fn board(c: &mut Canvas, g: &Training, ui: &Overlay) {
     c.card(
         [217., 54., 718., 537.],
         color(0x878787),
@@ -245,7 +280,8 @@ pub fn board(c: &mut Canvas, g: &Training) {
             };
             c.plate([x, y - 21., 329., 28.], color(fill), 7.);
             c.plate([x, y - 21., 10., 28.], tint, 4.);
-            c.text(&p.nick, vec2(x + 14., y), 15, tint, false, Left);
+            let nick = c.fit(&p.nick, 15, 173.);
+            c.text(nick, vec2(x + 14., y), 15, tint, false, Left);
             for (dx, value) in [
                 (219., p.kills.to_string()),
                 (267., p.deaths.to_string()),
@@ -271,6 +307,6 @@ pub fn board(c: &mut Canvas, g: &Training) {
             false,
             Mid,
         );
-        button(c, END_BUTTON, "Выйти из игры", true, false, true);
+        button(c, END_BUTTON, ui.leave_label(), true, false, true);
     }
 }

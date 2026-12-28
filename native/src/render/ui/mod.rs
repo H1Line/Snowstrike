@@ -104,13 +104,13 @@ impl Ui {
         if game.paused {
             menus::options(c, game, overlay);
         } else if game.finished() {
-            menus::board(c, game);
+            menus::board(c, game, overlay);
         } else {
             hud::draw(c, game, overlay);
             if game.wheel.open() {
                 hud::wheel(c, game);
             } else if overlay.table {
-                menus::board(c, game);
+                menus::board(c, game, overlay);
             }
         }
         if let Some(pixels) = c.dirty_pixels() {
