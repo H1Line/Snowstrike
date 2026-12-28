@@ -1,6 +1,11 @@
 //! Offline rules from GameModes/rules.gd. Run after all impacts for this tick.
 use super::{Message, Training, Wheel};
-use crate::{DT, arena::Surface, movement::Motion, player::Player};
+use crate::{
+    DT,
+    arena::{Map, Surface},
+    movement::Motion,
+    player::Player,
+};
 use glam::Vec3;
 
 /// IDs are shared with the mode menu and the original command line.
@@ -48,10 +53,14 @@ impl Rules {
     pub const RADIUS: f32 = 3.6;
 
     pub fn new(mode: Mode) -> Self {
+        Self::on_map(mode, Map::Park)
+    }
+
+    pub(super) fn on_map(mode: Mode, map: Map) -> Self {
         Self {
             mode,
             flags: [None; 2],
-            bases: [Vec3::NEG_X * 24., Vec3::X * 24.],
+            bases: map.bases(),
             zone: 0.,
             round: 1,
             intermission: 0.,

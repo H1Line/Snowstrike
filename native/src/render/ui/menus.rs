@@ -185,7 +185,7 @@ fn practice(c: &mut Canvas, ui: &Overlay) {
     let nick = format!("{}{}", ui.identity.nick, if ui.editing { "|" } else { "" });
     let values = [
         nick.as_str(),
-        "Тренировочный парк",
+        ui.map.title(),
         ui.mode.title(),
         &bots,
         ["Лёгкий", "Средний", "Эксперт"][ui.difficulty as usize],

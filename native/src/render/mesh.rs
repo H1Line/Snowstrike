@@ -7,6 +7,7 @@ use std::f32::consts::{FRAC_PI_2, FRAC_PI_4, PI, TAU};
 // Material IDs used by the world shader. Nonnegative IDs below 64 index polar.png.
 pub const PAINT: f32 = -1.;
 pub const UNLIT: f32 = -2.;
+pub const LIT: f32 = -3.;
 pub const CLOTH: f32 = 100.;
 pub const COLORS: [u32; 12] = [
     0xfffaff, 0x94ceed, 0x9ccc71, 0xffd051, 0xac71f2, 0xbed9ee, 0x89edbb, 0xffab65, 0x73e9ff,

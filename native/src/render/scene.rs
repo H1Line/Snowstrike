@@ -1,5 +1,5 @@
 use super::{
-    mesh::{CLOTH, COLORS, Mesh, PAINT, UNLIT, Vertex, rgb},
+    mesh::{CLOTH, COLORS, LIT, Mesh, PAINT, UNLIT, Vertex, rgb},
     winter::{Bones, Rig, Winter},
 };
 use crate::interface::equipment::{Model, Preview};
@@ -7,13 +7,14 @@ use anyhow::Result;
 use bytemuck::{Pod, Zeroable};
 use glam::{Mat4, Quat, Vec2, Vec3, vec3};
 use snowstrike::{
+    arena::{Map, PropKind},
     player::Player,
     throws::{Kind, Launcher},
     training::{MAX_BOTS, Mode, Rules, Training},
     view::{GRIP_TWIST, Hands, palm_frame, smooth},
     weapons::{Gadget, Gun, Slot},
 };
-use std::ops::Range;
+use std::{collections::BTreeMap, ops::Range};
 use wgpu::util::DeviceExt;
 
 pub const ICON_GRID: (u32, u32) = (6, 6);
@@ -31,6 +32,8 @@ pub struct Frame {
     camera: [[f32; 4]; 4],
     light: [[f32; 4]; 4],
     eye: [f32; 4],
+    // Courtyard has eight street lamps and a ninth light above the arch.
+    lights: [[[f32; 4]; 2]; 9],
     // Bank zero holds the view arms and inventory icons. One more bank per
     // third-person character keeps all poses available in the shadow pass.
     bones: [Bones; MAX_BOTS + 1],
@@ -43,12 +46,21 @@ impl Frame {
         let sun = vec3(-0.365, 0.629, 0.686);
         let light = Mat4::orthographic_rh(-44., 44., -40., 40., 1., 145.)
             * Mat4::look_at_rh(sun * 70., Vec3::ZERO, Vec3::Y);
+        let mut lights = [[[0.; 4]; 2]; 9];
+        for (pair, light) in lights.iter_mut().zip(&game.arena.lights) {
+            let tint = Vec3::from(light.tint.map(f32::from)) * (light.energy / 255.);
+            *pair = [
+                light.position.extend(light.range).to_array(),
+                tint.extend(light.attenuation).to_array(),
+            ];
+        }
         Self {
             projection: vp.to_cols_array_2d(),
             inv_projection: vp.inverse().to_cols_array_2d(),
             camera: Mat4::from_rotation_translation(c.orientation, c.eye).to_cols_array_2d(),
             light: light.to_cols_array_2d(),
-            eye: c.eye.extend(1.).to_array(),
+            eye: c.eye.extend(game.arena.lights.len() as f32).to_array(),
+            lights,
             bones: [[Mat4::IDENTITY.to_cols_array_2d(); 64]; MAX_BOTS + 1],
         }
     }
@@ -161,8 +173,7 @@ pub struct Scene {
     rig: Rig,
     cube: Range<u32>,
     sphere: Range<u32>,
-    fir: Range<u32>,
-    snowman: Range<u32>,
+    props: BTreeMap<PropKind, (Range<u32>, f32)>,
     frozen: Range<u32>,
     orbs: Vec<Range<u32>>,
     items: [Range<u32>; 13],
@@ -266,12 +277,47 @@ impl Scene {
         let mitten = library.add(&winter.icon);
         let cube = library.add(&Mesh::cube());
         let sphere = library.add(&Mesh::sphere(9, 6));
-        let fir = library.add(&Mesh::prop(include_bytes!(
-            "../../../Assets/models/front/fir.glb"
-        ))?);
-        let snowman = library.add(&Mesh::prop(include_bytes!(
-            "../../../Assets/models/front/snowman.glb"
-        ))?);
+        // Assets/kit.gd uses painted materials on front/ meshes. Other props
+        // also have vertex colours, but retain the scene's full illumination.
+        macro_rules! prop {
+            ($kind:ident, $file:literal, $material:expr) => {
+                (
+                    PropKind::$kind,
+                    (
+                        library.add(&Mesh::prop(include_bytes!(concat!(
+                            "../../../Assets/models/",
+                            $file,
+                            ".glb"
+                        )))?),
+                        $material,
+                    ),
+                )
+            };
+        }
+        let props = BTreeMap::from([
+            prop!(Fir, "front/fir", PAINT),
+            prop!(Tree, "front/tree", PAINT),
+            prop!(Barrier, "front/barrier", PAINT),
+            prop!(Garage, "front/garage", PAINT),
+            prop!(Tower, "front/tower", PAINT),
+            prop!(Snowman, "front/snowman", PAINT),
+            prop!(Lamp, "front/lamp", PAINT),
+            prop!(Bench, "front/bench", PAINT),
+            prop!(Crate, "front/crate", PAINT),
+            prop!(Arch, "arch", LIT),
+            prop!(Birch, "birch1", LIT),
+            prop!(Board0, "board0", LIT),
+            prop!(Board1, "board1", LIT),
+            prop!(Flats0, "flats0", LIT),
+            prop!(Flats1, "flats1", LIT),
+            prop!(Lab, "lab", LIT),
+            prop!(Sign0, "sign0", LIT),
+            prop!(Sign1, "sign1", LIT),
+            prop!(Slide, "slidebase", LIT),
+            prop!(Swings, "swings", LIT),
+            prop!(Van0, "van0", LIT),
+            prop!(Van1, "van1", LIT),
+        ]);
         let frozen = library.add(&Mesh::prop(include_bytes!(
             "../../../Assets/models/frozen.glb"
         ))?);
@@ -419,8 +465,7 @@ impl Scene {
             rig: winter.rig,
             cube,
             sphere,
-            fir,
-            snowman,
+            props,
             frozen,
             orbs,
             items,
@@ -513,11 +558,11 @@ impl Scene {
                 );
             }
         }
-        for block in &game.arena.blocks {
+        for block in game.arena.blocks.iter().chain(&game.arena.decorations) {
             if let Some(tile) = block.tile {
                 let model = Mat4::from_scale_rotation_translation(
                     block.size,
-                    Quat::from_rotation_z(block.roll),
+                    Quat::from_mat3(&block.basis()),
                     block.center,
                 );
                 b.push(
@@ -527,13 +572,16 @@ impl Scene {
                 );
             }
         }
-        for &(pos, scale) in &game.arena.firs {
-            b.push(
-                Layer::World,
-                &self.fir,
-                Instance::new(uniform_scale(pos, scale), PAINT, 0.),
+        for prop in &game.arena.props {
+            let (mesh, material) = &self.props[&prop.kind];
+            let pose = Mat4::from_scale_rotation_translation(
+                prop.scale,
+                Quat::from_rotation_y(prop.yaw),
+                prop.at,
             );
+            b.push(Layer::World, mesh, Instance::new(pose, *material, 0.));
         }
+        let snowman = &self.props[&PropKind::Snowman].0;
 
         if game.rules.mode == Mode::Capture {
             for (i, tile) in [6., 9.].into_iter().enumerate() {
@@ -546,7 +594,7 @@ impl Scene {
                 });
                 let yaw = if i == 0 { -1. } else { 1. } * std::f32::consts::FRAC_PI_2;
                 let pose = uniform_scale(at, scale) * Mat4::from_rotation_y(yaw);
-                b.push(Layer::World, &self.snowman, Instance::new(pose, PAINT, 0.));
+                b.push(Layer::World, snowman, Instance::new(pose, PAINT, 0.));
                 let band = pose
                     * Mat4::from_translation(Vec3::Y * 1.28)
                     * Mat4::from_scale(vec3(0.88, 0.16, 0.88));
@@ -574,7 +622,7 @@ impl Scene {
                     if game.rules.mode == Mode::Freeze {
                         &self.frozen
                     } else {
-                        &self.snowman
+                        snowman
                     },
                     Instance::new(
                         Mat4::from_rotation_translation(
@@ -679,12 +727,18 @@ impl Scene {
                 seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
                 (seed >> 8) as f32 / 16777216.
             };
-            for _ in 0..1450 {
+            let size = (game.arena.map.extents().as_vec2() + Vec2::splat(3.)) * 2.;
+            let flakes = if game.arena.map == Map::Courtyard {
+                2300
+            } else {
+                1450
+            };
+            for _ in 0..flakes {
                 let t = (random() * 7. + (v.timer * 24.).floor() / 24.).rem_euclid(7.);
                 let pos = vec3(
-                    (random() - 0.5) * 64.,
+                    (random() - 0.5) * size.x,
                     7. + random() * 6.,
-                    (random() - 0.5) * 46.,
+                    (random() - 0.5) * size.y,
                 ) + vec3(0.6, -1., 0.1).normalize() * (0.45 + random() * 0.6) * t
                     + vec3(0.18, -0.58, 0.025) * (0.5 * t * t);
                 if pos.y > 0. {

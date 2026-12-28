@@ -1,11 +1,6 @@
-//! One-metre navigation cells for the training park (Maps/arena.gd).
-use crate::arena::Arena;
+//! One-metre navigation cells for offline arenas (Maps/arena.gd).
+use crate::arena::{Arena, Shape};
 use glam::{IVec2, Vec2, Vec3, Vec3Swizzles, ivec2};
-
-// The two perimeter walls are outside the pathfinding region.
-const EDGE: IVec2 = ivec2(28, 19);
-const WIDTH: usize = (EDGE.x * 2 + 1) as usize;
-const COUNT: usize = WIDTH * (EDGE.y * 2 + 1) as usize;
 
 #[derive(Clone, Copy)]
 struct Visit {
@@ -80,13 +75,23 @@ impl Frontier {
     }
 }
 
-fn index(at: IVec2) -> usize {
-    let p = at + EDGE;
-    p.y as usize * WIDTH + p.x as usize
+// The outer walls lie outside the pathfinding region.
+#[derive(Clone, Copy)]
+struct Region {
+    edge: IVec2,
+    width: usize,
+}
+
+impl Region {
+    fn index(self, at: IVec2) -> usize {
+        let p = at + self.edge;
+        p.y as usize * self.width + p.x as usize
+    }
 }
 
 /// One copy of the map and reusable A* scratch space per match.
 pub struct Grid {
+    region: Region,
     solid: Vec<bool>,
     cost: Vec<f32>,
     previous: Vec<IVec2>,
@@ -95,45 +100,52 @@ pub struct Grid {
 
 impl Grid {
     pub fn training(arena: &Arena) -> Self {
-        let mut solid = vec![false; COUNT];
+        let edge = arena.map.extents() - IVec2::ONE;
+        let width = (edge.x * 2 + 1) as usize;
+        let count = width * (edge.y * 2 + 1) as usize;
+        let region = Region { edge, width };
+        let mut solid = vec![false; count];
         for b in &arena.blocks {
             let half = b.size * 0.5;
-            if b.surface.is_none()
-                || b.roll != 0.
-                || b.center.y - half.y >= 1.65
-                || b.center.y + half.y <= 0.42
-            {
+            if b.surface.is_none() || b.center.y - half.y >= 1.65 || b.center.y + half.y <= 0.42 {
                 continue;
             }
-            // register_bounds grows a half-open rectangle by half a cell.
-            let lo = (b.center.xz() - half.xz() - Vec2::splat(0.5))
-                .ceil()
-                .as_ivec2()
-                .max(-EDGE);
-            let hi = (b.center.xz() + half.xz() + Vec2::splat(0.5))
-                .ceil()
-                .as_ivec2()
-                .min(EDGE + IVec2::ONE);
+            // Models and map blocks use different Rect2.grow margins. Preserve
+            // the half-open far edge and single-precision operation order.
+            let margin = match b.shape {
+                Shape::Prop => 0.48,
+                Shape::Box => 0.5,
+                _ => continue,
+            };
+            let lo = b.center.xz() - half.xz() - Vec2::splat(margin);
+            let hi = lo + (b.size.xz() + Vec2::splat(2. * margin));
+            let lo = lo.ceil().as_ivec2().max(-edge);
+            let hi = hi.ceil().as_ivec2().min(edge + IVec2::ONE);
             for z in lo.y..hi.y {
                 for x in lo.x..hi.x {
-                    solid[index(ivec2(x, z))] = true;
+                    solid[region.index(ivec2(x, z))] = true;
                 }
             }
         }
         Self {
+            region,
             solid,
-            cost: vec![f32::INFINITY; COUNT],
-            previous: vec![IVec2::ZERO; COUNT],
+            cost: vec![f32::INFINITY; count],
+            previous: vec![IVec2::ZERO; count],
             open: Frontier::default(),
         }
     }
 
     fn clear(&self, at: IVec2) -> bool {
-        at.abs().cmple(EDGE).all() && !self.solid[index(at)]
+        at.abs().cmple(self.region.edge).all() && !self.solid[self.region.index(at)]
     }
 
     pub fn nearest(&self, position: Vec3) -> IVec2 {
-        let center = position.xz().round().as_ivec2().clamp(-EDGE, EDGE);
+        let center = position
+            .xz()
+            .round()
+            .as_ivec2()
+            .clamp(-self.region.edge, self.region.edge);
         for r in 0..=4 {
             for x in -r..=r {
                 for z in -r..=r {
@@ -155,7 +167,7 @@ impl Grid {
             return Vec::new();
         }
         self.cost.fill(f32::INFINITY);
-        self.cost[index(start)] = 0.;
+        self.cost[self.region.index(start)] = 0.;
         self.open.reset(start);
         while let Some(Visit { at, cost, .. }) = self.open.pop() {
             if at == end {
@@ -163,13 +175,13 @@ impl Grid {
                 let mut cell = end;
                 while cell != start {
                     path.push(cell);
-                    cell = self.previous[index(cell)];
+                    cell = self.previous[self.region.index(cell)];
                 }
                 path.reverse();
                 return path;
             }
             // Closed cells are never revisited.
-            self.cost[index(at)] = f32::NEG_INFINITY;
+            self.cost[self.region.index(at)] = f32::NEG_INFINITY;
             let sides = [IVec2::NEG_Y, IVec2::X, IVec2::Y, IVec2::NEG_X];
             let clear = sides.map(|d| self.clear(at + d));
             // Cardinal neighbours clockwise from north, diagonals from north-west.
@@ -189,7 +201,7 @@ impl Grid {
                     std::f32::consts::SQRT_2
                 };
                 let candidate = cost + step;
-                let j = index(next);
+                let j = self.region.index(next);
                 if candidate < self.cost[j] {
                     let discovered = self.cost[j].is_finite();
                     self.cost[j] = candidate;

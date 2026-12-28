@@ -13,6 +13,7 @@ use anyhow::{Context, Result, bail, ensure};
 use glam::vec2;
 use snowstrike::{
     DT,
+    arena::Map,
     bots::Difficulty,
     throws::Kind,
     training::{Input, MAX_BOTS, Mode, Practice, SPECIAL, Settings, Training},
@@ -35,7 +36,8 @@ const USAGE: &str = "Snowstrike
   Без параметров            Открыть меню тренировки
   --windowed                Открыть в окне 1280 × 720
   --volatile                Не загружать и не сохранять настройки
-  --bots N                  Тренировочный парк, 0–9 ботов (по умолчанию 3)
+  --bots N                  Тренировка, 0–9 ботов (по умолчанию 3)
+  --map N                   0 — Courtyard, 1 — Frost Station, 2 — Snow Fortress, 3 — парк
   --mode N                  0 — превосходство, 1 — захват, 2 — заморозка, 4 — лига
   --difficulty N            0 — лёгкий, 1 — средний, 2 — эксперт
   --lane                    Неподвижная мишень
@@ -54,6 +56,7 @@ struct Options {
     volatile: bool,
     bots: Option<usize>,
     mode: Option<Mode>,
+    map: Option<Map>,
     difficulty: Option<Difficulty>,
     lane: bool,
     moving: bool,
@@ -80,6 +83,14 @@ impl Options {
                         "В тренировке можно выбрать от 0 до {MAX_BOTS} ботов"
                     );
                     result.bots = Some(count);
+                }
+                "--map" => {
+                    let id = value()?.parse::<usize>().context("Номер карты")?;
+                    result.map = Some(
+                        *Map::ALL
+                            .get(id)
+                            .with_context(|| format!("Карта {id} недоступна в тренировке"))?,
+                    );
                 }
                 "--mode" => {
                     let id = value()?.parse::<u8>().context("Номер режима")?;
@@ -149,7 +160,10 @@ impl Options {
         ensure!(!result.lane || !result.moving, "Выберите один режим мишени");
         ensure!(
             !(result.lane || result.moving)
-                || (result.bots.is_none() && result.difficulty.is_none() && result.mode.is_none()),
+                || (result.bots.is_none()
+                    && result.difficulty.is_none()
+                    && result.mode.is_none()
+                    && result.map.is_none()),
             "Параметры матча недоступны в режиме мишени"
         );
         ensure!(
@@ -160,6 +174,7 @@ impl Options {
                     && result.guns.is_empty()
                     && result.gadget.is_none()
                     && result.mode.is_none()
+                    && result.map.is_none()
                     && result.difficulty.is_none()),
             "Для контрольного броска нужны неподвижная мишень и исходное снаряжение"
         );
@@ -182,6 +197,7 @@ impl Options {
             };
             setup.difficulty = self.difficulty.unwrap_or(setup.difficulty);
             setup.mode = self.mode.unwrap_or(setup.mode);
+            setup.map = self.map.unwrap_or(setup.map);
             Training::practice(&self.ammo, setup, seed)
         };
         game.players[0].guns =
@@ -195,6 +211,7 @@ impl Options {
             && self.shot.is_none()
             && self.bots.is_none()
             && self.mode.is_none()
+            && self.map.is_none()
             && self.difficulty.is_none()
     }
 
@@ -553,6 +570,30 @@ mod tests {
         let opts = parse("--bots 9 --difficulty 2 --shot team.png").unwrap();
         assert_eq!(opts.difficulty, Some(Difficulty::Expert));
         assert_eq!(opts.capture(15).players.len(), 10);
+    }
+
+    #[test]
+    fn only_supported_maps_can_be_started_or_captured() {
+        for map in Map::ALL {
+            let options = parse(&format!("--map {}", map as u8)).unwrap();
+            assert!(!options.show_setup());
+            assert_eq!(options.start(2).arena.map, map);
+        }
+        let frame = parse("--bots 3 --map 0 --mode 1 --shot capture.png")
+            .unwrap()
+            .capture(5);
+        assert_eq!(frame.arena.map, Map::Courtyard);
+        assert_eq!(frame.rules.bases, Map::Courtyard.bases());
+        for args in [
+            "--map -1",
+            "--map 4",
+            "--map 5",
+            "--map 3 --lane",
+            "--map 1 --moving",
+            "--map 0 --shot lane.png",
+        ] {
+            assert!(parse(args).is_err(), "{args}");
+        }
     }
 
     #[test]

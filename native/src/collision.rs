@@ -1,4 +1,4 @@
-//! Upright capsule queries for movement and transfer on the park's box geometry.
+//! Upright capsule queries for movement and transfer on the arena geometry.
 use crate::{
     arena::{Arena, Block, Shape, Surface},
     player::HULL_RADIUS,
@@ -17,13 +17,24 @@ fn signed_gap(x: f32, half: f32) -> f32 {
 }
 
 impl Block {
+    // Work in the XY cross-section of a slope. Reflecting across X=Z turns
+    // the north/south ramps into east/west ones and reverses the rotation.
+    fn profile(&self, offset: Vec3) -> (Vec3, Vec3, f32) {
+        let half = self.size * 0.5;
+        match self.shape {
+            Shape::Roll(angle) => (offset, half, angle),
+            Shape::Pitch(angle) => (offset.zyx(), half.zyx(), -angle),
+            Shape::Wall(_) => (self.basis().transpose() * offset, half, 0.),
+            _ => (offset, half, 0.),
+        }
+    }
+
     /// Radius check for the upright placement probe from Snowballs/field.gd.
     /// Clip a ramp's cross-section to the probe's height before testing XZ.
     pub(crate) fn overlaps_probe(&self, base: Vec3, radius: f32, height: f32) -> bool {
-        let half = self.size * 0.5;
-        let p = base - self.center;
-        if self.roll != 0. {
-            let rotation = Vec2::from_angle(self.roll);
+        let (p, half, angle) = self.profile(base - self.center);
+        if angle != 0. {
+            let rotation = Vec2::from_angle(angle);
             let corners = [
                 vec2(-half.x, -half.y),
                 vec2(half.x, -half.y),
@@ -57,21 +68,12 @@ impl Block {
         if self.shape == Shape::Cylinder {
             return p.xz().length_squared() <= (radius + half.x).powi(2);
         }
-        let local = self.basis().transpose() * p;
-        vec2(signed_gap(local.x, half.x), signed_gap(local.z, half.z)).length_squared()
-            <= radius * radius
+        vec2(signed_gap(p.x, half.x), signed_gap(p.z, half.z)).length_squared() <= radius * radius
     }
 
-    // Vector from the box to the nearest point of the capsule axis. All park
-    // ramps rotate about Z, so the XY and Z minimizations are independent.
+    // Vector from the box to the nearest point of the capsule axis.
     fn separation(&self, feet: Vec3, height: f32) -> Vec3 {
-        let offset = feet - self.center;
-        let local = if matches!(self.shape, Shape::Wall(_)) {
-            self.basis().transpose() * offset
-        } else {
-            offset
-        };
-        let half = self.size * 0.5;
+        let (local, half, angle) = self.profile(feet - self.center);
         let bottom = local.y + HULL_RADIUS;
         let top = local.y + height - HULL_RADIUS;
         let dz = signed_gap(local.z, half.z);
@@ -80,7 +82,7 @@ impl Block {
             let gap = radial - radial.clamp_length_max(half.x);
             return vec3(gap.x, signed_gap(0_f32.clamp(bottom, top), half.y), gap.y);
         }
-        if self.roll == 0. {
+        if angle == 0. {
             let gap = vec3(
                 signed_gap(local.x, half.x),
                 signed_gap(0_f32.clamp(bottom, top), half.y),
@@ -93,7 +95,7 @@ impl Block {
             };
         }
 
-        let rotation = Vec2::from_angle(self.roll);
+        let rotation = Vec2::from_angle(angle);
         let mut closest = Vec2::splat(f32::INFINITY);
         for y in [bottom, top] {
             let end = vec2(rotation.x, -rotation.y).rotate(vec2(local.x, y));
@@ -112,7 +114,12 @@ impl Block {
                 }
             }
         }
-        closest.extend(dz)
+        let gap = closest.extend(dz);
+        if matches!(self.shape, Shape::Pitch(_)) {
+            gap.zyx()
+        } else {
+            gap
+        }
     }
 }
 
@@ -132,10 +139,10 @@ impl Arena {
             let Some(surface) = block.surface else {
                 continue;
             };
-            let span = if matches!(block.shape, Shape::Wall(_)) {
-                block.size.xz().length()
-            } else {
-                block.size.z
+            let span = match block.shape {
+                Shape::Wall(_) => block.size.xz().length(),
+                Shape::Pitch(_) => block.size.yz().length(),
+                _ => block.size.z,
             };
             if (feet.z - block.center.z).abs() > span * 0.5 + HULL_RADIUS + delta.z.abs() {
                 continue;
@@ -168,5 +175,31 @@ impl Arena {
             }
         }
         result
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::arena::Map;
+
+    #[test]
+    fn placement_cylinder_uses_the_sloped_cross_section_on_both_axes() {
+        for map in Map::ALL {
+            let arena = Arena::new(map);
+            for ramp in arena
+                .blocks
+                .iter()
+                .filter(|b| matches!(b.shape, Shape::Pitch(_) | Shape::Roll(_)))
+            {
+                let center = ramp.center;
+                let slope = ramp.basis().y_axis;
+                let downhill = vec3(slope.x, 0., slope.z).normalize();
+                assert!(ramp.overlaps_probe(center, 0.48, 0.88));
+                assert!(!ramp.overlaps_probe(center + Vec3::Y, 0.48, 0.88));
+                assert!(!ramp.overlaps_probe(center + downhill * 2., 0.48, 0.88));
+                assert!(ramp.overlaps_probe(center - downhill * 2., 0.48, 0.88));
+            }
+        }
     }
 }

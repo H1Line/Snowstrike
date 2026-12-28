@@ -2,7 +2,7 @@
 mod rules;
 use crate::{
     DT,
-    arena::Arena,
+    arena::{Arena, Map},
     bots::{Bot, Coach, Difficulty, MatchView, loadout},
     movement::{Motion, Movement},
     player::{Player, Trigger, WIND_MIN},
@@ -35,6 +35,7 @@ pub struct Practice {
     pub bots: usize,
     pub difficulty: Difficulty,
     pub team: u8,
+    pub map: Map,
     pub mode: Mode,
 }
 
@@ -44,6 +45,7 @@ impl Default for Practice {
             bots: 3,
             difficulty: Difficulty::Medium,
             team: 0,
+            map: Map::Park,
             mode: Mode::Deathmatch,
         }
     }
@@ -220,7 +222,7 @@ impl Training {
         let local = Player::new(1, 0, LANE_ORIGIN, -FRAC_PI_2);
         let mut target = Player::new(2, 1, LANE_TARGET, FRAC_PI_2);
         target.nick = "Кедр".into();
-        let mut game = Self::start(specials, vec![local, target]);
+        let mut game = Self::start(specials, vec![local, target], Map::Park, Mode::Deathmatch);
         game.travel = if moving { 5. } else { 0. };
         game
     }
@@ -228,7 +230,7 @@ impl Training {
     pub fn practice(specials: &[Kind], setup: Practice, seed: u64) -> Self {
         let count = setup.bots.min(MAX_BOTS);
         let team = setup.team.min(1);
-        let (at, yaw) = Arena::training_start(team, 0);
+        let (at, yaw) = setup.map.start(team, 0);
         let mut players = vec![Player::new(1, team, at, yaw)];
         let mut totals = [0, 0];
         totals[team as usize] = 1;
@@ -236,16 +238,14 @@ impl Training {
             // joined() fills the smaller team, preferring Coral on ties.
             let team = u8::from(totals[1] < totals[0]);
             let rank = &mut totals[team as usize];
-            let (at, yaw) = Arena::training_start(team, *rank);
+            let (at, yaw) = setup.map.start(team, *rank);
             *rank += 1;
             let mut bot = Player::new(-1 - i as i32, team, at, yaw);
             bot.nick = nick.into();
             bot.guns = loadout(i);
             players.push(bot);
         }
-        let mut game = Self::start(specials, players);
-        game.rules = Rules::new(setup.mode);
-        game.time = setup.mode.duration();
+        let mut game = Self::start(specials, players, setup.map, setup.mode);
         game.sim = Simulation::new(seed);
         game.teams = Some(Teams {
             setup,
@@ -256,7 +256,7 @@ impl Training {
         game
     }
 
-    fn start(specials: &[Kind], mut players: Vec<Player>) -> Self {
+    fn start(specials: &[Kind], mut players: Vec<Player>, map: Map, mode: Mode) -> Self {
         let p = &mut players[0];
         p.nick = "Иней".into();
         let kinds = ammo_order(specials);
@@ -265,7 +265,7 @@ impl Training {
         }
         let view = View::new(p);
         Self {
-            arena: Arena::training(),
+            arena: Arena::new(map),
             actors: (0..players.len()).map(|_| Actor::default()).collect(),
             players,
             motion: Motion::default(),
@@ -277,8 +277,8 @@ impl Training {
             wheel: Wheel::default(),
             paused: false,
             tick: 0,
-            time: Mode::Deathmatch.duration(),
-            rules: Rules::new(Mode::Deathmatch),
+            time: mode.duration(),
+            rules: Rules::on_map(mode, map),
             end_left: 9.,
             scores: [0; 2],
             hit_left: 0.,
@@ -420,7 +420,7 @@ impl Training {
                 .iter()
                 .filter(|other| other.team == team)
                 .count();
-            Arena::training_start(team, rank)
+            self.arena.map.start(team, rank)
         } else if i == 0 {
             (LANE_ORIGIN, -FRAC_PI_2)
         } else {

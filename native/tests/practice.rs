@@ -35,6 +35,7 @@ fn joined_balances_by_rank_and_uses_the_original_bot_kits() {
             bots: 3,
             team: 0,
             difficulty: Difficulty::Medium,
+            map: snowstrike::arena::Map::Park,
             mode: Mode::Deathmatch,
         }
     );

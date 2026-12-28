@@ -3,6 +3,7 @@ pub mod equipment;
 use equipment::{Choice, Equipment, Kit};
 use glam::{Vec2, vec2, vec3};
 use snowstrike::{
+    arena::Map,
     bots::Difficulty,
     movement::Movement,
     player::Trigger,
@@ -256,6 +257,7 @@ pub struct Overlay {
     pub kit_edited: bool,
     equipment: Option<Equipment>,
     pub bots: usize,
+    pub map: Map,
     pub mode: Mode,
     pub difficulty: Difficulty,
     pub name_missing: bool,
@@ -280,6 +282,7 @@ impl Default for Overlay {
             kit_edited: false,
             equipment: None,
             bots: Practice::default().bots,
+            map: Map::default(),
             mode: Mode::default(),
             difficulty: Difficulty::default(),
             name_missing: false,
@@ -323,12 +326,7 @@ impl Overlay {
     }
 
     fn hit(&self) -> Option<usize> {
-        (0..self.page.len())
-            .find(|&i| self.selectable(i) && contains(self.page.row(i), self.cursor))
-    }
-
-    fn selectable(&self, index: usize) -> bool {
-        self.page != Page::Practice || index != 1
+        (0..self.page.len()).find(|&i| contains(self.page.row(i), self.cursor))
     }
 
     fn drag(&self, g: &mut Training) {
@@ -396,6 +394,7 @@ impl Overlay {
     fn leave(&mut self, g: &mut Training) {
         if self.from_setup {
             self.bots = Practice::default().bots;
+            self.map = Map::default();
             self.mode = Mode::default();
             *g = self.new_game(g, 0);
             self.show_practice(g);
@@ -407,6 +406,7 @@ impl Overlay {
     fn new_game(&self, g: &Training, bots: usize) -> Training {
         let setup = Practice {
             bots,
+            map: self.map,
             mode: self.mode,
             difficulty: self.difficulty,
             // The first player with automatic team selection joins Coral on a tie.
@@ -428,6 +428,7 @@ impl Overlay {
                 self.editing = true;
                 self.fresh = true;
             }
+            1 => self.map = Map::ALL[step(self.map as usize, Map::ALL.len())],
             2 => {
                 let i = Mode::ALL
                     .iter()
@@ -559,7 +560,7 @@ impl Overlay {
         if let Some(i) = self.hit()
             && matches!(
                 (self.page, i),
-                (Page::Settings, 0..=5) | (Page::Practice, 2..=5)
+                (Page::Settings, 0..=5) | (Page::Practice, 1..=5)
             )
         {
             self.editing = false;
@@ -623,12 +624,7 @@ impl Overlay {
             Key(ArrowUp | ArrowDown) => {
                 let count = self.page.len();
                 let delta = if b == Key(ArrowDown) { 1 } else { count - 1 };
-                loop {
-                    self.index = (self.index + delta) % count;
-                    if self.selectable(self.index) {
-                        break;
-                    }
-                }
+                self.index = (self.index + delta) % count;
             }
             Key(ArrowLeft | ArrowRight) if self.page == Page::Settings && self.index == 7 => {}
             Key(Enter | NumpadEnter | ArrowLeft | ArrowRight) => {
@@ -1113,6 +1109,15 @@ mod tests {
         tap(&mut c, &mut g, Key(Enter));
         assert_eq!(c.ui.identity.nick, "Снежинка");
         tap(&mut c, &mut g, Key(ArrowDown));
+        assert_eq!(c.ui.index, 1);
+        tap(&mut c, &mut g, Key(ArrowRight));
+        assert_eq!(c.ui.map, Map::Courtyard);
+        c.ui.hover(&mut g, vec2(552., 171.));
+        c.scroll(&mut g, 1.);
+        assert_eq!(c.ui.map, Map::Station);
+        tap(&mut c, &mut g, LeftMouse);
+        assert_eq!(c.ui.map, Map::Fortress);
+        tap(&mut c, &mut g, Key(ArrowDown));
         assert_eq!(c.ui.index, 2);
         tap(&mut c, &mut g, Key(ArrowDown));
         assert_eq!(c.ui.index, 3);
@@ -1130,6 +1135,7 @@ mod tests {
         tap(&mut c, &mut g, LeftMouse);
         assert!(!g.paused);
         assert_eq!(g.players.len(), 10);
+        assert_eq!(g.arena.map, Map::Fortress);
         assert_eq!(
             (g.players[0].nick.as_str(), g.players[0].team),
             ("Снежинка", 1)
@@ -1143,6 +1149,7 @@ mod tests {
         assert!(g.paused && !c.ui.exit);
         assert_eq!(c.ui.page, Page::Practice);
         assert_eq!(c.ui.bots, 3);
+        assert_eq!(c.ui.map, Map::Park);
         assert_eq!(c.ui.difficulty, Difficulty::Expert);
         c.ui.hover(&mut g, vec2(552., 450.));
         tap(&mut c, &mut g, LeftMouse);

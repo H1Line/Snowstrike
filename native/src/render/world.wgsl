@@ -1,11 +1,17 @@
 // The art is authored for the compatibility renderer's sRGB output. The
 // viewport stores those same display values in an unorm texture.
+struct Lamp {
+    position_range: vec4f,
+    color_attenuation: vec4f,
+}
+
 struct Scene {
     projection: mat4x4f,
     inv_projection: mat4x4f,
     camera: mat4x4f,
     light: mat4x4f,
     eye: vec4f,
+    lights: array<Lamp,9>,
     bones: array<mat4x4f,640>,
 }
 @group(0) @binding(0) var<uniform> scene: Scene;
@@ -146,6 +152,23 @@ fn visibility(point:vec3f)->f32 {
     return textureSampleCompareLevel(shadow_map,shadow_sampler,uv,light.z-0.0007);
 }
 
+fn lamplight(point:vec3f,n:vec3f)->vec3f {
+    var radiance=vec3f(0.);
+    for (var i=0u; i<u32(scene.eye.w); i++) {
+        let lamp=scene.lights[i];
+        let direction=lamp.position_range.xyz-point;
+        let r=lamp.position_range.w;
+        let d2=dot(direction,direction);
+        if d2<r*r {
+            let d=max(0.001,sqrt(d2));
+            let fade=1.-pow(d/r,4.);
+            let flux=fade*fade*pow(max(d,0.5),-lamp.color_attenuation.w);
+            radiance+=lamp.color_attenuation.rgb*flux*max(0.,dot(n,direction)/d);
+        }
+    }
+    return radiance;
+}
+
 @fragment fn world_fs(v:Varyings)->@location(0) vec4f {
     let tile=v.params.x;
     let in_world=v.params.y==0.;
@@ -178,6 +201,15 @@ fn visibility(point:vec3f)->f32 {
     }
     let atlas=(vec2f(f32(i32(tile)%8),floor(tile/8.))+fract(coords*0.72))/8.;
     var base=select(textureSampleLevel(polar,tile_sampler,atlas,0.).rgb,pow(max(v.color,vec3f(0.)),vec3f(0.45455)),painted);
+    if tile==64. {
+        let p=v.world.xz;
+        let path=smoothstep(0.6,2.,abs(abs(p.y)-6.9));
+        let track=smoothstep(0.06,0.19,abs(abs(abs(p.y)-6.9)-0.77));
+        let fleck=textureSampleGrad(gouache,paint_sampler,p*0.34,dx*0.68,dy*0.68).r;
+        let churn=step(0.73,fleck)*(1.-path);
+        base=mix(vec3f(0.697,0.757,0.835),vec3f(0.864,0.903,0.97),path);
+        base+=vec3f(0.029*fleck-0.046*(1.-track)-0.05*churn);
+    }
     if tile==34. {
         let p=v.world.xz;
         let stripe=1.-smoothstep(0.045,0.085,abs(length(p)-2.5));
@@ -186,7 +218,7 @@ fn visibility(point:vec3f)->f32 {
             base=mix(base,vec3f(0.56,0.28,0.31),0.69*max(stripe,1.-smoothstep(0.062,0.098,abs(p.x))));
         }
     }
-    let slot=select(select(3.,0.,tile==4. || tile==44.),7.,tile==34.);
+    let slot=select(select(select(3.,2.,tile==13.),0.,tile==4. || tile==44. || tile==64.),7.,tile==34.);
     let finish=select(vec2f((slot+0.5)/8.,0.5),v.finish,painted);
     let id=clamp(floor(finish.x*8.),0.,7.);
     let grid=vec2f(4.,2.);
@@ -204,9 +236,13 @@ fn visibility(point:vec3f)->f32 {
     let light=dot(n,normalize(vec3f(-0.44,0.75,0.49)));
     base=lay_paint(base,brush(brush_uv,brush_dx,brush_dy),light,select(0.66,0.78,close));
     let direct=visibility(v.world)*max(0.,dot(n,vec3f(-0.365,0.629,0.686))+(bump.x-bump.y)*detail*0.73);
-    let illumination=vec3f(0.477,0.519,0.618)*orm.r+vec3f(0.743,0.615,0.497)*direct;
-    var color=base*(illumination+vec3f(0.04));
-    if painted {
+    var illumination=vec3f(0.477,0.519,0.618)*orm.r+vec3f(0.743,0.615,0.497)*direct;
+    if in_world {
+        illumination+=lamplight(v.world,n);
+    }
+    let glow=smoothstep(0.72,0.86,base.r)*smoothstep(0.42,0.56,base.g)*(1.-smoothstep(0.44,0.55,base.b));
+    var color=base*(illumination+vec3f(0.04+0.69*glow));
+    if tile== -1. {
         var shade=mix(vec3f(0.79,0.81,0.94),vec3f(1.,0.992,1.),smoothstep(-0.7,0.93,light));
         if v.params.y==2. {
             let c=cos(-0.84035);

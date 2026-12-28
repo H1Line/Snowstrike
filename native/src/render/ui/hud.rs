@@ -716,15 +716,17 @@ pub fn draw(c: &mut Canvas, g: &Training, ui: &Overlay) {
         slots(c, g);
     }
     equipment(c, g);
-    c.plate([20., 18., 142., 24.], SHADE, 7.);
-    c.text(
-        &format!("{speed:.1} м/с"),
-        vec2(91., 35.),
-        14,
-        SOFT,
-        false,
-        Mid,
-    );
+    if g.arena.map == snowstrike::arena::Map::Park {
+        c.plate([20., 18., 142., 24.], SHADE, 7.);
+        c.text(
+            &format!("{speed:.1} м/с"),
+            vec2(91., 35.),
+            14,
+            SOFT,
+            false,
+            Mid,
+        );
+    }
     if local.hp > 0 {
         sight(c, g);
     } else {

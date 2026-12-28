@@ -1,4 +1,6 @@
-//! Park geometry and placed cover. Movement and projectile queries share the layout.
+//! Movement, navigation, projectiles and rendering share one copy of the map.
+mod layout;
+pub use layout::{Light, Map, Prop, PropKind};
 
 use crate::simulation::Unit;
 use glam::{Mat3, Vec3, Vec3Swizzles, vec3};
@@ -14,6 +16,9 @@ pub enum Surface {
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) enum Shape {
     Box,
+    Prop,
+    Roll(f32),
+    Pitch(f32),
     Wall(f32),
     Cylinder,
 }
@@ -22,7 +27,6 @@ pub(crate) enum Shape {
 pub struct Block {
     pub center: Vec3,
     pub size: Vec3,
-    pub roll: f32,
     pub(crate) shape: Shape,
     /// Invisible perimeter walls have no material. Painted lines have no collision.
     pub tile: Option<u8>,
@@ -41,7 +45,6 @@ impl Block {
         Self {
             center,
             size,
-            roll: 0.,
             shape: Shape::Box,
             tile: None,
             surface: Some(surface),
@@ -49,10 +52,11 @@ impl Block {
     }
 
     pub fn basis(&self) -> Mat3 {
-        if let Shape::Wall(yaw) = self.shape {
-            Mat3::from_rotation_y(yaw)
-        } else {
-            Mat3::from_rotation_z(self.roll)
+        match self.shape {
+            Shape::Wall(yaw) => Mat3::from_rotation_y(yaw),
+            Shape::Roll(angle) => Mat3::from_rotation_z(angle),
+            Shape::Pitch(angle) => Mat3::from_rotation_x(angle),
+            _ => Mat3::IDENTITY,
         }
     }
 
@@ -137,20 +141,14 @@ impl Block {
 #[derive(Default)]
 pub struct Arena {
     pub blocks: Vec<Block>,
-    pub firs: Vec<(Vec3, f32)>,
+    pub map: Map,
+    pub props: Vec<Prop>,
+    pub decorations: Vec<Block>,
+    pub lights: Vec<Light>,
     pub units: Vec<Unit>,
 }
 
 impl Arena {
-    pub fn training_start(team: u8, rank: usize) -> (Vec3, f32) {
-        let side = if team == 0 { -1. } else { 1. };
-        let z = [-5., 5., 0., 7., -7.][rank % 5];
-        (
-            vec3(23. * side, 0.12, z),
-            side * std::f32::consts::FRAC_PI_2,
-        )
-    }
-
     pub fn ray(&self, from: Vec3, to: Vec3, pierce_soft: bool) -> Option<RayHit> {
         self.ray_ignoring(from, to, pierce_soft, None)
     }
@@ -189,35 +187,7 @@ impl Arena {
     }
 
     pub fn training() -> Self {
-        let mut arena = Self::default();
-        arena.block(vec3(0., -1., 0.), vec3(66., 2., 47.), 40);
-        for side in [-1., 1.] {
-            arena.block(vec3(0., 1.14, side * 20.8), vec3(60., 2.4, 1.6), 18);
-            arena.block(vec3(side * 29.8, 1.14, 0.), vec3(1.6, 2.4, 42.), 18);
-            arena.blocks.push(Block::solid(
-                vec3(0., 8., side * 21.),
-                vec3(64., 20., 1.),
-                Surface::Snow,
-            ));
-            arena.blocks.push(Block::solid(
-                vec3(side * 30., 8., 0.),
-                vec3(1., 20., 44.),
-                Surface::Snow,
-            ));
-            for x in (-29..29).step_by(4).map(|v| v as f32) {
-                arena
-                    .firs
-                    .push((vec3(x, 0., side * 21.6), 0.95 + x.sin().abs() * 1.36));
-            }
-            for z in (-20..20).step_by(5).map(|v| v as f32) {
-                arena
-                    .firs
-                    .push((vec3(side * 30.6, 0., z), 1.3 + z.cos().abs() * 0.76));
-            }
-            arena.training_side(side);
-        }
-        arena.block(vec3(0., 0.012, 0.), vec3(14., 0.05, 7.), 34);
-        arena
+        Self::new(Map::Park)
     }
 
     fn block(&mut self, center: Vec3, size: Vec3, tile: u8) {
@@ -233,11 +203,14 @@ impl Arena {
     }
 
     fn decoration(&mut self, center: Vec3, size: Vec3, roll: f32, tile: u8) {
-        self.blocks.push(Block {
+        self.decorations.push(Block {
             center,
             size,
-            roll,
-            shape: Shape::Box,
+            shape: if roll == 0. {
+                Shape::Box
+            } else {
+                Shape::Roll(roll)
+            },
             tile: Some(tile),
             surface: None,
         });
@@ -254,20 +227,7 @@ impl Arena {
         }
         self.block(vec3(s * 10., 1.88, -13.), vec3(5.2, 0.32, 4.), 38);
         self.block(vec3(s * 3., 1.88, -13.), vec3(4., 0.32, 4.), 40);
-        let roll = s * 2.1_f32.atan2(8.);
-        let span = 2.1_f32.hypot(8.);
-        self.blocks.push(Block {
-            roll,
-            tile: Some(34),
-            ..Block::solid(
-                vec3(s * 20., 0.925, 13.),
-                vec3(span, 0.25, 3.8),
-                Surface::Ice,
-            )
-        });
-        for z in [13. - 1.79, 13. + 1.79] {
-            self.decoration(vec3(s * 20., 1.07, z), vec3(span, 0.04, 0.12), roll, 14);
-        }
+        self.side_ramp(s * 20., 13., 2.1, 8., s, true);
         self.block(vec3(s * 25., 1.05, 13.), vec3(2., 2.1, 4.), 4);
         self.block(vec3(s * 10., 0.01, 13.), vec3(12., 0.045, 4.), 34);
         self.block(vec3(s * 10., 1.53, 13.), vec3(0.51, 0.42, 4.), 37);

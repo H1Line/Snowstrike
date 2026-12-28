@@ -2,7 +2,7 @@
 use glam::{Vec2, Vec3, vec3};
 use snowstrike::{
     DT,
-    arena::Surface,
+    arena::{Map, Surface},
     movement::Movement,
     player::Trigger,
     simulation::Cloud,
@@ -317,22 +317,31 @@ fn league_timeout_compares_living_players_plus_fractional_control() {
 
 #[test]
 fn idle_training_reaches_a_result_with_bots_playing_each_objective() {
-    for mode in [Mode::Capture, Mode::Freeze, Mode::League] {
-        let mut g = start(mode, 3);
-        for _ in 0..=54001 {
-            g.step(Input::default());
-            if g.finished() {
-                break;
+    for map in Map::ALL {
+        for mode in Mode::ALL {
+            let setup = Practice {
+                map,
+                mode,
+                bots: 3,
+                ..Default::default()
+            };
+            let mut g = Training::practice(&[], setup, 19898);
+            for _ in 0..=54001 {
+                g.step(Input::default());
+                if g.finished() {
+                    break;
+                }
             }
-        }
-        assert!(g.finished(), "{mode:?} {:?}", g.scores);
-        assert!(g.players.iter().all(|p| p.position.is_finite()));
-        match mode {
-            Mode::Freeze => {
-                assert!(g.time > 0.);
-                assert!(g.players.iter().any(|p| p.hp == 0));
+            assert!(g.finished(), "{setup:?} {:?}", g.scores);
+            assert!(g.players.iter().all(|p| p.position.is_finite()));
+            match mode {
+                Mode::Freeze => {
+                    assert!(g.time > 0.);
+                    assert!(g.players.iter().any(|p| p.hp == 0));
+                }
+                Mode::Deathmatch => assert_eq!(g.scores[g.winner().unwrap()], 25, "{map:?}"),
+                _ => assert_eq!(g.scores[g.winner().unwrap()], 3, "{map:?} {mode:?}"),
             }
-            _ => assert_eq!(g.scores[g.winner().unwrap()], 3),
         }
     }
 }

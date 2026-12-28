@@ -503,6 +503,54 @@ mod tests {
 
     #[test]
     #[ignore = "requires a DX12 adapter on Windows or EGL on Linux"]
+    fn render_all_practice_maps_and_park_speed_meter() -> Result<()> {
+        use snowstrike::arena::Map;
+        let mut renderer = pollster::block_on(Renderer::new(None))?;
+        let ui = Overlay::default();
+        for map in Map::ALL {
+            let mut game = Training::practice(
+                &[],
+                Practice {
+                    map,
+                    bots: 1,
+                    ..Practice::default()
+                },
+                19898,
+            );
+            game.motion.grounded = true;
+            for air in [false, true] {
+                if air {
+                    game.players[0].position = glam::vec3(-13., 10., 0.);
+                    game.players[0].pitch = -0.66;
+                }
+                for _ in 0..30 {
+                    game.update_view(DT as f32);
+                }
+                renderer.draw(&game, &ui)?;
+                let pixels = renderer.pixels()?;
+                assert_eq!(rgb(&pixels, 145, 30)[0] < 60, map == Map::Park, "{map:?}");
+                if !air {
+                    match map {
+                        // Side of the van, lab wall, fort entrance and practice ice.
+                        Map::Courtyard => {
+                            let [r, _, b] = rgb(&pixels, 756, 375);
+                            assert!(r > 120 && b < 115);
+                        }
+                        Map::Station => {
+                            let [r, g, b] = rgb(&pixels, 72, 285);
+                            assert!(r > g && b < 110);
+                        }
+                        Map::Fortress => assert!(rgb(&pixels, 844, 347)[0] > 145),
+                        Map::Park => assert!(rgb(&pixels, 844, 347)[0] < 100),
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
+    #[test]
+    #[ignore = "requires a DX12 adapter on Windows or EGL on Linux"]
     fn render_snowman_rescue_and_round_control() -> Result<()> {
         use snowstrike::training::{Mode, Rules};
         let mut renderer = pollster::block_on(Renderer::new(None))?;
