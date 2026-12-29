@@ -5,6 +5,7 @@ use glam::{Vec2, Vec3, Vec3Swizzles};
 #[derive(Debug, PartialEq)]
 pub struct Hull {
     faces: Vec<Face>,
+    pub terrain: bool,
 }
 
 #[derive(Debug, PartialEq)]
@@ -36,7 +37,38 @@ impl Hull {
                 }
             }
         }
-        Self { faces }
+        Self {
+            faces,
+            terrain: false,
+        }
+    }
+
+    // Outskirts uses 12-sided truncated cones with a flat walkable crown.
+    // Triangulate each face once, including the caps, in outward winding.
+    pub fn hill(radius: f32, height: f32) -> Self {
+        let mut faces = Vec::with_capacity(48);
+        let mut add = |a: Vec3, b: Vec3, c: Vec3| {
+            faces.push(Face {
+                triangle: [a, b, c],
+                normal: (b - a).cross(c - a).normalize(),
+            });
+        };
+        let top = Vec3::Y * (0.5 * height);
+        let ring =
+            |i: usize| Vec3::Z.rotate_y((i % 12) as f32 * std::f32::consts::TAU / 12.) * radius;
+        for i in 0..12 {
+            let (a, b) = (ring(i), ring(i + 1));
+            let (lo_a, lo_b) = (a - top, b - top);
+            let (hi_a, hi_b) = (a * 0.28 + top, b * 0.28 + top);
+            add(lo_a, lo_b, hi_a);
+            add(hi_a, lo_b, hi_b);
+            add(top, hi_a, hi_b);
+            add(-top, lo_b, lo_a);
+        }
+        Self {
+            faces,
+            terrain: true,
+        }
     }
 
     pub fn intersect(&self, p: Vec3, d: Vec3) -> Option<(f32, Vec3)> {

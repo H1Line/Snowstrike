@@ -15,6 +15,7 @@ pub enum Map {
     #[default]
     Park,
     District,
+    Outskirts,
 }
 
 impl Map {
@@ -35,10 +36,14 @@ impl Map {
             Self::Fortress => "Snow Fortress",
             Self::Park => "Тренировочный парк",
             Self::District => "Микрорайон",
+            Self::Outskirts => "Окраина",
         }
     }
 
     pub fn extents(self) -> IVec2 {
+        if self == Self::Outskirts {
+            return IVec2::splat(209);
+        }
         if self == Self::District {
             return ivec2(160, 90);
         }
@@ -100,6 +105,9 @@ impl Arena {
     pub fn new(map: Map) -> Self {
         if map == Map::District {
             return Self::district();
+        }
+        if map == Map::Outskirts {
+            return Self::outskirts();
         }
         let mut a = Self {
             map,

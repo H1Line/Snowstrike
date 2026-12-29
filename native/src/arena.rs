@@ -2,13 +2,14 @@
 pub mod district;
 mod hull;
 mod layout;
+pub mod outskirts;
 mod spatial;
 mod town;
 pub use layout::{Light, Map, Prop, PropKind};
 pub use town::{Part, Piece};
 
 use crate::simulation::Unit;
-use glam::{Mat3, Vec3, Vec3Swizzles, vec3};
+use glam::{Mat3, Quat, Vec3, Vec3Swizzles, vec3};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Surface {
@@ -78,8 +79,17 @@ impl Block {
         if self.shape == Shape::Cylinder {
             return self.intersect_cylinder(from - self.center, delta);
         }
+        // Jolt stores the orientation of a rotated box as a unit quaternion
+        // and applies its inverse transform to the ray. Subtracting the centre
+        // before rotating changes which side of an ice edge a spawn falls on.
         let basis = self.basis();
-        let p = basis.transpose() * (from - self.center);
+        let (basis, p) = if matches!(self.shape, Shape::Wall(_)) {
+            let rotation = Mat3::from_quat(Quat::from_mat3(&basis).normalize());
+            let inv = rotation.transpose();
+            (rotation, inv * from - inv * self.center)
+        } else {
+            (basis, basis.transpose() * (from - self.center))
+        };
         let d = basis.transpose() * delta;
         if let Shape::Bank { hull, .. } = self.shape {
             return hull.intersect(p, d).map(|(t, n)| (t, basis * n));
@@ -159,6 +169,7 @@ pub struct Arena {
     index: spatial::Spatial,
     pub transit: crate::movement::transit::Routes,
     pub district: Option<Box<district::District>>,
+    pub outskirts: Option<Box<outskirts::Outskirts>>,
     pub pieces: Vec<Piece>,
     pub map: Map,
     pub props: Vec<Prop>,
@@ -169,6 +180,9 @@ pub struct Arena {
 
 impl Arena {
     pub fn spawn(&self, team: u8, rank: usize) -> (Vec3, f32) {
+        if let Some(level) = &self.outskirts {
+            return level.spawn(self, team, rank, 0);
+        }
         match &self.district {
             Some(district) => district.current().spawn(team, rank),
             None => self.map.start(team, rank),

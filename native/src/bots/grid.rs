@@ -100,12 +100,8 @@ pub struct Grid {
 
 impl Grid {
     pub fn training(arena: &Arena) -> Self {
-        let edge = arena.map.extents()
-            - if arena.district.is_some() {
-                IVec2::ZERO
-            } else {
-                IVec2::ONE
-            };
+        let town = arena.district.is_some() || arena.outskirts.is_some();
+        let edge = arena.map.extents() - if town { IVec2::ZERO } else { IVec2::ONE };
         let width = (edge.x * 2 + 1) as usize;
         let count = width * (edge.y * 2 + 1) as usize;
         let region = Region { edge, width };
@@ -116,7 +112,7 @@ impl Grid {
             previous: vec![IVec2::ZERO; count],
             open: Frontier::default(),
         };
-        if arena.district.is_some() {
+        if town {
             grid.refresh(arena);
             return grid;
         }
@@ -147,8 +143,8 @@ impl Grid {
 
     /// District gates affect navigation until the last player clears the door.
     pub fn refresh(&mut self, arena: &Arena) {
-        let layout = arena.district.as_ref().unwrap();
-        self.solid.fill(true);
+        let layout = arena.district.as_ref();
+        self.solid.fill(layout.is_some());
         let edge = self.region.edge;
         let mut fill = |lo: Vec3, hi: Vec3, margin: f32, solid: bool| {
             if lo.y > 1.7 || hi.y < 0.4 {
@@ -162,19 +158,24 @@ impl Grid {
                 }
             }
         };
-        for (i, s) in layout.sections.iter().enumerate() {
-            if layout.traversable(i as u8) {
-                let area = s.bounds;
-                fill(
-                    area.center - area.size * 0.5,
-                    area.center + area.size * 0.5,
-                    0.,
-                    false,
-                );
+        if let Some(layout) = layout {
+            for (i, s) in layout.sections.iter().enumerate() {
+                if layout.traversable(i as u8) {
+                    let area = s.bounds;
+                    fill(
+                        area.center - area.size * 0.5,
+                        area.center + area.size * 0.5,
+                        0.,
+                        false,
+                    );
+                }
             }
         }
         for b in &arena.blocks {
-            if matches!(b.surface, None | Some(crate::arena::Surface::Placed(_))) {
+            // The authored grid excludes the walkable terrain triangles.
+            if matches!(b.surface, None | Some(crate::arena::Surface::Placed(_)))
+                || matches!(b.shape, Shape::Bank { hull, .. } if hull.terrain)
+            {
                 continue;
             }
             let (lo, hi) = b.bounds();
