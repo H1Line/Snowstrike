@@ -10,7 +10,7 @@ use snowstrike::{
     view::smooth,
 };
 
-fn tag(c: &mut Canvas, at: Option<Vec2>, title: &str, tint: Tint, key: Option<&str>) {
+pub(super) fn tag(c: &mut Canvas, at: Option<Vec2>, title: &str, tint: Tint, key: Option<&str>) {
     let Some(at) = at else { return };
     if !(20. ..=1132.).contains(&at.x) || !(64. ..=550.).contains(&at.y) {
         return;

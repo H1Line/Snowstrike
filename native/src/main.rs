@@ -354,16 +354,16 @@ impl Screen {
             focused: false,
             captured: false,
         };
-        screen.sync(game)?;
+        screen.sync(game, false)?;
         Ok(screen)
     }
 
-    fn sync(&mut self, game: &Training) -> Result<()> {
+    fn sync(&mut self, game: &Training, overlay_open: bool) -> Result<()> {
         if self.fullscreen != game.settings.fullscreen {
             self.fullscreen = game.settings.fullscreen;
             self.window.set_fullscreen(fullscreen(self.fullscreen));
         }
-        let capture = self.focused && !game.paused && !game.finished();
+        let capture = self.focused && !game.paused && !game.finished() && !overlay_open;
         if self.captured != capture {
             if capture {
                 self.window
@@ -485,6 +485,7 @@ impl Client {
                         self.accumulated -= DT;
                     }
                     game.update_view(elapsed as f32);
+                    controls.ui.delivery.update(game);
                 }
                 screen.renderer.draw(game, &controls.ui)?;
                 if !game.paused {
@@ -508,7 +509,7 @@ impl Client {
             self.last = Instant::now();
             self.accumulated = 0.;
         }
-        screen.sync(game)?;
+        screen.sync(game, controls.ui.delivery.open())?;
         if !redraw && (game.paused || paused) {
             screen.window.request_redraw();
         }

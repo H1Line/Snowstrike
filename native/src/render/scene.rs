@@ -1,4 +1,5 @@
 mod outskirts;
+mod supply;
 
 use super::{
     mesh::{
@@ -6,7 +7,10 @@ use super::{
     },
     winter::{BODY_JOINTS, Bones, HAND_JOINTS, HandBones, Rig, Winter},
 };
-use crate::interface::equipment::{Model, Preview};
+use crate::interface::{
+    Overlay,
+    equipment::{Model, Preview},
+};
 use anyhow::Result;
 use bytemuck::{Pod, Zeroable};
 use glam::{Mat4, Quat, Vec2, Vec3, vec3};
@@ -24,6 +28,7 @@ use wgpu::util::DeviceExt;
 pub const ICON_GRID: (u32, u32) = (6, 6);
 pub const ICON_COUNT: usize = (ICON_GRID.0 * ICON_GRID.1) as usize;
 pub const CELL: u32 = 160;
+pub const PREVIEWS: (u32, u32) = (1280, 720);
 pub const HAND_BASE: usize = 12;
 pub const ITEM_BASE: usize = 23;
 pub const BLADE: usize = 11;
@@ -224,6 +229,7 @@ pub enum Layer {
     Cloud,
     Hands,
     Preview,
+    Tablet(usize),
     Icon(usize),
 }
 
@@ -322,6 +328,7 @@ pub struct Scene {
     town: Vec<Range<u32>>,
     signs: super::district::Regions,
     outskirts: outskirts::Scenery,
+    supply: supply::Models,
     props: BTreeMap<PropKind, (Range<u32>, f32)>,
     frozen: Range<u32>,
     orbs: Vec<Range<u32>>,
@@ -437,6 +444,7 @@ impl Scene {
         let sleeve = library.add(&Mesh::sleeve());
         let plane = library.add(&Mesh::plane());
         let outskirts = outskirts::Scenery::new(&mut library);
+        let supply = supply::Models::new(&mut library);
         let town = Part::ALL
             .iter()
             .map(|&part| super::district::load(part).map(|m| library.add(&m)))
@@ -647,6 +655,7 @@ impl Scene {
             town,
             signs,
             outskirts,
+            supply,
             props,
             frozen,
             orbs,
@@ -681,12 +690,14 @@ impl Scene {
         queue: &wgpu::Queue,
         game: &Training,
         icons: bool,
-        preview: Option<Preview>,
+        overlay: &Overlay,
     ) -> Frame {
         let mut frame = Frame::new(game);
+        self.batches.calls.clear();
+        self.batches.instances.clear();
+        self.tablet(&overlay.delivery, game.view.timer);
         let b = &mut self.batches;
-        b.calls.clear();
-        b.instances.clear();
+        let preview = overlay.equipment().and_then(|editor| editor.preview());
         if let Some(Preview { model, angle }) = preview {
             let (mesh, icon) = match model {
                 Model::Gun(gun) => (&self.items[gun as usize], ITEM_BASE + gun as usize),
@@ -763,6 +774,8 @@ impl Scene {
             return frame;
         }
         if let Some(mega) = &game.rules.mega {
+            self.supply
+                .stage(b, game, mega, &overlay.delivery, &self.cube);
             for item in &mega.loot.items {
                 let i = item.gun as usize;
                 let time = game.view.timer;
@@ -1089,6 +1102,12 @@ impl Scene {
                 }
             }
             for burst in &game.bursts {
+                use snowstrike::training::BurstSource;
+                let color = match burst.source {
+                    BurstSource::Out => [1.; 3],
+                    BurstSource::Impact(k) => rgb(COLORS[k as usize]),
+                    BurstSource::Salvo => rgb(0xffbb52),
+                };
                 let age = burst.age;
                 let scale = burst.scale;
                 let count = ((if burst.big { 37. } else { 18. }) * scale.sqrt()).round() as u32;
@@ -1101,7 +1120,6 @@ impl Scene {
                     let size =
                         (0.46 + 0.76 * random()) * scale * if burst.big { 0.105 } else { 0.055 };
                     let model = uniform_scale(pos, size) * Mat4::from_rotation_y(i as f32);
-                    let color = burst.kind.map_or([1.; 3], |k| rgb(COLORS[k as usize]));
                     b.push(
                         Layer::Effect,
                         &self.cube,
@@ -1160,6 +1178,13 @@ impl Scene {
                 let y = (i as u32 / ICON_GRID.0) * CELL;
                 pass.set_viewport(x as f32, y as f32, CELL as f32, CELL as f32, 0., 1.);
                 pass.set_scissor_rect(x, y, CELL, CELL);
+            } else if let Layer::Tablet(i) = layer {
+                let x = i as u32 * 640;
+                pass.set_viewport(x as f32, 0., 640., 640., 0., 1.);
+                pass.set_scissor_rect(x, 0, 640, 640);
+            } else if layer == Layer::Preview {
+                pass.set_viewport(0., 0., 720., 720., 0., 1.);
+                pass.set_scissor_rect(0, 0, 720, 720);
             }
             pass.draw_indexed(call.mesh.clone(), 0, call.instances.clone());
         }

@@ -1,4 +1,5 @@
 //! Input and hit testing share the reference HUD's letterboxed 1152 × 648 space.
+pub mod delivery;
 pub mod equipment;
 use equipment::{Choice, Equipment, Kit};
 use glam::{Vec2, vec2, vec3};
@@ -31,7 +32,7 @@ pub fn virtual_position(width: u32, height: u32, cursor: Vec2) -> Vec2 {
     (cursor - origin) * VIEW / size.max(Vec2::ONE)
 }
 
-fn contains([x, y, w, h]: [f32; 4], at: Vec2) -> bool {
+pub fn contains([x, y, w, h]: [f32; 4], at: Vec2) -> bool {
     at.cmpge(vec2(x, y)).all() && at.cmplt(vec2(x + w, y + h)).all()
 }
 
@@ -242,6 +243,7 @@ impl Page {
 }
 
 pub struct Overlay {
+    pub delivery: delivery::DeliveryUi,
     pub table: bool,
     pub page: Page,
     pub index: usize,
@@ -265,12 +267,13 @@ pub struct Overlay {
     pub name_missing: bool,
     fresh: bool,
     from_setup: bool,
-    cursor: Vec2,
+    pub cursor: Vec2,
 }
 
 impl Default for Overlay {
     fn default() -> Self {
         Self {
+            delivery: delivery::DeliveryUi::default(),
             table: false,
             page: Page::Pause,
             index: 0,
@@ -343,6 +346,10 @@ impl Overlay {
     pub fn hover(&mut self, g: &mut Training, cursor: Vec2) {
         let delta = cursor - self.cursor;
         self.cursor = cursor;
+        if self.delivery.open() {
+            self.delivery.hover(delta.x);
+            return;
+        }
         if !g.paused || self.rebinding {
             return;
         }
@@ -358,6 +365,7 @@ impl Overlay {
     }
 
     fn open(&mut self, page: Page, index: usize) {
+        self.delivery.reset();
         self.page = page;
         self.index = index;
         self.dragging = false;
@@ -692,13 +700,14 @@ impl Controls {
 
     pub fn unfocus(&mut self, g: &mut Training) {
         self.clear();
+        self.ui.delivery.reset();
         if !g.paused && !g.finished() {
             self.ui.back(g);
         }
     }
 
     pub fn motion(&mut self, g: &mut Training, delta: Vec2) {
-        if g.paused || g.finished() || g.players[0].hp == 0 {
+        if g.paused || g.finished() || self.ui.delivery.open() || g.players[0].hp == 0 {
             return;
         }
         if g.wheel.open() {
@@ -712,6 +721,11 @@ impl Controls {
         if g.finished() || g.wheel.open() || dir == 0. {
             return;
         }
+        if self.ui.delivery.open() {
+            self.ui.delivery.scroll(self.ui.cursor, dir);
+            return;
+        }
+        self.ui.delivery.placing = false;
         if g.paused {
             self.ui.adjust(g, dir.signum());
         } else if g.players[0].hp == 0 {
@@ -736,6 +750,8 @@ impl Controls {
     pub fn right_mouse(&mut self, g: &mut Training, down: bool) {
         if !down {
             g.view.aiming = false;
+        } else if self.ui.delivery.open() || self.ui.delivery.placing {
+            self.ui.delivery.placing = false;
         } else if g.paused {
             self.ui.adjust(g, -1.);
         } else if !g.finished() && !g.wheel.open() {
@@ -751,6 +767,7 @@ impl Controls {
         let p = &g.players[0];
         if !g.paused
             && !g.finished()
+            && !self.ui.delivery.open()
             && !g.wheel.open()
             && p.hp > 0
             && p.guns.current() == Some(Gun::Polar)
@@ -766,6 +783,7 @@ impl Controls {
             self.held.remove(&key);
             if b == LeftMouse {
                 self.ui.dragging = false;
+                self.ui.delivery.release();
                 if let Some(editor) = &mut self.ui.equipment {
                     editor.dragging = false;
                 }
@@ -786,6 +804,18 @@ impl Controls {
         }
         if b == Key(F11) && !self.ui.editing && !self.ui.rebinding {
             g.settings.fullscreen = !g.settings.fullscreen;
+            return;
+        }
+        if self.ui.delivery.press(
+            g,
+            key,
+            key == self.ui.bindings[Action::Use as usize],
+            self.ui.cursor,
+        ) {
+            if self.ui.delivery.open() {
+                self.clear();
+                g.cancel_input();
+            }
             return;
         }
         if b == Key(Escape) {
@@ -831,12 +861,6 @@ impl Controls {
         {
             g.sim
                 .deflect(g.players[0].id, warning.id, warning.challenge);
-            return;
-        }
-        if key == self.ui.bindings[Action::Use as usize]
-            && let Some(id) = g.aimed_drop().map(|item| item.id)
-        {
-            g.pickup(0, id);
             return;
         }
         if b == Key(AltRight)
@@ -892,6 +916,13 @@ impl Controls {
     }
 
     pub fn sample(&mut self, g: &Training) -> Input {
+        self.ui.delivery.update(g);
+        if self.ui.delivery.open() {
+            return Input {
+                fire: Trigger::Cancel,
+                ..Input::default()
+            };
+        }
         if g.finished() {
             let table = self.ui.bindings[Action::Table as usize];
             self.held.retain(|&key| key == table);

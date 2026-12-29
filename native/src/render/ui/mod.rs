@@ -1,13 +1,15 @@
 mod assault;
 mod canvas;
+mod delivery;
 mod equipment;
 mod hud;
 mod mega;
 mod menus;
 mod objectives;
+mod tablet;
 
 use super::gpu;
-use crate::interface::Overlay;
+use crate::interface::{Overlay, delivery::Screen};
 use anyhow::Result;
 use canvas::{ATLAS, Canvas, Tint, Vertex, color};
 use glam::Vec2;
@@ -26,6 +28,10 @@ pub struct Ui {
     canvas: Canvas,
     pipeline: RenderPipeline,
     group: BindGroup,
+    tablet: Buffer,
+    tablet_active: bool,
+    terrain: Texture,
+    terrain_ready: bool,
     font: Texture,
     vertices: Buffer,
     indices: Buffer,
@@ -49,6 +55,14 @@ fn upload(device: &Device, queue: &Queue, dest: &mut Buffer, data: &[u8]) {
 
 impl Ui {
     pub fn new(device: &Device, icons: &TextureView, preview: &TextureView) -> Result<Self> {
+        let tablet = buffer(device, BufferUsages::UNIFORM, 16);
+        let terrain = gpu::texture(
+            device,
+            "Outskirts map",
+            (512, 512),
+            gpu::COLOR,
+            TextureUsages::TEXTURE_BINDING | TextureUsages::COPY_DST,
+        );
         let font = gpu::texture(
             device,
             "Inter",
@@ -65,7 +79,18 @@ impl Ui {
         let layout = gpu::layout(
             device,
             "HUD",
-            &[gpu::IMAGE, gpu::IMAGE, gpu::SAMPLER, gpu::IMAGE],
+            &[
+                gpu::IMAGE,
+                gpu::IMAGE,
+                gpu::SAMPLER,
+                gpu::IMAGE,
+                BindingType::Buffer {
+                    ty: BufferBindingType::Uniform,
+                    has_dynamic_offset: false,
+                    min_binding_size: None,
+                },
+                gpu::IMAGE,
+            ],
         );
         let group = gpu::bind(
             device,
@@ -76,6 +101,8 @@ impl Ui {
                 BindingResource::TextureView(icons),
                 BindingResource::Sampler(&sampler),
                 BindingResource::TextureView(preview),
+                tablet.as_entire_binding(),
+                BindingResource::TextureView(&terrain.create_view(&Default::default())),
             ],
         );
         let module = gpu::shader(device, "HUD", include_str!("ui.wgsl"));
@@ -94,6 +121,10 @@ impl Ui {
             canvas: Canvas::new()?,
             pipeline,
             group,
+            tablet,
+            tablet_active: false,
+            terrain,
+            terrain_ready: false,
             font,
             vertices: buffer(device, BufferUsages::VERTEX, 262144),
             indices: buffer(device, BufferUsages::INDEX, 131072),
@@ -110,6 +141,17 @@ impl Ui {
     ) {
         let c = &mut self.canvas;
         c.begin(extents);
+        let tablet = overlay.delivery.screen == Screen::Tablet && !game.paused && !game.finished();
+        if tablet || self.tablet_active {
+            let data = [
+                game.view.timer,
+                overlay.delivery.slide,
+                f32::from(tablet),
+                0.,
+            ];
+            queue.write_buffer(&self.tablet, 0, bytemuck::cast_slice(&data));
+            self.tablet_active = tablet;
+        }
         if let Some(editor) = overlay.equipment() {
             equipment::draw(c, editor, &overlay.kit);
         } else if game.paused {
@@ -121,6 +163,27 @@ impl Ui {
                 menus::results(c, game, overlay, stage);
             } else {
                 menus::board(c, game, overlay);
+            }
+        } else if overlay.delivery.open() {
+            c.panel([0., 0., 1152., 648.], color(0x101010).with_w(189. / 255.));
+            if tablet {
+                tablet::draw(c, game, overlay);
+            } else {
+                if !self.terrain_ready {
+                    let pixels = delivery::bake(&game.arena);
+                    queue.write_texture(
+                        self.terrain.as_image_copy(),
+                        bytemuck::cast_slice(&pixels),
+                        TexelCopyBufferLayout {
+                            offset: 0,
+                            bytes_per_row: Some(512 * 4),
+                            rows_per_image: None,
+                        },
+                        self.terrain.size(),
+                    );
+                    self.terrain_ready = true;
+                }
+                delivery::targeting(c, game, overlay);
             }
         } else {
             hud::draw(c, game, overlay);

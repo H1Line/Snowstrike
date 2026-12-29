@@ -38,6 +38,10 @@ pub enum Event {
     },
     Warp(i32),
     RocketJump(i32),
+    Salvo {
+        center: Vec3,
+        team: u8,
+    },
     Horn,
 }
 

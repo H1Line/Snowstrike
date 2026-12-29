@@ -1,6 +1,6 @@
 //! Storm and remaining lives from UI/match_events.gd.
 use super::{
-    BLUE, GOLD, INK, RED, SHADE,
+    BLUE, GOLD, INK, RED, SHADE, SNOW,
     canvas::{Align::*, Canvas, color},
 };
 use glam::{EulerRot, Vec2, Vec3Swizzles, vec2};
@@ -54,6 +54,16 @@ pub(super) fn status(c: &mut Canvas, g: &Training) {
             );
         }
     }
+    c.plate([126., 15., 93., 36.], SHADE, 7.);
+    super::delivery::gem(c, vec2(150., 33.));
+    let balance = g
+        .rules
+        .mega
+        .as_ref()
+        .unwrap()
+        .supply
+        .balance(g.players[0].id);
+    c.text(&balance.to_string(), vec2(185., 39.), 18, SNOW, true, Mid);
     c.plate([18., 15., 104., 36.], SHADE, 7.);
     let remaining = Rules::RESPAWNS.saturating_sub(g.players[0].deaths);
     for i in 0..Rules::RESPAWNS {

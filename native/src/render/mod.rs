@@ -5,7 +5,7 @@ mod scene;
 mod ui;
 mod winter;
 
-use crate::interface::{Overlay, Page, equipment::Preview, viewport};
+use crate::interface::{Overlay, Page, delivery::Screen, equipment::Preview, viewport};
 use anyhow::{Context, Result, bail, ensure};
 use gpu::{COLOR, DEPTH, Pipeline, color_attachment, depth_attachment};
 use scene::{Layer, Scene};
@@ -216,8 +216,8 @@ impl World {
             shadow,
             icons,
             icons_ready: false,
-            preview: gpu::target(device, "equipment model", (720, 720), COLOR),
-            preview_depth: gpu::target(device, "model depth", (720, 720), DEPTH),
+            preview: gpu::target(device, "equipment model", scene::PREVIEWS, COLOR),
+            preview_depth: gpu::target(device, "model depth", scene::PREVIEWS, DEPTH),
             last_preview: None,
         })
     }
@@ -238,7 +238,7 @@ impl World {
         }
         let frame = self
             .scene
-            .stage(device, queue, game, !self.icons_ready, preview);
+            .stage(device, queue, game, !self.icons_ready, overlay);
         queue.write_buffer(&self.globals, 0, bytemuck::bytes_of(&frame));
         if equipment.is_none() {
             let mut pass = encoder.begin_render_pass(&RenderPassDescriptor {
@@ -295,22 +295,28 @@ impl World {
             self.icons_ready = true;
         }
         self.last_preview = preview;
-        if equipment.is_some() {
-            if preview.is_some() {
-                let mut pass = encoder.begin_render_pass(&RenderPassDescriptor {
-                    label: Some("equipment model"),
-                    color_attachments: &[color_attachment(
-                        &self.preview,
-                        LoadOp::Clear(Color::TRANSPARENT),
-                    )],
-                    depth_stencil_attachment: depth_attachment(&self.preview_depth),
-                    ..Default::default()
-                });
-                pass.set_pipeline(&self.opaque);
-                pass.set_bind_group(0, &self.frame_group, &[]);
-                pass.set_bind_group(1, &self.materials, &[]);
+        let tablet = overlay.delivery.screen == Screen::Tablet;
+        if tablet || preview.is_some() {
+            let mut pass = encoder.begin_render_pass(&RenderPassDescriptor {
+                label: Some("equipment model"),
+                color_attachments: &[color_attachment(
+                    &self.preview,
+                    LoadOp::Clear(Color::TRANSPARENT),
+                )],
+                depth_stencil_attachment: depth_attachment(&self.preview_depth),
+                ..Default::default()
+            });
+            pass.set_pipeline(&self.opaque);
+            pass.set_bind_group(0, &self.frame_group, &[]);
+            pass.set_bind_group(1, &self.materials, &[]);
+            if tablet {
+                self.scene.draw(&mut pass, Layer::Tablet(0));
+                self.scene.draw(&mut pass, Layer::Tablet(1));
+            } else {
                 self.scene.draw(&mut pass, Layer::Preview);
             }
+        }
+        if equipment.is_some() {
             return;
         }
         let mut pass = encoder.begin_render_pass(&RenderPassDescriptor {
@@ -516,6 +522,7 @@ impl Renderer {
 #[cfg(test)]
 mod tests {
     mod assault;
+    mod delivery;
     mod outskirts;
     use super::*;
     use snowstrike::{

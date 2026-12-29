@@ -11,6 +11,7 @@ pub const WIND_MAX: u8 = 48;
 pub const HULL_RADIUS: f32 = 0.34;
 pub const RECOVERY_TICKS: u16 = 180;
 pub const HEAL_TICKS: u16 = 300;
+pub const HEAL_CHARGES: u8 = 10;
 
 #[derive(Default, Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Trigger {
@@ -113,7 +114,7 @@ impl Player {
             lemon: 0.,
             lemon_owner: 0,
             lemon_pulse: 0.,
-            heals: 10,
+            heals: HEAL_CHARGES,
             heal_ticks: 0,
             recovery_left: 0,
             recovery_fraction: 0.,

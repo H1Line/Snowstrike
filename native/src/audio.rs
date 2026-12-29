@@ -391,6 +391,7 @@ impl Cues {
                 Event::Horn => {
                     let _ = self.tx.try_send(Voice::new(Clip::Start, 0., 0., 1.));
                 }
+                Event::Salvo { center, .. } => self.play(g, Clip::Blast, Some(*center), 3.),
                 Event::Impact {
                     contact,
                     kind,

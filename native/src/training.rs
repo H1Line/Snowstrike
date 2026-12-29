@@ -82,13 +82,20 @@ pub enum Message {
     Fall { victim: usize },
     Storm { moving: bool },
     Lives { deaths: u16 },
+    Delivery(mega::Delivery),
     Horn,
     Text(String),
 }
 
 impl Message {
     pub fn major(&self) -> bool {
-        matches!(self, Self::Horn | Self::Storm { .. } | Self::Lives { .. })
+        matches!(
+            self,
+            Self::Horn
+                | Self::Storm { .. }
+                | Self::Lives { .. }
+                | Self::Delivery(mega::Delivery::Arrived | mega::Delivery::Received)
+        )
     }
 }
 
@@ -225,22 +232,29 @@ pub struct Training {
     travel: f32,
 }
 
+#[derive(Clone, Copy)]
+pub enum BurstSource {
+    Out,
+    Impact(Kind),
+    Salvo,
+}
+
 pub struct Burst {
     pub origin: Vec3,
     pub age: f32,
     pub scale: f32,
-    pub kind: Option<Kind>,
+    pub source: BurstSource,
     pub big: bool,
 }
 
 impl Burst {
-    fn new(eye: Vec3, origin: Vec3, kind: Option<Kind>) -> Self {
+    fn new(eye: Vec3, origin: Vec3, source: BurstSource) -> Self {
         Self {
             origin,
             age: 0.,
             scale: (eye.distance(origin) / 1.8).clamp(0.22, 1.),
-            big: kind.is_none_or(Kind::is_grenade),
-            kind,
+            big: !matches!(source, BurstSource::Impact(kind) if !kind.is_grenade()),
+            source,
         }
     }
 }
@@ -364,6 +378,10 @@ impl Training {
 
     pub fn pause(&mut self, paused: bool) {
         self.paused = paused;
+        self.cancel_input();
+    }
+
+    pub fn cancel_input(&mut self) {
         self.motion.transit.clear_input();
         self.view.cancel_aim();
         self.wheel = Wheel::default();
@@ -615,6 +633,7 @@ impl Training {
             Event::Hurt {
                 owner,
                 target,
+                amount,
                 lethal,
                 fall,
                 ..
@@ -622,6 +641,10 @@ impl Training {
                 let Some(victim) = self.players.iter().position(|p| p.id == target) else {
                     return;
                 };
+                if let Some(mega) = &mut self.rules.mega {
+                    mega.supply
+                        .hit(&self.players, victim, owner, amount, lethal, self.time);
+                }
                 let owner = self
                     .players
                     .iter()
@@ -648,7 +671,8 @@ impl Training {
                     mega.loot.spill(p);
                 }
                 if self.settings.fx {
-                    self.bursts.push(Burst::new(eye, p.position, None));
+                    self.bursts
+                        .push(Burst::new(eye, p.position, BurstSource::Out));
                 }
                 if let Some(i) = owner {
                     self.players[i].kills += 1;
@@ -674,7 +698,21 @@ impl Training {
                 }
             }
             Event::Impact { contact, kind, .. } if self.settings.fx => {
-                self.bursts.push(Burst::new(eye, contact.point, Some(kind)));
+                self.bursts
+                    .push(Burst::new(eye, contact.point, BurstSource::Impact(kind)));
+            }
+            Event::Salvo { center, team } if self.settings.fx => {
+                if let Some(mega) = &mut self.rules.mega {
+                    mega.fireworks.push(mega::Fireworks {
+                        center,
+                        team,
+                        age: 0.,
+                    });
+                    self.bursts.extend(
+                        mega::supply::OFFSETS
+                            .map(|offset| Burst::new(eye, center + offset, BurstSource::Salvo)),
+                    );
+                }
             }
             Event::Warp(id) | Event::RocketJump(id) => {
                 let motion = if id == self.players[0].id {
@@ -730,9 +768,7 @@ impl Training {
                 });
             }
         }
-        if let Some(mega) = &mut self.rules.mega {
-            mega.loot.step(&self.arena, self.tick);
-        }
+        self.supply_tick();
         for i in 0..self.players.len() {
             let first = self.sim.events.len();
             if self.players[i].hp == 0 {
@@ -797,6 +833,12 @@ impl Training {
             burst.age += dt;
             burst.age < (if burst.big { 0.68 } else { 0.33 }) * burst.scale.sqrt()
         });
+        if let Some(mega) = &mut self.rules.mega {
+            mega.fireworks.retain_mut(|fx| {
+                fx.age += dt;
+                fx.age < 0.52 + 1.15
+            });
+        }
         let s = self.settings;
         if self.players[0].hp > 0 && !self.wheel.open() && !self.rules.waiting() && !self.finished()
         {

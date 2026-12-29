@@ -1,5 +1,5 @@
 //! Positions and text baselines use the same virtual pixels as UI/interface.gd.
-use super::super::scene::{CELL, ICON_COUNT, ICON_GRID};
+use super::super::scene::{CELL, ICON_COUNT, ICON_GRID, PREVIEWS};
 use ab_glyph::{Font, FontRef, ScaleFont, VariableFont, point};
 use anyhow::{Result, ensure};
 use bytemuck::{Pod, Zeroable};
@@ -376,10 +376,23 @@ impl Canvas {
     /// Scale a banner's glyph quads around its pivot without adding a new
     /// font size to the atlas every frame.
     pub fn scaled(&mut self, pivot: Vec2, scale: Vec2, draw: impl FnOnce(&mut Self)) {
+        self.transformed(pivot * (Vec2::ONE - scale), scale, draw);
+    }
+
+    pub fn transformed(&mut self, offset: Vec2, scale: Vec2, draw: impl FnOnce(&mut Self)) {
         let first = self.vertices.len();
         draw(self);
         for vertex in &mut self.vertices[first..] {
-            vertex.position = (pivot + (Vec2::from(vertex.position) - pivot) * scale).to_array();
+            vertex.position = (offset + Vec2::from(vertex.position) * scale).to_array();
+        }
+    }
+
+    pub fn outline(&mut self, [x, y, w, h]: [f32; 4], tint: Tint, thickness: f32) {
+        for at in [x, x + w - thickness] {
+            self.panel([at, y, thickness, h], tint);
+        }
+        for at in [y, y + h - thickness] {
+            self.panel([x + thickness, at, w - 2. * thickness, thickness], tint);
         }
     }
 
@@ -388,9 +401,24 @@ impl Canvas {
             center - Vec2::splat(235.),
             Vec2::splat(470.),
             vec2(4., 0.),
-            Vec2::ONE,
+            vec2(720. / PREVIEWS.0 as f32, 1.),
             Tint::ONE,
         );
+    }
+
+    pub fn tablet_item(&mut self, i: usize, center: Vec2, size: Vec2) {
+        let extent = vec2(PREVIEWS.0 as f32, PREVIEWS.1 as f32);
+        self.texture(
+            center - size * 0.5,
+            size,
+            vec2(4., 0.) + vec2(i as f32 * 640. + 56., 0.) / extent,
+            vec2(528., 640.) / extent,
+            Tint::ONE,
+        );
+    }
+
+    pub fn terrain(&mut self, [x, y, w, h]: [f32; 4]) {
+        self.texture(vec2(x, y), vec2(w, h), vec2(6., 0.), Vec2::ONE, Tint::ONE);
     }
 
     pub fn icon(&mut self, id: usize, at: Vec2, box_size: Vec2, fit: bool) {
