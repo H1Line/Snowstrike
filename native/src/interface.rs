@@ -922,8 +922,15 @@ impl Controls {
         if let Some(warning) = g.sim.warning(&g.players[0])
             && key == self.ui.response_key(warning.challenge, g.rules.mode)
         {
-            g.sim
-                .deflect(g.players[0].id, warning.id, warning.challenge);
+            if let Some(link) = &mut g.online {
+                link.request(snowstrike::net::ActionRequest::Deflect(
+                    warning.id,
+                    warning.challenge,
+                ));
+            } else {
+                g.sim
+                    .deflect(g.players[0].id, warning.id, warning.challenge);
+            }
             return;
         }
         if b == Key(AltRight)

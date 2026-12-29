@@ -7,12 +7,13 @@ use crate::{
 use glam::Vec3;
 use std::collections::BTreeMap;
 
-#[derive(Debug)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Drop {
     pub id: u32,
     pub gun: Gun,
     pub rounds: u8,
     pub position: Vec3,
+    #[serde(skip)]
     velocity: Option<Vec3>,
 }
 
@@ -23,11 +24,14 @@ impl Drop {
     }
 }
 
-#[derive(Default, Debug)]
+#[derive(Default, Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Loot {
     pub items: Vec<Drop>,
+    #[serde(skip)]
     sequence: u32,
+    #[serde(skip)]
     next_pickup: BTreeMap<i32, f64>,
+    #[serde(skip)]
     pub(in crate::training) original: Option<Arsenal>,
 }
 

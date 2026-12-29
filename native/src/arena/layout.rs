@@ -6,7 +6,7 @@ pub use decoration::Light;
 use glam::{IVec2, Vec3, Vec3Swizzles, ivec2, vec3};
 use std::f32::consts::{FRAC_PI_2, PI};
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[repr(u8)]
 pub enum Map {
     Courtyard,

@@ -7,17 +7,18 @@ use glam::Vec3;
 pub use loot::{Drop, Loot};
 pub use supply::{Delivery, Product, Request, Stage, Supply};
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct Fireworks {
     pub center: Vec3,
     pub team: u8,
     pub age: f32,
 }
 
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Mega {
     pub loot: Loot,
     pub supply: Supply,
+    #[serde(skip)]
     pub fireworks: Vec<Fireworks>,
 }
 
@@ -45,9 +46,23 @@ impl Training {
             .build(&self.players, p, action, yaw, pitch, self.tick)
     }
 
+    fn delivery(&mut self, id: i32, delivery: Delivery) {
+        if let Some(mail) = &mut self.mail {
+            mail.push((Some(id), Message::Delivery(delivery)));
+        } else if self.players[0].id == id {
+            self.post(Message::Delivery(delivery));
+        }
+    }
+
     pub fn supply_request(&mut self, index: usize, request: Request) -> bool {
         if self.lobby || self.paused || self.finished() || self.rules.waiting() {
             return false;
+        }
+        if let Some(link) = &mut self.online {
+            return index == 0
+                && self.players[0].hp > 0
+                && self.rules.mega.is_some()
+                && link.request(crate::net::ActionRequest::Supply(request));
         }
         let (Some(mega), Some(teams), Some(p)) = (
             &mut self.rules.mega,
@@ -62,10 +77,9 @@ impl Training {
         let (accepted, notice) =
             mega.supply
                 .request(&self.arena, p, request, self.time, &mut teams.coach.random);
-        if index == 0
-            && let Some(message) = notice
-        {
-            self.post(Message::Delivery(message));
+        let owner = p.id;
+        if let Some(message) = notice {
+            self.delivery(owner, message);
         }
         accepted
     }
@@ -78,8 +92,8 @@ impl Training {
         let delivered =
             mega.supply
                 .step(&mut self.arena, &mut self.players, &mut self.sim, self.time);
-        for _ in 0..delivered {
-            self.post(Message::Delivery(Delivery::Arrived));
+        for owner in delivered {
+            self.delivery(owner, Delivery::Arrived);
         }
         // Salvos resolve before this tick's movement and may leave loot behind.
         for i in first..self.sim.events.len() {
@@ -102,9 +116,22 @@ impl Training {
         if self.lobby || self.paused || self.finished() || self.rules.waiting() {
             return false;
         }
+        if let Some(link) = &mut self.online {
+            return index == 0
+                && self.players[0].hp > 0
+                && self.rules.mega.is_some()
+                && link.request(crate::net::ActionRequest::Pickup(id));
+        }
         let (Some(mega), Some(p)) = (&mut self.rules.mega, self.players.get_mut(index)) else {
             return false;
         };
-        p.hp > 0 && mega.loot.take(&self.arena, p, id, self.time, index == 0)
+        p.hp > 0
+            && mega.loot.take(
+                &self.arena,
+                p,
+                id,
+                self.time,
+                index == 0 && self.mail.is_none(),
+            )
     }
 }

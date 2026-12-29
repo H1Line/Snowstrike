@@ -2,6 +2,7 @@
 pub mod assault;
 mod ceremony;
 pub mod mega;
+pub(crate) mod replication;
 pub mod room;
 mod rules;
 use crate::{
@@ -99,7 +100,7 @@ impl Driver {
     }
 }
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, Clone, serde::Serialize, serde::Deserialize)]
 pub enum Message {
     Elimination { owner: Option<usize>, victim: usize },
     Fall { victim: usize },
@@ -238,6 +239,9 @@ pub struct Training {
     pub wheel: Wheel,
     pub paused: bool,
     pub lobby: bool,
+    /// Only present on a connected client. Authority stays with the room.
+    pub online: Option<crate::net::Online>,
+    mail: Option<Vec<(Option<i32>, Message)>>,
     pub tick: u32,
     pub time: f64,
     pub end_left: f64,
@@ -362,6 +366,8 @@ impl Training {
             wheel: Wheel::default(),
             paused: false,
             lobby: false,
+            online: None,
+            mail: None,
             tick: 0,
             time: mode.duration(),
             rules: Rules::on_map(mode, map),
@@ -417,13 +423,13 @@ impl Training {
         ArcGuide::project(self.view.camera, self.guide?, self.players[0].hand.wind)
     }
 
-    fn trace(&mut self) {
+    pub(crate) fn trace(&mut self) {
         let p = &self.players[0];
         if p.hand.wind < WIND_MIN || !p.guns.throwable() || self.paused || p.hp == 0 {
             self.guide = None;
         } else if self.guide.is_none()
             || self.guide_kind != p.hand.kind
-            || self.tick - self.guide_tick >= 2
+            || self.tick.saturating_sub(self.guide_tick) >= 2
         {
             self.guide_tick = self.tick;
             self.guide_kind = p.hand.kind;
@@ -554,7 +560,7 @@ impl Training {
 
     // The local camera and radial menu still respond during preparation.
     // Movement, equipment timers and firing wait for the first active tick.
-    fn local_view(&mut self, look: Vec2) {
+    pub(crate) fn local_view(&mut self, look: Vec2) {
         if self.wheel.down {
             self.wheel.held += DT;
         }
@@ -631,7 +637,18 @@ impl Training {
         teams.coach.fire(bot, command.fire, &mut self.sim);
     }
 
-    fn post(&mut self, message: Message) {
+    pub(crate) fn post(&mut self, message: Message) {
+        if let Some(mail) = &mut self.mail {
+            // Index-based eliminations are reconstructed from stable player
+            // IDs in the hit event, in each client's own roster order.
+            if matches!(
+                message,
+                Message::Text(_) | Message::Storm { .. } | Message::Horn
+            ) {
+                mail.push((None, message));
+            }
+            return;
+        }
         let count = self
             .feed
             .iter()
@@ -656,9 +673,18 @@ impl Training {
     }
 
     fn feedback(&mut self, event: Event) {
+        self.handle_event(event, true);
+    }
+
+    pub(crate) fn show_event(&mut self, event: Event) {
+        self.sim.events.push(event);
+        self.handle_event(event, false);
+    }
+
+    fn handle_event(&mut self, event: Event, authority: bool) {
         let eye = self.view.camera.eye;
         match event {
-            Event::TimberDestroyed { owner, team } => {
+            Event::TimberDestroyed { owner, team } if authority => {
                 if let Some(mega) = &mut self.rules.mega
                     && let Some(p) = self.players.iter().find(|p| p.id == owner)
                 {
@@ -676,7 +702,8 @@ impl Training {
                 let Some(victim) = self.players.iter().position(|p| p.id == target) else {
                     return;
                 };
-                if !self.lobby
+                if authority
+                    && !self.lobby
                     && let Some(mega) = &mut self.rules.mega
                 {
                     mega.supply
@@ -701,21 +728,25 @@ impl Training {
                 }
                 let p = &mut self.players[victim];
                 if self.lobby {
-                    p.wait = 2.;
+                    if authority {
+                        p.wait = 2.;
+                    }
                     return;
                 }
-                p.deaths += 1;
-                self.rules.eliminated(p, &mut self.scores);
-                if p.wait < 0.
-                    && let Some(mega) = &mut self.rules.mega
-                {
-                    mega.loot.spill(p);
+                if authority {
+                    p.deaths += 1;
+                    self.rules.eliminated(p, &mut self.scores);
+                    if p.wait < 0.
+                        && let Some(mega) = &mut self.rules.mega
+                    {
+                        mega.loot.spill(p);
+                    }
                 }
                 if self.settings.fx {
                     self.bursts
                         .push(Burst::new(eye, p.position, BurstSource::Out));
                 }
-                if let Some(i) = owner {
+                if authority && let Some(i) = owner {
                     self.players[i].kills += 1;
                 }
                 if victim == 0 {
@@ -755,7 +786,7 @@ impl Training {
                     );
                 }
             }
-            Event::Warp(id) | Event::RocketJump(id) => {
+            Event::Warp(id) | Event::RocketJump(id) if authority => {
                 let motion = if id == self.players[0].id {
                     &mut self.motion
                 } else if let Some(i) = self.players[1..].iter().position(|p| p.id == id)
@@ -776,7 +807,7 @@ impl Training {
     }
 
     fn advance(&mut self, inputs: &[Input], staged: bool) {
-        if self.paused {
+        if self.paused || self.online.is_some() {
             return;
         }
         let input = inputs[0];
@@ -850,7 +881,7 @@ impl Training {
     }
 
     pub fn update_view(&mut self, dt: f32) {
-        if self.paused {
+        if self.paused && self.online.is_none() {
             return;
         }
         if self.ceremony.is_none()

@@ -11,7 +11,7 @@ pub const COLORS: [u32; 4] = [0xf55e36, 0x45b4e8, 0x40c792, 0xb78cf3];
 pub const CAMPS: [(f32, f32); 4] = [(81., 33.), (149., 39.), (86., 41.), (174., 42.)];
 pub const ANTENNAS: [Option<(f32, f32)>; 4] = [Some((119., 53.)), None, None, Some((195., 111.))];
 
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Storm {
     pub phase: usize,
     pub radius: f64,

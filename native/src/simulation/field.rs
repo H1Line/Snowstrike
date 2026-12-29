@@ -12,7 +12,7 @@ use std::f32::consts::TAU;
 
 const RANGE: f32 = 25.;
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, serde::Serialize, serde::Deserialize)]
 pub struct Unit {
     pub id: u64,
     pub gadget: Gadget,
@@ -120,6 +120,23 @@ impl Unit {
 }
 
 impl Arena {
+    pub(crate) fn read_units(&mut self, units: Vec<Unit>) {
+        if units.len() == self.units.len()
+            && self.units.iter().zip(&units).all(|(a, b)| {
+                a.id == b.id && a.position == b.position && a.yaw == b.yaw && a.gadget == b.gadget
+            })
+        {
+            self.units = units;
+            return;
+        }
+        self.blocks
+            .retain(|b| !matches!(b.surface, Some(Surface::Placed(_))));
+        self.units.clear();
+        for u in units {
+            u.build(self);
+        }
+    }
+
     fn remove_unit(&mut self, index: usize) {
         let removed = self.units.remove(index);
         self.blocks

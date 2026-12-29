@@ -22,7 +22,7 @@ use glam::Vec3;
 #[cfg(test)]
 mod tests;
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct Registration {
     pub nick: String,
     pub team: u8,
@@ -99,7 +99,7 @@ impl Member {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum Stage {
     Lobby,
     Play,
@@ -140,6 +140,14 @@ impl Room {
 
     pub fn game(&self) -> Option<&Training> {
         self.game.as_ref()
+    }
+
+    pub(crate) fn mail(&mut self) -> Vec<(Option<i32>, Message)> {
+        self.game
+            .as_mut()
+            .and_then(|g| g.mail.as_mut())
+            .map(std::mem::take)
+            .unwrap_or_default()
     }
 
     pub fn stage(&self) -> Stage {
@@ -341,6 +349,7 @@ impl Room {
         g.actors.clear();
         g.tick = self.tick;
         g.lobby = lobby;
+        g.mail = Some(Vec::new());
         g.settings.fx = false;
         if lobby {
             g.rules.preparation = 0.;

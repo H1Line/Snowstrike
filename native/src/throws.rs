@@ -14,8 +14,7 @@ pub const MAX_REWIND: usize = 18;
 pub const RADIUS: f64 = 0.11;
 pub const LIFETIME: f64 = 3.8;
 
-#[derive(Debug, Copy, Clone, Default, PartialEq, Eq)]
-#[cfg_attr(feature = "client", derive(serde::Serialize, serde::Deserialize))]
+#[derive(Debug, Copy, Clone, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[repr(u8)]
 pub enum Kind {
     #[default]
@@ -74,13 +73,13 @@ impl Ballistics {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum Collider {
     Terrain(Surface),
     Player { id: i32, head: bool },
 }
 
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Contact {
     pub point: Vec3,
     pub normal: Vec3,
@@ -139,7 +138,7 @@ impl Player {
     }
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, serde::Serialize, serde::Deserialize)]
 pub struct Shot {
     pub owner: i32,
     pub team: u8,
@@ -224,7 +223,7 @@ impl Shot {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum Launcher {
     Hand,
     Gun(Gun),
@@ -232,7 +231,7 @@ pub enum Launcher {
     Turret(u64),
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, serde::Serialize, serde::Deserialize)]
 pub struct Ball {
     pub shot: Shot,
     pub launcher: Launcher,

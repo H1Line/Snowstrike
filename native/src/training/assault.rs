@@ -13,7 +13,7 @@ const COUNTER_SECONDS: f64 = 90.;
 const TRANSITION_SECONDS: f64 = 10.;
 const INITIAL_LIVES: u8 = 15;
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug, serde::Serialize, serde::Deserialize)]
 pub enum Phase {
     Preparation,
     Normal,
@@ -23,7 +23,7 @@ pub enum Phase {
     Finished(u8),
 }
 
-#[derive(Clone, Copy, Default, PartialEq, Eq, Debug)]
+#[derive(Clone, Copy, Default, PartialEq, Eq, Debug, serde::Serialize, serde::Deserialize)]
 pub enum Status {
     #[default]
     Idle,
@@ -33,7 +33,7 @@ pub enum Status {
     Reversing,
 }
 
-#[derive(Clone, Copy, Default, Debug)]
+#[derive(Clone, Copy, Default, Debug, serde::Serialize, serde::Deserialize)]
 pub struct Site {
     pub progress: f64,
     pub status: Status,
@@ -75,7 +75,7 @@ impl Site {
     }
 }
 
-#[derive(Debug)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Assault {
     pub phase: Phase,
     pub sites: [Site; 2],
@@ -85,8 +85,11 @@ pub struct Assault {
     pub hold: f64,
     pub remaining: f64,
     pub counter_used: bool,
+    #[serde(skip)]
     paid: [[bool; 2]; 4],
+    #[serde(skip)]
     wave_checked: bool,
+    #[serde(skip)]
     saved: Option<([Site; 2], f64)>,
 }
 

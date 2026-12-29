@@ -19,7 +19,7 @@ pub struct Warning {
     pub kind: Kind,
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, serde::Serialize, serde::Deserialize)]
 pub(crate) struct Lock {
     id: u64,
     target: i32,
@@ -115,6 +115,12 @@ impl Simulation {
 }
 
 impl Ball {
+    pub(crate) fn valid_lock(&self) -> bool {
+        self.lock.is_none_or(|lock| {
+            lock.distance.is_finite() && lock.challenge.is_none_or(|n| n < RESPONSE_COUNT)
+        })
+    }
+
     pub(super) fn guide(&mut self, players: &[Player], random: &mut Random) {
         let Some(mut lock) = self.lock.take() else {
             return;

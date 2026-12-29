@@ -15,7 +15,7 @@ pub const HALF: f32 = CELL * 0.5;
 const REACH: f32 = 8.;
 const NORTH: Vec3 = Vec3::NEG_Z;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum Action {
     Wall,
     Floor,
@@ -24,7 +24,7 @@ pub enum Action {
     Edit,
 }
 
-#[derive(Clone, Copy, Debug, Hash, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Hash, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[repr(u8)]
 pub enum Kind {
     Wall,
@@ -56,7 +56,7 @@ impl Kind {
     }
 }
 
-#[derive(Clone, Copy, Debug, Hash, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Hash, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Key {
     pub cell: IVec3,
     pub kind: Kind,

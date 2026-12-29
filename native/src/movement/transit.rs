@@ -83,7 +83,7 @@ impl Cable {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum Stage {
     Lift,
     Board,
@@ -91,7 +91,7 @@ pub enum Stage {
     Lower,
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, serde::Serialize, serde::Deserialize)]
 pub struct Ride {
     pub index: usize,
     pub target: usize,
@@ -99,11 +99,12 @@ pub struct Ride {
     pub stage: Stage,
 }
 
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, serde::Serialize, serde::Deserialize)]
 pub struct Transit {
     pub ride: Option<Ride>,
     pub gliding: bool,
     pub flight: u16,
+    #[serde(skip)]
     pub highlight: Option<usize>,
     last_pad: Option<usize>,
     pad_delay: f64,
@@ -111,6 +112,7 @@ pub struct Transit {
     release_required: bool,
     use_ticks: u8,
     tap_ticks: u8,
+    #[serde(skip)]
     grace: u8,
 }
 
@@ -136,6 +138,17 @@ fn closest(a: Vec3, u: Vec3, b: Vec3, v: Vec3) -> (Vec3, Vec3) {
 }
 
 impl Transit {
+    pub(super) fn valid_on(&self, map: &Arena) -> bool {
+        self.last_pad.is_none_or(|i| i < map.transit.pads.len())
+            && self.pad_delay.is_finite()
+            && self.ride_delay.is_finite()
+            && self.ride.is_none_or(|r| {
+                r.index < map.transit.lines.len()
+                    && r.target < 2
+                    && (0.0..=1.0).contains(&r.fraction)
+            })
+    }
+
     pub fn aimed(&self, p: &Player, map: &Arena, grabbing: bool) -> Option<Ride> {
         if self.ride.is_some() || self.ride_delay > 0. {
             return None;

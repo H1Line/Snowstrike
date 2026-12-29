@@ -26,7 +26,7 @@ pub const OFFSETS: [Vec3; 5] = [
     vec3(2., 0., -3.),
 ];
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum Stage {
     Flight,
     Box,
@@ -35,13 +35,13 @@ pub enum Stage {
     Spent,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum Product {
     Salvo,
     Healing,
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, serde::Serialize, serde::Deserialize)]
 pub struct Package {
     pub id: u32,
     pub owner: i32,
@@ -65,7 +65,7 @@ impl Package {
     }
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, serde::Serialize, serde::Deserialize)]
 pub struct Salvo {
     pub owner: i32,
     pub team: u8,
@@ -106,7 +106,7 @@ impl Salvo {
     }
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, serde::Serialize, serde::Deserialize)]
 pub enum Request {
     Buy,
     BuyHeal(u8),
@@ -115,7 +115,7 @@ pub enum Request {
     Fire(Vec2),
 }
 
-#[derive(Debug, PartialEq, Eq, Clone, Copy)]
+#[derive(Debug, PartialEq, Eq, Clone, Copy, serde::Serialize, serde::Deserialize)]
 pub enum Delivery {
     Flying,
     Arrived,
@@ -140,14 +140,18 @@ impl Delivery {
     }
 }
 
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Supply {
     pub orders: Vec<Package>,
     pub shots: Vec<Salvo>,
+    #[serde(skip)]
     sequence: u32,
     wallet: BTreeMap<i32, u16>,
+    #[serde(skip)]
     salvage: BTreeMap<i32, u8>,
+    #[serde(skip)]
     assists: BTreeMap<(i32, i32), (u16, f64)>,
+    #[serde(skip)]
     requests: BTreeMap<i32, [f64; 5]>,
 }
 
@@ -441,8 +445,8 @@ impl Supply {
         players: &mut [Player],
         sim: &mut Simulation,
         now: f64,
-    ) -> usize {
-        let mut delivered = 0;
+    ) -> Vec<i32> {
+        let mut delivered = Vec::new();
         self.orders.retain_mut(|order| {
             let Some(p) = players.iter().find(|p| p.id == order.owner) else {
                 return false;
@@ -453,7 +457,7 @@ impl Supply {
             if order.stage == Stage::Flight && now >= order.time && p.hp > 0 {
                 order.position = p.position;
                 order.stage = Stage::Box;
-                delivered += usize::from(order.owner == players[0].id);
+                delivered.push(order.owner);
             }
             true
         });

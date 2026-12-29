@@ -12,7 +12,7 @@ pub use town::{Part, Piece};
 use crate::simulation::Unit;
 use glam::{Mat3, Quat, Vec3, Vec3Swizzles, vec3};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum Surface {
     Snow,
     Ice,

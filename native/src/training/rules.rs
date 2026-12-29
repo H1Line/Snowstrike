@@ -12,7 +12,7 @@ use crate::{
 use glam::Vec3;
 
 /// IDs are shared with the mode menu and the original command line.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[repr(u8)]
 pub enum Mode {
     #[default]
@@ -80,7 +80,7 @@ impl Mode {
     }
 }
 
-#[derive(Debug)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Rules {
     pub mode: Mode,
     /// Carrier player IDs, indexed by the team that owns the snowman.

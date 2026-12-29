@@ -8,7 +8,7 @@ use crate::{
 use glam::{Quat, Vec3, vec3};
 
 /// Physical keys stay put when the other gun slot is empty.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[repr(u8)]
 pub enum Slot {
     #[default]
@@ -29,8 +29,7 @@ impl Slot {
     ];
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-#[cfg_attr(feature = "client", derive(serde::Serialize, serde::Deserialize))]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[repr(u8)]
 pub enum Gadget {
     Rocket = 10,
@@ -76,8 +75,7 @@ impl Gadget {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-#[cfg_attr(feature = "client", derive(serde::Serialize, serde::Deserialize))]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[repr(u8)]
 pub enum Gun {
     Frost = 0,
@@ -191,7 +189,7 @@ impl Gun {
     }
 }
 
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct Arsenal {
     pub primary: Option<Gun>,
     pub backup: Option<Gun>,
@@ -209,6 +207,18 @@ pub struct Arsenal {
 }
 
 impl Arsenal {
+    pub(crate) fn valid(&self) -> bool {
+        self.primary.is_none_or(|g| g.slot() == Slot::Primary)
+            && self.backup.is_none_or(|g| g.slot() == Slot::Secondary)
+            && self.has(self.slot)
+            && self.charges <= self.gadget.map_or(0, Gadget::charges)
+            && self.refill.is_finite()
+            && self.equipped().all(|g| self.stock(g) <= g.stats().capacity)
+            && [self.kind, self.pending, self.regular, self.guided]
+                .iter()
+                .all(|&k| Gun::Guided.accepts(k))
+    }
+
     pub fn new(primary: Gun, backup: Gun) -> Self {
         Self::from_guns([primary, backup])
     }

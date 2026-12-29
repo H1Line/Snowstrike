@@ -21,7 +21,7 @@ use glam::{Vec3, vec3};
 
 pub const BLAST_RADIUS: f32 = 5.;
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, serde::Serialize, serde::Deserialize)]
 pub enum Event {
     Impact {
         contact: Contact,
@@ -49,7 +49,7 @@ pub enum Event {
     Horn,
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, serde::Serialize, serde::Deserialize)]
 pub struct Cloud {
     pub center: Vec3,
     pub remaining: f64,

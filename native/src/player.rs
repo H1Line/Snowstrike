@@ -23,7 +23,7 @@ pub enum Trigger {
     Cancel,
 }
 
-#[derive(Default, Debug, Clone)]
+#[derive(Default, Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Hand {
     pub wind: u8,
     pub cooldown: f64,
@@ -60,7 +60,7 @@ pub struct Pose {
     pub height: f32,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Player {
     pub id: i32,
     pub nick: String,
@@ -88,7 +88,9 @@ pub struct Player {
     pub hand: Hand,
     pub guns: Arsenal,
     pub ping_ms: u32,
+    pub(crate) warp_count: u32,
     pub view_age: u8,
+    #[serde(skip)]
     history: VecDeque<Pose>,
 }
 
@@ -121,6 +123,7 @@ impl Player {
             hand: Hand::default(),
             guns: Arsenal::default(),
             ping_ms: 0,
+            warp_count: 0,
             view_age: 0,
             history: VecDeque::with_capacity(MAX_REWIND + 2),
         }
@@ -137,6 +140,7 @@ impl Player {
         next.guns = self.guns.clone();
         next.guns.respawn();
         next.ping_ms = self.ping_ms;
+        next.warp_count = self.warp_count;
         *self = next;
     }
 
@@ -183,6 +187,7 @@ impl Player {
     }
 
     pub(crate) fn warp(&mut self, position: Vec3) {
+        self.warp_count = self.warp_count.wrapping_add(1);
         self.position = position;
         self.velocity = Vec3::ZERO;
         self.history.clear();
@@ -195,6 +200,10 @@ impl Player {
             self.recovery_left = 0;
             self.recovery_fraction = 0.;
         }
+    }
+
+    pub(crate) fn valid_recovery(&self) -> bool {
+        (-0.00001..=1.).contains(&self.recovery_fraction) && self.lemon_pulse.is_finite()
     }
 
     pub fn begin_recovery(&mut self) -> bool {

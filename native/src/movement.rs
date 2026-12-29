@@ -33,7 +33,7 @@ pub struct Movement {
     pub grab_pressed: bool,
 }
 
-#[derive(Default, Debug, Clone, Copy)]
+#[derive(Default, Debug, Clone, Copy, serde::Serialize, serde::Deserialize)]
 struct Climb {
     window: u8,
     frame: u8,
@@ -42,7 +42,7 @@ struct Climb {
     release: bool,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct Motion {
     pub transit: transit::Transit,
     pub landing_speed: f32,
@@ -56,6 +56,7 @@ pub struct Motion {
     pub ice: bool,
     pub wall: Vec3,
     pub slope: Vec3,
+    #[serde(skip)]
     pub(crate) bridge: Option<usize>,
     sprint_ticks: u8,
     jump_buffer: u8,
@@ -152,6 +153,19 @@ impl Climb {
 }
 
 impl Motion {
+    pub(crate) fn valid_on(&self, map: &Arena) -> bool {
+        self.climb.frame <= 19
+            && self.climb.start.is_finite()
+            && self.climb.finish.is_finite()
+            && self.slope.is_finite()
+            && self.wall.is_finite()
+            && self.slide.is_finite()
+            && self.grace.is_finite()
+            && self.wall_cd.is_finite()
+            && self.landing_speed.is_finite()
+            && self.transit.valid_on(map)
+    }
+
     pub(crate) fn leave_ground(&mut self) {
         self.grounded = false;
         self.grace = 0.;
