@@ -65,17 +65,40 @@ pub struct Signs {
 impl Signs {
     pub fn new() -> Result<Self> {
         use ab_glyph::{Font, FontRef, ScaleFont, point};
-        use snowstrike::arena::district::District;
+        use snowstrike::arena::{district::District, outskirts::Outskirts};
         let font = FontRef::try_from_slice(include_bytes!("../../../Assets/fonts/Inter.ttf"))?;
         let mut regions = Regions::new();
         let dim = LABEL_SIZE as usize;
         let mut texels = vec![[0, 0, 0, 0]; dim * dim];
-        let mut y = 0;
-        for sign in District::signs() {
+        let (mut x, mut y, mut row_height) = (0, 0, 0);
+        for sign in District::signs().iter().chain(Outskirts::signs()) {
             if regions.contains_key(sign.text) {
                 continue;
             }
-            let scale = sign.size * font.height_unscaled() / font.units_per_em().unwrap();
+            // Label3D used the engine's default font. Fit the bundled Inter
+            // outlines to the original advances (pixels at 94 and 54 pt).
+            let mut scale = ab_glyph::PxScale::from(
+                sign.size * font.height_unscaled() / font.units_per_em().unwrap(),
+            );
+            let natural: f32 = sign
+                .text
+                .chars()
+                .map(|ch| font.as_scaled(scale).h_advance(font.glyph_id(ch)))
+                .sum();
+            let advance = match sign.text {
+                "A" | "B" => 62.,
+                "C" => 60.,
+                "D" => 69.,
+                "ГСК  •  98" => 411.,
+                "КОТЕЛЬНАЯ" => 561.,
+                "ШКОЛА  № 98" => 641.,
+                "ЛЕДОВАЯ ТРАССА" => 475.,
+                "ЦЕХ СБОРКИ" => 340.,
+                "ПОЛИГОН ХУА" => 394.,
+                "МЕТЕОСТАНЦИЯ" => 443.,
+                _ => natural,
+            };
+            scale.x *= advance / natural.max(1.);
             let scaled = font.as_scaled(scale);
             let mut glyphs = Vec::new();
             let mut pen = 0.;
@@ -88,16 +111,22 @@ impl Signs {
                 }
                 pen += scaled.h_advance(id);
             }
-            let border = sign.outline as usize;
+            let border = (sign.outline * 0.25).round() as usize;
             let pad = border + 4;
             let w = pen.ceil() as usize + 2 * pad;
             let h = sign.size as usize + 2 * pad;
+            if x + w > dim {
+                y += row_height + 8;
+                x = 0;
+                row_height = 0;
+            }
+            row_height = row_height.max(h);
             ensure!(w <= dim && y + h <= dim, "district label atlas overflow");
             let mut ink = vec![0u8; w * h];
             for g in glyphs {
                 let bounds = g.px_bounds();
                 let left = pad as i32 + bounds.min.x as i32;
-                let top = (h as f32 * 0.5 + sign.size * 0.36 + bounds.min.y).round() as i32;
+                let top = (h as f32 * 0.5 + sign.size * 0.39 + bounds.min.y).round() as i32;
                 g.draw(|x, y, coverage| {
                     let x = (x as i32 + left) as usize;
                     let y = (y as i32 + top) as usize;
@@ -119,7 +148,7 @@ impl Signs {
                             continue;
                         }
                         let dx = (border * border - (dy * dy) as usize).isqrt();
-                        let start = (y + j) * dim;
+                        let start = (y + j) * dim + x;
                         let line = &mut texels
                             [start + col.saturating_sub(dx)..=start + (col + dx).min(w - 1)];
                         for pixel in line {
@@ -129,15 +158,15 @@ impl Signs {
                 }
             }
             for (i, &value) in ink.iter().enumerate() {
-                let dest = &mut texels[(y + i / w) * dim + i % w];
+                let dest = &mut texels[(y + i / w) * dim + x + i % w];
                 let blend = value as f32 / 255.;
                 for (j, ch) in dest[..3].iter_mut().enumerate() {
                     *ch = ((1. - blend) * f32::from(sign.edge[j]) + blend * f32::from(sign.tint[j]))
                         .round() as u8;
                 }
             }
-            regions.insert(sign.text, [0., y as f32, w as f32, h as f32]);
-            y += h + 8;
+            regions.insert(sign.text, [x as f32, y as f32, w as f32, h as f32]);
+            x += w + 8;
         }
         Ok(Self { texels, regions })
     }

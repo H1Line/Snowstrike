@@ -184,7 +184,7 @@ impl<'a> Builder<'a> {
     pub fn trampoline(&mut self, at: Vec3) {
         self.map.transit.pads.push(Pad {
             section: 0,
-            origin: at.rotate_y(self.yaw) + Vec3::Y * 0.04,
+            origin: at,
             landing: None,
         });
     }

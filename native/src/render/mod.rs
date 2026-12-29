@@ -116,7 +116,7 @@ struct World {
     sky: RenderPipeline,
     opaque: RenderPipeline,
     smoke: RenderPipeline,
-    shadow_pipeline: RenderPipeline,
+    shadow_pipeline: [RenderPipeline; 4],
     depth: TextureView,
     shadow: TextureView,
     icons: TextureView,
@@ -128,7 +128,8 @@ struct World {
 
 impl World {
     fn new(device: &Device, queue: &Queue) -> Result<Self> {
-        let shadow = gpu::target(device, "sun depth", (2048, 2048), DEPTH);
+        let extent = scene::SHADOW_TILE * 2;
+        let shadow = gpu::target(device, "sun depth", (extent, extent), DEPTH);
         let depth = gpu::target(device, "scene depth", SIZE, DEPTH);
         let icons = gpu::target(
             device,
@@ -192,13 +193,15 @@ impl World {
             ..world
         }
         .build(device, "dusk");
-        let shadow_pipeline = Pipeline {
-            vertex: "shadow_vs",
-            fragment: None,
-            layouts: &[&frame_layout],
-            ..world
-        }
-        .build(device, "sun");
+        let shadow_pipeline = ["shadow0", "shadow1", "shadow2", "shadow3"].map(|vertex| {
+            Pipeline {
+                vertex,
+                fragment: None,
+                layouts: &[&frame_layout],
+                ..world
+            }
+            .build(device, "sun")
+        });
         let scene = Scene::new(device, signs.regions)?;
         Ok(Self {
             scene,
@@ -243,9 +246,26 @@ impl World {
                 depth_stencil_attachment: depth_attachment(&self.shadow),
                 ..Default::default()
             });
-            pass.set_pipeline(&self.shadow_pipeline);
             pass.set_bind_group(0, &self.frame_group, &[]);
-            self.scene.draw(&mut pass, Layer::World);
+            let count = if game.arena.pieces.is_empty() || game.ceremony.is_some() {
+                1
+            } else {
+                4
+            };
+            for (i, pipeline) in self.shadow_pipeline[..count].iter().enumerate() {
+                let size = scene::SHADOW_TILE as f32;
+                pass.set_viewport(
+                    (i % 2) as f32 * size,
+                    (i / 2) as f32 * size,
+                    size,
+                    size,
+                    0.,
+                    1.,
+                );
+                pass.set_pipeline(pipeline);
+                self.scene.draw(&mut pass, Layer::World);
+                self.scene.draw(&mut pass, Layer::Casters(i));
+            }
         }
         if !self.icons_ready {
             let depth = gpu::target(
@@ -305,6 +325,7 @@ impl World {
         pass.set_pipeline(&self.opaque);
         pass.set_bind_group(1, &self.materials, &[]);
         self.scene.draw(&mut pass, Layer::World);
+        self.scene.draw(&mut pass, Layer::Scenery);
         self.scene.draw(&mut pass, Layer::Effect);
         if !game.sim.clouds.is_empty() || !game.arena.pieces.is_empty() {
             pass.set_pipeline(&self.smoke);
@@ -495,6 +516,7 @@ impl Renderer {
 #[cfg(test)]
 mod tests {
     mod assault;
+    mod outskirts;
     use super::*;
     use snowstrike::{
         DT,
@@ -505,6 +527,42 @@ mod tests {
     fn rgb(pixels: &[u8], x: usize, y: usize) -> [u8; 3] {
         let i = 4 * (y * SIZE.0 as usize + x);
         pixels[i..i + 3].try_into().unwrap()
+    }
+
+    fn map_frame(renderer: &mut Renderer, game: &Training, ui: &Overlay) -> Result<Vec<u8>> {
+        let mut encoder = renderer.device.create_command_encoder(&Default::default());
+        renderer.world.draw(
+            &renderer.device,
+            &renderer.queue,
+            &mut encoder,
+            &renderer.output,
+            game,
+            ui,
+        );
+        renderer.queue.submit([encoder.finish()]);
+        renderer.pixels()
+    }
+
+    fn check_samples(pixels: &[u8], i: usize, samples: [(usize, usize, [u8; 3]); 4]) {
+        for (x, y, want) in samples {
+            let mut sum = [0_u32; 3];
+            for row in y - 16..y + 16 {
+                for col in x - 16..x + 16 {
+                    let value = rgb(pixels, col, row);
+                    for (dst, c) in sum.iter_mut().zip(value) {
+                        *dst += u32::from(c);
+                    }
+                }
+            }
+            let actual = sum.map(|s| (s / 1024) as u8);
+            assert!(
+                actual
+                    .into_iter()
+                    .zip(want)
+                    .all(|(a, b)| a.abs_diff(b) < 12),
+                "view {i} ({x},{y}) {actual:?} expected {want:?}"
+            );
+        }
     }
 
     #[test]
@@ -528,19 +586,7 @@ mod tests {
         ui.show_practice(&mut game);
         game.arena = Arena::new(Map::District);
         game.settings.fx = false;
-        let mut draw = |game: &Training| {
-            let mut encoder = renderer.device.create_command_encoder(&Default::default());
-            renderer.world.draw(
-                &renderer.device,
-                &renderer.queue,
-                &mut encoder,
-                &renderer.output,
-                game,
-                &ui,
-            );
-            renderer.queue.submit([encoder.finish()]);
-            renderer.pixels()
-        };
+        let mut draw = |game: &Training| map_frame(&mut renderer, game, &ui);
         // Means of 32 × 32 patches in the original frames. Include the
         // inside of a zipline post to catch incorrect face winding. Reverse
         // views cover the dark side of buildings, lamps and long shadows.
@@ -668,25 +714,7 @@ mod tests {
                 fov: 77.,
             };
             let pixels = draw(&game)?;
-            for (x, y, want) in samples[i] {
-                let mut sum = [0_u32; 3];
-                for row in y - 16..y + 16 {
-                    for col in x - 16..x + 16 {
-                        let value = rgb(&pixels, col, row);
-                        for (dst, c) in sum.iter_mut().zip(value) {
-                            *dst += u32::from(c);
-                        }
-                    }
-                }
-                let actual = sum.map(|s| (s / 1024) as u8);
-                assert!(
-                    actual
-                        .into_iter()
-                        .zip(want)
-                        .all(|(a, b)| a.abs_diff(b) < 12),
-                    "view {i} ({x},{y}) {actual:?} expected {want:?}"
-                );
-            }
+            check_samples(&pixels, i, samples[i]);
         }
         game.arena.activate(0, None, None);
         let line = game.arena.transit.lines[0];

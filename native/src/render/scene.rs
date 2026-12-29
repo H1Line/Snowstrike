@@ -1,6 +1,8 @@
+mod outskirts;
+
 use super::{
     mesh::{
-        CLOTH, COLORS, CONTACT, GROUND, LIT, Mesh, PAINT, SLEEVE, SOLID, TOWN, UNLIT, Vertex, rgb,
+        CLOTH, COLORS, CONTACT, LIT, Mesh, PAINT, SIGN, SLEEVE, SOLID, TOWN, UNLIT, Vertex, rgb,
     },
     winter::{Bones, Rig, Winter},
 };
@@ -9,11 +11,11 @@ use anyhow::Result;
 use bytemuck::{Pod, Zeroable};
 use glam::{Mat4, Quat, Vec2, Vec3, vec3};
 use snowstrike::{
-    arena::{Map, Part, PropKind},
+    arena::{Map, Part, PropKind, outskirts::Outskirts},
     player::Player,
     throws::{Kind, Launcher},
     training::{MAX_BOTS, Mode, Rules, Training},
-    view::{GRIP_TWIST, Hands, actor::Actor, palm_frame, smooth},
+    view::{Camera, GRIP_TWIST, Hands, VIEW, actor::Actor, palm_frame, smooth},
     weapons::{Gadget, Gun, Slot},
 };
 use std::{collections::BTreeMap, ops::Range};
@@ -25,6 +27,36 @@ pub const CELL: u32 = 160;
 pub const HAND_BASE: usize = 12;
 pub const ITEM_BASE: usize = 23;
 pub const BLADE: usize = 11;
+pub const SHADOW_TILE: u32 = 2048;
+const SPLITS: [f32; 4] = [10.5, 21., 52.5, 105.];
+
+// Each split covers the bounding sphere of a slice of the camera frustum.
+// Align its centre to whole texels in light space to keep still shadows from
+// swimming as the player walks. Leave room for tall casters behind the eye.
+fn cascades(camera: Camera, sun: Vec3) -> ([Mat4; 4], [f32; 4]) {
+    let view = Mat4::look_at_rh(Vec3::ZERO, -sun, Vec3::Y);
+    let slope = (camera.fov.to_radians() * 0.5).tan() * VIEW.length() / VIEW.y;
+    let mut near = 0.04;
+    let mut pitch = [0.; 4];
+    let projections = std::array::from_fn(|i| {
+        let far = SPLITS[i];
+        let center = camera.eye + camera.orientation * Vec3::NEG_Z * ((near + far) * 0.5);
+        let radius = (slope * far).hypot((far - near) * 0.5) * 1.002;
+        near = far;
+        pitch[i] = radius * 2. / SHADOW_TILE as f32;
+        let mid = view.transform_point3(center);
+        let aligned = (mid / pitch[i]).round() * pitch[i];
+        Mat4::orthographic_rh(
+            aligned.x - radius,
+            aligned.x + radius,
+            aligned.y - radius,
+            aligned.y + radius,
+            -mid.z - radius - 40.,
+            -mid.z + radius,
+        ) * view
+    });
+    (projections, pitch)
+}
 
 #[repr(C)]
 #[derive(Clone, Copy, Pod, Zeroable)]
@@ -32,7 +64,9 @@ pub struct Frame {
     projection: [[f32; 4]; 4],
     inv_projection: [[f32; 4]; 4],
     camera: [[f32; 4]; 4],
-    light: [[f32; 4]; 4],
+    light: [[[f32; 4]; 4]; 4],
+    split: [f32; 4],
+    texel: [f32; 4],
     eye: [f32; 4],
     atmosphere: [f32; 4],
     sun: [f32; 4],
@@ -52,21 +86,18 @@ impl Frame {
         } else {
             vec3(-0.365, 0.629, 0.686)
         };
-        let center = if town {
-            c.eye + c.orientation * Vec3::NEG_Z * 44.
+        let (light, texel) = if town {
+            cascades(c, sun)
         } else {
-            Vec3::ZERO
+            let (w, h) = if game.ceremony.is_some() {
+                (12., 10.)
+            } else {
+                (44., 40.)
+            };
+            let light = Mat4::orthographic_rh(-w, w, -h, h, 1., 145.)
+                * Mat4::look_at_rh(sun * 70., Vec3::ZERO, Vec3::Y);
+            ([light; 4], [0.; 4])
         };
-        let (w, h) = if game.ceremony.is_some() {
-            (12., 10.)
-        } else if town {
-            (73., 73.)
-        } else {
-            (44., 40.)
-        };
-        let (offset, far) = if town { (100., 201.) } else { (70., 145.) };
-        let light = Mat4::orthographic_rh(-w, w, -h, h, 1., far)
-            * Mat4::look_at_rh(center + sun * offset, center, Vec3::Y);
         let mut lights = [[[0.; 4]; 2]; 24];
         let mut ground_count = 0;
         let count = if game.ceremony.is_some() {
@@ -112,10 +143,18 @@ impl Frame {
             projection: vp.to_cols_array_2d(),
             inv_projection: vp.inverse().to_cols_array_2d(),
             camera: Mat4::from_rotation_translation(c.orientation, c.eye).to_cols_array_2d(),
-            light: light.to_cols_array_2d(),
+            light: light.map(|m| m.to_cols_array_2d()),
+            texel,
+            split: SPLITS,
             eye: c.eye.extend(count as f32).to_array(),
             sun: sun.extend(ground_count as f32).to_array(),
-            atmosphere: if town {
+            atmosphere: if town && let Some(level) = &game.arena.outskirts {
+                if level.storm.outside(c.eye) {
+                    [0.81, 0.9, 1., 0.21]
+                } else {
+                    [0.53, 0.59, 0.78, 0.0036]
+                }
+            } else if town {
                 [0.53, 0.59, 0.78, 0.0048]
             } else {
                 [0.529, 0.588, 0.718, 0.008]
@@ -173,12 +212,23 @@ impl Instance {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Layer {
     World,
+    Casters(usize),
+    Scenery,
     Contact,
     Effect,
     Cloud,
     Hands,
     Preview,
     Icon(usize),
+}
+
+// Clip local bounds against the six projection planes. A prop behind the
+// player can still cast a visible shadow, so test the two views independently.
+fn intersects(clip: Mat4, center: Vec3, half: Vec3) -> bool {
+    let [x, y, z, w] = std::array::from_fn(|i| clip.row(i));
+    [w + x, w - x, w + y, w - y, z, w - z]
+        .into_iter()
+        .all(|plane| plane.dot(center.extend(1.)) + plane.truncate().abs().dot(half) >= -0.001)
 }
 
 struct Call {
@@ -266,6 +316,7 @@ pub struct Scene {
     plane: Range<u32>,
     town: Vec<Range<u32>>,
     signs: super::district::Regions,
+    outskirts: outskirts::Scenery,
     props: BTreeMap<PropKind, (Range<u32>, f32)>,
     frozen: Range<u32>,
     orbs: Vec<Range<u32>>,
@@ -375,6 +426,7 @@ impl Scene {
         let sphere = library.add(&Mesh::sphere(9, 6));
         let sleeve = library.add(&Mesh::sleeve());
         let plane = library.add(&Mesh::plane());
+        let outskirts = outskirts::Scenery::new(&mut library);
         let town = Part::ALL
             .iter()
             .map(|&part| super::district::load(part).map(|m| library.add(&m)))
@@ -574,6 +626,7 @@ impl Scene {
             plane,
             town,
             signs,
+            outskirts,
             props,
             frozen,
             orbs,
@@ -737,27 +790,34 @@ impl Scene {
             b.push(
                 Layer::World,
                 &self.plane,
-                Instance::new(Mat4::from_scale(ground), GROUND, 0.),
+                outskirts::snow(Mat4::from_scale(ground), game.arena.outskirts.is_some()),
             );
             let eye = game.view.camera.eye;
-            if let Some(district) = &game.arena.district {
-                for sign in district.signs {
-                    if sign.at.distance_squared(eye) > 70. * 70. {
-                        continue;
-                    }
-                    let region = self.signs[sign.text];
-                    let pose = Mat4::from_scale_rotation_translation(
-                        vec3(region[2] * sign.pixels, 1., region[3] * sign.pixels),
-                        Quat::from_rotation_y(sign.yaw)
-                            * Quat::from_rotation_x(-std::f32::consts::FRAC_PI_2),
-                        sign.at,
-                    );
-                    let mut instance = Instance::new(pose, -9., 0.);
-                    instance.tint = region.map(|v| v / super::district::LABEL_SIZE as f32);
-                    b.push(Layer::Contact, &self.plane, instance);
+            let (signs, range) = if let Some(level) = &game.arena.outskirts {
+                self.outskirts.stage(b, game, level, &self.cube);
+                (Outskirts::signs(), 65.)
+            } else {
+                (game.arena.district.as_ref().unwrap().signs, 70.)
+            };
+            for sign in signs {
+                if sign.at.distance_squared(eye) > range * range {
+                    continue;
                 }
+                let region = self.signs[sign.text];
+                let pose = Mat4::from_scale_rotation_translation(
+                    vec3(region[2] * sign.pixels, 1., region[3] * sign.pixels),
+                    Quat::from_rotation_y(sign.yaw)
+                        * Quat::from_rotation_x(-std::f32::consts::FRAC_PI_2),
+                    sign.at,
+                );
+                let mut instance = Instance::new(pose, SIGN, 0.);
+                instance.tint = region.map(|v| v / super::district::LABEL_SIZE as f32);
+                b.push(Layer::Contact, &self.plane, instance);
             }
+            let projection = Mat4::from_cols_array_2d(&frame.projection);
+            let lights = frame.light.map(|m| Mat4::from_cols_array_2d(&m));
             let mut visible = Vec::new();
+            let mut shadows = [const { Vec::new() }; 4];
             for piece in &game.arena.pieces {
                 if let Some(gate) = piece.gate
                     && game
@@ -781,15 +841,31 @@ impl Scene {
                         Instance::new(shadow, CONTACT, 0.),
                     );
                 }
-                visible.push(piece);
+                let (min, size) = piece.part.bounds().expect("loaded town mesh");
+                let half = size * 0.5;
+                let center = min + half;
+                if intersects(projection * piece.pose, center, half) {
+                    visible.push(piece);
+                }
+                for (casters, light) in shadows.iter_mut().zip(lights) {
+                    if intersects(light * piece.pose, center, half) {
+                        casters.push(piece);
+                    }
+                }
             }
-            visible.sort_unstable_by_key(|p| p.part);
-            for piece in visible {
-                b.push(
-                    Layer::World,
-                    &self.town[piece.part as usize],
-                    Instance::new(piece.pose, TOWN, 0.),
-                );
+            let casters = shadows
+                .into_iter()
+                .enumerate()
+                .map(|(i, list)| (Layer::Casters(i), list));
+            for (layer, mut list) in std::iter::once((Layer::Scenery, visible)).chain(casters) {
+                list.sort_unstable_by_key(|p| p.part);
+                for piece in list {
+                    b.push(
+                        layer,
+                        &self.town[piece.part as usize],
+                        Instance::new(piece.pose, TOWN, 0.),
+                    );
+                }
             }
         }
         if let Some(i) = game.motion.transit.highlight {
@@ -952,6 +1028,16 @@ impl Scene {
             } else {
                 1450
             };
+            let gravity = if game
+                .arena
+                .outskirts
+                .as_ref()
+                .is_some_and(|o| o.storm.outside(v.camera.eye))
+            {
+                vec3(17., -4., 4.)
+            } else {
+                vec3(0.18, -0.58, 0.025)
+            };
             for _ in 0..flakes {
                 let t = (random() * 7. + (v.timer * 24.).floor() / 24.).rem_euclid(7.);
                 let pos =
@@ -960,7 +1046,7 @@ impl Scene {
                         random() * if town { 8. } else { 6. },
                         (random() - 0.5) * size.y,
                     ) + vec3(0.6, -1., 0.1).normalize() * (0.45 + random() * 0.6) * t
-                        + vec3(0.18, -0.58, 0.025) * (0.5 * t * t);
+                        + gravity * (0.5 * t * t);
                 if pos.y > 0. {
                     let flake = Mat4::from_scale_rotation_translation(
                         vec3(0.046, 0.046, 0.001),

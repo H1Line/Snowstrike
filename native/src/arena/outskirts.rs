@@ -8,6 +8,8 @@ use std::{f32::consts::FRAC_PI_2, sync::LazyLock};
 
 pub const HALF: f32 = 210.;
 pub const COLORS: [u32; 4] = [0xf55e36, 0x45b4e8, 0x40c792, 0xb78cf3];
+pub const CAMPS: [(f32, f32); 4] = [(81., 33.), (149., 39.), (86., 41.), (174., 42.)];
+pub const ANTENNAS: [Option<(f32, f32)>; 4] = [Some((119., 53.)), None, None, Some((195., 111.))];
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Storm {
@@ -71,6 +73,12 @@ impl Default for Outskirts {
 }
 
 impl Outskirts {
+    pub fn trampolines(quarter: usize) -> [Vec3; 4] {
+        let yaw = quarter as f32 * FRAC_PI_2;
+        [(0., 160.), (-9., 64.), (121., 25.), (116., 134.)]
+            .map(|(x, z)| vec3(x, 0.04, z).rotate_y(yaw))
+    }
+
     pub fn surface(map: &Arena, at: Vec3) -> Vec3 {
         map.ray(at.with_y(60.), at.with_y(-1.), false)
             .map_or(at, |hit| hit.point)

@@ -9,7 +9,9 @@ struct Scene {
     projection: mat4x4f,
     inv_projection: mat4x4f,
     camera: mat4x4f,
-    light: mat4x4f,
+    light: array<mat4x4f,4>,
+    split: vec4f,
+    texel: vec4f,
     eye: vec4f,
     atmosphere: vec4f,
     sun: vec4f,
@@ -68,14 +70,35 @@ fn transform(v:Vertex) -> mat4x4f {
     return model*skin;
 }
 
-@vertex fn shadow_vs(v:Vertex)->@builtin(position) vec4f {
-    return scene.light * transform(v) * vec4f(v.position,1.);
+fn shadow_vertex(v:Vertex,i:u32)->vec4f {
+    let pose=transform(v);
+    if v.params.x== -11. && dot((pose*v.weights).xyz,scene.sun.xyz)<=0. {
+        return vec4f(0.,0.,2.,1.);
+    }
+    return scene.light[i]*pose*vec4f(v.position,1.);
+}
+@vertex fn shadow0(v:Vertex)->@builtin(position) vec4f {
+    return shadow_vertex(v,0u);
+}
+@vertex fn shadow1(v:Vertex)->@builtin(position) vec4f {
+    return shadow_vertex(v,1u);
+}
+@vertex fn shadow2(v:Vertex)->@builtin(position) vec4f {
+    return shadow_vertex(v,2u);
+}
+@vertex fn shadow3(v:Vertex)->@builtin(position) vec4f {
+    return shadow_vertex(v,3u);
 }
 
 @vertex fn world_vs(v:Vertex)->Varyings {
     let model=transform(v);
     let at=model*vec4f(v.position,1.);
     var n=normalize((model*vec4f(v.normal,0.)).xyz);
+    if v.params.x== -7. {
+        // The same mesh is stretched into both low hills and high ridges.
+        let scales=vec3f(dot(v.mx.xyz,v.mx.xyz),dot(v.my.xyz,v.my.xyz),dot(v.mz.xyz,v.mz.xyz));
+        n=normalize((model*vec4f(v.normal/scales,0.)).xyz);
+    }
     var world=at.xyz;
     var clip=scene.projection*at;
     // The hand has its own fixed projection, independent of the world FOV.
@@ -116,7 +139,22 @@ struct Sky {
     sky+=vec3f(0.97,0.78,0.44)*(1.-smoothstep(0.043,0.045,m))+vec3f(0.095*exp(-m*6.));
     let s=floor(p*95.);
     if h>0.24 && fract(sin(dot(s,vec2f(63.12,35.14)))*4381.5)>0.998 {sky+=vec3f(0.46);}
-    return vec4f(mix(sky,scene.atmosphere.rgb,select(0.07,0.065,scene.atmosphere.w<0.008)),1.);
+    let fog=scene.atmosphere.w;
+    let amount=select(select(0.07,0.065,fog<0.008),0.04,fog<0.004);
+    return vec4f(mix(sky,scene.atmosphere.rgb,select(amount,1.,fog>0.2)),1.);
+}
+
+// Maps/blizzard.gdshader. Three translucent veils share one world-space gust.
+fn blizzard(world:vec3f,time:f32)->vec4f {
+    let x=world.x+world.z;
+    let y=world.y;
+    let gust=sin(x*0.31+y*0.63-time*2.)+sin(x*0.61-y*0.45-time*3.1);
+    let p=vec2f(x*0.59-time*6.,y*2.7+x*0.32+time*3.);
+    let seed=fract(sin(dot(floor(p),vec2f(23.61,74.19)))*4287.);
+    let flakes=step(0.87,seed)*(1.-smoothstep(0.06,0.3,length(fract(p)-vec2f(0.5))));
+    let color=mix(vec3f(0.48,0.69,0.91),vec3f(0.98,1.,1.),0.49+gust*0.13+flakes*0.24);
+    let alpha=(0.57+0.09*gust+flakes*0.18)*(1.-smoothstep(24.,55.,y+gust*3.));
+    return vec4f(color,alpha);
 }
 
 fn wardrobe(v:Varyings,pixel:vec3f,n:vec3f,view:vec3f,uv_dx:vec2f,uv_dy:vec2f)->vec3f {
@@ -165,14 +203,20 @@ fn lay_paint(base:vec3f,stroke:vec3f,light:f32,strength:f32)->vec3f {
     return clamp(mix(base,wash,strength),vec3f(0.012,0.012,0.026),vec3f(1.));
 }
 
-fn visibility(point:vec3f)->f32 {
-    let light=scene.light*vec4f(point,1.);
-    let uv=light.xy*vec2f(0.5,-0.5)+vec2f(0.5);
-    if any(uv<vec2f(0.)) || any(uv>vec2f(1.)) { return 1.; }
-    return textureSampleCompareLevel(shadow_map,shadow_sampler,uv,light.z-0.0007);
+fn shadow_uv(point:vec3f, cascade:u32) -> vec3f {
+    let light = scene.light[cascade]*vec4f(point,1.);
+    let origin = vec2f(f32(cascade%2u),f32(cascade/2u))*0.5;
+    return vec3f(origin+light.xy*vec2f(0.25,-0.25)+vec2f(0.25),light.z);
 }
 
-fn lamps_near(point:vec3f,n:vec3f,count:u32)->vec3f {
+fn visibility(point:vec3f)->f32 {
+    if scene.texel.x>0. {return town_shadow(point,vec3f(0.,1.,0.));}
+    let uv=shadow_uv(point,0u);
+    if any(uv.xy<vec2f(0.)) || any(uv.xy>vec2f(0.5)) {return 1.;}
+    return textureSampleCompareLevel(shadow_map,shadow_sampler,uv.xy,uv.z-0.0007);
+}
+
+fn lamps_near(point:vec3f,n:vec3f,count:u32,paint:vec3f,f0:vec3f,roughness:f32)->vec3f {
     var radiance=vec3f(0.);
     for (var i=0u; i<count; i++) {
         let lamp=scene.lights[i];
@@ -183,14 +227,19 @@ fn lamps_near(point:vec3f,n:vec3f,count:u32)->vec3f {
             let d=max(0.001,sqrt(d2));
             let fade=1.-pow(d/r,4.);
             let flux=fade*fade*pow(max(d,0.5),-lamp.color_attenuation.w);
-            radiance+=lamp.color_attenuation.rgb*flux*max(0.,dot(n,direction)/d);
+            let l=direction/d;
+            var color=paint;
+            if roughness>0. {
+                color+=highlight(n,normalize(scene.eye.xyz-point),l,f0,roughness);
+            }
+            radiance+=color*lamp.color_attenuation.rgb*flux*max(0.,dot(n,l));
         }
     }
     return radiance;
 }
 
 fn lamplight(point:vec3f,n:vec3f)->vec3f {
-    return lamps_near(point,n,u32(scene.eye.w));
+    return lamps_near(point,n,u32(scene.eye.w),vec3f(1.),vec3f(0.),0.);
 }
 
 fn drift_hash(p:vec2f)->f32 {
@@ -230,34 +279,66 @@ fn srgb_rgb(rgb:vec3f)->vec3f {
     return select(1.055*pow(max(rgb,vec3f(0.)),vec3f(1./2.4))-0.055,rgb*12.92,rgb<=vec3f(0.0031308));
 }
 
-fn town_shadow(point:vec3f)->f32 {
-    let light=scene.light*vec4f(point,1.);
-    let uv=light.xy*vec2f(0.5,-0.5)+vec2f(0.5);
+fn town_shadow(point:vec3f,normal:vec3f)->f32 {
     let z=-dot(point-scene.eye.xyz,scene.camera[2].xyz);
-    if any(uv<vec2f(0.)) || any(uv>vec2f(1.)) || z>=105. {return 1.;}
-    // Approximate the widening penumbra of the original cascades with a
-    // single depth map. Fade out over the last fifth of the 105 m range.
-    let width=clamp(z*0.034,0.15,2.4);
-    let dx=vec2f(width/f32(textureDimensions(shadow_map).x),0.);
+    if z>=scene.split.w {return 1.;}
+    let index=select(select(0u,1u,z>scene.split.x),select(2u,3u,z>scene.split.z),z>scene.split.y);
+    let texel=scene.texel[index];
+    let cosine=clamp(dot(normal,scene.sun.xyz),0.,1.);
+    let bias=2.*texel*sqrt(1.-cosine*cosine);
+    let sample_point=point+normal*bias+scene.sun.xyz*texel*0.4;
+    let shadow=shadow_uv(sample_point,index);
+    let scale=0.65/f32(textureDimensions(shadow_map).x);
+    let dx=vec2f(scale,0.);
     let dy=dx.yx;
-    let d=light.z-(0.00063+0.00070*width);
-    let a=textureSampleCompareLevel(shadow_map,shadow_sampler,uv-dx-dy,d);
-    let b=textureSampleCompareLevel(shadow_map,shadow_sampler,uv+dx-dy,d);
-    let c=textureSampleCompareLevel(shadow_map,shadow_sampler,uv-dx+dy,d);
-    let e=textureSampleCompareLevel(shadow_map,shadow_sampler,uv+dx+dy,d);
-    return mix((a+b+c+e)*0.25,1.,smoothstep(84.,105.,z));
+    let a=textureSampleCompareLevel(shadow_map,shadow_sampler,shadow.xy-dx-dy,shadow.z);
+    let b=textureSampleCompareLevel(shadow_map,shadow_sampler,shadow.xy+dx-dy,shadow.z);
+    let c=textureSampleCompareLevel(shadow_map,shadow_sampler,shadow.xy-dx+dy,shadow.z);
+    let e=textureSampleCompareLevel(shadow_map,shadow_sampler,shadow.xy+dx+dy,shadow.z);
+    return mix((a+b+c+e)*0.25,1.,smoothstep(scene.split.w*0.8,scene.split.w,z));
+}
+
+// GGX highlights of the low sun on the painted metal and the radar masts.
+fn highlight(n:vec3f,view:vec3f,l:vec3f,f0:vec3f,roughness:f32)->vec3f {
+    let h=normalize(l+view);
+    let nv=max(0.001,dot(n,view));
+    let nl=max(0.001,dot(n,l));
+    let nh=clamp(dot(n,h),0.,1.);
+    let lh=clamp(dot(l,h),0.,1.);
+    let alpha=max(0.005,roughness*roughness);
+    let d=alpha/(1.+nh*nh*(alpha*alpha-1.));
+    let visibility=0.5/mix(2.*nv*nl,nv+nl,alpha);
+    let f=f0+(vec3f(1.)-f0)*pow(1.-lh,5.);
+    return f*(visibility*d*d);
 }
 
 fn town_light(point:vec3f,n:vec3f,pigment:vec3f,emission:vec3f,ao:f32,
-              specular:f32,lamps:vec3f,fog:f32)->vec4f {
+              material:vec3f,lamp_count:u32,fog:f32)->vec4f {
     let albedo=linear_rgb(pigment);
     let ambient=linear_rgb(vec3f(0.72,0.79,1.))*0.32;
     let sun=linear_rgb(vec3f(1.,0.79,0.76))*0.43;
     let scatter=linear_rgb(scene.atmosphere.rgb);
     let light_ao=mix(1.,ao,0.27);
-    let indirect=(albedo+vec3f(specular))*(ambient*ao+lamps*light_ao)+linear_rgb(emission);
-    let direct=town_shadow(point)*max(0.,dot(n,scene.sun.xyz));
-    let diffuse=albedo*sun*direct*(1.-fog)*light_ao;
+    var paint=albedo;
+    var reflected=vec3f(0.);
+    var specular=vec3f(0.);
+    var f0=vec3f(0.);
+    if material.x>0. {
+        let view=normalize(scene.eye.xyz-point);
+        let roughness=material.y;
+        let metallic=material.z;
+        f0=mix(vec3f(0.08*material.x*material.x),albedo,metallic);
+        let rim=pow(1.-clamp(dot(view,n),0.,1.),5.);
+        let sky=linear_rgb(mix(vec3f(0.814,0.594,0.575),vec3f(0.267,0.338,0.527),
+                      smoothstep(-roughness*0.4,0.32+roughness*0.4,reflect(-view,n).y)));
+        reflected=sky*(f0+max(vec3f(1.-roughness)-f0,vec3f(0.))*rim)*(1.-0.5*roughness);
+        paint*=1.-metallic;
+        specular=highlight(n,view,scene.sun.xyz,f0,roughness);
+    }
+    let lamps=lamps_near(point,n,lamp_count,paint,f0,material.y);
+    let indirect=(paint*ambient+reflected)*ao+lamps*light_ao+linear_rgb(emission);
+    let direct=town_shadow(point,n)*max(0.,dot(n,scene.sun.xyz));
+    let diffuse=(paint+specular)*sun*direct*(1.-fog)*light_ao;
     // The compatibility renderer adds its shadowed sun pass after encoding
     // the base pass for display. Only the base pass includes scattered light.
     return vec4f(srgb_rgb(mix(indirect,scatter,fog))+srgb_rgb(diffuse),1.);
@@ -277,7 +358,8 @@ fn town_light(point:vec3f,n:vec3f,pigment:vec3f,emission:vec3f,ao:f32,
     let dy=dpdy(metres);
     let uv_dx=dpdx(v.uv);
     let uv_dy=dpdy(v.uv);
-    let local=select(v.local*select(select(0.20,0.41,painted),1.64,close),v.world*select(0.21,0.27,tile== -7.),tile<= -6.);
+    let terrain=select(v.world*0.21,vec3f(v.world.x,0.,v.world.z)*0.27,tile== -7.);
+    let local=select(v.local*select(select(0.20,0.41,painted),1.64,close),terrain,tile<= -6.);
     let brush_uv=vec2f(local.x-0.62*local.z,local.y+0.54*local.z+0.23*local.x);
     let brush_dx=dpdx(brush_uv);
     let brush_dy=dpdy(brush_uv);
@@ -298,14 +380,29 @@ fn town_light(point:vec3f,n:vec3f,pigment:vec3f,emission:vec3f,ao:f32,
         return vec4f(0.12,0.15,0.29,0.34*(1.-smoothstep(0.42,1.,length(v.uv*2.-1.))));
     }
     if tile== -9. {
-        return textureSampleGrad(labels,paint_sampler,v.tint.xy+v.uv*v.tint.zw,uv_dx*v.tint.zw,uv_dy*v.tint.zw);
+        let gradient=v.tint.zw*0.5;
+        return textureSampleGrad(labels,paint_sampler,v.tint.xy+v.uv*v.tint.zw,uv_dx*gradient,uv_dy*gradient);
     }
+    if tile== -10. {return blizzard(v.world,v.params.z);}
     let fog=select(0.,1.-exp(-distance(scene.eye.xyz,v.world)*scene.atmosphere.w),in_world);
+    if tile== -11. {
+        let normal=select(n,-n,front);
+        return town_light(v.world,normal,srgb_rgb(v.color.rgb),vec3f(0.),1.,vec3f(0.5,0.91,0.),u32(scene.eye.w),fog);
+    }
+    if tile== -12. {
+        return vec4f(mix(srgb_rgb(v.color.rgb),scene.atmosphere.rgb,fog),1.);
+    }
     let haze=scene.atmosphere.rgb+select(vec3f(0.),vec3f(0.19,0.15,0.19),scene.atmosphere.w<0.008);
     if tile== -7. {
-        let snow=district_snow(v.world.xz,brush(brush_uv,brush_dx,brush_dy));
-        let lamps=lamps_near(v.world,n,u32(scene.sun.w));
-        return town_light(v.world,n,snow,vec3f(0.),1.,0.,lamps,fog);
+        var snow=district_snow(v.world.xz,brush(brush_uv,brush_dx,brush_dy));
+        if v.params.z>0.5 {
+            let edge=abs(fract(v.world.xz/2.7)*2.7-vec2f(1.35));
+            let fade=1.-smoothstep(8.,23.,distance(scene.eye.xyz,vec3f(v.world.x,0.,v.world.z)));
+            let grid=1.-smoothstep(0.012,0.036,min(edge.x,edge.y));
+            let joint=1.-smoothstep(0.065,0.105,max(edge.x,edge.y));
+            snow*=1.-fade*(0.135*grid+0.17*joint);
+        }
+        return town_light(v.world,n,snow,vec3f(0.),1.,vec3f(0.),u32(scene.sun.w),fog);
     }
     if tile>=100. {
         let p=textureSampleGrad(cloth,paint_sampler,v.uv,i32(tile)-100,uv_dx,uv_dy).rgb;
@@ -366,9 +463,8 @@ fn town_light(point:vec3f,n:vec3f,pigment:vec3f,emission:vec3f,ao:f32,
         let xy=bump.xy*2.-1.;
         let mapped=n*sqrt(max(0.,1.-dot(xy,xy)))+tangent*xy.x+binormal*xy.y;
         let normal=normalize(mix(n,mapped,detail*0.73));
-        let specular=0.08*0.27*0.27+0.03*pow(1.-clamp(dot(view,n),0.,1.),5.);
         return town_light(v.world,normal,pigment*shade,pigment*glow,orm.r,
-                          specular,lamplight(v.world,normal),fog);
+                          vec3f(0.27,orm.g,orm.b*0.53),u32(scene.eye.w),fog);
     }
     let light=dot(n,normalize(vec3f(-0.44,0.75,0.49)));
     base=lay_paint(base,brush(brush_uv,brush_dx,brush_dy),light,select(0.66,0.78,close));

@@ -13,6 +13,10 @@ pub const SLEEVE: f32 = -5.;
 pub const TOWN: f32 = -6.;
 pub const GROUND: f32 = -7.;
 pub const CONTACT: f32 = -8.;
+pub const SIGN: f32 = -9.;
+pub const BLIZZARD: f32 = -10.;
+pub const ENAMEL: f32 = -11.;
+pub const RINGS: f32 = -12.;
 pub const CLOTH: f32 = 100.;
 pub const COLORS: [u32; 12] = [
     0xfffaff, 0x94ceed, 0x9ccc71, 0xffd051, 0xac71f2, 0xbed9ee, 0x89edbb, 0xffab65, 0x73e9ff,
@@ -46,7 +50,7 @@ impl Vertex {
         }
     }
 
-    fn painted(pos: Vec3, n: Vec3, uv: [f32; 2], color: u32) -> Self {
+    pub(super) fn painted(pos: Vec3, n: Vec3, uv: [f32; 2], color: u32) -> Self {
         Self {
             position: pos.to_array(),
             normal: n.to_array(),
@@ -173,14 +177,14 @@ impl Mesh {
     }
 
     fn cone(&mut self, y: f32, bottom: f32, top: f32, h: f32, color: u32) {
-        self.frustum::<false>(Vec3::Y * y, top, bottom, h, color);
+        self.frustum::<false, 8>(Vec3::Y * y, top, bottom, h, color);
     }
 
     fn disc(&mut self, center: Vec3, top: f32, bottom: f32, h: f32, color: u32) {
-        self.frustum::<true>(center, top, bottom, h, color);
+        self.frustum::<true, 12>(center, top, bottom, h, color);
     }
 
-    fn frustum<const SMOOTH: bool>(
+    pub(super) fn frustum<const SMOOTH: bool, const SEGMENTS: u32>(
         &mut self,
         center: Vec3,
         top: f32,
@@ -188,13 +192,10 @@ impl Mesh {
         h: f32,
         color: u32,
     ) {
-        // Original cylinder meshes use smooth twelve-sided walls. Weapon details
-        // use eight separate, flat-shaded facets.
-        let segments = if SMOOTH { 12 } else { 8 };
         let a = center - Vec3::Y * (h * 0.5);
         let b = center + Vec3::Y * (h * 0.5);
-        let step = TAU / segments as f32;
-        for i in 0..segments {
+        let step = TAU / SEGMENTS as f32;
+        for i in 0..SEGMENTS {
             let at = i as f32 * step;
             let u = Vec3::Z.rotate_y(at);
             let v = Vec3::Z.rotate_y(at + step);

@@ -6,7 +6,6 @@ use std::f32::consts::{FRAC_PI_2 as RIGHT, FRAC_PI_4 as DIAGONAL, PI, TAU};
 
 const GARAGE: [Part; 6] = [Garage0, Garage1, Garage2, Garage3, Garage4, Garage5];
 const PLAY: [Part; 3] = [Play0, Play1, Play2];
-pub(super) const CAMPS: [(f32, f32); 4] = [(81., 33.), (149., 39.), (86., 41.), (174., 42.)];
 
 impl Builder<'_> {
     pub(super) fn quarter(&mut self, i: usize) {
@@ -122,8 +121,8 @@ impl Builder<'_> {
         self.landmarks(i);
         self.experiments(i);
         self.neighborhood(i);
-        for (x, z) in [(0., 160.), (-9., 64.), (121., 25.), (116., 134.)] {
-            self.trampoline(vec3(x, 0., z));
+        for at in super::Outskirts::trampolines(i) {
+            self.trampoline(at);
         }
         self.border(i);
     }
@@ -494,7 +493,7 @@ impl Builder<'_> {
                 self.ground(Drums, 4., 110.);
             }
         }
-        let (x, z) = CAMPS[i];
+        let (x, z) = super::CAMPS[i];
         self.ground([HeatExchange, Annex, Pavilion, School][i], x, z);
         for side in [-1., 1.] {
             self.turn(Fence12, x + side * 19., z, RIGHT);
@@ -612,8 +611,7 @@ impl Builder<'_> {
                 self.ground(Slide300, 85., 48.55);
             }
         }
-        if i == 0 || i == 3 {
-            let (x, z) = if i == 0 { (119., 53.) } else { (195., 111.) };
+        if let Some((x, z)) = super::ANTENNAS[i] {
             let h = 4. + i as f32;
             self.solid(vec3(x, h, z), vec3(2.24, h * 2., 2.24));
             for dx in [-5., 5.] {
