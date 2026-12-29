@@ -70,13 +70,33 @@ pub struct Gate {
 pub struct District {
     pub sections: [Sector; 4],
     pub gates: Vec<Gate>,
-    pub signs: Vec<Sign>,
+    pub signs: &'static [Sign],
     pub active: u8,
     pub previous: Option<u8>,
     pub evacuating: Option<u8>,
 }
 
+const MAP: &str = include_str!("../../../Maps/Neighbourhood.tscn");
 impl District {
+    pub fn signs() -> &'static [Sign] {
+        // The labels are direct children of the untranslated geometry groups.
+        static SIGNS: std::sync::OnceLock<Vec<Sign>> = std::sync::OnceLock::new();
+        SIGNS.get_or_init(|| {
+            Node::all(MAP)
+                .filter(|n| n.attribute("type=\"") == "Label3D")
+                .map(|node| Sign {
+                    at: node.vector("position"),
+                    yaw: node.vector("rotation").y,
+                    text: node.get("text").trim_matches('"'),
+                    pixels: node.number("pixel_size"),
+                    size: node.number("font_size"),
+                    tint: node.color("modulate"),
+                    outline: node.number("outline_size"),
+                    edge: node.color("outline_modulate"),
+                })
+                .collect()
+        })
+    }
     pub fn current(&self) -> &Sector {
         &self.sections[self.active as usize]
     }
@@ -165,15 +185,17 @@ impl Arena {
             map: Map::District,
             ..Default::default()
         };
-        let mut layout = District::default();
+        let mut layout = District {
+            signs: District::signs(),
+            ..Default::default()
+        };
         map.blocks.push(Block::solid(
             vec3(0., -0.5, 0.),
             vec3(480., 1., 320.),
             Surface::Snow,
         ));
         let mut parents = BTreeMap::new();
-        let data = include_str!("../../../Maps/Neighbourhood.tscn");
-        for node in Node::all(data) {
+        for node in Node::all(MAP) {
             let name = node.attribute("name=\"");
             let kind = node.attribute("type=\"");
             let parent = node.attribute("parent=\"");
@@ -239,16 +261,7 @@ impl Arena {
                             ..Block::solid(at, vec3(6., 4., 0.42), Surface::Snow)
                         });
                     }
-                    "Label3D" => layout.signs.push(Sign {
-                        at,
-                        yaw: pose.angles.y,
-                        text: node.get("text").trim_matches('"'),
-                        pixels: node.number("pixel_size"),
-                        size: node.number("font_size"),
-                        tint: node.color("modulate"),
-                        outline: node.number("outline_size"),
-                        edge: node.color("outline_modulate"),
-                    }),
+
                     _ => {}
                 },
                 _ => panic!("unrecognized district instance {model}"),

@@ -13,7 +13,7 @@ required-features = ["client"]
 default = ["client"]
 client = [
     "dep:ab_glyph", "dep:anyhow", "dep:bytemuck", "dep:gltf", "dep:png",
-    "dep:pollster", "dep:wgpu", "dep:winit", "dep:cpal", "dep:serde", "dep:serde_json",
+    "dep:pollster", "dep:wgpu", "dep:winit", "dep:cpal", "dep:serde", "dep:serde_json", "dep:ruzstd",
 ]
 
 [dependencies]
@@ -24,6 +24,7 @@ bytemuck = { version = "1", features = ["derive"], optional = true }
 gltf = { version = "1.4", default-features = false, features = ["names", "utils"], optional = true }
 png = { version = "0.18", optional = true }
 pollster = { version = "0.4", optional = true }
+ruzstd = { version = "0.9", default-features = false, features = ["std"], optional = true }
 cpal = { version = "0.18", default-features = false, optional = true }
 serde = { version = "1", features = ["derive"], optional = true }
 serde_json = { version = "1", optional = true }

@@ -191,7 +191,7 @@ fn paintings(
     let mut texture: Option<Texture> = None;
     for (layer, bytes) in images.iter().enumerate() {
         let mut reader = png::Decoder::new(Cursor::new(bytes)).read_info()?;
-        let (mut width, mut height) = reader.info().size();
+        let (width, height) = reader.info().size();
         let levels = if mips {
             1 + width.max(height).ilog2()
         } else {
@@ -228,70 +228,102 @@ fn paintings(
             texels.push([r, g, b, 255]);
         }
         drop(rgb);
-        for level in 0..levels {
-            queue.write_texture(
-                TexelCopyTextureInfo {
-                    texture: image,
-                    mip_level: level,
-                    origin: Origin3d {
-                        x: 0,
-                        y: 0,
-                        z: layer as u32,
-                    },
-                    aspect: TextureAspect::All,
-                },
-                bytemuck::cast_slice(&texels),
-                TexelCopyBufferLayout {
-                    offset: 0,
-                    bytes_per_row: Some(width * 4),
-                    rows_per_image: None,
-                },
-                Extent3d {
-                    width,
-                    height,
-                    depth_or_array_layers: 1,
-                },
-            );
-            if level + 1 == levels {
-                break;
-            }
-            let w = width as usize;
-            let h = height as usize;
-            width = (width / 2).max(1);
-            height = (height / 2).max(1);
-            for y in 0..height as usize {
-                for x in 0..width as usize {
-                    let i = 2 * y * w + 2 * x;
-                    let right = usize::from(w > 1);
-                    let below = if h > 1 { w } else { 0 };
-                    let pixels = [
-                        texels[i],
-                        texels[i + right],
-                        texels[i + below],
-                        texels[i + right + below],
-                    ];
-                    texels[y * width as usize + x] = std::array::from_fn(|c| {
-                        ((u16::from(pixels[0][c])
-                            + u16::from(pixels[1][c])
-                            + u16::from(pixels[2][c])
-                            + u16::from(pixels[3][c])
-                            + 2)
-                            / 4) as u8
-                    });
-                }
-            }
-            texels.truncate((width * height) as usize);
-        }
+        write_mips(queue, image, layer as u32, texels);
     }
     Ok(texture
         .expect("one or more layers")
         .create_view(&TextureViewDescriptor::default()))
 }
 
+fn write_mips(queue: &Queue, image: &Texture, layer: u32, mut texels: Vec<[u8; 4]>) {
+    let (mut width, mut height) = (image.width(), image.height());
+    let levels = image.mip_level_count();
+    for level in 0..levels {
+        queue.write_texture(
+            TexelCopyTextureInfo {
+                texture: image,
+                mip_level: level,
+                origin: Origin3d {
+                    x: 0,
+                    y: 0,
+                    z: layer,
+                },
+                aspect: TextureAspect::All,
+            },
+            bytemuck::cast_slice(&texels),
+            TexelCopyBufferLayout {
+                offset: 0,
+                bytes_per_row: Some(width * 4),
+                rows_per_image: None,
+            },
+            Extent3d {
+                width,
+                height,
+                depth_or_array_layers: 1,
+            },
+        );
+        if level + 1 == levels {
+            break;
+        }
+        let w = width as usize;
+        let h = height as usize;
+        width = (width / 2).max(1);
+        height = (height / 2).max(1);
+        for y in 0..height as usize {
+            for x in 0..width as usize {
+                let i = 2 * y * w + 2 * x;
+                let right = usize::from(w > 1);
+                let below = if h > 1 { w } else { 0 };
+                let pixels = [
+                    texels[i],
+                    texels[i + right],
+                    texels[i + below],
+                    texels[i + right + below],
+                ];
+                texels[y * width as usize + x] = std::array::from_fn(|c| {
+                    ((u16::from(pixels[0][c])
+                        + u16::from(pixels[1][c])
+                        + u16::from(pixels[2][c])
+                        + u16::from(pixels[3][c])
+                        + 2)
+                        / 4) as u8
+                });
+            }
+        }
+        texels.truncate((width * height) as usize);
+    }
+}
+
+pub fn atlas(
+    device: &Device,
+    queue: &Queue,
+    name: &str,
+    size: (u32, u32),
+    texels: Vec<[u8; 4]>,
+) -> TextureView {
+    let image = device.create_texture(&TextureDescriptor {
+        label: Some(name),
+        size: Extent3d {
+            width: size.0,
+            height: size.1,
+            depth_or_array_layers: 1,
+        },
+        mip_level_count: 1 + size.0.max(size.1).ilog2(),
+        sample_count: 1,
+        dimension: TextureDimension::D2,
+        format: COLOR,
+        usage: TextureUsages::COPY_DST | TextureUsages::TEXTURE_BINDING,
+        view_formats: &[],
+    });
+    write_mips(queue, &image, 0, texels);
+    image.create_view(&TextureViewDescriptor::default())
+}
+
 pub fn materials(
     device: &Device,
     queue: &Queue,
     shadow: &TextureView,
+    signs: &TextureView,
 ) -> Result<(BindGroupLayout, BindGroup)> {
     macro_rules! paint {
         ($name:literal) => {
@@ -377,6 +409,7 @@ pub fn materials(
             },
             BindingType::Sampler(SamplerBindingType::Comparison),
             IMAGE,
+            IMAGE,
         ],
     );
     use BindingResource::{Sampler as S, TextureView as V};
@@ -396,6 +429,7 @@ pub fn materials(
             V(shadow),
             S(&comparison),
             V(&expressions),
+            V(signs),
         ],
     );
     Ok((layout, group))

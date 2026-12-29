@@ -1,3 +1,4 @@
+mod district;
 mod gpu;
 mod mesh;
 mod scene;
@@ -159,7 +160,10 @@ impl World {
             "frame",
             &[globals.as_entire_binding()],
         );
-        let (material_layout, materials) = gpu::materials(device, queue, &shadow)?;
+        let signs = district::Signs::new()?;
+        let size = district::LABEL_SIZE;
+        let labels = gpu::atlas(device, queue, "district labels", (size, size), signs.texels);
+        let (material_layout, materials) = gpu::materials(device, queue, &shadow, &labels)?;
         let module = gpu::shader(device, "winter", include_str!("world.wgsl"));
         let buffers = [mesh::Vertex::layout(), scene::Instance::layout()];
         let world = Pipeline {
@@ -195,7 +199,7 @@ impl World {
             ..world
         }
         .build(device, "sun");
-        let scene = Scene::new(device)?;
+        let scene = Scene::new(device, signs.regions)?;
         Ok(Self {
             scene,
             globals,
@@ -302,8 +306,9 @@ impl World {
         pass.set_bind_group(1, &self.materials, &[]);
         self.scene.draw(&mut pass, Layer::World);
         self.scene.draw(&mut pass, Layer::Effect);
-        if !game.sim.clouds.is_empty() {
+        if !game.sim.clouds.is_empty() || !game.arena.pieces.is_empty() {
             pass.set_pipeline(&self.smoke);
+            self.scene.draw(&mut pass, Layer::Contact);
             self.scene.draw(&mut pass, Layer::Cloud);
             pass.set_pipeline(&self.opaque);
         }
@@ -499,6 +504,152 @@ mod tests {
     fn rgb(pixels: &[u8], x: usize, y: usize) -> [u8; 3] {
         let i = 4 * (y * SIZE.0 as usize + x);
         pixels[i..i + 3].try_into().unwrap()
+    }
+
+    #[test]
+    #[ignore = "requires a graphics adapter"]
+    fn render_district_landmarks_and_transit() -> Result<()> {
+        use glam::{Quat, Vec3};
+        use snowstrike::{
+            arena::{Arena, Map},
+            view::Camera,
+        };
+        let mut renderer = pollster::block_on(Renderer::new(None))?;
+        let mut ui = Overlay::default();
+        let mut game = Training::practice(
+            &[],
+            Practice {
+                bots: 0,
+                ..Default::default()
+            },
+            19898,
+        );
+        ui.show_practice(&mut game);
+        game.arena = Arena::new(Map::District);
+        game.settings.fx = false;
+        let mut draw = |game: &Training| {
+            let mut encoder = renderer.device.create_command_encoder(&Default::default());
+            renderer.world.draw(
+                &renderer.device,
+                &renderer.queue,
+                &mut encoder,
+                &renderer.output,
+                game,
+                &ui,
+            );
+            renderer.queue.submit([encoder.finish()]);
+            renderer.pixels()
+        };
+        // Means of 32 × 32 patches in the original frames. Include the
+        // inside of a zipline post to catch incorrect face winding.
+        let samples = [
+            [
+                (388, 357, [175, 96, 72]),
+                (573, 491, [202, 186, 230]),
+                (600, 80, [52, 68, 116]),
+            ],
+            [
+                (110, 315, [99, 58, 48]),
+                (568, 198, [117, 109, 142]),
+                (653, 573, [238, 221, 251]),
+            ],
+            [
+                (288, 361, [132, 119, 154]),
+                (819, 378, [63, 61, 83]),
+                (569, 567, [210, 191, 233]),
+            ],
+            [
+                (339, 418, [240, 223, 250]),
+                (822, 477, [162, 128, 148]),
+                (492, 111, [104, 103, 137]),
+            ],
+            [
+                (97, 340, [130, 105, 121]),
+                (618, 296, [130, 134, 170]),
+                (380, 523, [204, 187, 230]),
+            ],
+            [
+                (541, 310, [134, 131, 178]),
+                (280, 507, [199, 185, 232]),
+                (560, 64, [144, 131, 161]),
+            ],
+            [
+                (295, 285, [195, 169, 215]),
+                (959, 369, [142, 140, 183]),
+                (620, 513, [240, 214, 248]),
+            ],
+            [
+                (150, 133, [138, 134, 156]),
+                (902, 411, [231, 186, 218]),
+                (675, 545, [205, 196, 240]),
+            ],
+        ];
+        let views = [
+            [-154., 1.68, 21., -std::f32::consts::FRAC_PI_2, 0.],
+            [-134., 5.02, 19., -2.36, -0.23],
+            [-74., 1.68, -33., -std::f32::consts::FRAC_PI_2, 0.],
+            [-49., 16., 6., 0.45, -0.58],
+            [6., 1.68, 9., -std::f32::consts::FRAC_PI_2, 0.],
+            [32., 14., -4., -2.58, -0.54],
+            [86., 1.68, -39., -std::f32::consts::FRAC_PI_2, 0.],
+            [119., 18., 2., 0., -0.52],
+        ];
+        for (i, [x, y, z, yaw, pitch]) in views.into_iter().enumerate() {
+            game.arena.activate((i / 2) as u8, None, None);
+            game.view.camera = Camera {
+                eye: Vec3::new(x, y, z),
+                orientation: Quat::from_rotation_y(yaw) * Quat::from_rotation_x(pitch),
+                fov: 77.,
+            };
+            let pixels = draw(&game)?;
+            for (x, y, want) in samples[i] {
+                let mut sum = [0_u32; 3];
+                for row in y - 16..y + 16 {
+                    for col in x - 16..x + 16 {
+                        let value = rgb(&pixels, col, row);
+                        for (dst, c) in sum.iter_mut().zip(value) {
+                            *dst += u32::from(c);
+                        }
+                    }
+                }
+                let actual = sum.map(|s| (s / 1024) as u8);
+                assert!(
+                    actual
+                        .into_iter()
+                        .zip(want)
+                        .all(|(a, b)| a.abs_diff(b) < 22),
+                    "view {i} ({x},{y}) {actual:?} expected {want:?}"
+                );
+            }
+        }
+        game.arena.activate(0, None, None);
+        let line = game.arena.transit.lines[0];
+        let p = &mut game.players[0];
+        p.position = line.ends[0] + glam::vec3(2.95, 0.1, -0.7);
+        let aim = (line.wire[0].lerp(line.wire[1], 0.13) - p.eye()).normalize();
+        p.yaw = (-aim.x).atan2(-aim.z);
+        p.pitch = aim.y.asin();
+        game.view.camera = Camera {
+            eye: p.eye(),
+            orientation: Quat::from_rotation_y(p.yaw) * Quat::from_rotation_x(p.pitch),
+            fov: 77.,
+        };
+        let before = draw(&game)?;
+        game.motion
+            .transit
+            .update_highlight(&game.players[0], &game.arena);
+        assert_eq!(game.motion.transit.highlight, Some(0));
+        let after = draw(&game)?;
+        let mut white = 0;
+        for y in 292..356 {
+            for x in 544..608 {
+                if rgb(&before, x, y) != [255; 3] && rgb(&after, x, y) == [255; 3] {
+                    white += 1;
+                }
+            }
+        }
+        assert!(white > 60, "wire highlight {white}");
+        Ok(())
     }
 
     #[test]

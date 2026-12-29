@@ -10,6 +10,9 @@ pub const UNLIT: f32 = -2.;
 pub const LIT: f32 = -3.;
 pub const SOLID: f32 = -4.;
 pub const SLEEVE: f32 = -5.;
+pub const TOWN: f32 = -6.;
+pub const GROUND: f32 = -7.;
+pub const CONTACT: f32 = -8.;
 pub const CLOTH: f32 = 100.;
 pub const COLORS: [u32; 12] = [
     0xfffaff, 0x94ceed, 0x9ccc71, 0xffd051, 0xac71f2, 0xbed9ee, 0x89edbb, 0xffab65, 0x73e9ff,
@@ -27,7 +30,7 @@ pub struct Vertex {
     pub normal: [f32; 3],
     pub uv: [f32; 2],
     pub finish: [f32; 2],
-    pub color: [f32; 3],
+    pub color: [f32; 4],
     pub joints: [u8; 4],
     pub weights: [f32; 4],
 }
@@ -35,7 +38,7 @@ pub struct Vertex {
 impl Vertex {
     pub fn layout() -> wgpu::VertexBufferLayout<'static> {
         const ATTRIBS: [wgpu::VertexAttribute; 7] = wgpu::vertex_attr_array![
-            0=>Float32x3,1=>Float32x3,2=>Float32x2,3=>Float32x2,4=>Float32x3,5=>Uint8x4,6=>Float32x4];
+            0=>Float32x3,1=>Float32x3,2=>Float32x2,3=>Float32x2,4=>Float32x4,5=>Uint8x4,6=>Float32x4];
         wgpu::VertexBufferLayout {
             array_stride: size_of::<Self>() as _,
             step_mode: wgpu::VertexStepMode::Vertex,
@@ -49,13 +52,15 @@ impl Vertex {
             normal: n.to_array(),
             uv,
             finish: [0.06, 0.5],
-            color: rgb(color).map(|c| {
+            color: Vec3::from_array(rgb(color).map(|c| {
                 if c < 0.04045 {
                     c / 12.92
                 } else {
                     ((c + 0.055) / 1.055).powf(2.4)
                 }
-            }),
+            }))
+            .extend(1.)
+            .to_array(),
             joints: [0; 4],
             weights: [1., 0., 0., 0.],
         }
@@ -77,7 +82,7 @@ impl Mesh {
             .map(|position| Vertex {
                 position,
                 weights: [1., 0., 0., 0.],
-                color: [1.; 3],
+                color: [1.; 4],
                 ..Vertex::zeroed()
             })
             .collect();
@@ -99,7 +104,7 @@ impl Mesh {
             }
         }
         if let Some(c) = read.read_colors(0) {
-            for (v, t) in vertices.iter_mut().zip(c.into_rgb_f32()) {
+            for (v, t) in vertices.iter_mut().zip(c.into_rgba_f32()) {
                 v.color = t;
             }
         }
@@ -272,6 +277,12 @@ impl Mesh {
             let n = dir * (v * TAU).cos() + Vec3::Y * (v * TAU).sin();
             (center + rot * (dir * r + n * w), rot * n)
         });
+    }
+
+    pub fn plane() -> Self {
+        let mut mesh = Self::default();
+        mesh.grid(1, 1, 0xffffff, |u, v| (vec3(u - 0.5, 0., 0.5 - v), Vec3::Y));
+        mesh
     }
 
     pub fn sleeve() -> Self {

@@ -1,5 +1,7 @@
 use super::{
-    mesh::{CLOTH, COLORS, LIT, Mesh, PAINT, SLEEVE, SOLID, UNLIT, Vertex, rgb},
+    mesh::{
+        CLOTH, COLORS, CONTACT, GROUND, LIT, Mesh, PAINT, SLEEVE, SOLID, TOWN, UNLIT, Vertex, rgb,
+    },
     winter::{Bones, Rig, Winter},
 };
 use crate::interface::equipment::{Model, Preview};
@@ -7,7 +9,7 @@ use anyhow::Result;
 use bytemuck::{Pod, Zeroable};
 use glam::{Mat4, Quat, Vec2, Vec3, vec3};
 use snowstrike::{
-    arena::{Map, PropKind},
+    arena::{Map, Part, PropKind},
     player::Player,
     throws::{Kind, Launcher},
     training::{MAX_BOTS, Mode, Rules, Training},
@@ -32,8 +34,8 @@ pub struct Frame {
     camera: [[f32; 4]; 4],
     light: [[f32; 4]; 4],
     eye: [f32; 4],
-    // Courtyard has eight street lamps and a ninth light above the arch.
-    lights: [[[f32; 4]; 2]; 9],
+    atmosphere: [f32; 4],
+    lights: [[[f32; 4]; 2]; 24],
     // Bank zero holds the view arms and inventory icons. One more bank per
     // third-person character keeps all poses available in the shadow pass.
     bones: [Bones; MAX_BOTS + 1],
@@ -43,27 +45,60 @@ impl Frame {
     fn new(game: &Training) -> Self {
         let c = game.view.camera;
         let vp = c.projection();
-        let sun = vec3(-0.365, 0.629, 0.686);
+        let town = game.ceremony.is_none() && !game.arena.pieces.is_empty();
+        let sun = if town {
+            Vec3::Z.rotate_x(-0.72).rotate_y(-0.55)
+        } else {
+            vec3(-0.365, 0.629, 0.686)
+        };
+        let center = if town {
+            c.eye + c.orientation * Vec3::NEG_Z * 26.
+        } else {
+            Vec3::ZERO
+        };
         let (w, h) = if game.ceremony.is_some() {
             (12., 10.)
+        } else if town {
+            (57., 57.)
         } else {
             (44., 40.)
         };
         let light = Mat4::orthographic_rh(-w, w, -h, h, 1., 145.)
-            * Mat4::look_at_rh(sun * 70., Vec3::ZERO, Vec3::Y);
-        let mut lights = [[[0.; 4]; 2]; 9];
+            * Mat4::look_at_rh(center + sun * 70., center, Vec3::Y);
+        let mut lights = [[[0.; 4]; 2]; 24];
         let count = if game.ceremony.is_some() {
             lights[0] = [[0., 3.8, 2.4, 10.], [2., 2., 2., 1.]];
             1
         } else {
-            for (pair, light) in lights.iter_mut().zip(&game.arena.lights) {
-                let tint = Vec3::from(light.tint.map(f32::from)) * (light.energy / 255.);
+            let mut candidates = game
+                .arena
+                .lights
+                .iter()
+                .filter(|l| !town || c.eye.distance_squared(l.position) < 74. * 74.)
+                .collect::<Vec<_>>();
+            if candidates.len() > lights.len() {
+                candidates.select_nth_unstable_by_key(lights.len(), |l| {
+                    c.eye.distance_squared(l.position).to_bits()
+                });
+                candidates.truncate(lights.len());
+            }
+            for (pair, light) in lights.iter_mut().zip(&candidates) {
+                let fade = if town {
+                    ((74. - c.eye.distance(light.position)) / 22.).clamp(0., 1.)
+                } else {
+                    1.
+                };
+                let mut color = Vec3::from(light.tint.map(f32::from)) / 255.;
+                if town {
+                    color = color.powf(2.2) * 1.08;
+                }
+                let tint = color * (light.energy * fade);
                 *pair = [
                     light.position.extend(light.range).to_array(),
                     tint.extend(light.attenuation).to_array(),
                 ];
             }
-            game.arena.lights.len()
+            candidates.len()
         };
         Self {
             projection: vp.to_cols_array_2d(),
@@ -71,6 +106,11 @@ impl Frame {
             camera: Mat4::from_rotation_translation(c.orientation, c.eye).to_cols_array_2d(),
             light: light.to_cols_array_2d(),
             eye: c.eye.extend(count as f32).to_array(),
+            atmosphere: if town {
+                [0.53, 0.59, 0.78, 0.0048]
+            } else {
+                [0.529, 0.588, 0.718, 0.008]
+            },
             lights,
             bones: [[Mat4::IDENTITY.to_cols_array_2d(); 64]; MAX_BOTS + 1],
         }
@@ -124,6 +164,7 @@ impl Instance {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Layer {
     World,
+    Contact,
     Effect,
     Cloud,
     Hands,
@@ -188,6 +229,9 @@ pub struct Scene {
     podium: [Range<u32>; 2],
     sphere: Range<u32>,
     sleeve: Range<u32>,
+    plane: Range<u32>,
+    town: Vec<Range<u32>>,
+    signs: super::district::Regions,
     props: BTreeMap<PropKind, (Range<u32>, f32)>,
     frozen: Range<u32>,
     orbs: Vec<Range<u32>>,
@@ -280,7 +324,7 @@ fn buffer<T: Pod>(
 }
 
 impl Scene {
-    pub fn new(device: &wgpu::Device) -> Result<Self> {
+    pub fn new(device: &wgpu::Device, signs: super::district::Regions) -> Result<Self> {
         let mut library = Library::default();
         let winter = Winter::load()?;
         let parts = winter.parts.iter().map(|mesh| library.add(mesh)).collect();
@@ -296,6 +340,11 @@ impl Scene {
         let podium = [0xf46d50, 0x42bffe].map(|accent| library.add(&Mesh::podium(accent)));
         let sphere = library.add(&Mesh::sphere(9, 6));
         let sleeve = library.add(&Mesh::sleeve());
+        let plane = library.add(&Mesh::plane());
+        let town = Part::ALL
+            .iter()
+            .map(|&part| super::district::load(part).map(|m| library.add(&m)))
+            .collect::<Result<Vec<_>>>()?;
         // Assets/kit.gd uses painted materials on front/ meshes. Other props
         // also have vertex colours, but retain the scene's full illumination.
         macro_rules! prop {
@@ -488,6 +537,9 @@ impl Scene {
             podium,
             sphere,
             sleeve,
+            plane,
+            town,
+            signs,
             props,
             frozen,
             orbs,
@@ -646,6 +698,66 @@ impl Scene {
             );
             b.push(Layer::World, mesh, Instance::new(pose, *material, 0.));
         }
+        if !game.arena.pieces.is_empty() {
+            let ground = game.arena.blocks[0].size;
+            b.push(
+                Layer::World,
+                &self.plane,
+                Instance::new(Mat4::from_scale(ground), GROUND, 0.),
+            );
+            let eye = game.view.camera.eye;
+            if let Some(district) = &game.arena.district {
+                for sign in district.signs {
+                    if sign.at.distance_squared(eye) > 70. * 70. {
+                        continue;
+                    }
+                    let region = self.signs[sign.text];
+                    let pose = Mat4::from_scale_rotation_translation(
+                        vec3(region[2] * sign.pixels, 1., region[3] * sign.pixels),
+                        Quat::from_rotation_y(sign.yaw)
+                            * Quat::from_rotation_x(-std::f32::consts::FRAC_PI_2),
+                        sign.at,
+                    );
+                    let mut instance = Instance::new(pose, -9., 0.);
+                    instance.tint = region.map(|v| v / super::district::LABEL_SIZE as f32);
+                    b.push(Layer::Contact, &self.plane, instance);
+                }
+            }
+            let mut visible = Vec::new();
+            for piece in &game.arena.pieces {
+                if let Some(gate) = piece.gate
+                    && game
+                        .arena
+                        .district
+                        .as_ref()
+                        .is_some_and(|d| d.gates[gate].open)
+                {
+                    continue;
+                }
+                let d2 = piece.pose.w_axis.truncate().distance_squared(eye);
+                if piece.distance > 0. && d2 > piece.distance * piece.distance {
+                    continue;
+                }
+                if d2 < 76. * 76.
+                    && let Some(shadow) = piece.contact
+                {
+                    b.push(
+                        Layer::Contact,
+                        &self.plane,
+                        Instance::new(shadow, CONTACT, 0.),
+                    );
+                }
+                visible.push(piece);
+            }
+            visible.sort_unstable_by_key(|p| p.part);
+            for piece in visible {
+                b.push(
+                    Layer::World,
+                    &self.town[piece.part as usize],
+                    Instance::new(piece.pose, TOWN, 0.),
+                );
+            }
+        }
         if let Some(i) = game.motion.transit.highlight {
             let [a, z] = game.arena.transit.lines[i].wire;
             let span = z - a;
@@ -785,7 +897,17 @@ impl Scene {
                 seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
                 (seed >> 8) as f32 / 16777216.
             };
-            let size = (game.arena.map.extents().as_vec2() + Vec2::splat(3.)) * 2.;
+            let town = !game.arena.pieces.is_empty();
+            let size = if town {
+                Vec2::splat(48.)
+            } else {
+                (game.arena.map.extents().as_vec2() + Vec2::splat(3.)) * 2.
+            };
+            let base = if town {
+                v.camera.eye + Vec3::Y * 3.
+            } else {
+                Vec3::Y * 7.
+            };
             let flakes = if game.arena.map == Map::Courtyard {
                 2300
             } else {
@@ -793,12 +915,13 @@ impl Scene {
             };
             for _ in 0..flakes {
                 let t = (random() * 7. + (v.timer * 24.).floor() / 24.).rem_euclid(7.);
-                let pos = vec3(
-                    (random() - 0.5) * size.x,
-                    7. + random() * 6.,
-                    (random() - 0.5) * size.y,
-                ) + vec3(0.6, -1., 0.1).normalize() * (0.45 + random() * 0.6) * t
-                    + vec3(0.18, -0.58, 0.025) * (0.5 * t * t);
+                let pos =
+                    base + vec3(
+                        (random() - 0.5) * size.x,
+                        random() * if town { 8. } else { 6. },
+                        (random() - 0.5) * size.y,
+                    ) + vec3(0.6, -1., 0.1).normalize() * (0.45 + random() * 0.6) * t
+                        + vec3(0.18, -0.58, 0.025) * (0.5 * t * t);
                 if pos.y > 0. {
                     let flake = Mat4::from_scale_rotation_translation(
                         vec3(0.046, 0.046, 0.001),

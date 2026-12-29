@@ -11,7 +11,8 @@ struct Scene {
     camera: mat4x4f,
     light: mat4x4f,
     eye: vec4f,
-    lights: array<Lamp,9>,
+    atmosphere: vec4f,
+    lights: array<Lamp,24>,
     bones: array<mat4x4f,640>,
 }
 @group(0) @binding(0) var<uniform> scene: Scene;
@@ -26,13 +27,14 @@ struct Scene {
 @group(1) @binding(8) var shadow_map: texture_depth_2d;
 @group(1) @binding(9) var shadow_sampler: sampler_comparison;
 @group(1) @binding(10) var expressions: texture_2d<f32>;
+@group(1) @binding(11) var labels: texture_2d<f32>;
 
 struct Vertex {
     @location(0) position:vec3f,
     @location(1) normal:vec3f,
     @location(2) uv:vec2f,
     @location(3) finish:vec2f,
-    @location(4) color:vec3f,
+    @location(4) color:vec4f,
     @location(5) joints:vec4u,
     @location(6) weights:vec4f,
     @location(7) mx:vec4f,
@@ -49,7 +51,7 @@ struct Varyings {
     @location(1) normal:vec3f,
     @location(2) uv:vec2f,
     @location(3) finish:vec2f,
-    @location(4) color:vec3f,
+    @location(4) color:vec4f,
     @location(5) local:vec3f,
     @location(6) @interpolate(flat) params:vec4f,
     @location(7) @interpolate(flat) tint:vec4f,
@@ -110,7 +112,7 @@ struct Sky {
     sky+=vec3f(0.97,0.78,0.44)*(1.-smoothstep(0.043,0.045,m))+vec3f(0.095*exp(-m*6.));
     let s=floor(p*95.);
     if h>0.24 && fract(sin(dot(s,vec2f(63.12,35.14)))*4381.5)>0.998 {sky+=vec3f(0.46);}
-    return vec4f(mix(sky,vec3f(0.529,0.588,0.718),0.07),1.);
+    return vec4f(mix(sky,scene.atmosphere.rgb,select(0.07,0.065,scene.atmosphere.w<0.008)),1.);
 }
 
 fn wardrobe(v:Varyings,pixel:vec3f,n:vec3f,view:vec3f,uv_dx:vec2f,uv_dy:vec2f)->vec3f {
@@ -183,6 +185,40 @@ fn lamplight(point:vec3f,n:vec3f)->vec3f {
     return radiance;
 }
 
+fn drift_hash(p:vec2f)->f32 {
+    var q=fract(p.xyx*0.1031);
+    q+=vec3f(dot(q,q.yzx+33.33));
+    return fract((q.x+q.y)*q.z);
+}
+
+fn drift(p:vec2f)->f32 {
+    let f=fract(p);
+    let i=floor(p);
+    let t=f*f*(3.-2.*f);
+    return mix(mix(drift_hash(i),drift_hash(i+vec2f(1.,0.)),t.x),
+        mix(drift_hash(i+vec2f(0.,1.)),drift_hash(i+1.),t.x),t.y);
+}
+
+fn district_snow(p:vec2f,stroke:vec3f)->vec3f {
+    let n=drift(p*0.67)+drift(p*2.7)*0.4+drift(p*0.158)*1.6;
+    var snow=mix(vec3f(0.62,0.67,0.81),vec3f(0.99,0.97,1.),n*0.31);
+    let center=select(select(vec2f(120.,-26.),vec2f(40.,22.),p.x<80.),
+        select(vec2f(-40.,-20.),vec2f(-120.,34.),p.x< -80.),p.x<0.);
+    let yard=p-center;
+    let ridge=drift(p*0.29)-0.5;
+    let lane=abs(yard.y+sin(yard.x*0.23)*2.1+ridge);
+    let trail=abs(abs(yard.x+ridge*2.)-27.);
+    let path=min(min(lane,trail),abs(length(yard)-9.));
+    snow*=mix(vec3f(0.79,0.81,0.88),vec3f(1.),smoothstep(1.3,3.65,path+n*0.37));
+    snow*=1.-0.12*(1.-smoothstep(0.06,0.18,abs(trail-0.8)))*smoothstep(0.85,1.4,n);
+    return lay_paint(snow,stroke,n*0.23-0.13,0.65);
+}
+
+fn town_light(point:vec3f,n:vec3f,occlusion:f32,detail:f32,lamps:f32)->vec3f {
+    let direct=visibility(point)*max(0.,dot(n,vec3f(-0.393,0.6594,0.641))+detail);
+    return vec3f(0.54,0.53,0.68)*occlusion+vec3f(0.68,0.57,0.524)*direct+lamplight(point,n)*lamps;
+}
+
 @fragment fn world_fs(v:Varyings, @builtin(front_facing) front:bool)->@location(0) vec4f {
     let tile=v.params.x;
     let in_world=v.params.y==0.;
@@ -197,7 +233,7 @@ fn lamplight(point:vec3f,n:vec3f)->vec3f {
     let dy=dpdy(metres);
     let uv_dx=dpdx(v.uv);
     let uv_dy=dpdy(v.uv);
-    let local=v.local*select(select(0.20,0.41,painted),1.64,close);
+    let local=select(v.local*select(select(0.20,0.41,painted),1.64,close),v.world*select(0.21,0.27,tile== -7.),tile<= -6.);
     let brush_uv=vec2f(local.x-0.62*local.z,local.y+0.54*local.z+0.23*local.x);
     let brush_dx=dpdx(brush_uv);
     let brush_dy=dpdy(brush_uv);
@@ -207,13 +243,26 @@ fn lamplight(point:vec3f,n:vec3f)->vec3f {
         discard;
     }
     if tile== -2. {return v.tint;}
+    // The indexed district meshes use clockwise winding.
+    if tile== -6. && front {discard;}
     // The cable hides the back of the wider sleeve, leaving a white outline.
     if tile== -5. {
         if front {discard;}
         return vec4f(1.);
     }
-    let fog=select(0.,1.-exp(-distance(scene.eye.xyz,v.world)*0.008),in_world);
-    let haze=vec3f(0.529,0.588,0.718);
+    if tile== -8. {
+        return vec4f(0.12,0.15,0.29,0.34*(1.-smoothstep(0.42,1.,length(v.uv*2.-1.))));
+    }
+    if tile== -9. {
+        return textureSampleGrad(labels,paint_sampler,v.tint.xy+v.uv*v.tint.zw,uv_dx*v.tint.zw,uv_dy*v.tint.zw);
+    }
+    let fog=select(0.,1.-exp(-distance(scene.eye.xyz,v.world)*scene.atmosphere.w),in_world);
+    let haze=scene.atmosphere.rgb+select(vec3f(0.),vec3f(0.19,0.15,0.19),scene.atmosphere.w<0.008);
+    if tile== -7. {
+        let snow=district_snow(v.world.xz,brush(brush_uv,brush_dx,brush_dy));
+        let light=town_light(v.world,n,1.,0.,0.);
+        return vec4f(mix(snow*light,haze,fog),1.);
+    }
     if tile>=100. {
         let p=textureSampleGrad(cloth,paint_sampler,v.uv,i32(tile)-100,uv_dx,uv_dy).rgb;
         return vec4f(mix(wardrobe(v,p,n,view,uv_dx,uv_dy),haze,fog),1.);
@@ -221,14 +270,14 @@ fn lamplight(point:vec3f,n:vec3f)->vec3f {
     if tile== -4. {
         let direct=max(0.,dot(n,vec3f(-0.365,0.629,0.686)))*visibility(v.world);
         let sky=vec3f(0.477,0.519,0.618)+vec3f(0.743,0.615,0.497)*direct;
-        let base=pow(max(v.color,vec3f(0.)),vec3f(0.45455));
+        let base=pow(max(v.color.rgb,vec3f(0.)),vec3f(0.45455));
         // Grazing light on the snow and indirect fill under the tree boughs.
         let rim=pow(1.-clamp(dot(n,view),0.,1.),5.);
         let reflected=0.48*direct*rim+0.14*max(0.,-n.y);
         return vec4f(mix(base*(sky+lamplight(v.world,n)+vec3f(reflected)),haze,fog),1.);
     }
     let atlas=(vec2f(f32(i32(tile)%8),floor(tile/8.))+fract(coords*0.72))/8.;
-    var base=select(textureSampleLevel(polar,tile_sampler,atlas,0.).rgb,pow(max(v.color,vec3f(0.)),vec3f(0.45455)),painted);
+    var base=select(textureSampleLevel(polar,tile_sampler,atlas,0.).rgb,pow(max(v.color.rgb,vec3f(0.)),vec3f(0.45455)),painted);
     if tile==64. {
         let p=v.world.xz;
         let path=smoothstep(0.6,2.,abs(abs(p.y)-6.9));
@@ -260,7 +309,17 @@ fn lamplight(point:vec3f,n:vec3f)->vec3f {
     let rim=smoothstep(0.7,1.,finish.y);
     let shelter=smoothstep(0.17,0.5,finish.y);
     let wash=mix(vec3f(1.),stain/0.91,detail);
+    if tile== -6. {base=v.color.rgb;}
     base=base*wash*mix(vec3f(0.87,0.89,0.97),vec3f(1.),shelter)*mix(1.,orm.x,0.34)+rim*(0.022+0.025*orm.b)*wash;
+    if tile== -6. {
+        let daylight=smoothstep(-0.32,0.9,n.y);
+        let ao=smoothstep(-0.2,1.35,v.world.y);
+        let pigment=lay_paint(base,brush(brush_uv,brush_dx,brush_dy),dot(n,normalize(vec3f(-0.52,0.8,0.42))),0.87);
+        let shade=(vec3f(0.79,0.81,0.9)+daylight*vec3f(0.21,0.19,0.1))*(0.8+0.2*ao);
+        let glow=(1.-v.color.a)*vec3f(0.96,0.8,0.62);
+        let lit=town_light(v.world,n,orm.r,(bump.x-bump.y)*detail*0.73,1.);
+        return vec4f(mix(pigment*(shade*lit+glow),haze,fog),1.);
+    }
     let light=dot(n,normalize(vec3f(-0.44,0.75,0.49)));
     base=lay_paint(base,brush(brush_uv,brush_dx,brush_dy),light,select(0.66,0.78,close));
     let direct=visibility(v.world)*max(0.,dot(n,vec3f(-0.365,0.629,0.686))+(bump.x-bump.y)*detail*0.73);
