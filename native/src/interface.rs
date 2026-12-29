@@ -833,6 +833,12 @@ impl Controls {
                 .deflect(g.players[0].id, warning.id, warning.challenge);
             return;
         }
+        if key == self.ui.bindings[Action::Use as usize]
+            && let Some(id) = g.aimed_drop().map(|item| item.id)
+        {
+            g.pickup(0, id);
+            return;
+        }
         if b == Key(AltRight)
             && self.held(Action::Crouch)
             && !self.ducking

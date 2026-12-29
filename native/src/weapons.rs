@@ -318,6 +318,24 @@ impl Player {
             return;
         }
         guns.slot = slot;
+        self.ready_slot();
+    }
+
+    pub(crate) fn receive_gun(&mut self, gun: Gun, rounds: u8) {
+        if gun.slot() == Slot::Primary {
+            self.guns.primary = Some(gun);
+        } else {
+            self.guns.backup = Some(gun);
+        }
+        self.guns.stock[gun as usize] = rounds;
+        // A swap can change the active gun without changing the slot number.
+        if self.guns.slot == gun.slot() {
+            self.ready_slot();
+        }
+    }
+
+    fn ready_slot(&mut self) {
+        let guns = &mut self.guns;
         guns.refill = 0.;
         guns.rocket_held = false;
         self.hand.wind = 0;

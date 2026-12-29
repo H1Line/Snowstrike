@@ -716,6 +716,18 @@ pub fn draw(c: &mut Canvas, g: &Training, ui: &Overlay) {
     health(c, p, (local.hp > 0).then_some(key.as_str()));
     if local.hp > 0 {
         slots(c, g);
+        if let Some(item) = g.aimed_drop() {
+            let gun = item.gun.title();
+            let action = match local.guns.at(item.gun.slot()) {
+                Some(previous) => format!("Заменить {} на {gun}", previous.title()),
+                None => format!("Подобрать {gun}"),
+            };
+            let key = ui.key_name(Action::Use as usize);
+            c.plate([354., 389., 444., 36.], SHADE, 7.);
+            c.plate([365., 394., 38., 26.], GOLD, 4.);
+            c.text(&key, vec2(384., 413.), 15, INK, true, Mid);
+            c.text(&action, vec2(594., 413.), 16, SNOW, true, Mid);
+        }
     }
     equipment(c, g);
     if g.arena.map == snowstrike::arena::Map::Park {

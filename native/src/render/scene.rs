@@ -326,6 +326,7 @@ pub struct Scene {
     frozen: Range<u32>,
     orbs: Vec<Range<u32>>,
     items: [Range<u32>; 13],
+    drop_fit: [Mat4; 10],
     projectiles: [Range<u32>; 3],
     turret_base: Range<u32>,
     turret_head: Range<u32>,
@@ -339,8 +340,7 @@ pub struct Scene {
     pub extents: [Vec2; ICON_COUNT],
 }
 
-// Fit the diagonal of long barrels once so spinning a model cannot zoom it.
-fn preview_fit(mesh: &Mesh) -> Mat4 {
+fn bounds(mesh: &Mesh) -> (Vec3, Vec3) {
     let mut lo = Vec3::splat(f32::INFINITY);
     let mut hi = -lo;
     for v in &mesh.vertices {
@@ -348,13 +348,18 @@ fn preview_fit(mesh: &Mesh) -> Mat4 {
         lo = lo.min(p);
         hi = hi.max(p);
     }
-    let span = hi - lo;
+    ((lo + hi) * 0.5, hi - lo)
+}
+
+// Fit the diagonal of long barrels once so spinning a model cannot zoom it.
+fn preview_fit(mesh: &Mesh) -> Mat4 {
+    let (center, span) = bounds(mesh);
     let size = if span.z > span.x * 1.3 {
         span.length() * 1.04
     } else {
         span.max_element() * 1.62
     };
-    Mat4::from_scale(Vec3::splat(2. / size.max(0.01))) * Mat4::from_translation(-(lo + hi) * 0.5)
+    Mat4::from_scale(Vec3::splat(2. / size.max(0.01))) * Mat4::from_translation(-center)
 }
 
 fn uniform_scale(pos: Vec3, size: f32) -> Mat4 {
@@ -485,6 +490,7 @@ impl Scene {
         let mut fits = [Mat4::IDENTITY; ICON_COUNT];
         let blade = library.add(&Mesh::blade(true));
         let mut items = [const { 0..0 }; 13];
+        let mut drop_fit = [Mat4::IDENTITY; 10];
         for gun in Gun::ALL {
             let bytes: &[u8] = match gun {
                 Gun::Frost => include_bytes!("../../../Assets/models/front/mini.glb"),
@@ -498,6 +504,15 @@ impl Scene {
                 Gun::Guided => include_bytes!("../../../Assets/models/front/seeker.glb"),
             };
             let mesh = Mesh::prop(bytes)?;
+            let (center, span) = bounds(&mesh);
+            let length = if gun.slot() == Slot::Primary {
+                1.55
+            } else {
+                1.05
+            };
+            drop_fit[gun as usize] =
+                Mat4::from_scale(Vec3::splat(length / span.max_element().max(0.01)))
+                    * Mat4::from_translation(-center);
             let range = library.add(&mesh);
             let icon = ITEM_BASE + gun as usize;
             fits[icon] = preview_fit(&mesh);
@@ -636,6 +651,7 @@ impl Scene {
             frozen,
             orbs,
             items,
+            drop_fit,
             projectiles,
             turret_base,
             turret_head,
@@ -745,6 +761,17 @@ impl Scene {
             }
             self.upload(device, queue, icons);
             return frame;
+        }
+        if let Some(mega) = &game.rules.mega {
+            for item in &mega.loot.items {
+                let i = item.gun as usize;
+                let time = game.view.timer;
+                let at = item.position + Vec3::Y * (0.06 * (time * 3. + item.id as f32).sin());
+                let angle = time * 0.64 + item.id as f32;
+                let pose = Mat4::from_rotation_translation(Quat::from_rotation_y(angle), at)
+                    * self.drop_fit[i];
+                b.push(Layer::World, &self.items[i], Instance::new(pose, PAINT, 0.));
+            }
         }
         for u in &game.arena.units {
             let pose = Mat4::from_rotation_translation(Quat::from_rotation_y(u.yaw), u.position);

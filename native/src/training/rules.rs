@@ -91,6 +91,7 @@ pub struct Rules {
     pub intermission: f64,
     pub preparation: f64,
     pub assault: Option<Assault>,
+    pub mega: Option<Box<super::mega::Mega>>,
     contested: bool,
     survivors: Option<[u8; 2]>,
 }
@@ -113,6 +114,7 @@ impl Rules {
             intermission: 0.,
             preparation: if mode == Mode::Assault { 5. } else { 0. },
             assault: (mode == Mode::Assault).then(Assault::default),
+            mega: (mode == Mode::Mega).then(Box::default),
             contested: false,
             survivors: None,
         }

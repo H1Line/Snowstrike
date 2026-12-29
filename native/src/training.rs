@@ -1,6 +1,7 @@
 //! Offline team matches, plus the Tests/throws.gd reference lane.
 pub mod assault;
 mod ceremony;
+pub mod mega;
 mod rules;
 use crate::{
     DT,
@@ -350,8 +351,13 @@ impl Training {
             None => Self::new(&self.kinds, self.travel != 0.),
         };
         next.players[0].nick = std::mem::take(&mut self.players[0].nick);
-        next.players[0].guns = Arsenal::from_guns(self.players[0].guns.equipped())
-            .with_gadget(self.players[0].guns.gadget);
+        let kit = self
+            .rules
+            .mega
+            .as_ref()
+            .and_then(|mega| mega.loot.original.as_ref())
+            .unwrap_or(&self.players[0].guns);
+        next.players[0].guns = Arsenal::from_guns(kit.equipped()).with_gadget(kit.gadget);
         next.settings = self.settings;
         *self = next;
     }
@@ -636,6 +642,11 @@ impl Training {
                 let p = &mut self.players[victim];
                 p.deaths += 1;
                 self.rules.eliminated(p, &mut self.scores);
+                if p.wait < 0.
+                    && let Some(mega) = &mut self.rules.mega
+                {
+                    mega.loot.spill(p);
+                }
                 if self.settings.fx {
                     self.bursts.push(Burst::new(eye, p.position, None));
                 }
@@ -718,6 +729,9 @@ impl Training {
                     moving: storm.moving,
                 });
             }
+        }
+        if let Some(mega) = &mut self.rules.mega {
+            mega.loot.step(&self.arena, self.tick);
         }
         for i in 0..self.players.len() {
             let first = self.sim.events.len();
