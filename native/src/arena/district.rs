@@ -216,7 +216,25 @@ impl Arena {
                     map.transit.lines.last_mut().unwrap().wire =
                         [at, pose.matrix().transform_point3(Vec3::Z)];
                 }
+                let first_light = map.lights.len();
                 map.place(part, pose, gate);
+                // In the original scene one mesh spans the entire snowfield.
+                // Its eight light slots stay assigned even as the camera moves.
+                if matches!(
+                    name,
+                    "Lamp022"
+                        | "Lamp028"
+                        | "Lamp030"
+                        | "Lamp031"
+                        | "Lamp036"
+                        | "Lamp038"
+                        | "Lamp072"
+                        | "Lamp088"
+                ) {
+                    for light in &mut map.lights[first_light..] {
+                        light.ground = true;
+                    }
+                }
                 continue;
             }
             let sector = &mut layout.sections[section as usize];

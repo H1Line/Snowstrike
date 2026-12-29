@@ -248,6 +248,7 @@ impl Template {
                     attenuation: node.number("omni_attenuation"),
                     energy: node.number("light_energy"),
                     tint: node.color("light_color"),
+                    ground: false,
                 }),
                 "CollisionShape3D" => {
                     let id = node.get("shape").split('"').nth(1).unwrap();

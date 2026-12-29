@@ -23,6 +23,25 @@ fn authored_scene_has_every_shape_marker_and_passage() {
     assert_eq!(map.blocks.len(), 1490);
     assert_eq!(map.pieces.len(), 1044);
     assert_eq!(map.lights.len(), 118);
+    let ground: Vec<_> = map
+        .lights
+        .iter()
+        .filter(|l| l.ground)
+        .map(|l| l.position.xz().as_ivec2().to_array())
+        .collect();
+    assert_eq!(
+        ground,
+        [
+            [31, 29],
+            [49, 29],
+            [61, 41],
+            [56, 63],
+            [70, 60],
+            [58, 72],
+            [56, 91],
+            [165, 72],
+        ]
+    );
     assert_eq!(district.gates.len(), 9);
     assert_eq!(district.signs.len(), 39);
     assert_eq!(map.transit.lines.len(), 13);

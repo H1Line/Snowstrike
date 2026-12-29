@@ -157,6 +157,7 @@ impl Arena {
                     energy: 1.65,
                     attenuation: 1.,
                     tint: [255, 181, 99],
+                    ground: true,
                 });
             }
             a.prop(

@@ -70,13 +70,19 @@ fn floats<const N: usize>(bytes: &[u8]) -> [f32; N] {
     std::array::from_fn(|i| f32::from_le_bytes(chunks[i]))
 }
 
-fn normal(bytes: &[u8]) -> [f32; 3] {
-    let coord = |lo, hi| f32::from(u16::from_le_bytes([lo, hi])) * (2. / 65535.) - 1.;
-    let x = coord(bytes[0], bytes[1]);
-    let y = coord(bytes[2], bytes[3]);
+fn octahedral(x: f32, y: f32) -> Vec3 {
     let z = 1. - x.abs() - y.abs();
     let fold = |n: f32| n - n.signum() * (-z).max(0.);
-    vec3(fold(x), fold(y), z).normalize().to_array()
+    vec3(fold(x), fold(y), z).normalize()
+}
+
+fn tangent_frame(bytes: &[u8]) -> ([f32; 3], [f32; 4]) {
+    let [nx, ny, tx, ty] = std::array::from_fn(|i| {
+        f32::from(u16::from_le_bytes([bytes[2 * i], bytes[2 * i + 1]])) * (2. / 65535.) - 1.
+    });
+    // The second octahedral pair stores the bitangent sign in the high bit of Y.
+    let tangent = octahedral(tx, ty.abs() * 2. - 1.).extend(ty.signum());
+    (octahedral(nx, ny).to_array(), tangent.to_array())
 }
 
 pub fn load(part: Part) -> Result<Mesh> {
@@ -126,14 +132,16 @@ pub fn load(part: Part) -> Result<Mesh> {
     let (positions, normals) = data.split_at(count * 12);
     let mut vertices = Vec::with_capacity(count);
     for (i, attr) in attrs.as_chunks::<20>().0.iter().enumerate() {
+        let (normal, tangent) = tangent_frame(&normals[8 * i..]);
         let v = Vertex {
             position: floats(&positions[12 * i..]),
-            normal: normal(&normals[8 * i..]),
+            normal,
             uv: floats(&attr[4..]),
             finish: floats(&attr[12..]),
             color: std::array::from_fn(|j| f32::from(attr[j]) / 255.),
             joints: [0; 4],
-            weights: [1., 0., 0., 0.],
+            // Static district meshes share the skin weight slot with animated models.
+            weights: tangent,
         };
         ensure!(
             Vec3::from_array(v.position).is_finite()
@@ -250,8 +258,21 @@ mod tests {
                 assert!((v.uv[0] + 0.103607).abs() < 0.00001);
                 assert_eq!(v.finish, [0.5625, 1.]);
             } else if part == Part::Garage0 {
+                let t = glam::Vec4::from_array(mesh.vertices[0].weights);
+                assert!(t.truncate().distance(Vec3::NEG_X) < 0.0001);
+                assert_eq!(t.w, 1.);
                 let v = mesh.vertices[2841];
                 assert_eq!(v.color, [1., 223. / 255., 138. / 255., 0.]);
+            }
+            for v in &mesh.vertices {
+                let tangent = glam::Vec4::from_array(v.weights);
+                assert_eq!(tangent.w.abs(), 1.);
+                assert!(tangent.truncate().is_normalized());
+                assert!(
+                    Vec3::from(v.normal).dot(tangent.truncate()).abs() < 0.001,
+                    "{part:?} at {:?}",
+                    v.position
+                );
             }
         }
         assert_eq!((vertices, indices), (227703, 356244));

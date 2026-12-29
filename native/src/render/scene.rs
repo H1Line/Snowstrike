@@ -35,6 +35,7 @@ pub struct Frame {
     light: [[f32; 4]; 4],
     eye: [f32; 4],
     atmosphere: [f32; 4],
+    sun: [f32; 4],
     lights: [[[f32; 4]; 2]; 24],
     // Bank zero holds the view arms and inventory icons. One more bank per
     // third-person character keeps all poses available in the shadow pass.
@@ -52,20 +53,22 @@ impl Frame {
             vec3(-0.365, 0.629, 0.686)
         };
         let center = if town {
-            c.eye + c.orientation * Vec3::NEG_Z * 26.
+            c.eye + c.orientation * Vec3::NEG_Z * 44.
         } else {
             Vec3::ZERO
         };
         let (w, h) = if game.ceremony.is_some() {
             (12., 10.)
         } else if town {
-            (57., 57.)
+            (73., 73.)
         } else {
             (44., 40.)
         };
-        let light = Mat4::orthographic_rh(-w, w, -h, h, 1., 145.)
-            * Mat4::look_at_rh(center + sun * 70., center, Vec3::Y);
+        let (offset, far) = if town { (100., 201.) } else { (70., 145.) };
+        let light = Mat4::orthographic_rh(-w, w, -h, h, 1., far)
+            * Mat4::look_at_rh(center + sun * offset, center, Vec3::Y);
         let mut lights = [[[0.; 4]; 2]; 24];
+        let mut ground_count = 0;
         let count = if game.ceremony.is_some() {
             lights[0] = [[0., 3.8, 2.4, 10.], [2., 2., 2., 1.]];
             1
@@ -81,6 +84,11 @@ impl Frame {
                     c.eye.distance_squared(l.position).to_bits()
                 });
                 candidates.truncate(lights.len());
+            }
+            if town {
+                // The snow samples only the first group. Buildings receive both.
+                candidates.sort_by_key(|l| !l.ground);
+                ground_count = candidates.partition_point(|l| l.ground);
             }
             for (pair, light) in lights.iter_mut().zip(&candidates) {
                 let fade = if town {
@@ -106,6 +114,7 @@ impl Frame {
             camera: Mat4::from_rotation_translation(c.orientation, c.eye).to_cols_array_2d(),
             light: light.to_cols_array_2d(),
             eye: c.eye.extend(count as f32).to_array(),
+            sun: sun.extend(ground_count as f32).to_array(),
             atmosphere: if town {
                 [0.53, 0.59, 0.78, 0.0048]
             } else {

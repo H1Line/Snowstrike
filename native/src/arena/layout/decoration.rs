@@ -10,6 +10,7 @@ pub struct Light {
     pub energy: f32,
     pub attenuation: f32,
     pub tint: [u8; 3],
+    pub ground: bool,
 }
 
 impl Arena {
@@ -24,6 +25,7 @@ impl Arena {
             range,
             tint: [255, 187, 120],
             attenuation: 1.36,
+            ground: true,
         });
     }
 
