@@ -2,6 +2,7 @@
 
 pub mod arena;
 pub mod bots;
+pub mod career;
 mod collision;
 pub mod movement;
 pub mod net;
