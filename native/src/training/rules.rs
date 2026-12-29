@@ -1,6 +1,6 @@
 //! Offline rules from GameModes/rules.gd. Run after all impacts for this tick.
 use super::{
-    Message, Training, Wheel,
+    Input, Message, Training, Wheel,
     assault::{Assault, Phase},
 };
 use crate::{
@@ -225,13 +225,13 @@ impl Training {
         }
     }
 
-    fn thaw(&mut self, i: usize, assist: bool) {
+    fn thaw(&mut self, i: usize, inputs: &[Input]) {
         let frozen = &self.players[i];
         // Bots hold the help key continuously. Multiple helpers never stack.
-        let helped = self.players.iter().any(|mate| {
+        let helped = self.players.iter().enumerate().any(|(index, mate)| {
             mate.team == frozen.team
                 && mate.hp > 0
-                && (mate.id < 0 || assist)
+                && (mate.id < 0 || inputs.get(index).is_some_and(|input| input.assist))
                 && mate.position.distance(frozen.position) < 2.6
         });
         let p = &mut self.players[i];
@@ -240,9 +240,9 @@ impl Training {
             p.respawn(p.position, p.yaw);
             if i == 0 {
                 self.motion = Motion::default();
-            } else if let Some(teams) = &mut self.teams {
+            } else if let Some(driver) = self.drivers.get_mut(i - 1) {
                 // In-place thaw only resets locomotion, not the bot's current plan.
-                teams.bots[i - 1].motion = Motion::default();
+                *driver.motion_mut() = Motion::default();
             }
             self.post(Message::Text(format!(
                 "{} снова в игре",
@@ -251,7 +251,7 @@ impl Training {
         }
     }
 
-    pub(super) fn advance_rules(&mut self, assist: bool) {
+    pub(super) fn advance_rules(&mut self, inputs: &[Input]) {
         if self.rules.mode == Mode::Assault {
             self.advance_assault();
             return;
@@ -277,7 +277,7 @@ impl Training {
                     live[t] += 1;
                 }
                 if self.rules.mode == Mode::Freeze {
-                    self.thaw(i, assist);
+                    self.thaw(i, inputs);
                 }
                 // A thawed teammate contributes to the count on the next step.
                 continue;

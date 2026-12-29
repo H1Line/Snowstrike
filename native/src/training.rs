@@ -1,7 +1,8 @@
-//! Offline team matches, plus the Tests/throws.gd reference lane.
+//! Shared team simulation for practice, private matches and the reference lane.
 pub mod assault;
 mod ceremony;
 pub mod mega;
+pub mod room;
 mod rules;
 use crate::{
     DT,
@@ -73,7 +74,29 @@ struct Teams {
     setup: Practice,
     seed: u64,
     coach: Coach,
-    bots: Vec<Bot>,
+}
+
+// Player zero owns the local camera. Every other participant has independent
+// movement state, but only server-controlled bots need an AI plan.
+enum Driver {
+    Human(Motion),
+    Bot(Box<Bot>),
+}
+
+impl Driver {
+    fn motion(&self) -> &Motion {
+        match self {
+            Self::Human(motion) => motion,
+            Self::Bot(bot) => &bot.motion,
+        }
+    }
+
+    fn motion_mut(&mut self) -> &mut Motion {
+        match self {
+            Self::Human(motion) => motion,
+            Self::Bot(bot) => &mut bot.motion,
+        }
+    }
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -214,6 +237,7 @@ pub struct Training {
     pub kinds: Vec<Kind>,
     pub wheel: Wheel,
     pub paused: bool,
+    pub lobby: bool,
     pub tick: u32,
     pub time: f64,
     pub end_left: f64,
@@ -230,6 +254,7 @@ pub struct Training {
     guide_tick: u32,
     guide_kind: Kind,
     teams: Option<Teams>,
+    drivers: Vec<Driver>,
     travel: f32,
 }
 
@@ -310,12 +335,8 @@ impl Training {
         }
         let mut game = Self::start(specials, players, arena, setup.mode);
         game.sim = Simulation::new(seed);
-        game.teams = Some(Teams {
-            setup,
-            seed,
-            coach,
-            bots: (0..count).map(|_| Bot::default()).collect(),
-        });
+        game.teams = Some(Teams { setup, seed, coach });
+        game.drivers = (0..count).map(|_| Driver::Bot(Box::default())).collect();
         game
     }
 
@@ -340,6 +361,7 @@ impl Training {
             kinds,
             wheel: Wheel::default(),
             paused: false,
+            lobby: false,
             tick: 0,
             time: mode.duration(),
             rules: Rules::on_map(mode, map),
@@ -356,6 +378,7 @@ impl Training {
             guide_tick: 0,
             guide_kind: Kind::Snow,
             teams: None,
+            drivers: Vec::new(),
             travel: 0.,
         }
     }
@@ -424,11 +447,7 @@ impl Training {
         if index == 0 {
             Some(&self.motion)
         } else {
-            self.teams
-                .as_ref()?
-                .bots
-                .get(index - 1)
-                .map(|bot| &bot.motion)
+            self.drivers.get(index - 1).map(Driver::motion)
         }
     }
 
@@ -454,12 +473,13 @@ impl Training {
         }
         let mut allies = [0; MAX_PLAYERS - 1];
         let mut n = 0;
-        for i in (1..self.players.len()).rev() {
-            if eligible(&self.players[i]) {
+        for (i, p) in self.players.iter().enumerate().skip(1) {
+            if eligible(p) {
                 allies[n] = i;
                 n += 1;
             }
         }
+        allies[..n].sort_unstable_by_key(|&i| self.players[i].id);
         let index = allies[..n]
             .iter()
             .position(|&i| i == self.focus)
@@ -482,7 +502,8 @@ impl Training {
         if p.wait > 0. {
             return;
         }
-        if let Some(assault) = &mut self.rules.assault
+        if !self.lobby
+            && let Some(assault) = &mut self.rules.assault
             && !assault.respawn(p.team)
         {
             // Retry next tick. Taking a new site can replenish an empty reserve.
@@ -494,9 +515,12 @@ impl Training {
 
     fn spawn(&mut self, i: usize) {
         let team = self.players[i].team;
-        let (at, yaw) = if let Some(teams) = &mut self.teams {
+        let (at, yaw) = if self.teams.is_some() {
             if i > 0 {
-                teams.bots[i - 1] = Bot::default();
+                match &mut self.drivers[i - 1] {
+                    Driver::Human(motion) => *motion = Motion::default(),
+                    Driver::Bot(bot) => **bot = Bot::default(),
+                }
             }
             let rank = self.players[..i]
                 .iter()
@@ -542,39 +566,40 @@ impl Training {
         }
     }
 
-    fn local_tick(&mut self, input: Input, staged: bool) {
-        let p = &mut self.players[0];
+    fn human_tick(&mut self, i: usize, input: Input, staged: bool) {
+        let p = &mut self.players[i];
         let previous = p.guns.slot;
         p.equip_slot(input.heal, input.slot, input.reload, input.ammo);
-        if previous != p.guns.slot {
+        if i == 0 && previous != p.guns.slot {
             self.wheel = Wheel::default();
         }
-        if self.wheel.open() || p.guns.firearm().is_none() {
+        let wheel = i == 0 && self.wheel.open();
+        if i == 0 && (wheel || p.guns.firearm().is_none()) {
             self.view.cancel_aim();
         }
         if !staged {
+            let motion = if i == 0 {
+                &mut self.motion
+            } else {
+                self.drivers[i - 1].motion_mut()
+            };
             let mut movement = input.movement;
             movement.board |= input.assist;
-            if self.wheel.open() {
-                self.motion.transit.clear_input();
+            if wheel {
+                motion.transit.clear_input();
                 movement.grab_pressed = false;
             }
-            self.sim
-                .move_player(p, &mut self.motion, &self.arena, movement);
+            self.sim.move_player(p, motion, &self.arena, movement);
         }
 
         self.sim.effects(p, &self.arena);
-        let fire = if self.wheel.open() {
-            Trigger::Cancel
-        } else {
-            input.fire
-        };
+        let fire = if wheel { Trigger::Cancel } else { input.fire };
         if p.guns.slot == Slot::Blade {
             if matches!(fire, Trigger::Held | Trigger::Tap) {
-                self.sim.strike(&mut self.arena, &mut self.players, 0);
+                self.sim.strike(&mut self.arena, &mut self.players, i);
             }
         } else {
-            self.sim.launch(&self.arena, &mut self.players, 0, fire);
+            self.sim.launch(&self.arena, &mut self.players, i, fire);
         }
     }
 
@@ -584,7 +609,9 @@ impl Training {
             self.sim.effects(&mut self.players[i], &self.arena);
             return;
         };
-        let state = &mut teams.bots[i - 1];
+        let Driver::Bot(state) = &mut self.drivers[i - 1] else {
+            unreachable!("only bots receive AI commands");
+        };
         let command = teams.coach.decide(
             state,
             i,
@@ -649,7 +676,9 @@ impl Training {
                 let Some(victim) = self.players.iter().position(|p| p.id == target) else {
                     return;
                 };
-                if let Some(mega) = &mut self.rules.mega {
+                if !self.lobby
+                    && let Some(mega) = &mut self.rules.mega
+                {
                     mega.supply
                         .hit(&self.players, victim, owner, amount, lethal, self.time);
                 }
@@ -671,6 +700,10 @@ impl Training {
                     return;
                 }
                 let p = &mut self.players[victim];
+                if self.lobby {
+                    p.wait = 2.;
+                    return;
+                }
                 p.deaths += 1;
                 self.rules.eliminated(p, &mut self.scores);
                 if p.wait < 0.
@@ -725,10 +758,10 @@ impl Training {
             Event::Warp(id) | Event::RocketJump(id) => {
                 let motion = if id == self.players[0].id {
                     &mut self.motion
-                } else if let Some(teams) = &mut self.teams
-                    && let Some(i) = self.players[1..].iter().position(|p| p.id == id)
+                } else if let Some(i) = self.players[1..].iter().position(|p| p.id == id)
+                    && let Some(driver) = self.drivers.get_mut(i)
                 {
-                    &mut teams.bots[i].motion
+                    driver.motion_mut()
                 } else {
                     return;
                 };
@@ -742,10 +775,11 @@ impl Training {
         }
     }
 
-    fn advance(&mut self, input: Input, staged: bool) {
+    fn advance(&mut self, inputs: &[Input], staged: bool) {
         if self.paused {
             return;
         }
+        let input = inputs[0];
         if self.finished() {
             self.end_left -= DT;
             if self.end_left <= 0. {
@@ -765,8 +799,10 @@ impl Training {
             self.advance_round();
             return;
         }
-        if let Some(action) = input.build {
-            self.build(0, action, self.players[0].yaw, self.players[0].pitch);
+        for (i, input) in inputs.iter().enumerate() {
+            if let Some(action) = input.build {
+                self.build(i, action, self.players[i].yaw, self.players[i].pitch);
+            }
         }
         if let Some(level) = &mut self.arena.outskirts {
             // Front moves before this tick's deployment, movement and damage.
@@ -779,13 +815,15 @@ impl Training {
                 });
             }
         }
-        self.supply_tick();
+        if !self.lobby {
+            self.supply_tick();
+        }
         for i in 0..self.players.len() {
             let first = self.sim.events.len();
             if self.players[i].hp == 0 {
                 self.wait_for_spawn(i);
-            } else if i == 0 {
-                self.local_tick(input, staged);
+            } else if i == 0 || matches!(self.drivers.get(i - 1), Some(Driver::Human(_))) {
+                self.human_tick(i, inputs.get(i).copied().unwrap_or_default(), staged);
             } else if !staged {
                 self.bot_tick(i);
             }
@@ -800,15 +838,15 @@ impl Training {
         for i in first..self.sim.events.len() {
             self.feedback(self.sim.events[i]);
         }
-        if !staged {
-            self.advance_rules(input.assist);
+        if !staged && !self.lobby {
+            self.advance_rules(inputs);
         }
         self.select_ally(0);
         self.trace();
     }
 
     pub fn step(&mut self, input: Input) {
-        self.advance(input, false);
+        self.advance(std::slice::from_ref(&input), false);
     }
 
     pub fn update_view(&mut self, dt: f32) {
@@ -863,9 +901,10 @@ impl Training {
             let pose = self.motion_for(i).map(Into::into).unwrap_or_default();
             self.actors[i].advance(p, pose, dt);
         }
-        let motion = match &self.teams {
-            Some(teams) if self.focus > 0 => &teams.bots[self.focus - 1].motion,
-            _ => &self.motion,
+        let motion = if self.focus > 0 && !self.drivers.is_empty() {
+            self.drivers[self.focus - 1].motion()
+        } else {
+            &self.motion
         };
         self.view
             .update(&self.players[self.focus], motion, dt, s.fov, s.bob, s.fx);
@@ -894,10 +933,10 @@ impl Training {
                 Trigger::Up
             };
             game.advance(
-                Input {
+                &[Input {
                     fire,
                     ..Input::default()
-                },
+                }],
                 true,
             );
             game.update_view(DT as f32);

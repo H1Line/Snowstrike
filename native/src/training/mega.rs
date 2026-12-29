@@ -26,7 +26,8 @@ impl Training {
         let Some(p) = self.players.get(index) else {
             return false;
         };
-        if self.paused
+        if self.lobby
+            || self.paused
             || self.finished()
             || self.rules.waiting()
             || self.rules.mega.is_none()
@@ -45,7 +46,7 @@ impl Training {
     }
 
     pub fn supply_request(&mut self, index: usize, request: Request) -> bool {
-        if self.paused || self.finished() || self.rules.waiting() {
+        if self.lobby || self.paused || self.finished() || self.rules.waiting() {
             return false;
         }
         let (Some(mega), Some(teams), Some(p)) = (
@@ -91,14 +92,14 @@ impl Training {
 
     pub fn aimed_drop(&self) -> Option<&Drop> {
         let p = &self.players[0];
-        if p.hp == 0 || self.finished() || self.paused || self.wheel.open() {
+        if p.hp == 0 || self.lobby || self.finished() || self.paused || self.wheel.open() {
             return None;
         }
         self.rules.mega.as_ref()?.loot.aimed(&self.arena, p)
     }
 
     pub fn pickup(&mut self, index: usize, id: u32) -> bool {
-        if self.paused || self.finished() || self.rules.waiting() {
+        if self.lobby || self.paused || self.finished() || self.rules.waiting() {
             return false;
         }
         let (Some(mega), Some(p)) = (&mut self.rules.mega, self.players.get_mut(index)) else {
