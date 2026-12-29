@@ -494,6 +494,7 @@ impl Renderer {
 
 #[cfg(test)]
 mod tests {
+    mod assault;
     use super::*;
     use snowstrike::{
         DT,
@@ -713,7 +714,7 @@ mod tests {
         use snowstrike::arena::Map;
         let mut renderer = pollster::block_on(Renderer::new(None))?;
         let ui = Overlay::default();
-        for map in Map::ALL {
+        for map in Map::STANDARD {
             let mut game = Training::practice(
                 &[],
                 Practice {

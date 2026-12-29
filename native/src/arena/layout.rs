@@ -18,7 +18,15 @@ pub enum Map {
 }
 
 impl Map {
-    pub const ALL: [Self; 4] = [Self::Courtyard, Self::Station, Self::Fortress, Self::Park];
+    /// Maps shared by deathmatch, capture, freeze and league play.
+    pub const STANDARD: [Self; 4] = [Self::Courtyard, Self::Station, Self::Fortress, Self::Park];
+    pub const ALL: [Self; 5] = [
+        Self::Courtyard,
+        Self::Station,
+        Self::Fortress,
+        Self::Park,
+        Self::District,
+    ];
 
     pub fn title(self) -> &'static str {
         match self {

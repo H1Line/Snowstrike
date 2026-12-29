@@ -63,13 +63,19 @@ impl Camera {
             * Mat4::from_rotation_translation(self.orientation, self.eye).inverse()
     }
 
-    pub fn screen(self, point: Vec3) -> Option<Vec2> {
+    /// Project without clipping the sides. Edge markers need to know which
+    /// edge was crossed even when the target is outside the viewport.
+    pub fn project(self, point: Vec3, near: f32) -> Option<Vec2> {
         let v = self.orientation.inverse() * (point - self.eye);
-        if v.z >= -0.04 {
+        if v.z >= -near {
             return None;
         }
         let pixels = CENTER.y / ((self.fov.to_radians() * 0.5).tan() * -v.z);
-        let at = CENTER + vec2(v.x, -v.y) * pixels;
+        Some(CENTER + vec2(v.x, -v.y) * pixels)
+    }
+
+    pub fn screen(self, point: Vec3) -> Option<Vec2> {
+        let at = self.project(point, 0.04)?;
         (at.cmpge(Vec2::ZERO).all() && at.cmplt(VIEW).all()).then_some(at)
     }
 }

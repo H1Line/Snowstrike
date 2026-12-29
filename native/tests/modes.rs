@@ -317,8 +317,8 @@ fn league_timeout_compares_living_players_plus_fractional_control() {
 
 #[test]
 fn idle_training_reaches_a_result_with_bots_playing_each_objective() {
-    for map in Map::ALL {
-        for mode in Mode::ALL {
+    for map in Map::STANDARD {
+        for mode in Mode::ALL.into_iter().filter(|&m| m.map_for(map) == map) {
             let setup = Practice {
                 map,
                 mode,

@@ -237,11 +237,10 @@ impl Canvas {
         self.quad([a - n, b - n, b + n, a + n], tint);
     }
 
-    // Four parallel strips, with one pixel of fading coverage along each edge.
-    fn strip(&mut self, p: Vec2, offset: Vec2, half: f32, tint: Tint, first: bool) {
+    // The two radii bound the fading coverage on each side of the line.
+    fn strip(&mut self, p: Vec2, offset: Vec2, radii: [f32; 2], tint: Tint, first: bool) {
         let i = self.vertices.len() as u32;
-        let outer = offset * (half + 0.5);
-        let inner = offset * (half - 0.5).max(0.);
+        let [inner, outer] = radii.map(|r| offset * r);
         let clear = tint.with_w(0.);
         self.vertices.extend([
             Vertex::new(p - outer, SOLID, clear),
@@ -258,12 +257,34 @@ impl Canvas {
     }
 
     pub fn path(&mut self, points: &[Vec2], width: f32, tint: impl Fn(usize) -> Tint) {
+        let half = width * 0.5;
+        self.polyline(points, [(half - 0.5).max(0.), half + 0.5], tint);
+    }
+
+    // The HUD's antialiased status symbols keep the whole nominal stroke
+    // opaque and fade over another 1.25 pixels on each side and at the ends.
+    pub fn symbol(&mut self, points: &[Vec2], width: f32, tint: Tint) {
+        let half = width * 0.5;
+        let radii = [half, half + 1.25];
+        self.polyline(points, radii, |_| tint);
+        if points.len() >= 2 && points.first() != points.last() {
+            let last = points.len() - 1;
+            for (end, next) in [(0, 1), (last, last - 1)] {
+                let p = points[end];
+                let dir = (p - points[next]).normalize_or_zero();
+                self.strip(p, dir.perp(), radii, tint, true);
+                self.strip(p + dir * 1.25, dir.perp(), radii, tint.with_w(0.), false);
+            }
+        }
+    }
+
+    fn polyline(&mut self, points: &[Vec2], radii: [f32; 2], tint: impl Fn(usize) -> Tint) {
         for (i, &p) in points.iter().enumerate() {
             let before = (p - points[i.saturating_sub(1)]).normalize_or_zero();
             let after = (points[(i + 1).min(points.len() - 1)] - p).normalize_or_zero();
             let dir = (before + after).normalize_or_zero();
             let scale = dir.dot(after).max(dir.dot(before)).max(0.5);
-            self.strip(p, dir.perp() / scale, width * 0.5, tint(i), i == 0);
+            self.strip(p, dir.perp() / scale, radii, tint(i), i == 0);
         }
     }
 
@@ -276,10 +297,12 @@ impl Canvas {
         tint: Tint,
         width: f32,
     ) {
+        let half = width * 0.5;
+        let radii = [(half - 0.5).max(0.), half + 0.5];
         for i in 0..=segments {
             let dir =
                 Vec2::from_angle(range[0] + (range[1] - range[0]) * i as f32 / segments as f32);
-            self.strip(p + dir * r, dir, width * 0.5, tint, i == 0);
+            self.strip(p + dir * r, dir, radii, tint, i == 0);
         }
     }
 
@@ -347,6 +370,16 @@ impl Canvas {
                 );
             }
             p.x += g.advance;
+        }
+    }
+
+    /// Scale a banner's glyph quads around its pivot without adding a new
+    /// font size to the atlas every frame.
+    pub fn scaled(&mut self, pivot: Vec2, scale: Vec2, draw: impl FnOnce(&mut Self)) {
+        let first = self.vertices.len();
+        draw(self);
+        for vertex in &mut self.vertices[first..] {
+            vertex.position = (pivot + (Vec2::from(vertex.position) - pivot) * scale).to_array();
         }
     }
 

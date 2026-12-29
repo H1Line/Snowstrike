@@ -5,7 +5,10 @@ use super::{
 };
 use crate::interface::{Action, Overlay};
 use glam::{Vec2, Vec3, vec2};
-use snowstrike::training::{Mode, Training};
+use snowstrike::{
+    training::{Mode, Training},
+    view::smooth,
+};
 
 fn tag(c: &mut Canvas, at: Option<Vec2>, title: &str, tint: Tint, key: Option<&str>) {
     let Some(at) = at else { return };
@@ -73,7 +76,7 @@ pub(super) fn markers(c: &mut Canvas, g: &Training, ui: &Overlay) {
     }
 }
 
-pub(super) fn preparation(c: &mut Canvas, seconds: u32) {
+pub(super) fn banner(c: &mut Canvas, title: &str, color: Tint, seconds: Option<u32>) {
     let fill = INK.with_w(0.89);
     let edge = INK.with_w(0.24);
     let a = vec2(576., 225.);
@@ -82,8 +85,11 @@ pub(super) fn preparation(c: &mut Canvas, seconds: u32) {
         let b = vec2(x, a.y);
         c.gradient([a, b, b + down, a + down], [fill, edge, edge, fill]);
     }
-    let tint = GOLD.lerp(SNOW, 0.32);
-    let title = "Подготовка";
+    let tint = color.lerp(SNOW, 0.32);
+    let Some(seconds) = seconds else {
+        c.text(title, vec2(576., 259.), 26, tint, true, Mid);
+        return;
+    };
     let timer = format!("{seconds} с");
     let w = c.width(&timer, 18, true) + 24.;
     let right = 576. + (c.width(title, 26, true) + w + 16.) * 0.5;
@@ -97,4 +103,56 @@ pub(super) fn preparation(c: &mut Canvas, seconds: u32) {
         true,
         Mid,
     );
+}
+
+// UI/match_events.gd gives a major notice a separate animated lane.
+pub(super) fn horn(c: &mut Canvas, age: f32, fx: bool) {
+    let enter = 1. - (1. - (age / 0.16).min(1.)).powi(3);
+    let exit = 1. - smooth(0., 0.21, 1.98 - age);
+    let alpha = enter * (1. - exit);
+    if alpha <= 0. {
+        return;
+    }
+    let half = 576. * enter * (1. - smooth(0.16, 0.88, exit));
+    let fill = INK.with_w(0.89 * alpha);
+    let edge = INK.with_w(0.24 * alpha);
+    let a = vec2(576., 167. + 24. * exit);
+    let down = Vec2::Y * 49. * (1. - exit);
+    for side in [-1., 1.] {
+        let b = a + Vec2::X * (half * side);
+        if half > 1. {
+            c.gradient([a, b, b + down, a + down], [fill, edge, edge, fill]);
+        }
+        if !fx {
+            continue;
+        }
+        if age < 0.17 {
+            let trail = a.lerp(b, 0.6);
+            let clear = GOLD.with_w(0.);
+            let flash = SNOW.with_w(1. - age / 0.17);
+            c.gradient(
+                [trail, b, b + down, trail + down],
+                [clear, flash, flash, clear],
+            );
+        }
+        if exit > 0. {
+            for i in 0..23 {
+                let x = 576. + side * (i as f32 * 10. + (65. + (i % 5) as f32 * 37.) * exit);
+                let y = 190. + (i as f32 * 18.).sin() * (11. + exit * 47.) - 13. * exit;
+                let size = (2. + (i % 4) as f32) * (1. - exit);
+                let color = if i % 3 == 0 { GOLD } else { SNOW };
+                c.panel(
+                    [x, y, size, size],
+                    color.with_w((std::f32::consts::PI * exit).sin()),
+                );
+            }
+        }
+    }
+    let zoom = 1. - 0.35 * (-age * 23.).exp() * (age * 34.).cos();
+    let scale = vec2(1. + exit * 0.18, 1. - exit) * zoom;
+    let pivot = vec2(576., 192. - 12. * exit);
+    let tint = GOLD.lerp(SNOW, 0.32).with_w(alpha);
+    c.scaled(pivot, scale, |c| {
+        c.text("Сигнал к атаке", pivot + Vec2::Y * 9., 26, tint, true, Mid);
+    });
 }

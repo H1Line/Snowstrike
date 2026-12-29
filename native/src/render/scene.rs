@@ -185,6 +185,31 @@ struct Batches {
 }
 
 impl Batches {
+    // Maps/objectives.gd draws a dashed, unshaded perimeter. The centre
+    // of the collision box is one metre above the zone's ground anchor.
+    fn territory(
+        &mut self,
+        mesh: &Range<u32>,
+        zone: &snowstrike::arena::district::Area,
+        team: usize,
+    ) {
+        let [r, g, b] = rgb([0xff8563, 0x82daff][team]);
+        let origin = zone.center + Vec3::Y * (0.065 - 1.);
+        for (axis, across) in [(Vec3::X, Vec3::Z), (Vec3::Z, Vec3::X)] {
+            let length = axis.dot(zone.size);
+            let count = (length * 0.5).ceil();
+            let scale = axis * (length / count * 0.7) + across * 0.13 + Vec3::Y * 0.025;
+            for side in [-0.5, 0.5] {
+                let edge = origin + across * (across.dot(zone.size) * side);
+                for i in 0..count as usize {
+                    let at = edge + axis * (length * ((i as f32 + 0.5) / count - 0.5));
+                    let pose = Mat4::from_scale_rotation_translation(scale, Quat::IDENTITY, at);
+                    self.push(Layer::Effect, mesh, Instance::unlit(pose, [r, g, b, 1.]));
+                }
+            }
+        }
+    }
+
     fn push(&mut self, layer: Layer, mesh: &Range<u32>, instance: Instance) {
         let at = self.instances.len() as u32;
         self.instances.push(instance);
@@ -786,6 +811,11 @@ impl Scene {
                     * Mat4::from_translation(Vec3::Y * 1.28)
                     * Mat4::from_scale(vec3(0.88, 0.16, 0.88));
                 b.push(Layer::World, &self.cube, Instance::new(band, tile, 0.));
+            }
+        } else if let Some(assault) = &game.rules.assault {
+            let district = game.arena.district.as_ref().unwrap();
+            for (i, zone) in district.current().zones.iter().enumerate() {
+                b.territory(&self.cube, zone, assault.owner(i));
             }
         } else if game.rules.mode == Mode::League {
             let segments = (Rules::RADIUS * 7.8).round() as u32;

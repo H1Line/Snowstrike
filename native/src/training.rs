@@ -240,11 +240,7 @@ impl Training {
     }
 
     pub fn practice(specials: &[Kind], mut setup: Practice, seed: u64) -> Self {
-        if setup.mode == Mode::Assault {
-            setup.map = Map::District;
-        } else if setup.map == Map::District {
-            setup.map = Map::Courtyard;
-        }
+        setup.map = setup.mode.map_for(setup.map);
         let arena = Arena::new(setup.map);
         let mut coach = Coach::new(&arena, setup.difficulty, seed);
         let count = setup.bots.min(MAX_BOTS);
@@ -479,16 +475,22 @@ impl Training {
             .collect()
     }
 
-    fn local_tick(&mut self, input: Input, staged: bool) {
+    // The local camera and radial menu still respond during preparation.
+    // Movement, equipment timers and firing wait for the first active tick.
+    fn local_view(&mut self, look: Vec2) {
         if self.wheel.down {
             self.wheel.held += DT;
         }
         let p = &mut self.players[0];
-        if !self.wheel.open() && input.look != Vec2::ZERO {
-            let change = input.look * self.settings.sensitivity * 0.00085 / self.view.zoom;
+        if !self.wheel.open() && look != Vec2::ZERO {
+            let change = look * self.settings.sensitivity * 0.00085 / self.view.zoom;
             p.yaw = (p.yaw - change.x + PI).rem_euclid(TAU) - PI;
             p.pitch = (p.pitch - change.y).clamp(-1.52, 1.52);
         }
+    }
+
+    fn local_tick(&mut self, input: Input, staged: bool) {
+        let p = &mut self.players[0];
         let previous = p.guns.slot;
         p.equip_slot(input.heal, input.slot, input.reload, input.ammo);
         if previous != p.guns.slot {
@@ -564,7 +566,14 @@ impl Training {
                 y: 0.,
             },
         );
-        self.feed.truncate(4);
+        // The horn has its own banner, independent of the four combat rows.
+        let mut rows = 0;
+        self.feed.retain(|row| {
+            if row.message != Message::Horn {
+                rows += 1;
+            }
+            row.message == Message::Horn || rows <= 4
+        });
     }
 
     fn feedback(&mut self, event: Event) {
@@ -652,6 +661,9 @@ impl Training {
         }
         self.tick += 1;
         self.sim.events.clear();
+        if self.players[0].hp > 0 {
+            self.local_view(input.look);
+        }
         if self.players[0].hp == 0 || self.rules.waiting() {
             self.motion.transit.clear_input();
         }
@@ -709,7 +721,12 @@ impl Training {
             row.age += dt;
             row.age < 1.98
         });
-        for (i, row) in self.feed.iter_mut().enumerate() {
+        for (i, row) in self
+            .feed
+            .iter_mut()
+            .filter(|row| row.message != Message::Horn)
+            .enumerate()
+        {
             row.y += (i as f32 * 33. - row.y) * (1. - (-dt * 19.).exp());
         }
         self.eliminations.retain_mut(|(_, age)| {

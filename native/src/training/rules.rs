@@ -24,7 +24,24 @@ pub enum Mode {
 }
 
 impl Mode {
-    pub const ALL: [Self; 4] = [Self::Deathmatch, Self::Capture, Self::Freeze, Self::League];
+    pub const ALL: [Self; 5] = [
+        Self::Deathmatch,
+        Self::Capture,
+        Self::Freeze,
+        Self::Assault,
+        Self::League,
+    ];
+
+    /// Matches the map reset when switching away from a dedicated mode.
+    pub fn map_for(self, selection: Map) -> Map {
+        if self == Self::Assault {
+            Map::District
+        } else if selection == Map::District {
+            Map::Courtyard
+        } else {
+            selection
+        }
+    }
 
     pub fn title(self) -> &'static str {
         match self {

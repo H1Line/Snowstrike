@@ -40,7 +40,7 @@ fn blockers_and_routes_match_the_original_one_metre_grid() {
             (24, 0),
         ],
     ];
-    for (i, map) in Map::ALL.into_iter().enumerate() {
+    for (i, map) in Map::STANDARD.into_iter().enumerate() {
         let arena = Arena::new(map);
         assert_eq!(arena.blocks.len(), [62, 78, 80, 42][i]);
         assert_eq!(arena.lights.len(), [9, 4, 4, 0][i]);
@@ -130,7 +130,7 @@ fn ramps_slope_along_z_in_both_directions_and_cover_turns_sideways() {
 
 #[test]
 fn map_selection_sets_home_bases_and_survives_respawn_and_restart() {
-    for map in Map::ALL {
+    for map in Map::STANDARD {
         let setup = Practice {
             map,
             mode: Mode::Capture,

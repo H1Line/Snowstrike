@@ -177,7 +177,10 @@ fn events(c: &mut Canvas, g: &Training) {
             edge -= 48.;
         }
         let (text, tint) = match &row.message {
-            Message::Horn => ("Сигнал к атаке", GOLD),
+            Message::Horn => {
+                super::objectives::horn(c, row.age, g.settings.fx);
+                continue;
+            }
             Message::Text(text) => (text.as_str(), BLUE.lerp(SNOW, 0.63)),
             Message::Elimination { owner, victim } => {
                 let victim = &g.players[*victim].nick;
@@ -687,6 +690,48 @@ pub fn draw(c: &mut Canvas, g: &Training, ui: &Overlay) {
         }
         feedback(c, g);
     }
+    if let Some(s) = &g.rules.assault {
+        if !g.wheel.open() {
+            super::assault::notices(c, g, s);
+        }
+    } else {
+        score(c, g);
+    }
+    events(c, g);
+    let key = ui.key_name(Action::Heal as usize);
+    health(c, p, (local.hp > 0).then_some(key.as_str()));
+    if local.hp > 0 {
+        slots(c, g);
+    }
+    equipment(c, g);
+    if g.arena.map == snowstrike::arena::Map::Park {
+        c.plate([20., 18., 142., 24.], SHADE, 7.);
+        c.text(
+            &format!("{speed:.1} м/с"),
+            vec2(91., 35.),
+            14,
+            SOFT,
+            false,
+            Mid,
+        );
+    }
+    if local.hp > 0 {
+        sight(c, g);
+        transit(c, g, ui);
+    } else {
+        spectating(c, g);
+    }
+    if g.rules.preparation > 0. && g.rules.mode != Mode::Assault {
+        super::objectives::banner(
+            c,
+            "Подготовка",
+            GOLD,
+            Some(g.rules.preparation.ceil() as u32),
+        );
+    }
+}
+
+fn score(c: &mut Canvas, g: &Training) {
     c.plate([477., 15., 198., 36.], SHADE, 7.);
     c.plate([477., 15., 47., 36.], RED, 7.);
     c.plate([628., 15., 47., 36.], BLUE, 7.);
@@ -715,75 +760,63 @@ pub fn draw(c: &mut Canvas, g: &Training, ui: &Overlay) {
         true,
         Mid,
     );
-    events(c, g);
-    let key = ui.key_name(Action::Heal as usize);
-    health(c, p, (local.hp > 0).then_some(key.as_str()));
-    if local.hp > 0 {
-        slots(c, g);
+}
+
+fn transit(c: &mut Canvas, g: &Training, ui: &Overlay) {
+    let p = g.viewer();
+    if g.motion.transit.highlight.is_some() {
+        let key = ui.key_name(Action::Use as usize);
+        let width = (c.width(&key, 16, false) + 14.).max(28.);
+        c.panel([576. - width * 0.5, 350., width, 26.], Tint::ONE);
+        c.panel([578. - width * 0.5, 352., width - 4., 22.], INK);
+        c.text(&key, vec2(576., 369.), 16, Tint::ONE, true, Mid);
+    } else if g.motion.transit.ride.is_none() && g.arena.transit.near_line(p.position).is_some() {
+        let key = ui.key_name(Action::Assist as usize);
+        let width = c.width(&key, 14, true) + 16.;
+        c.plate([1025. - width, 489., width, 25.], SNOW, 4.);
+        c.text(&key, vec2(1025. - width * 0.5, 506.4), 14, INK, true, Mid);
+        c.text("Зиплайн", vec2(1112., 508.), 16, SNOW, false, Right);
     }
-    equipment(c, g);
-    if g.arena.map == snowstrike::arena::Map::Park {
-        c.plate([20., 18., 142., 24.], SHADE, 7.);
-        c.text(
-            &format!("{speed:.1} м/с"),
-            vec2(91., 35.),
-            14,
-            SOFT,
-            false,
-            Mid,
-        );
-    }
-    if local.hp > 0 {
-        sight(c, g);
-        if g.motion.transit.highlight.is_some() {
-            let key = ui.key_name(Action::Use as usize);
-            let width = (c.width(&key, 16, false) + 14.).max(28.);
-            c.panel([576. - width * 0.5, 350., width, 26.], Tint::ONE);
-            c.panel([578. - width * 0.5, 352., width - 4., 22.], INK);
-            c.text(&key, vec2(576., 369.), 16, Tint::ONE, true, Mid);
-        } else if g.motion.transit.ride.is_none() && g.arena.transit.near_line(p.position).is_some()
+}
+
+fn spectating(c: &mut Canvas, g: &Training) {
+    let p = g.viewer();
+    let local = &g.players[0];
+    let waiting = match g.rules.mode {
+        Mode::Assault
+            if local.team == 0 && g.rules.assault.as_ref().is_some_and(|s| s.lives == 0) =>
         {
-            let key = ui.key_name(Action::Assist as usize);
-            let width = c.width(&key, 14, true) + 16.;
-            c.plate([1025. - width, 489., width, 25.], SNOW, 4.);
-            c.text(&key, vec2(1025. - width * 0.5, 506.4), 14, INK, true, Mid);
-            c.text("Зиплайн", vec2(1112., 508.), 16, SNOW, false, Right);
+            "Резерв исчерпан".to_owned()
         }
+        Mode::Freeze => "Заморозка".to_owned(),
+        Mode::League => "До нового раунда".to_owned(),
+        _ => format!("Возврат через {} с", local.wait.ceil() as u32),
+    };
+    if g.focus() == 0 {
+        c.plate([457., 499., 238., 32.], SHADE, 7.);
+        c.text(&waiting, vec2(576., 521.), 16, SNOW, false, Mid);
     } else {
-        let waiting = match g.rules.mode {
-            Mode::Freeze => "Заморозка".to_owned(),
-            Mode::League => "До нового раунда".to_owned(),
-            _ => format!("Возврат через {} с", local.wait.ceil() as u32),
-        };
-        if g.focus() == 0 {
-            c.plate([457., 499., 238., 32.], SHADE, 7.);
-            c.text(&waiting, vec2(576., 521.), 16, SNOW, false, Mid);
-        } else {
-            c.plate([328., 552., 496., 68.], SHADE, 7.);
-            c.text("Наблюдение", vec2(349., 577.), 15, SOFT, false, Left);
-            c.text(&p.nick, vec2(469., 577.), 17, GOLD, true, Left);
-            c.text(&waiting, vec2(349., 605.), 15, SNOW, false, Left);
-            if g.players
-                .iter()
-                .any(|o| o.id != p.id && o.hp > 0 && o.team == local.team)
-            {
-                for x in [604., 659.] {
-                    c.plate([x, 587., 50., 24.], SNOW, 4.);
-                    c.text(
-                        if x == 604. { "ЛКМ" } else { "ПКМ" },
-                        vec2(x + 25., 605.),
-                        14,
-                        INK,
-                        true,
-                        Mid,
-                    );
-                }
-                c.text("Сменить", vec2(717., 605.), 15, SNOW, false, Left);
+        c.plate([328., 552., 496., 68.], SHADE, 7.);
+        c.text("Наблюдение", vec2(349., 577.), 15, SOFT, false, Left);
+        c.text(&p.nick, vec2(469., 577.), 17, GOLD, true, Left);
+        c.text(&waiting, vec2(349., 605.), 15, SNOW, false, Left);
+        if g.players
+            .iter()
+            .any(|o| o.id != p.id && o.hp > 0 && o.team == local.team)
+        {
+            for x in [604., 659.] {
+                c.plate([x, 587., 50., 24.], SNOW, 4.);
+                c.text(
+                    if x == 604. { "ЛКМ" } else { "ПКМ" },
+                    vec2(x + 25., 605.),
+                    14,
+                    INK,
+                    true,
+                    Mid,
+                );
             }
+            c.text("Сменить", vec2(717., 605.), 15, SNOW, false, Left);
         }
-    }
-    if g.rules.preparation > 0. {
-        super::objectives::preparation(c, g.rules.preparation.ceil() as u32);
     }
 }
 

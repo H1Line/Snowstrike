@@ -113,6 +113,14 @@ impl Assault {
         usize::from(self.phase == Phase::Counter)
     }
 
+    pub fn owner(&self, i: usize) -> usize {
+        if self.sites[i].controlled {
+            self.taking()
+        } else {
+            1 - self.taking()
+        }
+    }
+
     pub fn controls_sector(&self) -> bool {
         self.sites.iter().all(|s| s.controlled)
     }

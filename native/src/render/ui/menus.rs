@@ -342,6 +342,13 @@ pub fn board(c: &mut Canvas, g: &Training, ui: &Overlay) {
         );
     }
     c.text(heading, vec2(576., 100.), 29, SNOW, true, Mid);
+    if !g.finished()
+        && let Some(s) = &g.rules.assault
+    {
+        c.text("Резерв наступающих", vec2(548., 124.), 15, RED, false, Mid);
+        c.plate([644., 106., 46., 23.], RED, 4.);
+        c.text(&s.lives.to_string(), vec2(667., 122.4), 14, INK, true, Mid);
+    }
     for (i, tint) in [RED, BLUE].into_iter().enumerate() {
         let x = 242. + 340. * i as f32;
         c.text(TEAMS[i], vec2(x + 9., 150.), 16, tint, true, Left);

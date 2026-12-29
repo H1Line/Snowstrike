@@ -16,7 +16,7 @@ use snowstrike::{
     arena::Map,
     bots::Difficulty,
     throws::Kind,
-    training::{Input, MAX_BOTS, Mode, Practice, SPECIAL, Settings, Training},
+    training::{AUTO_TEAM, Input, MAX_BOTS, Mode, Practice, SPECIAL, Settings, Training},
     weapons::{Arsenal, Gadget, Gun},
 };
 use winit::{
@@ -28,7 +28,7 @@ use winit::{
     window::{CursorGrabMode, Fullscreen, Window, WindowId},
 };
 
-use interface::{Button, Controls, Overlay, virtual_position};
+use interface::{Button, Controls, Identity, Overlay, virtual_position};
 use preferences::Preferences;
 use render::Renderer;
 
@@ -37,8 +37,9 @@ const USAGE: &str = "Snowstrike
   --windowed                Открыть в окне 1280 × 720
   --volatile                Не загружать и не сохранять настройки
   --bots N                  Тренировка, 0–9 ботов (по умолчанию 3)
-  --map N                   0 — Courtyard, 1 — Frost Station, 2 — Snow Fortress, 3 — парк
-  --mode N                  0 — превосходство, 1 — захват, 2 — заморозка, 4 — лига
+  --map N                   0 — Courtyard, 1 — Frost Station, 2 — Snow Fortress, 3 — парк, 4 — Микрорайон
+  --mode N                  0 — превосходство, 1 — захват, 2 — заморозка, 3 — наступление, 4 — лига
+                            Микрорайон и наступление выбираются вместе
   --difficulty N            0 — лёгкий, 1 — средний, 2 — эксперт
   --lane                    Неподвижная мишень
   --moving                  Движущаяся мишень
@@ -157,6 +158,14 @@ impl Options {
             result.frame.is_none() || result.shot.is_some(),
             "--frame требует --shot"
         );
+        if let (Some(map), Some(mode)) = (result.map, result.mode) {
+            ensure!(
+                mode.map_for(map) == map,
+                "Карта «Микрорайон» (--map 4) доступна только в режиме «Наступление и оборона» (--mode 3)"
+            );
+        } else if result.map == Some(Map::District) {
+            result.mode = Some(Mode::Assault);
+        }
         ensure!(!result.lane || !result.moving, "Выберите один режим мишени");
         ensure!(
             !(result.lane || result.moving)
@@ -185,7 +194,7 @@ impl Options {
         Ok(result)
     }
 
-    fn start(&self, seed: u64) -> Training {
+    fn start(&self, seed: u64, identity: &Identity) -> Training {
         let mut game = if self.lane || self.moving {
             Training::new(&self.ammo, self.moving)
         } else {
@@ -196,9 +205,12 @@ impl Options {
                 self.bots.unwrap_or(setup.bots)
             };
             setup.difficulty = self.difficulty.unwrap_or(setup.difficulty);
+            setup.team = identity.side.team().unwrap_or(AUTO_TEAM);
             setup.mode = self.mode.unwrap_or(setup.mode);
             setup.map = self.map.unwrap_or(setup.map);
-            Training::practice(&self.ammo, setup, seed)
+            let mut practice = Training::practice(&self.ammo, setup, seed);
+            practice.players[0].nick.clone_from(&identity.nick);
+            practice
         };
         game.players[0].guns =
             Arsenal::from_guns(self.guns.iter().copied()).with_gadget(self.gadget);
@@ -219,7 +231,7 @@ impl Options {
         if self.bots.is_none() {
             return Training::staged(frame);
         }
-        let mut game = self.start(19898);
+        let mut game = self.start(19898, &Identity::default());
         for _ in 0..frame {
             game.step(Input::default());
             game.update_view(DT as f32);
@@ -280,7 +292,7 @@ fn main() -> Result<()> {
         opts.ammo.clone_from(&controls.ui.kit.ammo);
     }
     opts.gadget = opts.gadget.or(controls.ui.kit.gadget);
-    let mut game = opts.start(match_seed());
+    let mut game = opts.start(match_seed(), &controls.ui.identity);
     game.settings = settings;
     if opts.show_setup() {
         controls.ui.show_practice(&mut game);
@@ -577,7 +589,7 @@ mod tests {
         for map in Map::ALL {
             let options = parse(&format!("--map {}", map as u8)).unwrap();
             assert!(!options.show_setup());
-            assert_eq!(options.start(2).arena.map, map);
+            assert_eq!(options.start(2, &Identity::default()).arena.map, map);
         }
         let frame = parse("--bots 3 --map 0 --mode 1 --shot capture.png")
             .unwrap()
@@ -586,7 +598,8 @@ mod tests {
         assert_eq!(frame.rules.bases, Map::Courtyard.bases());
         for args in [
             "--map -1",
-            "--map 4",
+            "--map 4 --mode 0",
+            "--map 0 --mode 3",
             "--map 5",
             "--map 3 --lane",
             "--map 1 --moving",
@@ -601,7 +614,7 @@ mod tests {
         for mode in Mode::ALL {
             let opts = parse(&format!("--mode {}", mode as u8)).unwrap();
             assert!(!opts.show_setup());
-            assert_eq!(opts.start(1).rules.mode, mode);
+            assert_eq!(opts.start(1, &Identity::default()).rules.mode, mode);
         }
         let game = parse("--bots 3 --mode 4 --shot league.png")
             .unwrap()
@@ -609,7 +622,7 @@ mod tests {
         assert_eq!(game.rules.mode, Mode::League);
         assert!((game.time - 89.5).abs() < 1e-10);
         for flags in [
-            "--mode 3",
+            "--mode 3 --map 3",
             "--mode 5",
             "--mode 6",
             "--mode 1 --lane",
@@ -617,6 +630,38 @@ mod tests {
             "--mode 1 --shot throw.png",
         ] {
             assert!(parse(flags).is_err(), "{flags}");
+        }
+    }
+
+    #[test]
+    fn assault_can_start_from_either_cli_selection_and_has_no_match_timer() {
+        for flags in ["--map 4", "--mode 3", "--mode 3 --map 4"] {
+            let opts = parse(&format!("--bots 0 {flags} --shot district.png")).unwrap();
+            let game = opts.capture(30);
+            assert_eq!(game.rules.mode, Mode::Assault);
+            assert_eq!(game.arena.map, Map::District);
+            assert_eq!(game.rules.assault.as_ref().unwrap().lives, 15);
+            assert!((game.rules.preparation - 4.5).abs() < 1e-10);
+            assert_eq!(game.time, 0.);
+            assert!(!game.finished());
+        }
+    }
+
+    #[test]
+    fn quick_assault_keeps_the_saved_name_and_team_across_matches() {
+        let opts = parse("--map 4 --bots 9").unwrap();
+        for side in [interface::Side::Coral, interface::Side::Azure] {
+            let identity = Identity {
+                nick: "Снежинка".into(),
+                side,
+            };
+            let mut game = opts.start(19898, &identity);
+            for _ in 0..2 {
+                assert_eq!(game.players[0].nick, identity.nick);
+                assert_eq!(Some(game.players[0].team), side.team());
+                assert_eq!(game.players.iter().filter(|p| p.team == 0).count(), 5);
+                game.restart();
+            }
         }
     }
 
@@ -643,7 +688,7 @@ mod tests {
     fn optional_gadget_uses_its_own_slot_and_original_item_number() {
         for gadget in Gadget::ALL {
             let opts = parse(&format!("--guns 8,9 --gadget {} --lane", gadget as u8)).unwrap();
-            let game = opts.start(1);
+            let game = opts.start(1, &Identity::default());
             let kit = &game.players[0].guns;
             assert_eq!(kit.gadget, Some(gadget));
             assert_eq!(kit.charges, gadget.charges());

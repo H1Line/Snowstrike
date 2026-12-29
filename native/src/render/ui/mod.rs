@@ -1,3 +1,4 @@
+mod assault;
 mod canvas;
 mod equipment;
 mod hud;
@@ -128,6 +129,11 @@ impl Ui {
                 menus::board(c, game, overlay);
             }
             hud::incoming(c, game, overlay);
+            if !overlay.table
+                && let Some(s) = &game.rules.assault
+            {
+                assault::panel(c, game, s);
+            }
         }
         if let Some(pixels) = c.dirty_pixels() {
             queue.write_texture(

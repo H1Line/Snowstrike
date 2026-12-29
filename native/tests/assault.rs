@@ -259,9 +259,8 @@ fn transfer_can_swap_across_an_open_gate_but_cannot_reenter_an_evacuating_sector
     }
 }
 
-#[test]
-fn full_practice_match_finishes_with_nine_bots_and_no_player_input() {
-    let mut g = game(0, 9, 19898);
+fn full_match(team: u8, seed: u64) -> Training {
+    let mut g = game(team, 9, seed);
     for _ in 0..74000 {
         g.step(Input::default());
         if g.finished() {
@@ -291,4 +290,21 @@ fn full_practice_match_finishes_with_nine_bots_and_no_player_input() {
         }
         _ => panic!("assault must end with a winner"),
     }
+    g
+}
+
+#[test]
+fn full_practice_matches_finish_with_nine_bots_and_either_player_side() {
+    full_match(0, 19898);
+    // With the local player defending, check the bot advance through
+    // multiple sectors as well as an end-of-match restart.
+    let mut g = full_match(1, 1998);
+    assert!(district(&g).active > 0);
+    advance(&mut g, 540);
+    assert_eq!(district(&g).active, 0);
+    assert_eq!(g.players[0].team, 1);
+    assert_eq!(g.players.len(), 10);
+    assert!(g.players.iter().all(|p| p.hp == 100));
+    assert_eq!(assault(&g).lives, 15);
+    assert_eq!(assault(&g).phase, Phase::Preparation);
 }

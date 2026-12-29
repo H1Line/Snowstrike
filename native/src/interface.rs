@@ -8,7 +8,7 @@ use snowstrike::{
     movement::Movement,
     player::Trigger,
     simulation::RESPONSE_COUNT,
-    training::{Input, MAX_BOTS, Mode, Practice, Settings, Training, Wheel},
+    training::{AUTO_TEAM, Input, MAX_BOTS, Mode, Practice, Settings, Training, Wheel},
     view::{Camera, VIEW, ZOOMS, rotation},
     weapons::{Arsenal, Gun, Slot},
 };
@@ -419,8 +419,7 @@ impl Overlay {
             map: self.map,
             mode: self.mode,
             difficulty: self.difficulty,
-            // The first player with automatic team selection joins Coral on a tie.
-            team: self.identity.side.team().unwrap_or(0),
+            team: self.identity.side.team().unwrap_or(AUTO_TEAM),
         };
         let mut game = Training::practice(&self.kit.ammo, setup, crate::match_seed());
         game.players[0].guns =
@@ -438,13 +437,17 @@ impl Overlay {
                 self.editing = true;
                 self.fresh = true;
             }
-            1 => self.map = Map::ALL[step(self.map as usize, Map::ALL.len())],
+            1 => {
+                self.map = Map::ALL[step(self.map as usize, Map::ALL.len())];
+                if self.map == Map::District {
+                    self.mode = Mode::Assault;
+                } else if self.mode == Mode::Assault {
+                    self.mode = Mode::Deathmatch;
+                }
+            }
             2 => {
-                let i = Mode::ALL
-                    .iter()
-                    .position(|&mode| mode == self.mode)
-                    .unwrap();
-                self.mode = Mode::ALL[step(i, Mode::ALL.len())];
+                self.mode = Mode::ALL[step(self.mode as usize, Mode::ALL.len())];
+                self.map = self.mode.map_for(self.map);
             }
             3 => self.bots = step(self.bots, MAX_BOTS + 1),
             4 => {
@@ -898,6 +901,11 @@ impl Controls {
             return Input::default();
         }
         let mut input = std::mem::take(&mut self.pending);
+        // The selected slot persists in local_cmd[5] while prepare-time
+        // commands are sampled but not yet simulated.
+        if g.rules.preparation > 0. {
+            self.pending.slot = input.slot;
+        }
         if !self.held(Action::Crouch) || !self.held(Action::Dash) {
             self.altgr = false;
         }
@@ -1188,6 +1196,9 @@ mod tests {
         tap(&mut c, &mut g, Key(ArrowDown));
         assert_eq!(c.ui.index, 1);
         tap(&mut c, &mut g, Key(ArrowRight));
+        assert_eq!((c.ui.map, c.ui.mode), (Map::District, Mode::Assault));
+        tap(&mut c, &mut g, Key(ArrowRight));
+        assert_eq!(c.ui.mode, Mode::Deathmatch);
         assert_eq!(c.ui.map, Map::Courtyard);
         c.ui.hover(&mut g, vec2(552., 171.));
         c.scroll(&mut g, 1.);
@@ -1236,6 +1247,76 @@ mod tests {
         tap(&mut c, &mut g, Key(Enter));
         assert!(g.paused && !g.finished() && !c.ui.exit);
         assert_eq!(c.ui.page, Page::Practice);
+    }
+
+    #[test]
+    fn assault_and_district_select_each_other_and_preserve_explicit_side() {
+        let mut g = Training::practice(&[], Default::default(), 7);
+        let mut c = Controls::default();
+        c.ui.show_practice(&mut g);
+        c.ui.identity.side = Side::Azure;
+        c.ui.hover(&mut g, vec2(552., 220.));
+        c.scroll(&mut g, -1.);
+        tap(&mut c, &mut g, Key(ArrowLeft));
+        assert_eq!((c.ui.map, c.ui.mode), (Map::District, Mode::Assault));
+        tap(&mut c, &mut g, Key(ArrowLeft));
+        assert_eq!((c.ui.map, c.ui.mode), (Map::Courtyard, Mode::Freeze));
+        click(&mut c, &mut g, 552., 220.);
+        assert_eq!((c.ui.map, c.ui.mode), (Map::District, Mode::Assault));
+        c.ui.hover(&mut g, vec2(552., 171.));
+        c.scroll(&mut g, -1.);
+        assert_eq!((c.ui.map, c.ui.mode), (Map::Park, Mode::Deathmatch));
+        click(&mut c, &mut g, 552., 171.);
+        click(&mut c, &mut g, 552., 449.);
+        assert!(!g.paused);
+        assert_eq!((g.arena.map, g.rules.mode), (Map::District, Mode::Assault));
+        assert_eq!(g.players[0].team, 1);
+        assert_eq!(g.players[0].position, g.arena.spawn(1, 0).0);
+        assert_eq!(g.rules.preparation, 5.);
+        g.restart();
+        assert_eq!(g.players[0].team, 1);
+        assert_eq!(g.arena.map, Map::District);
+    }
+
+    #[test]
+    fn preparation_allows_looking_and_remembers_the_last_weapon_but_not_taps() {
+        let mut g = Training::practice(
+            &[],
+            Practice {
+                mode: Mode::Assault,
+                bots: 0,
+                ..Default::default()
+            },
+            42,
+        );
+        let mut c = Controls::default();
+        let (start, yaw) = (g.players[0].position, g.players[0].yaw);
+        c.motion(&mut g, vec2(100., -50.));
+        tap(&mut c, &mut g, Key(Digit4));
+        tap(&mut c, &mut g, LeftMouse);
+        g.step(c.sample(&g));
+        g.update_view(snowstrike::DT as f32);
+        let p = &g.players[0];
+        assert!((p.yaw - yaw + 0.204).abs() < 1e-6);
+        assert!((p.pitch - 0.102).abs() < 1e-6);
+        assert!(
+            g.view
+                .camera
+                .orientation
+                .angle_between(rotation(p.pitch, p.yaw, 0.))
+                < 0.001
+        );
+        for _ in 1..300 {
+            g.step(c.sample(&g));
+        }
+        assert_eq!(g.players[0].position, start);
+        assert_eq!(g.players[0].guns.slot, Slot::Hands);
+        assert_eq!(g.players[0].shield, 1.45);
+        assert_eq!(g.players[0].hand.shots, 0);
+        let active = c.sample(&g);
+        assert_eq!(active.fire, Trigger::Up);
+        g.step(active);
+        assert_eq!(g.players[0].guns.slot, Slot::Blade);
     }
 
     #[test]
