@@ -159,7 +159,7 @@ fn events(c: &mut Canvas, g: &Training) {
         let alpha = smooth(0., 0.13, row.age) * smooth(0., 0.15, 1.98 - row.age);
         let mut edge = 1136. + ((1. - alpha) * 48.).round();
         let y = (17. + row.y).round();
-        if row.count > 1 {
+        if row.count > 1 && !row.message.major() {
             let tint = if matches!(row.message, Message::Text(_)) {
                 BLUE
             } else {
@@ -177,12 +177,21 @@ fn events(c: &mut Canvas, g: &Training) {
             edge -= 48.;
         }
         let (text, tint) = match &row.message {
-            Message::Horn => {
-                super::objectives::horn(c, row.age, g.settings.fx);
+            Message::Horn | Message::Storm { .. } | Message::Lives { .. } => {
+                let (title, tint) = match row.message {
+                    Message::Horn => ("Сигнал к атаке", GOLD),
+                    Message::Storm { moving: true } => ("Надвигается метель", GOLD),
+                    Message::Storm { moving: false } => ("Метель стихла", BLUE),
+                    Message::Lives { deaths: 1 } => ("Осталось два возрождения", RED),
+                    Message::Lives { deaths: 2 } => ("Осталось одно возрождение", RED),
+                    Message::Lives { deaths: 3 } => ("Последняя жизнь", RED),
+                    _ => ("Вы выбыли", RED),
+                };
+                super::objectives::notice(c, title, tint, row.age, row.y, g.settings.fx);
                 continue;
             }
             Message::Text(text) => (text.as_str(), BLUE.lerp(SNOW, 0.63)),
-            Message::Elimination { owner, victim } => {
+            Message::Elimination { victim, .. } | Message::Fall { victim } => {
                 let victim = &g.players[*victim].nick;
                 let w = c.width(victim, 16, false).ceil() + 32.;
                 c.plate([edge - w, y, w, 30.], INK.lerp(RED, 0.28).with_w(alpha), 7.);
@@ -195,12 +204,14 @@ fn events(c: &mut Canvas, g: &Training) {
                     Right,
                 );
                 edge -= w + 3.;
-                let cause = if g.rules.mode == Mode::Assault {
-                    "За пределами сектора"
-                } else {
-                    "Снег"
+                let cause = match row.message {
+                    Message::Fall { .. } => "Падение",
+                    Message::Elimination { owner: Some(i), .. } => g.players[i].nick.as_str(),
+                    _ if g.rules.mode == Mode::Assault => "За пределами сектора",
+                    _ if g.rules.mode == Mode::Mega => "Метель",
+                    _ => "Снег",
                 };
-                (owner.map_or(cause, |i| g.players[i].nick.as_str()), BLUE)
+                (cause, BLUE)
             }
         };
         let w = c.width(text, 16, false).ceil() + 32.;
@@ -696,6 +707,9 @@ pub fn draw(c: &mut Canvas, g: &Training, ui: &Overlay) {
         }
     } else {
         score(c, g);
+        if g.rules.mode == Mode::Mega {
+            super::mega::status(c, g);
+        }
     }
     events(c, g);
     let key = ui.key_name(Action::Heal as usize);
@@ -790,6 +804,7 @@ fn spectating(c: &mut Canvas, g: &Training) {
         }
         Mode::Freeze => "Заморозка".to_owned(),
         Mode::League => "До нового раунда".to_owned(),
+        Mode::Mega if local.wait <= 0. => "Вы выбыли".to_owned(),
         _ => format!("Возврат через {} с", local.wait.ceil() as u32),
     };
     if g.focus() == 0 {

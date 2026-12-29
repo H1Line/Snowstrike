@@ -87,7 +87,8 @@ pub fn observe(
     sim: &Simulation,
 ) -> Observation {
     let mut result = Observation::default();
-    let mut closest = 100.;
+    let mega = arena.outskirts.is_some();
+    let mut closest = if mega { f32::INFINITY } else { 100. };
     let mut best = 100.;
     let mut selected_goal = None;
     for other in players {
@@ -115,7 +116,12 @@ pub fn observe(
             velocity: other.velocity,
         });
     }
-    result.goal = selected_goal.unwrap_or(result.goal);
+    result.goal = if mega && closest > 85. {
+        // Signed remainders preserve the stagger of the original negative bot IDs.
+        Vec3::new((bot.id % 5 * 5) as f32, 0., (bot.id % 3 * 5) as f32)
+    } else {
+        selected_goal.unwrap_or(result.goal)
+    };
     result
 }
 
@@ -281,7 +287,7 @@ pub struct MatchView<'a> {
 fn objective(p: &Player, players: &[Player], rules: &Rules, pursuit: Vec3) -> Vec3 {
     let team = p.team as usize;
     match rules.mode {
-        Mode::Deathmatch => pursuit,
+        Mode::Deathmatch | Mode::Mega => pursuit,
         Mode::Assault => unreachable!("district objectives need the navigation grid"),
         Mode::Capture if rules.flags[1 - team] == Some(p.id) => rules.bases[team],
         Mode::Capture => rules
@@ -386,7 +392,13 @@ impl Coach {
                 m.route.last_move = tick;
                 m.route.position = p.position;
             }
-            if changed || m.route.needs_plan(goal) {
+            let far = rules.mode == Mode::Mega && p.position.distance_squared(goal) > 900.;
+            let repath = if far {
+                !m.route.planned || goal.distance_squared(m.route.goal) > 16.
+            } else {
+                m.route.needs_plan(goal)
+            };
+            if changed || repath {
                 m.route.plan(goal, self.grid.path(p.position, goal));
             }
         }
@@ -478,7 +490,7 @@ impl Coach {
                 cmd.fire = if held { Trigger::Held } else { Trigger::Up };
             }
         }
-        if phase.is_some() {
+        if phase.is_some() || rules.mode == Mode::Mega {
             (walk, cmd.movement) =
                 self.district_move(m, &world, p, &state.motion, steering, rival.is_some());
         } else {

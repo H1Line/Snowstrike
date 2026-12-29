@@ -8,7 +8,7 @@ use snowstrike::{
     movement::Movement,
     player::Trigger,
     simulation::RESPONSE_COUNT,
-    training::{AUTO_TEAM, Input, MAX_BOTS, Mode, Practice, Settings, Training, Wheel},
+    training::{AUTO_TEAM, Input, Mode, Practice, Settings, Training, Wheel},
     view::{Camera, VIEW, ZOOMS, rotation},
     weapons::{Arsenal, Gun, Slot},
 };
@@ -439,9 +439,9 @@ impl Overlay {
             }
             1 => {
                 self.map = Map::ALL[step(self.map as usize, Map::ALL.len())];
-                if self.map == Map::District {
-                    self.mode = Mode::Assault;
-                } else if self.mode == Mode::Assault {
+                if let Some(mode) = Mode::required_by(self.map) {
+                    self.mode = mode;
+                } else if self.mode.map_for(self.map) != self.map {
                     self.mode = Mode::Deathmatch;
                 }
             }
@@ -449,7 +449,7 @@ impl Overlay {
                 self.mode = Mode::ALL[step(self.mode as usize, Mode::ALL.len())];
                 self.map = self.mode.map_for(self.map);
             }
-            3 => self.bots = step(self.bots, MAX_BOTS + 1),
+            3 => self.bots = step(self.bots, self.mode.max_bots() + 1),
             4 => {
                 use Difficulty::*;
                 self.difficulty = [Easy, Medium, Expert][step(self.difficulty as usize, 3)];
@@ -467,6 +467,7 @@ impl Overlay {
             8 => self.exit = true,
             _ => {}
         }
+        self.bots = self.bots.min(self.mode.max_bots());
     }
 
     fn back(&mut self, g: &mut Training) {
@@ -1198,6 +1199,8 @@ mod tests {
         tap(&mut c, &mut g, Key(ArrowRight));
         assert_eq!((c.ui.map, c.ui.mode), (Map::District, Mode::Assault));
         tap(&mut c, &mut g, Key(ArrowRight));
+        assert_eq!((c.ui.map, c.ui.mode), (Map::Outskirts, Mode::Mega));
+        tap(&mut c, &mut g, Key(ArrowRight));
         assert_eq!(c.ui.mode, Mode::Deathmatch);
         assert_eq!(c.ui.map, Map::Courtyard);
         c.ui.hover(&mut g, vec2(552., 171.));
@@ -1250,6 +1253,36 @@ mod tests {
     }
 
     #[test]
+    fn selecting_mega_allows_nineteen_bots_and_switching_back_clamps_the_roster() {
+        let mut g = Training::practice(&[], Default::default(), 7);
+        let mut c = Controls::default();
+        c.ui.show_practice(&mut g);
+        c.ui.identity.side = Side::Azure;
+        c.ui.hover(&mut g, vec2(552., 220.));
+        c.scroll(&mut g, -1.);
+        assert_eq!((c.ui.map, c.ui.mode), (Map::Outskirts, Mode::Mega));
+        c.ui.hover(&mut g, vec2(552., 267.));
+        for _ in 0..4 {
+            tap(&mut c, &mut g, Key(ArrowLeft));
+        }
+        assert_eq!(c.ui.bots, 19);
+        c.ui.hover(&mut g, vec2(552., 171.));
+        c.scroll(&mut g, -1.);
+        assert_eq!((c.ui.mode, c.ui.bots), (Mode::Assault, 9));
+        click(&mut c, &mut g, 552., 171.);
+        assert_eq!(c.ui.mode, Mode::Mega);
+        c.ui.hover(&mut g, vec2(552., 267.));
+        for _ in 0..10 {
+            c.scroll(&mut g, 1.);
+        }
+        click(&mut c, &mut g, 552., 449.);
+        assert_eq!(g.players.len(), 20);
+        assert_eq!(g.players[0].team, 1);
+        assert_eq!(g.arena.map, Map::Outskirts);
+        assert!(!g.paused);
+    }
+
+    #[test]
     fn assault_and_district_select_each_other_and_preserve_explicit_side() {
         let mut g = Training::practice(&[], Default::default(), 7);
         let mut c = Controls::default();
@@ -1257,6 +1290,7 @@ mod tests {
         c.ui.identity.side = Side::Azure;
         c.ui.hover(&mut g, vec2(552., 220.));
         c.scroll(&mut g, -1.);
+        tap(&mut c, &mut g, Key(ArrowLeft));
         tap(&mut c, &mut g, Key(ArrowLeft));
         assert_eq!((c.ui.map, c.ui.mode), (Map::District, Mode::Assault));
         tap(&mut c, &mut g, Key(ArrowLeft));
@@ -1326,7 +1360,11 @@ mod tests {
         c.ui.show_practice(&mut g);
         c.ui.hover(&mut g, vec2(552., 220.));
         c.scroll(&mut g, -1.);
+        assert_eq!(c.ui.mode, Mode::Mega);
+        c.scroll(&mut g, -1.);
         assert_eq!(c.ui.mode, Mode::League);
+        tap(&mut c, &mut g, Key(ArrowRight));
+        assert_eq!(c.ui.mode, Mode::Mega);
         tap(&mut c, &mut g, Key(ArrowRight));
         assert_eq!(c.ui.mode, Mode::Deathmatch);
         click(&mut c, &mut g, 552., 220.);

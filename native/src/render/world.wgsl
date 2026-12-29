@@ -16,7 +16,8 @@ struct Scene {
     atmosphere: vec4f,
     sun: vec4f,
     lights: array<Lamp,24>,
-    bones: array<mat4x4f,640>,
+    // 53 first-person matrices followed by 19 skaters with 40 matrices each.
+    bones: array<mat4x4f,813>,
 }
 @group(0) @binding(0) var<uniform> scene: Scene;
 @group(1) @binding(0) var cloth: texture_2d_array<f32>;

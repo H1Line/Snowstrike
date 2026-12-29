@@ -16,7 +16,7 @@ use snowstrike::{
     arena::Map,
     bots::Difficulty,
     throws::Kind,
-    training::{AUTO_TEAM, Input, MAX_BOTS, Mode, Practice, SPECIAL, Settings, Training},
+    training::{AUTO_TEAM, Input, Mode, Practice, SPECIAL, Settings, Training},
     weapons::{Arsenal, Gadget, Gun},
 };
 use winit::{
@@ -36,10 +36,12 @@ const USAGE: &str = "Snowstrike
   Без параметров            Открыть меню тренировки
   --windowed                Открыть в окне 1280 × 720
   --volatile                Не загружать и не сохранять настройки
-  --bots N                  Тренировка, 0–9 ботов (по умолчанию 3)
-  --map N                   0 — Courtyard, 1 — Frost Station, 2 — Snow Fortress, 3 — парк, 4 — Микрорайон
-  --mode N                  0 — превосходство, 1 — захват, 2 — заморозка, 3 — наступление, 4 — лига
-                            Микрорайон и наступление выбираются вместе
+  --bots N                  Тренировка, 0–9 ботов, в Мегабитве 0–19 (по умолчанию 3)
+  --map N                   0 — Courtyard, 1 — Frost Station, 2 — Snow Fortress, 3 — парк,
+                            4 — Микрорайон, 5 — Окраина
+  --mode N                  0 — превосходство, 1 — захват, 2 — заморозка, 3 — наступление,
+                            4 — лига, 5 — Мегабитва
+                            Наступление выбирает Микрорайон, Мегабитва — Окраину
   --difficulty N            0 — лёгкий, 1 — средний, 2 — эксперт
   --lane                    Неподвижная мишень
   --moving                  Движущаяся мишень
@@ -78,12 +80,7 @@ impl Options {
                 "--windowed" => result.windowed = true,
                 "--volatile" => result.volatile = true,
                 "--bots" => {
-                    let count = value()?.parse::<usize>().context("Количество ботов")?;
-                    ensure!(
-                        count <= MAX_BOTS,
-                        "В тренировке можно выбрать от 0 до {MAX_BOTS} ботов"
-                    );
-                    result.bots = Some(count);
+                    result.bots = Some(value()?.parse::<usize>().context("Количество ботов")?);
                 }
                 "--map" => {
                     let id = value()?.parse::<usize>().context("Номер карты")?;
@@ -161,11 +158,18 @@ impl Options {
         if let (Some(map), Some(mode)) = (result.map, result.mode) {
             ensure!(
                 mode.map_for(map) == map,
-                "Карта «Микрорайон» (--map 4) доступна только в режиме «Наступление и оборона» (--mode 3)"
+                "Карта «{}» недоступна в режиме «{}»",
+                map.title(),
+                mode.title()
             );
-        } else if result.map == Some(Map::District) {
-            result.mode = Some(Mode::Assault);
+        } else if let Some(map) = result.map {
+            result.mode = Mode::required_by(map);
         }
+        let max = result.mode.unwrap_or_default().max_bots();
+        ensure!(
+            result.bots.is_none_or(|n| n <= max),
+            "В этом режиме можно выбрать от 0 до {max} ботов"
+        );
         ensure!(!result.lane || !result.moving, "Выберите один режим мишени");
         ensure!(
             !(result.lane || result.moving)
@@ -600,7 +604,9 @@ mod tests {
             "--map -1",
             "--map 4 --mode 0",
             "--map 0 --mode 3",
-            "--map 5",
+            "--map 6",
+            "--map 5 --mode 3",
+            "--map 5 --mode 4",
             "--map 3 --lane",
             "--map 1 --moving",
             "--map 0 --shot lane.png",
@@ -623,11 +629,35 @@ mod tests {
         assert!((game.time - 89.5).abs() < 1e-10);
         for flags in [
             "--mode 3 --map 3",
-            "--mode 5",
+            "--mode 5 --map 4",
+            "--mode 5 --map 3",
             "--mode 6",
             "--mode 1 --lane",
             "--mode 2 --moving",
             "--mode 1 --shot throw.png",
+        ] {
+            assert!(parse(flags).is_err(), "{flags}");
+        }
+    }
+
+    #[test]
+    fn mega_accepts_nineteen_bots_regardless_of_argument_order() {
+        for flags in [
+            "--bots 19 --map 5",
+            "--mode 5 --bots 19",
+            "--mode 5 --bots 19 --map 5",
+        ] {
+            let opts = parse(&format!("{flags} --shot mega.png")).unwrap();
+            let game = opts.capture(1);
+            assert_eq!(game.rules.mode, Mode::Mega);
+            assert_eq!(game.arena.map, Map::Outskirts);
+            assert_eq!(game.scores, [10, 10]);
+            assert_eq!(game.time, DT);
+        }
+        for flags in [
+            "--bots 10 --mode 3",
+            "--bots 20 --map 5",
+            "--mode 5 --bots 20",
         ] {
             assert!(parse(flags).is_err(), "{flags}");
         }

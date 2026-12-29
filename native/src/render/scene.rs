@@ -4,7 +4,7 @@ use super::{
     mesh::{
         CLOTH, COLORS, CONTACT, LIT, Mesh, PAINT, SIGN, SLEEVE, SOLID, TOWN, UNLIT, Vertex, rgb,
     },
-    winter::{Bones, Rig, Winter},
+    winter::{BODY_JOINTS, Bones, HAND_JOINTS, HandBones, Rig, Winter},
 };
 use crate::interface::equipment::{Model, Preview};
 use anyhow::Result;
@@ -14,7 +14,7 @@ use snowstrike::{
     arena::{Map, Part, PropKind, outskirts::Outskirts},
     player::Player,
     throws::{Kind, Launcher},
-    training::{MAX_BOTS, Mode, Rules, Training},
+    training::{MAX_PLAYERS, Mode, Rules, Training},
     view::{Camera, GRIP_TWIST, Hands, VIEW, actor::Actor, palm_frame, smooth},
     weapons::{Gadget, Gun, Slot},
 };
@@ -73,8 +73,12 @@ pub struct Frame {
     lights: [[[f32; 4]; 2]; 24],
     // Bank zero holds the view arms and inventory icons. One more bank per
     // third-person character keeps all poses available in the shadow pass.
-    bones: [Bones; MAX_BOTS + 1],
+    hands: HandBones,
+    actors: [Bones; MAX_PLAYERS - 1],
 }
+
+// Keep both arrays adjacent. WGSL indexes them as a single joint palette.
+const _: () = assert!(size_of::<Frame>() <= 65536);
 
 impl Frame {
     fn new(game: &Training) -> Self {
@@ -160,7 +164,8 @@ impl Frame {
                 [0.529, 0.588, 0.718, 0.008]
             },
             lights,
-            bones: [[Mat4::IDENTITY.to_cols_array_2d(); 64]; MAX_BOTS + 1],
+            hands: [Mat4::IDENTITY.to_cols_array_2d(); HAND_JOINTS],
+            actors: [[Mat4::IDENTITY.to_cols_array_2d(); BODY_JOINTS]; MAX_PLAYERS - 1],
         }
     }
 }
@@ -203,7 +208,7 @@ impl Instance {
     }
 
     fn actor(mut self, bank: usize, pose: &Actor) -> Self {
-        self.params[3] = (bank * 64) as f32;
+        self.params[3] = (HAND_JOINTS + bank * BODY_JOINTS) as f32;
         self.tint[3] = pose.face as u8 as f32;
         self
     }
@@ -705,7 +710,7 @@ impl Scene {
             }
         };
         let mut skater = |b: &mut Batches, bank: usize, target: &Player, actor: &Actor| {
-            let (model, held) = self.rig.actor(&mut frame.bones[bank], target, actor);
+            let (model, held) = self.rig.actor(&mut frame.actors[bank], target, actor);
             for (i, part) in self.parts.iter().enumerate() {
                 let blue = target.team == 1 && matches!(i, 1..=3);
                 b.push(
@@ -736,7 +741,7 @@ impl Scene {
                     &self.podium[stage.team],
                     Instance::new(Mat4::from_translation(p.position), SOLID, 0.),
                 );
-                skater(b, rank + 1, p, &Actor::portrait(p, stage.time, rank));
+                skater(b, rank, p, &Actor::portrait(p, stage.time, rank));
             }
             self.upload(device, queue, icons);
             return frame;
@@ -936,8 +941,8 @@ impl Scene {
                     ),
                 );
             } else {
-                bank += 1;
                 skater(b, bank, target, &game.actors[index]);
+                bank += 1;
             }
         }
 
@@ -982,7 +987,7 @@ impl Scene {
         } else {
             Hands::overhand(local, &game.motion, v.pose, v.sway, v.run, palm)
         };
-        self.rig.hands(&mut frame.bones[0], &hands, blade);
+        self.rig.hands(&mut frame.hands, &hands, blade);
         if local.hp > 0 && (!scope || v.aim < 0.89) {
             let poses = [hands.left, hands.left, hands.sleeve, hands.right];
             for (i, mesh) in self.arms.iter().enumerate() {

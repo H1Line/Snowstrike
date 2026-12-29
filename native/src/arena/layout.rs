@@ -21,12 +21,13 @@ pub enum Map {
 impl Map {
     /// Maps shared by deathmatch, capture, freeze and league play.
     pub const STANDARD: [Self; 4] = [Self::Courtyard, Self::Station, Self::Fortress, Self::Park];
-    pub const ALL: [Self; 5] = [
+    pub const ALL: [Self; 6] = [
         Self::Courtyard,
         Self::Station,
         Self::Fortress,
         Self::Park,
         Self::District,
+        Self::Outskirts,
     ];
 
     pub fn title(self) -> &'static str {

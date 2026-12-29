@@ -106,7 +106,7 @@ pub(super) fn banner(c: &mut Canvas, title: &str, color: Tint, seconds: Option<u
 }
 
 // UI/match_events.gd gives a major notice a separate animated lane.
-pub(super) fn horn(c: &mut Canvas, age: f32, fx: bool) {
+pub(super) fn notice(c: &mut Canvas, title: &str, tint: Tint, age: f32, offset: f32, fx: bool) {
     let enter = 1. - (1. - (age / 0.16).min(1.)).powi(3);
     let exit = 1. - smooth(0., 0.21, 1.98 - age);
     let alpha = enter * (1. - exit);
@@ -116,7 +116,8 @@ pub(super) fn horn(c: &mut Canvas, age: f32, fx: bool) {
     let half = 576. * enter * (1. - smooth(0.16, 0.88, exit));
     let fill = INK.with_w(0.89 * alpha);
     let edge = INK.with_w(0.24 * alpha);
-    let a = vec2(576., 167. + 24. * exit);
+    let top = (167. - offset).round();
+    let a = vec2(576., top + 24. * exit);
     let down = Vec2::Y * 49. * (1. - exit);
     for side in [-1., 1.] {
         let b = a + Vec2::X * (half * side);
@@ -128,7 +129,7 @@ pub(super) fn horn(c: &mut Canvas, age: f32, fx: bool) {
         }
         if age < 0.17 {
             let trail = a.lerp(b, 0.6);
-            let clear = GOLD.with_w(0.);
+            let clear = tint.with_w(0.);
             let flash = SNOW.with_w(1. - age / 0.17);
             c.gradient(
                 [trail, b, b + down, trail + down],
@@ -138,9 +139,9 @@ pub(super) fn horn(c: &mut Canvas, age: f32, fx: bool) {
         if exit > 0. {
             for i in 0..23 {
                 let x = 576. + side * (i as f32 * 10. + (65. + (i % 5) as f32 * 37.) * exit);
-                let y = 190. + (i as f32 * 18.).sin() * (11. + exit * 47.) - 13. * exit;
+                let y = top + 23. + (i as f32 * 18.).sin() * (11. + exit * 47.) - 13. * exit;
                 let size = (2. + (i % 4) as f32) * (1. - exit);
-                let color = if i % 3 == 0 { GOLD } else { SNOW };
+                let color = if i % 3 == 0 { tint } else { SNOW };
                 c.panel(
                     [x, y, size, size],
                     color.with_w((std::f32::consts::PI * exit).sin()),
@@ -150,9 +151,9 @@ pub(super) fn horn(c: &mut Canvas, age: f32, fx: bool) {
     }
     let zoom = 1. - 0.35 * (-age * 23.).exp() * (age * 34.).cos();
     let scale = vec2(1. + exit * 0.18, 1. - exit) * zoom;
-    let pivot = vec2(576., 192. - 12. * exit);
-    let tint = GOLD.lerp(SNOW, 0.32).with_w(alpha);
+    let pivot = vec2(576., top + 25. - 12. * exit);
+    let tint = tint.lerp(SNOW, 0.32).with_w(alpha);
     c.scaled(pivot, scale, |c| {
-        c.text("Сигнал к атаке", pivot + Vec2::Y * 9., 26, tint, true, Mid);
+        c.text(title, pivot + Vec2::Y * 9., 26, tint, true, Mid);
     });
 }

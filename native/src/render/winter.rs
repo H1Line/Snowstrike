@@ -25,7 +25,11 @@ const WRIST: u8 = 40;
 const ELBOW: u8 = 46;
 const ICON: u8 = 47;
 
-pub type Bones = [[[f32; 4]; 4]; 64];
+// Only the camera rig needs the extra joints for sleeves and the HUD icon.
+pub const BODY_JOINTS: usize = WRIST as usize;
+pub const HAND_JOINTS: usize = ICON as usize + 6;
+pub type Bones = [[[f32; 4]; 4]; BODY_JOINTS];
+pub type HandBones = [[[f32; 4]; 4]; HAND_JOINTS];
 
 #[derive(Clone, Copy, Debug)]
 struct Transform {
@@ -383,7 +387,7 @@ impl Winter {
 }
 
 impl Rig {
-    fn grip(&self, bones: &mut Bones, base: u8, s: f32, wind: f32, fist: bool) {
+    fn grip(&self, bones: &mut HandBones, base: u8, s: f32, wind: f32, fist: bool) {
         let y = Quat::from_rotation_y;
         let x = Quat::from_rotation_x;
         let z = Quat::from_rotation_z;
@@ -435,7 +439,7 @@ impl Rig {
         }
     }
 
-    pub fn hands(&self, bones: &mut Bones, hands: &Hands, icicle: bool) {
+    pub fn hands(&self, bones: &mut HandBones, hands: &Hands, icicle: bool) {
         self.grip(bones, WRIST, hands.squeeze, hands.wind, icicle);
         self.grip(bones, ICON, 1., 0., false);
         bones[ELBOW as usize] = hands.upper.to_cols_array_2d();
@@ -700,7 +704,7 @@ mod tests {
     fn third_person_poses_match_the_original_winter_rig() {
         use snowstrike::{player::WIND_MAX, view::actor::Locomotion, weapons::Arsenal};
         let rig = Winter::load().unwrap().rig;
-        let mut bones = [Mat4::IDENTITY.to_cols_array_2d(); 64];
+        let mut bones = [Mat4::IDENTITY.to_cols_array_2d(); BODY_JOINTS];
         let dt = 1. / 60.;
         #[rustfmt::skip]
         let reference=[
@@ -796,7 +800,7 @@ mod tests {
     fn all_bot_guns_have_finite_grips_and_distinct_reload_poses() {
         let winter = Winter::load().unwrap();
         let mut p = Player::new(-1, 1, Vec3::ZERO, FRAC_PI_2);
-        let mut bones = [Mat4::IDENTITY.to_cols_array_2d(); 64];
+        let mut bones = [Mat4::IDENTITY.to_cols_array_2d(); BODY_JOINTS];
         for gun in Gun::ALL {
             let mut actor = Actor::default();
             p.guns = snowstrike::weapons::Arsenal::from_guns([gun]);
@@ -824,15 +828,23 @@ mod tests {
         let winter = Winter::load().unwrap();
         assert_eq!(winter.rig.rest.len(), 39);
         assert!(winter.rig.pivots[1].distance(vec3(-0.00076, -0.02128, 0.07094)) < 0.00001);
-        for mesh in winter.left.iter().chain(&winter.right).chain(&winter.parts) {
+        let hands = winter
+            .left
+            .iter()
+            .chain(&winter.right)
+            .chain([&winter.icon]);
+        for (mesh, count) in hands
+            .map(|m| (m, HAND_JOINTS))
+            .chain(winter.parts.iter().map(|m| (m, BODY_JOINTS)))
+        {
             assert!(!mesh.indices.is_empty());
             for v in &mesh.vertices {
-                assert!(v.joints.iter().all(|&id| id < 64));
+                assert!(v.joints.iter().all(|&id| usize::from(id) < count));
                 assert!((v.weights.iter().sum::<f32>() - 1.).abs() < 0.001);
             }
         }
         let mut p = Player::new(2, 1, Vec3::ZERO, FRAC_PI_2);
-        let mut bones = [Mat4::IDENTITY.to_cols_array_2d(); 64];
+        let mut bones = [Mat4::IDENTITY.to_cols_array_2d(); BODY_JOINTS];
         for speed in [0., 5., -5.] {
             p.velocity.z = speed;
             let mut actor = Actor::default();

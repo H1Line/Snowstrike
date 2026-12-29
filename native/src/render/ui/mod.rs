@@ -2,6 +2,7 @@ mod assault;
 mod canvas;
 mod equipment;
 mod hud;
+mod mega;
 mod menus;
 mod objectives;
 

@@ -21,25 +21,42 @@ pub enum Mode {
     Freeze = 2,
     Assault = 3,
     League = 4,
+    Mega = 5,
 }
 
 impl Mode {
-    pub const ALL: [Self; 5] = [
+    pub const ALL: [Self; 6] = [
         Self::Deathmatch,
         Self::Capture,
         Self::Freeze,
         Self::Assault,
         Self::League,
+        Self::Mega,
     ];
+
+    pub fn max_bots(self) -> usize {
+        if self == Self::Mega {
+            super::MAX_PLAYERS - 1
+        } else {
+            super::MAX_BOTS
+        }
+    }
+
+    pub fn required_by(map: Map) -> Option<Self> {
+        match map {
+            Map::District => Some(Self::Assault),
+            Map::Outskirts => Some(Self::Mega),
+            _ => None,
+        }
+    }
 
     /// Matches the map reset when switching away from a dedicated mode.
     pub fn map_for(self, selection: Map) -> Map {
-        if self == Self::Assault {
-            Map::District
-        } else if selection == Map::District {
-            Map::Courtyard
-        } else {
-            selection
+        match self {
+            Self::Assault => Map::District,
+            Self::Mega => Map::Outskirts,
+            _ if Self::required_by(selection).is_some() => Map::Courtyard,
+            _ => selection,
         }
     }
 
@@ -50,12 +67,13 @@ impl Mode {
             Self::Freeze => "Заморозка",
             Self::Assault => "Наступление и оборона",
             Self::League => "Лига 5×5",
+            Self::Mega => "Мегабитва",
         }
     }
 
     pub(super) fn duration(self) -> f64 {
         match self {
-            Self::Assault => 0.,
+            Self::Assault | Self::Mega => 0.,
             Self::League => 90.,
             _ => 900.,
         }
@@ -73,11 +91,13 @@ pub struct Rules {
     pub intermission: f64,
     pub preparation: f64,
     pub assault: Option<Assault>,
-    freeze_result: Option<[u8; 2]>,
+    contested: bool,
+    survivors: Option<[u8; 2]>,
 }
 
 impl Rules {
     pub const RADIUS: f32 = 3.6;
+    pub const RESPAWNS: u16 = 3;
 
     pub fn new(mode: Mode) -> Self {
         Self::on_map(mode, Map::Park)
@@ -93,7 +113,8 @@ impl Rules {
             intermission: 0.,
             preparation: if mode == Mode::Assault { 5. } else { 0. },
             assault: (mode == Mode::Assault).then(Assault::default),
-            freeze_result: None,
+            contested: false,
+            survivors: None,
         }
     }
 
@@ -113,6 +134,8 @@ impl Rules {
                 3.
             }
             Mode::Assault => 3.,
+            Mode::Mega if p.deaths <= Self::RESPAWNS => 3.,
+            Mode::Mega => -1.,
             Mode::Capture => {
                 let flag = &mut self.flags[1 - p.team as usize];
                 if *flag == Some(p.id) {
@@ -131,7 +154,7 @@ impl Training {
         let done = match self.rules.mode {
             Mode::Deathmatch => self.time <= 0. || best >= 25,
             Mode::Capture => self.time <= 0. || best >= 3,
-            Mode::Freeze => return self.rules.freeze_result,
+            Mode::Freeze | Mode::Mega => return self.rules.survivors,
             Mode::Assault => {
                 return match self.rules.assault.as_ref()?.phase {
                     Phase::Finished(0) => Some([1, 0]),
@@ -231,7 +254,12 @@ impl Training {
             self.advance_assault();
             return;
         }
-        self.time = (self.time - DT).max(0.);
+        let mega = self.rules.mode == Mode::Mega;
+        if mega {
+            self.time += DT;
+        } else {
+            self.time = (self.time - DT).max(0.);
+        }
         if self.rules.mode == Mode::Deathmatch {
             return;
         }
@@ -243,6 +271,9 @@ impl Training {
             let t = p.team as usize;
             present[t] = true;
             if p.hp == 0 {
+                if mega && p.wait > 0. {
+                    live[t] += 1;
+                }
                 if self.rules.mode == Mode::Freeze {
                     self.thaw(i, assist);
                 }
@@ -256,9 +287,17 @@ impl Training {
             }
         }
         let both_teams = present == [true; 2];
+        if mega {
+            self.scores = live;
+            self.rules.contested |= both_teams;
+            if self.rules.contested && live.contains(&0) {
+                self.rules.survivors = Some(live);
+            }
+            return;
+        }
         let eliminated = both_teams && live.contains(&0);
         if self.rules.mode == Mode::Freeze && (eliminated || self.time <= 0.) {
-            self.rules.freeze_result = Some(live);
+            self.rules.survivors = Some(live);
         }
         if self.rules.mode != Mode::League {
             return;

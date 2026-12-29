@@ -7,8 +7,11 @@ pub use guided::{RESPONSE_COUNT, Warning};
 
 use crate::{
     DT,
-    arena::{Arena, Surface},
-    movement::{Motion, Movement},
+    arena::{
+        Arena, Surface,
+        outskirts::{HALF, Outskirts},
+    },
+    movement::{GRAVITY, Motion, Movement},
     player::{HULL_RADIUS, Player, Trigger},
     random::Random,
     throws::{Ball, Collider, Contact, Flight, Kind, LIFETIME, Launcher, Shot},
@@ -31,6 +34,7 @@ pub enum Event {
         amount: u8,
         head: bool,
         lethal: bool,
+        fall: bool,
     },
     Warp(i32),
     RocketJump(i32),
@@ -88,6 +92,10 @@ impl Simulation {
     }
 
     pub fn hurt(&mut self, p: &mut Player, amount: u8, owner: i32, head: bool) {
+        self.damage(p, amount, owner, head, false);
+    }
+
+    fn damage(&mut self, p: &mut Player, amount: u8, owner: i32, head: bool, fall: bool) {
         if p.hp == 0 || amount == 0 {
             return;
         }
@@ -98,6 +106,7 @@ impl Simulation {
             owner,
             amount,
             head,
+            fall,
             lethal: p.hp == 0,
         });
     }
@@ -191,7 +200,10 @@ impl Simulation {
         };
         let fits = |index: usize, at: Vec3, other: Option<usize>| {
             let height = players[index].pose().height;
-            if arena.district.as_ref().is_some_and(|d| !d.within(at)) || !arena.fits(at, height) {
+            if arena.district.as_ref().is_some_and(|d| !d.within(at))
+                || (arena.outskirts.is_some() && at.x.abs().max(at.z.abs()) > HALF)
+                || !arena.fits(at, height)
+            {
                 return false;
             }
             players.iter().enumerate().all(|(j, p)| {
@@ -255,16 +267,32 @@ impl Simulation {
     ) {
         let prior = p.position;
         motion.tick(p, arena, input);
-        if let Some(district) = &arena.district {
+        let exposure = if let Some(district) = &arena.district {
             district.restrict(p, motion, prior);
-            if district.outside(p.position) {
-                if p.outside_ticks.is_multiple_of(crate::HZ) {
-                    self.hurt(p, 10, 0, false);
+            district.outside(p.position).then_some(10)
+        } else if let Some(level) = &arena.outskirts {
+            p.position = Outskirts::restrict(p.position);
+            let fall = f64::from(motion.landing_speed).powi(2) / (2. * f64::from(GRAVITY));
+            if fall > 6. {
+                self.damage(p, ((fall - 6.) * 7.).ceil() as u8, 0, false, true);
+                if p.hp == 0 {
+                    return;
                 }
-                p.outside_ticks += 1;
-            } else {
-                p.outside_ticks = 0;
             }
+            level
+                .storm
+                .outside(p.position)
+                .then(|| level.storm.damage() as u8)
+        } else {
+            return;
+        };
+        if let Some(amount) = exposure {
+            if p.outside_ticks.is_multiple_of(crate::HZ) {
+                self.hurt(p, amount, 0, false);
+            }
+            p.outside_ticks += 1;
+        } else {
+            p.outside_ticks = 0;
         }
     }
 
@@ -274,7 +302,7 @@ impl Simulation {
         {
             self.hurt(p, 3, owner, false);
         }
-        if arena.district.is_none() && p.position.y < -6. {
+        if arena.district.is_none() && arena.outskirts.is_none() && p.position.y < -6. {
             self.hurt(p, 100, 0, false);
         }
     }

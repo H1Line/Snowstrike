@@ -4,7 +4,7 @@ mod ceremony;
 mod rules;
 use crate::{
     DT,
-    arena::{Arena, Map},
+    arena::{Arena, Map, outskirts::Storm},
     bots::{Bot, Coach, Difficulty, MatchView, loadout},
     movement::{Motion, Movement},
     player::{Player, Trigger, WIND_MIN},
@@ -20,7 +20,7 @@ use std::f32::consts::{FRAC_PI_2, PI, TAU};
 
 pub const LANE_ORIGIN: Vec3 = vec3(-8., 0.055, 0.);
 pub const LANE_TARGET: Vec3 = vec3(6., 0.055, 0.);
-const BOT_NAMES: [&str; 9] = [
+const BOT_NAMES: [&str; 19] = [
     "Юла",
     "Кедр",
     "Лис",
@@ -30,9 +30,21 @@ const BOT_NAMES: [&str; 9] = [
     "Фьорд",
     "Вьюга",
     "Шишка",
+    "Тайга",
+    "Лёд",
+    "Сова",
+    "Рысь",
+    "Буран",
+    "Снегирь",
+    "Сугроб",
+    "Янтарь",
+    "Искра",
+    "Скат",
 ];
-pub const MAX_BOTS: usize = BOT_NAMES.len();
-/// A selected side stays fixed across matches. In assault, Auto is drawn anew.
+/// Standard practice seats five players per side. Mega has ten per side.
+pub const MAX_BOTS: usize = 9;
+pub const MAX_PLAYERS: usize = BOT_NAMES.len() + 1;
+/// A selected side stays fixed across matches. Dedicated modes redraw Auto.
 pub const AUTO_TEAM: u8 = 2;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -66,8 +78,17 @@ struct Teams {
 #[derive(Debug, PartialEq, Eq)]
 pub enum Message {
     Elimination { owner: Option<usize>, victim: usize },
+    Fall { victim: usize },
+    Storm { moving: bool },
+    Lives { deaths: u16 },
     Horn,
     Text(String),
+}
+
+impl Message {
+    pub fn major(&self) -> bool {
+        matches!(self, Self::Horn | Self::Storm { .. } | Self::Lives { .. })
+    }
 }
 
 #[derive(Debug)]
@@ -241,11 +262,14 @@ impl Training {
 
     pub fn practice(specials: &[Kind], mut setup: Practice, seed: u64) -> Self {
         setup.map = setup.mode.map_for(setup.map);
-        let arena = Arena::new(setup.map);
+        let mut arena = Arena::new(setup.map);
         let mut coach = Coach::new(&arena, setup.difficulty, seed);
-        let count = setup.bots.min(MAX_BOTS);
+        if let Some(level) = &mut arena.outskirts {
+            level.side = coach.random.range(0, 3) as u8;
+        }
+        let count = setup.bots.min(setup.mode.max_bots());
         let team = if setup.team == AUTO_TEAM {
-            if setup.mode == Mode::Assault {
+            if Mode::required_by(setup.map).is_some() {
                 coach.random.range(0, 1) as u8
             } else {
                 0
@@ -403,7 +427,7 @@ impl Training {
         if direction == 0 && eligible(self.viewer()) {
             return;
         }
-        let mut allies = [0; MAX_BOTS];
+        let mut allies = [0; MAX_PLAYERS - 1];
         let mut n = 0;
         for i in (1..self.players.len()).rev() {
             if eligible(&self.players[i]) {
@@ -453,7 +477,11 @@ impl Training {
                 .iter()
                 .filter(|other| other.team == team)
                 .count();
-            self.arena.spawn(team, rank)
+            if let Some(level) = &self.arena.outskirts {
+                level.spawn(&self.arena, team, rank, self.players[i].deaths)
+            } else {
+                self.arena.spawn(team, rank)
+            }
         } else if i == 0 {
             (LANE_ORIGIN, -FRAC_PI_2)
         } else {
@@ -566,13 +594,12 @@ impl Training {
                 y: 0.,
             },
         );
-        // The horn has its own banner, independent of the four combat rows.
-        let mut rows = 0;
+        // Two independent lanes in UI/match_events.gd.
+        let mut rows = [0; 2];
         self.feed.retain(|row| {
-            if row.message != Message::Horn {
-                rows += 1;
-            }
-            row.message == Message::Horn || rows <= 4
+            let lane = usize::from(row.message.major());
+            rows[lane] += 1;
+            rows[lane] <= [4, 2][lane]
         });
     }
 
@@ -583,6 +610,7 @@ impl Training {
                 owner,
                 target,
                 lethal,
+                fall,
                 ..
             } => {
                 let Some(victim) = self.players.iter().position(|p| p.id == target) else {
@@ -623,7 +651,16 @@ impl Training {
                     self.eliminations.insert(0, (victim, 0.));
                     self.eliminations.truncate(3);
                 }
-                self.post(Message::Elimination { owner, victim });
+                self.post(if fall {
+                    Message::Fall { victim }
+                } else {
+                    Message::Elimination { owner, victim }
+                });
+                if victim == 0 && self.rules.mode == Mode::Mega {
+                    self.post(Message::Lives {
+                        deaths: self.players[0].deaths,
+                    });
+                }
             }
             Event::Impact { contact, kind, .. } if self.settings.fx => {
                 self.bursts.push(Burst::new(eye, contact.point, Some(kind)));
@@ -670,6 +707,17 @@ impl Training {
         if self.rules.waiting() {
             self.advance_round();
             return;
+        }
+        if let Some(level) = &mut self.arena.outskirts {
+            // Front moves before this tick's deployment, movement and damage.
+            let previous = level.storm;
+            level.storm = Storm::at(self.time);
+            let storm = level.storm;
+            if storm.phase > 0 && (storm.phase, storm.moving) != (previous.phase, previous.moving) {
+                self.post(Message::Storm {
+                    moving: storm.moving,
+                });
+            }
         }
         for i in 0..self.players.len() {
             let first = self.sim.events.len();
@@ -721,13 +769,11 @@ impl Training {
             row.age += dt;
             row.age < 1.98
         });
-        for (i, row) in self
-            .feed
-            .iter_mut()
-            .filter(|row| row.message != Message::Horn)
-            .enumerate()
-        {
-            row.y += (i as f32 * 33. - row.y) * (1. - (-dt * 19.).exp());
+        let mut offsets = [0.; 2];
+        for row in &mut self.feed {
+            let lane = usize::from(row.message.major());
+            row.y += (offsets[lane] - row.y) * (1. - (-dt * 19.).exp());
+            offsets[lane] += [33., 53.][lane];
         }
         self.eliminations.retain_mut(|(_, age)| {
             *age += dt;

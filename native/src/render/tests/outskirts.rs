@@ -8,6 +8,66 @@ use std::f32::consts::{FRAC_PI_2, PI};
 
 #[test]
 #[ignore = "requires a DX12 adapter on Windows or EGL on Linux"]
+fn render_mega_full_roster_storm_countdown_and_escape_arrow() -> Result<()> {
+    let mut renderer = pollster::block_on(Renderer::new(None))?;
+    let mut ui = Overlay::default();
+    let mut g = Training::practice(
+        &[],
+        Practice {
+            mode: snowstrike::training::Mode::Mega,
+            bots: 19,
+            ..Default::default()
+        },
+        19898,
+    );
+    g.settings.fx = false;
+    g.step(Input::default());
+    g.update_view(DT as f32);
+    renderer.draw(&g, &ui)?;
+    let frame = renderer.pixels()?;
+    let coral = [255, 133, 99];
+    let blue = [133, 219, 255];
+    let gold = [255, 208, 136];
+    for x in [41, 70, 99] {
+        assert_eq!(rgb(&frame, x, 33), coral);
+    }
+    assert_eq!(rgb(&frame, 631, 66), blue);
+    for x in [466, 523, 580, 637] {
+        assert_eq!(rgb(&frame, x, 87), [82; 3]);
+    }
+    ui.table = true;
+    renderer.draw(&g, &ui)?;
+    let board = renderer.pixels()?;
+    for row in 0..10 {
+        let y = 174 + row * 31;
+        assert_eq!(rgb(&board, 247, y), coral);
+        assert_eq!(rgb(&board, 587, y), blue);
+    }
+    ui.table = false;
+    g.time = 225.;
+    g.players[0].deaths = 2;
+    g.step(Input::default());
+    g.players[0].position = Vec3::new(0., 0.12, 189.);
+    for _ in 0..30 {
+        g.update_view(DT as f32);
+    }
+    g.view.camera.orientation = Quat::IDENTITY;
+    renderer.draw(&g, &ui)?;
+    let front = renderer.pixels()?;
+    assert_eq!(rgb(&front, 41, 33), coral);
+    assert_eq!(rgb(&front, 70, 33), [84; 3]);
+    assert_eq!(rgb(&front, 99, 33), [84; 3]);
+    assert_eq!(rgb(&front, 631, 66), gold);
+    assert_eq!(rgb(&front, 466, 87), blue);
+    assert_eq!(rgb(&front, 523, 87), gold);
+    assert_eq!(rgb(&front, 580, 87), [82; 3]);
+    assert_eq!(rgb(&front, 25, 418), coral);
+    assert_eq!(rgb(&front, 576, 256), gold);
+    Ok(())
+}
+
+#[test]
+#[ignore = "requires a DX12 adapter on Windows or EGL on Linux"]
 fn render_outskirts_quarters_trampolines_and_storm() -> Result<()> {
     let mut renderer = pollster::block_on(Renderer::new(None))?;
     let mut ui = Overlay::default();
