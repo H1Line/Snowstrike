@@ -199,3 +199,70 @@ fn successful_counter_opens_the_return_gates_without_changing_teams_or_paying_ag
     assert!(state(&g).counter_used);
     assert_eq!((g.scores, state(&g).lives), ([2, 0], 19));
 }
+
+#[test]
+fn both_teams_reach_both_sites_and_fight_in_every_sector() {
+    // Tests/district_bots.gd, with the local player's seat left idle.
+    let mut moves = [0; 5];
+    for sector in 0..4 {
+        let mut g = Training::practice(
+            &[],
+            Practice {
+                bots: 9,
+                mode: Mode::Assault,
+                ..Default::default()
+            },
+            1998,
+        );
+        g.arena.activate(sector, None, None);
+        g.teams.as_mut().unwrap().coach.grid.refresh(&g.arena);
+        for i in 0..g.players.len() {
+            g.spawn(i);
+        }
+        for _ in 0..300 {
+            g.step(Input::default());
+        }
+        let mut visited = [[false; 2]; 2];
+        let (mut alive, mut moving) = (0, 0);
+        for _ in 0..1080 {
+            g.step(Input::default());
+            let map = g.arena.district.as_ref().unwrap();
+            if map.active != sector {
+                break;
+            }
+            for (i, p) in g.players.iter().enumerate().skip(1) {
+                if p.hp == 0 {
+                    continue;
+                }
+                assert!(
+                    map.within(p.position),
+                    "sector {sector}, {} at {}",
+                    p.id,
+                    p.position
+                );
+                for (j, z) in map.current().zones.iter().enumerate() {
+                    visited[p.team as usize][j] |= z.contains(p.position);
+                }
+                let m = g.motion_for(i).unwrap();
+                for (n, used) in moves.iter_mut().zip([
+                    m.dash_ticks > 0,
+                    m.slide > 0.,
+                    m.jumped,
+                    m.transit.flight > 0,
+                    m.transit.ride.is_some(),
+                ]) {
+                    *n += i32::from(used);
+                }
+                alive += 1;
+                moving += i32::from(p.velocity.length() > 1.);
+            }
+        }
+        let shots = g.players.iter().map(|p| p.hand.shots).sum::<u32>();
+        eprintln!(
+            "sector {sector}, {visited:?}, {shots} shots, {moving}/{alive} moving, moves {moves:?}"
+        );
+        assert_eq!(visited, [[true; 2]; 2]);
+        assert!(shots > 0 && moving * 100 > alive * 55);
+    }
+    assert!(moves.iter().all(|&n| n > 0));
+}

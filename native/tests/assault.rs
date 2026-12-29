@@ -258,3 +258,37 @@ fn transfer_can_swap_across_an_open_gate_but_cannot_reenter_an_evacuating_sector
         assert_eq!(g.players[1].position, positions[usize::from(!swap)]);
     }
 }
+
+#[test]
+fn full_practice_match_finishes_with_nine_bots_and_no_player_input() {
+    let mut g = game(0, 9, 19898);
+    for _ in 0..74000 {
+        g.step(Input::default());
+        if g.finished() {
+            break;
+        }
+    }
+    let s = assault(&g);
+    eprintln!(
+        "tick {}, winner {:?}, sector {}, score {:?}, reserve {}",
+        g.tick,
+        g.winner(),
+        district(&g).active,
+        g.scores,
+        s.lives
+    );
+    assert!(g.finished());
+    assert!(g.players.iter().all(|p| p.position.is_finite()));
+    assert!(g.players[1..].iter().all(|p| p.hand.shots > 0));
+    match g.winner() {
+        Some(0) => {
+            assert_eq!(district(&g).active, 3);
+            assert_eq!(g.scores, [8, 0]);
+        }
+        Some(1) => {
+            assert_eq!(s.lives, 0);
+            assert!(g.players.iter().all(|p| p.team != 0 || p.hp == 0));
+        }
+        _ => panic!("assault must end with a winner"),
+    }
+}

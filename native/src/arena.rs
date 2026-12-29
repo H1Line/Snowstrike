@@ -35,6 +35,8 @@ pub struct Block {
     pub center: Vec3,
     pub size: Vec3,
     pub(crate) shape: Shape,
+    /// Index of the bridge piece for steering on narrow elevated decks.
+    pub(crate) bridge: Option<usize>,
     /// Invisible perimeter walls have no material. Painted lines have no collision.
     pub tile: Option<u8>,
     pub surface: Option<Surface>,
@@ -53,6 +55,7 @@ impl Block {
             center,
             size,
             shape: Shape::Box,
+            bridge: None,
             tile: None,
             surface: Some(surface),
         }
@@ -235,6 +238,7 @@ impl Arena {
                 Shape::Roll(roll)
             },
             tile: Some(tile),
+            bridge: None,
             surface: None,
         });
     }

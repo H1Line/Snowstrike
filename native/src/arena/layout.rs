@@ -270,6 +270,7 @@ impl Arena {
                 size: vec3(0.1, 0.06, span),
                 shape,
                 tile: Some(11),
+                bridge: None,
                 surface: None,
             });
         }

@@ -1,4 +1,5 @@
 //! Team decisions from Bots/coach.gd.
+mod district;
 mod grid;
 use crate::{
     arena::Arena,
@@ -225,6 +226,7 @@ impl Route {
 
 struct Mind {
     route: Route,
+    tactics: district::Tactics,
     target: Option<Target>,
     healing: bool,
     ready: u32,
@@ -279,7 +281,8 @@ pub struct MatchView<'a> {
 fn objective(p: &Player, players: &[Player], rules: &Rules, pursuit: Vec3) -> Vec3 {
     let team = p.team as usize;
     match rules.mode {
-        Mode::Deathmatch | Mode::Assault => pursuit,
+        Mode::Deathmatch => pursuit,
+        Mode::Assault => unreachable!("district objectives need the navigation grid"),
         Mode::Capture if rules.flags[1 - team] == Some(p.id) => rules.bases[team],
         Mode::Capture => rules
             .carrier(team, players)
@@ -351,9 +354,9 @@ impl Coach {
         let healing = p.hand.kind == Kind::Healing;
         let m = state.mind.get_or_insert_with(|| {
             // new_mind rolls the first maneuver delay even outside the district.
-            self.random.range(17, 70);
             Mind {
                 route: Route::new(p, tick),
+                tactics: district::Tactics::new(p, tick + self.random.range(17, 70)),
                 target: None,
                 healing: false,
                 ready: 0,
@@ -361,7 +364,9 @@ impl Coach {
                 error: Vec2::ZERO,
             }
         });
-        if turn.is_multiple_of([18, 12, 8][level]) || !m.route.planned {
+        let phase = rules.assault.as_ref().map(|s| s.phase);
+        let changed = phase != m.tactics.phase;
+        if turn.is_multiple_of([18, 12, 8][level]) || !m.route.planned || changed {
             let previous = m.target.map(|t| t.id);
             let scan = observe(p, players, previous, healing, arena, sim);
             if previous != scan.target.map(|t| t.id) {
@@ -370,8 +375,18 @@ impl Coach {
             }
             m.target = scan.target;
             m.healing = healing;
-            let goal = objective(p, players, rules, scan.goal);
-            if m.route.needs_plan(goal) {
+            let goal = if phase.is_some() {
+                self.district_goal(m, &world, p, &state.motion)
+            } else {
+                objective(p, players, rules, scan.goal)
+            };
+            if changed {
+                m.tactics.phase = phase;
+                m.route.avoid_until = 0;
+                m.route.last_move = tick;
+                m.route.position = p.position;
+            }
+            if changed || m.route.needs_plan(goal) {
                 m.route.plan(goal, self.grid.path(p.position, goal));
             }
         }
@@ -463,12 +478,14 @@ impl Coach {
                 cmd.fire = if held { Trigger::Held } else { Trigger::Up };
             }
         }
-        cmd.movement = Movement {
-            wish: walk.rotate_y(-cmd.yaw).xz().clamp_length_max(1.),
-            run: steering.run,
-            jump: steering.jump,
-            ..Default::default()
-        };
+        if phase.is_some() {
+            (walk, cmd.movement) =
+                self.district_move(m, &world, p, &state.motion, steering, rival.is_some());
+        } else {
+            cmd.movement.run = steering.run;
+            cmd.movement.jump = steering.jump;
+        }
+        cmd.movement.wish = walk.rotate_y(-cmd.yaw).xz().clamp_length_max(1.);
         cmd
     }
 

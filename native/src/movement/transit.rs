@@ -107,7 +107,7 @@ pub struct Transit {
     pub highlight: Option<usize>,
     last_pad: Option<usize>,
     pad_delay: f64,
-    ride_delay: f64,
+    pub(crate) ride_delay: f64,
     release_required: bool,
     use_ticks: u8,
     tap_ticks: u8,

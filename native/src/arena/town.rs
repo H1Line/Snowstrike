@@ -297,6 +297,7 @@ impl Arena {
     pub(super) fn place(&mut self, part: Part, placement: Placement, gate: Option<usize>) {
         let template = part.template();
         let pose = placement.matrix();
+        let bridge = matches!(part, Part::Rope | Part::Tube).then_some(self.pieces.len());
         self.pieces.push(Piece {
             part,
             pose,
@@ -330,6 +331,7 @@ impl Arena {
             };
             self.blocks.push(Block {
                 shape,
+                bridge,
                 ..Block::solid(at, body.size * placement.scale, surface)
             });
         }

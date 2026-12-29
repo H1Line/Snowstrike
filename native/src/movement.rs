@@ -56,6 +56,7 @@ pub struct Motion {
     pub ice: bool,
     pub wall: Vec3,
     pub slope: Vec3,
+    pub(crate) bridge: Option<usize>,
     sprint_ticks: u8,
     jump_buffer: u8,
     prev_jump: bool,
@@ -80,6 +81,7 @@ impl Default for Motion {
             ice: false,
             wall: Vec3::ZERO,
             slope: Vec3::Y,
+            bridge: None,
             sprint_ticks: 0,
             jump_buffer: 0,
             prev_jump: false,
@@ -211,6 +213,7 @@ impl Motion {
     }
 
     pub fn tick(&mut self, p: &mut Player, map: &Arena, input: Movement) {
+        self.bridge = None;
         self.landing_speed = 0.;
         self.dash_ticks = self.dash_ticks.saturating_sub(1);
         self.dash_cooldown = self.dash_cooldown.saturating_sub(1);
@@ -455,6 +458,7 @@ impl Motion {
             if n.y >= FLOOR {
                 self.grounded = true;
                 self.slope = n;
+                self.bridge = hit.bridge.or(self.bridge);
                 self.ice = hit.surface == Surface::Ice;
                 let planar = flat(travel);
                 travel = (planar - n * n.dot(planar)).normalize_or_zero() * planar.length();
@@ -483,6 +487,7 @@ impl Motion {
             p.velocity.y = 0.;
             self.grounded = true;
             self.slope = floor.normal;
+            self.bridge = floor.bridge;
             self.ice = floor.surface == Surface::Ice;
         }
         self.landed = !was_grounded && self.grounded;

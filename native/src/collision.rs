@@ -10,6 +10,7 @@ pub(crate) struct Sweep {
     pub fraction: f32,
     pub normal: Vec3,
     pub surface: Surface,
+    pub bridge: Option<usize>,
 }
 
 fn signed_gap(x: f32, half: f32) -> f32 {
@@ -210,6 +211,7 @@ impl Arena {
                         fraction,
                         normal,
                         surface,
+                        bridge: block.bridge,
                     });
                     break;
                 }
