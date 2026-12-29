@@ -522,6 +522,7 @@ impl Renderer {
 #[cfg(test)]
 mod tests {
     mod assault;
+    mod construction;
     mod delivery;
     mod outskirts;
     use super::*;

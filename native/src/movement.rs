@@ -442,7 +442,7 @@ impl Motion {
         let height = p.pose().height;
         let mut travel = p.velocity * TICK;
         if !map.pieces.is_empty() {
-            p.position = map.resolve_banks(p.position, height);
+            p.position = map.resolve_overlaps(p.position, height);
         }
         for _ in 0..6 {
             if travel.length_squared() < 1e-12 {

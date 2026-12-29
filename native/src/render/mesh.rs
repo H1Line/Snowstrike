@@ -18,6 +18,7 @@ pub const SIGN: f32 = -9.;
 pub const BLIZZARD: f32 = -10.;
 pub const ENAMEL: f32 = -11.;
 pub const RINGS: f32 = -12.;
+pub const TIMBER: f32 = -13.;
 pub const CLOTH: f32 = 100.;
 pub const COLORS: [u32; 12] = [
     0xfffaff, 0x94ceed, 0x9ccc71, 0xffd051, 0xac71f2, 0xbed9ee, 0x89edbb, 0xffab65, 0x73e9ff,
@@ -79,6 +80,22 @@ pub struct Mesh {
 }
 
 impl Mesh {
+    // SurfaceTool averages the normals of coincident corners, including
+    // adjoining prisms. The depth pass still needs the flat face normal.
+    pub fn smooth_facets(mut self) -> Self {
+        let mut normals = std::collections::HashMap::new();
+        let key = |v: &Vertex| v.position.map(|x| if x == 0. { 0 } else { x.to_bits() });
+        for v in &self.vertices {
+            *normals.entry(key(v)).or_insert(Vec3::ZERO) += Vec3::from(v.normal);
+        }
+        for v in &mut self.vertices {
+            let n = Vec3::from(v.normal);
+            v.weights = n.extend(0.).to_array();
+            v.normal = normals[&key(v)].try_normalize().unwrap_or(n).to_array();
+        }
+        self
+    }
+
     pub fn primitive(prim: gltf::Primitive<'_>, data: &[u8]) -> Result<Self> {
         let read = prim.reader(|_| Some(data));
         let mut vertices: Vec<_> = read

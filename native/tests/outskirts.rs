@@ -162,7 +162,11 @@ fn square_storm_stops_and_respawns_follow_each_lane_on_all_four_sides() {
         assert_eq!(storm.outside(vec3(209., 0., 0.)), seconds > 100.);
         assert!(!storm.outside(vec3(19.99, 90., -19.99)));
         for side in 0..4 {
-            let level = Outskirts { side, storm };
+            let level = Outskirts {
+                side,
+                storm,
+                ..Default::default()
+            };
             for team in 0..2 {
                 for rank in 0..10 {
                     for deaths in 0..=3 {
@@ -201,6 +205,7 @@ fn respawns_on_the_edge_of_rotated_ice_match_the_original_surface_rays() {
         let level = Outskirts {
             side,
             storm: Storm::at(time),
+            ..Default::default()
         };
         let (position, _) = level.spawn(&map, team, 7, 0);
         assert!(

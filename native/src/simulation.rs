@@ -38,6 +38,10 @@ pub enum Event {
     },
     Warp(i32),
     RocketJump(i32),
+    TimberDestroyed {
+        owner: i32,
+        team: u8,
+    },
     Salvo {
         center: Vec3,
         team: u8,
@@ -349,9 +353,25 @@ impl Simulation {
                 && let Some(p) = players.iter_mut().find(|p| p.id == id)
             {
                 self.affect(p, shot, 35, false);
+            } else if let Collider::Terrain(Surface::Timber(key)) = hit.collider {
+                self.damage_timber(arena, key, 35, shot.owner);
             } else if let Collider::Terrain(Surface::Placed(id)) = hit.collider {
                 arena.damage_unit(id, shot.team, 35);
             }
+        }
+    }
+
+    pub(crate) fn damage_timber(
+        &mut self,
+        arena: &mut Arena,
+        key: crate::arena::timber::Key,
+        power: u8,
+        owner: i32,
+    ) {
+        if let Some(level) = &mut arena.outskirts
+            && let Some(team) = level.timber.damage(key, power)
+        {
+            self.events.push(Event::TimberDestroyed { owner, team });
         }
     }
 
@@ -396,6 +416,16 @@ impl Simulation {
                 }
             }
             if shot.kind.is_grenade() || shot.kind == Kind::Shard {
+                if shot.kind != Kind::Smoke
+                    && let Collider::Terrain(Surface::Timber(key)) = hit.collider
+                {
+                    self.damage_timber(
+                        arena,
+                        key,
+                        if shot.kind == Kind::Shard { 12 } else { 50 },
+                        shot.owner,
+                    );
+                }
                 self.detonate(arena, players, ball, hit);
                 continue;
             }
@@ -409,6 +439,10 @@ impl Simulation {
                 ball.position = hit.point + hit.normal * 0.035;
                 ball.velocity = ball.velocity.reflect(hit.normal.normalize()) * 0.82;
                 self.next.push(ball);
+            }
+            if let Collider::Terrain(Surface::Timber(key)) = hit.collider {
+                self.damage_timber(arena, key, ball.power, shot.owner);
+                continue;
             }
             if let Collider::Terrain(Surface::Placed(id)) = hit.collider {
                 arena.damage_unit(id, shot.team, ball.power);

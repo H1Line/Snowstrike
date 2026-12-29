@@ -1,6 +1,6 @@
 //! Upright capsule queries for movement and transfer on the arena geometry.
 use crate::{
-    arena::{Arena, Block, Shape, Surface},
+    arena::{Arena, Block, Shape, Surface, timber::Kind},
     player::HULL_RADIUS,
 };
 use glam::{Vec2, Vec3, Vec3Swizzles, vec2, vec3};
@@ -18,6 +18,23 @@ fn signed_gap(x: f32, half: f32) -> f32 {
 }
 
 impl Block {
+    fn rounding(&self) -> f32 {
+        if matches!(self.shape, Shape::Bank { .. } | Shape::Cylinder) {
+            0.
+        } else {
+            (self.size.min_element() * 0.04).min(0.04)
+        }
+    }
+
+    /// Also test the capsule's axis itself. A thin ramp can intersect it
+    /// between the two hemispheres even when both ends are clear.
+    pub(crate) fn overlaps_player(&self, feet: Vec3, height: f32) -> bool {
+        let axis = feet + Vec3::Y * HULL_RADIUS;
+        self.intersect(axis, Vec3::Y * (height - 2. * HULL_RADIUS))
+            .is_some()
+            || self.separation(feet, height, 0.).length_squared() < HULL_RADIUS * HULL_RADIUS
+    }
+
     // Work in the XY cross-section of a slope. Reflecting across X=Z turns
     // the north/south ramps into east/west ones and reverses the rotation.
     fn profile(&self, offset: Vec3) -> (Vec3, Vec3, f32) {
@@ -136,21 +153,54 @@ impl Block {
 }
 
 impl Arena {
-    pub(crate) fn resolve_banks(&self, mut feet: Vec3, height: f32) -> Vec3 {
+    pub(crate) fn resolve_overlaps(&self, mut feet: Vec3, height: f32) -> Vec3 {
+        const MARGIN: f32 = 0.001;
         let margin = vec3(HULL_RADIUS, 0., HULL_RADIUS);
-        for _ in 0..4 {
+        let mut passes = 4;
+        let mut first = true;
+        while passes > 0 {
+            passes -= 1;
             let mut adjust = Vec3::ZERO;
+            let mut contacts = 0_usize;
             for b in self.candidates(feet - margin, feet + margin + Vec3::Y * height) {
-                if let Shape::Bank { yaw, hull } = b.shape {
+                let correction = if let Shape::Bank { yaw, hull } = b.shape {
                     let base = (feet - b.center).rotate_y(-yaw) + Vec3::Y * HULL_RADIUS;
-                    let correction = hull.recovery(base, height - 2. * HULL_RADIUS, HULL_RADIUS);
-                    if correction.length_squared() > adjust.length_squared() {
-                        adjust = correction.rotate_y(yaw);
+                    hull.recovery(base, height - 2. * HULL_RADIUS, HULL_RADIUS)
+                        .rotate_y(yaw)
+                } else if let Some(Surface::Timber(key)) = b.surface
+                    && key.kind == Kind::Floor
+                {
+                    // Placing a floor under the builder can leave their feet
+                    // inside the boards. Recover before sweeping, including
+                    // the character's 1 mm margin at the edge of a panel.
+                    let rounding = b.rounding();
+                    let radius = HULL_RADIUS + rounding;
+                    let gap = b.separation(feet, height, rounding);
+                    if gap.y <= 0. || gap.length_squared() >= radius * radius {
+                        continue;
                     }
+                    // We coalesce each pair of triangular prisms into a box.
+                    // Keep the extra contacts on shared edges and diagonals
+                    // for the initial recovery, without adding internal walls.
+                    if first && gap.xz().abs().max_element() <= rounding + MARGIN {
+                        let point = (feet - key.location()).xz().abs();
+                        contacts += 1 + usize::from((point.x - point.y).abs() <= MARGIN);
+                    }
+                    gap.normalize() * (radius + MARGIN - gap.length())
+                } else {
+                    continue;
+                };
+                if correction.length_squared() > adjust.length_squared() {
+                    adjust = correction;
                 }
             }
             if adjust.length_squared() < 1e-10 {
                 break;
+            }
+            if first {
+                // One extra projection per additional contact in a four-point manifold.
+                passes += contacts.clamp(1, 4) - 1;
+                first = false;
             }
             feet += adjust * 0.4;
         }
@@ -191,11 +241,7 @@ impl Arena {
 
             // Conservative advancement along the sweep. The current separating
             // plane bounds the earliest possible time of contact with a convex box.
-            let rounding = if matches!(block.shape, Shape::Bank { .. } | Shape::Cylinder) {
-                0.
-            } else {
-                (block.size.min_element() * 0.04).min(0.04)
-            };
+            let rounding = block.rounding();
             let mut t = 0.;
             for _ in 0..12 {
                 let offset = block.separation(feet + delta * t, height, rounding);

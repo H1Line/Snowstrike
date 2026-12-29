@@ -312,6 +312,10 @@ pub(super) fn targeting(c: &mut Canvas, g: &Training, ui: &Overlay) {
     let mouse = ui.cursor;
     let hover = contains(MAP, mouse);
     grid(c, 256. * (1. - radius / 210.), mouse, hover);
+    for piece in g.arena.outskirts.as_ref().unwrap().timber.pieces() {
+        let at = project(piece.key.location());
+        c.panel([at.x - 2., at.y - 2., 4., 4.], GOLD);
+    }
     for unit in &g.arena.units {
         marker(c, project(unit.position), 2, 0.);
     }

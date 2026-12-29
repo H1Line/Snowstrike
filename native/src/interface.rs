@@ -4,7 +4,10 @@ pub mod equipment;
 use equipment::{Choice, Equipment, Kit};
 use glam::{Vec2, vec2, vec3};
 use snowstrike::{
-    arena::Map,
+    arena::{
+        Map,
+        timber::{Action as Build, Selection},
+    },
     bots::Difficulty,
     movement::Movement,
     player::Trigger,
@@ -19,6 +22,16 @@ use winit::keyboard::KeyCode::{self, *};
 const RESPONSE_KEYS: [KeyCode; RESPONSE_COUNT] = [
     KeyG, KeyH, KeyJ, KeyK, KeyL, KeyT, KeyY, KeyU, KeyI, KeyO, KeyP, KeyZ, KeyX, KeyV, KeyB, KeyN,
     KeyM, KeyQ,
+];
+
+pub const BUILD_KEYS: [Button; 7] = [
+    Key(KeyQ),
+    Key(KeyX),
+    Key(KeyZ),
+    Key(KeyV),
+    Key(KeyG),
+    Key(KeyI),
+    Key(Digit6),
 ];
 
 pub fn viewport(width: u32, height: u32) -> (Vec2, Vec2) {
@@ -244,6 +257,7 @@ impl Page {
 
 pub struct Overlay {
     pub delivery: delivery::DeliveryUi,
+    pub build_held: [bool; BUILD_KEYS.len()],
     pub table: bool,
     pub page: Page,
     pub index: usize,
@@ -274,6 +288,7 @@ impl Default for Overlay {
     fn default() -> Self {
         Self {
             delivery: delivery::DeliveryUi::default(),
+            build_held: [false; BUILD_KEYS.len()],
             table: false,
             page: Page::Pause,
             index: 0,
@@ -318,16 +333,36 @@ pub fn values(s: &Settings) -> [f32; 3] {
 
 impl Overlay {
     /// Rotate past custom bindings so a deflection never activates another action.
-    pub fn response_key(&self, challenge: usize) -> Button {
+    pub fn response_key(&self, challenge: usize, mode: Mode) -> Button {
         let keys = RESPONSE_KEYS;
         (0..keys.len())
             .map(|offset| Key(keys[(challenge + offset) % keys.len()]))
-            .find(|key| !self.bindings.contains(key))
+            .find(|key| {
+                !self.bindings.contains(key) && !(mode == Mode::Mega && BUILD_KEYS.contains(key))
+            })
             .unwrap_or(Key(keys[challenge]))
     }
 
     pub fn key_name(&self, i: usize) -> String {
         self.bindings[i].label()
+    }
+
+    pub fn editing_timber(&self) -> bool {
+        self.build_held[4]
+    }
+
+    pub fn selected_timber(&self, g: &Training) -> Option<Selection> {
+        let p = &g.players[0];
+        if !self.editing_timber()
+            || self.delivery.open()
+            || g.paused
+            || g.finished()
+            || p.hp == 0
+            || g.wheel.open()
+        {
+            return None;
+        }
+        g.arena.aim_timber(p.eye(), p.direction())
     }
 
     fn hit(&self) -> Option<usize> {
@@ -687,6 +722,7 @@ impl Controls {
     }
 
     fn clear(&mut self) {
+        self.ui.build_held.fill(false);
         self.held.clear();
         self.pending = Input::default();
         self.altgr = false;
@@ -779,7 +815,11 @@ impl Controls {
     pub fn button(&mut self, g: &mut Training, b: Button, down: bool) {
         // Treat both sides of the modifier keys like Godot's physical keycode.
         let key = b.physical();
+        let build_key = BUILD_KEYS.iter().position(|&k| k == key);
         if !down {
+            if let Some(i) = build_key {
+                self.ui.build_held[i] = false;
+            }
             self.held.remove(&key);
             if b == LeftMouse {
                 self.ui.dragging = false;
@@ -805,6 +845,15 @@ impl Controls {
         if b == Key(F11) && !self.ui.editing && !self.ui.rebinding {
             g.settings.fullscreen = !g.settings.fullscreen;
             return;
+        }
+        let building = !g.paused
+            && !g.finished()
+            && g.players[0].hp > 0
+            && g.rules.mode == Mode::Mega
+            && !g.wheel.open()
+            && !self.ui.delivery.open();
+        if building && let Some(i) = build_key {
+            self.ui.build_held[i] = true;
         }
         if self.ui.delivery.press(
             g,
@@ -856,8 +905,22 @@ impl Controls {
             }
             return;
         }
+        if building {
+            if let Some(i) = build_key {
+                if let Some(&action) =
+                    [Build::Wall, Build::Floor, Build::Stairs, Build::Roof].get(i)
+                {
+                    self.pending.build = Some(action);
+                }
+                return;
+            }
+            if b == LeftMouse && self.ui.editing_timber() {
+                self.pending.build = Some(Build::Edit);
+                return;
+            }
+        }
         if let Some(warning) = g.sim.warning(&g.players[0])
-            && key == self.ui.response_key(warning.challenge)
+            && key == self.ui.response_key(warning.challenge, g.rules.mode)
         {
             g.sim
                 .deflect(g.players[0].id, warning.id, warning.challenge);
@@ -925,6 +988,7 @@ impl Controls {
         }
         if g.finished() {
             let table = self.ui.bindings[Action::Table as usize];
+            self.ui.build_held.fill(false);
             self.held.retain(|&key| key == table);
             self.pending = Input::default();
             return Input::default();
@@ -934,6 +998,7 @@ impl Controls {
             return Input::default();
         }
         if g.players[0].hp == 0 {
+            self.ui.build_held.fill(false);
             self.pending = Input::default();
             self.held.remove(&LeftMouse);
             return Input::default();
@@ -961,7 +1026,12 @@ impl Controls {
             grab: self.held(Action::Use),
             ..input.movement
         };
-        if self.held(Action::Fire) {
+        // Releasing a charged throw normally fires it. Editing or positioning
+        // the launcher cancels the charge even if the click ended this tick.
+        if self.ui.editing_timber() || input.build == Some(Build::Edit) || self.ui.delivery.placing
+        {
+            input.fire = Trigger::Cancel;
+        } else if self.held(Action::Fire) {
             input.fire = Trigger::Held;
         }
         input.assist |= self.held(Action::Assist);
@@ -971,6 +1041,7 @@ impl Controls {
 
 #[cfg(test)]
 mod tests {
+    mod construction;
     use super::*;
     use snowstrike::throws::Kind;
 
@@ -1678,9 +1749,9 @@ mod tests {
         g.sim.launch(&g.arena, &mut g.players, 1, Trigger::Tap);
         g.step(Input::default());
         let warning = g.sim.warning(&g.players[0]).unwrap();
-        let occupied = c.ui.response_key(warning.challenge);
+        let occupied = c.ui.response_key(warning.challenge, g.rules.mode);
         c.ui.bindings[Action::Heal as usize] = occupied;
-        let free = c.ui.response_key(warning.challenge);
+        let free = c.ui.response_key(warning.challenge, g.rules.mode);
         assert_ne!(occupied, free);
         tap(&mut c, &mut g, occupied);
         assert!(c.sample(&g).heal);

@@ -75,7 +75,7 @@ pub struct Salvo {
 }
 
 impl Salvo {
-    fn explode(self, map: &Arena, players: &mut [Player], sim: &mut Simulation) {
+    fn explode(self, map: &mut Arena, players: &mut [Player], sim: &mut Simulation) {
         // A new roof or a collapsed platform can move the impact after launch.
         let center = Outskirts::surface(map, self.aim);
         sim.events.push(Event::Salvo {
@@ -89,6 +89,18 @@ impl Salvo {
             let distance = p.position.distance(center);
             if distance <= RADIUS && map.ray(center + Vec3::Y * 0.4, p.eye(), false).is_none() {
                 sim.hurt(p, (115. - distance * 12.).round() as u8, self.owner, false);
+            }
+        }
+        if let Some(level) = &map.outskirts {
+            let nearby: Vec<_> = level
+                .timber
+                .pieces()
+                .iter()
+                .map(|p| p.key)
+                .filter(|key| key.location().distance(center) < 6.)
+                .collect();
+            for key in nearby {
+                sim.damage_timber(map, key, 75, self.owner);
             }
         }
     }
@@ -263,7 +275,7 @@ impl Supply {
             let hit = map.ray(pos + 90. * Vec3::Y, pos - 0.12 * Vec3::Y, false)?;
             if (hit.point.y - point.y).abs() > 0.1
                 || hit.normal.y < 0.96
-                || matches!(hit.surface, Surface::Placed(_))
+                || matches!(hit.surface, Surface::Placed(_) | Surface::Timber(_))
             {
                 return None;
             }
@@ -425,7 +437,7 @@ impl Supply {
 
     pub(super) fn step(
         &mut self,
-        map: &Arena,
+        map: &mut Arena,
         players: &mut [Player],
         sim: &mut Simulation,
         now: f64,

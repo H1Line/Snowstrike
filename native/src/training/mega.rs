@@ -2,6 +2,7 @@
 mod loot;
 pub mod supply;
 use super::{Message, Training};
+use crate::arena::timber::Action;
 use glam::Vec3;
 pub use loot::{Drop, Loot};
 pub use supply::{Delivery, Product, Request, Stage, Supply};
@@ -21,6 +22,28 @@ pub struct Mega {
 }
 
 impl Training {
+    pub fn build(&mut self, index: usize, action: Action, yaw: f32, pitch: f32) -> bool {
+        let Some(p) = self.players.get(index) else {
+            return false;
+        };
+        if self.paused
+            || self.finished()
+            || self.rules.waiting()
+            || self.rules.mega.is_none()
+            || p.hp == 0
+            || !p.position.is_finite()
+            || p.position.abs().max_element() > 1024.
+            || !yaw.is_finite()
+            || !pitch.is_finite()
+            || yaw.abs() > 100.
+            || pitch.abs() > 1.55
+        {
+            return false;
+        }
+        self.arena
+            .build(&self.players, p, action, yaw, pitch, self.tick)
+    }
+
     pub fn supply_request(&mut self, index: usize, request: Request) -> bool {
         if self.paused || self.finished() || self.rules.waiting() {
             return false;
@@ -51,9 +74,9 @@ impl Training {
             return;
         };
         let first = self.sim.events.len();
-        let delivered = mega
-            .supply
-            .step(&self.arena, &mut self.players, &mut self.sim, self.time);
+        let delivered =
+            mega.supply
+                .step(&mut self.arena, &mut self.players, &mut self.sim, self.time);
         for _ in 0..delivered {
             self.post(Message::Delivery(Delivery::Arrived));
         }

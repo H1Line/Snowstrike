@@ -73,7 +73,8 @@ fn transform(v:Vertex) -> mat4x4f {
 
 fn shadow_vertex(v:Vertex,i:u32)->vec4f {
     let pose=transform(v);
-    if v.params.x== -11. && dot((pose*v.weights).xyz,scene.sun.xyz)<=0. {
+    // Smoothed surfaces still cast shadows from the sun-facing facets only.
+    if (v.params.x== -11. || v.params.x== -13.) && dot((pose*v.weights).xyz,scene.sun.xyz)<=0. {
         return vec4f(0.,0.,2.,1.);
     }
     return scene.light[i]*pose*vec4f(v.position,1.);
@@ -109,9 +110,17 @@ fn shadow_vertex(v:Vertex,i:u32)->vec4f {
         clip=vec4f(at.xy*vec2f(0.75,1.33333),(-at.z-0.04)*0.07,-at.z);
     } else if v.params.y==3. {
         clip=vec4f(at.xy,0.5-at.z*0.1,1.);
+    } else if v.params.y==4. {
+        // The build overlay also marks missing panels, in front of the solid wood.
+        clip.z=0.;
     }
     // On static district meshes the weight attribute contains the tangent frame.
-    let tangent=vec4f((model*vec4f(v.weights.xyz,0.)).xyz,v.weights.w);
+    var tangent=vec4f((model*vec4f(v.weights.xyz,0.)).xyz,v.weights.w);
+    if v.params.x== -13. {
+        // Timber has no normal map. Interpolate the shadow offset in this
+        // slot before the two-sided lighting pass flips the visible normal.
+        tangent=vec4f(n*(2.*(1.-max(0.,dot(n,-scene.sun.xyz)))),0.);
+    }
     return Varyings(clip,world,n,v.uv,v.finish,v.color,v.position,v.params,v.tint,tangent);
 }
 
@@ -211,7 +220,7 @@ fn shadow_uv(point:vec3f, cascade:u32) -> vec3f {
 }
 
 fn visibility(point:vec3f)->f32 {
-    if scene.texel.x>0. {return town_shadow(point,vec3f(0.,1.,0.));}
+    if scene.texel.x>0. {return town_shadow(point,shadow_offset(vec3f(0.,1.,0.)));}
     let uv=shadow_uv(point,0u);
     if any(uv.xy<vec2f(0.)) || any(uv.xy>vec2f(0.5)) {return 1.;}
     return textureSampleCompareLevel(shadow_map,shadow_sampler,uv.xy,uv.z-0.0007);
@@ -280,14 +289,17 @@ fn srgb_rgb(rgb:vec3f)->vec3f {
     return select(1.055*pow(max(rgb,vec3f(0.)),vec3f(1./2.4))-0.055,rgb*12.92,rgb<=vec3f(0.0031308));
 }
 
-fn town_shadow(point:vec3f,normal:vec3f)->f32 {
+fn shadow_offset(normal:vec3f)->vec3f {
+    let cosine=clamp(dot(normal,scene.sun.xyz),0.,1.);
+    return normal*(2.*sqrt(1.-cosine*cosine));
+}
+
+fn town_shadow(point:vec3f,offset:vec3f)->f32 {
     let z=-dot(point-scene.eye.xyz,scene.camera[2].xyz);
     if z>=scene.split.w {return 1.;}
     let index=select(select(0u,1u,z>scene.split.x),select(2u,3u,z>scene.split.z),z>scene.split.y);
     let texel=scene.texel[index];
-    let cosine=clamp(dot(normal,scene.sun.xyz),0.,1.);
-    let bias=2.*texel*sqrt(1.-cosine*cosine);
-    let sample_point=point+normal*bias+scene.sun.xyz*texel*0.4;
+    let sample_point=point+offset*texel+scene.sun.xyz*texel*0.4;
     let shadow=shadow_uv(sample_point,index);
     let scale=0.65/f32(textureDimensions(shadow_map).x);
     let dx=vec2f(scale,0.);
@@ -313,7 +325,7 @@ fn highlight(n:vec3f,view:vec3f,l:vec3f,f0:vec3f,roughness:f32)->vec3f {
     return f*(visibility*d*d);
 }
 
-fn town_light(point:vec3f,n:vec3f,pigment:vec3f,emission:vec3f,ao:f32,
+fn town_light(point:vec3f,n:vec3f,offset:vec3f,pigment:vec3f,emission:vec3f,ao:f32,
               material:vec3f,lamp_count:u32,fog:f32)->vec4f {
     let albedo=linear_rgb(pigment);
     let ambient=linear_rgb(vec3f(0.72,0.79,1.))*0.32;
@@ -338,7 +350,7 @@ fn town_light(point:vec3f,n:vec3f,pigment:vec3f,emission:vec3f,ao:f32,
     }
     let lamps=lamps_near(point,n,lamp_count,paint,f0,material.y);
     let indirect=(paint*ambient+reflected)*ao+lamps*light_ao+linear_rgb(emission);
-    let direct=town_shadow(point,n)*max(0.,dot(n,scene.sun.xyz));
+    let direct=town_shadow(point,offset)*max(0.,dot(n,scene.sun.xyz));
     let diffuse=(paint+specular)*sun*direct*(1.-fog)*light_ao;
     // The compatibility renderer adds its shadowed sun pass after encoding
     // the base pass for display. Only the base pass includes scattered light.
@@ -359,7 +371,7 @@ fn town_light(point:vec3f,n:vec3f,pigment:vec3f,emission:vec3f,ao:f32,
     let dy=dpdy(metres);
     let uv_dx=dpdx(v.uv);
     let uv_dy=dpdy(v.uv);
-    let terrain=select(v.world*0.21,vec3f(v.world.x,0.,v.world.z)*0.27,tile== -7.);
+    let terrain=select(v.world*select(0.21,0.43,tile== -13.),vec3f(v.world.x,0.,v.world.z)*0.27,tile== -7.);
     let local=select(v.local*select(select(0.20,0.41,painted),1.64,close),terrain,tile<= -6.);
     let brush_uv=vec2f(local.x-0.62*local.z,local.y+0.54*local.z+0.23*local.x);
     let brush_dx=dpdx(brush_uv);
@@ -388,10 +400,27 @@ fn town_light(point:vec3f,n:vec3f,pigment:vec3f,emission:vec3f,ao:f32,
     let fog=select(0.,1.-exp(-distance(scene.eye.xyz,v.world)*scene.atmosphere.w),in_world);
     if tile== -11. {
         let normal=select(n,-n,front);
-        return town_light(v.world,normal,srgb_rgb(v.color.rgb),vec3f(0.),1.,vec3f(0.5,0.91,0.),u32(scene.eye.w),fog);
+        return town_light(v.world,normal,shadow_offset(normal),srgb_rgb(v.color.rgb),vec3f(0.),1.,
+                          vec3f(0.5,0.91,0.),u32(scene.eye.w),fog);
     }
     if tile== -12. {
         return vec4f(mix(srgb_rgb(v.color.rgb),scene.atmosphere.rgb,fog),1.);
+    }
+    if tile== -13. {
+        // Maps/timber.gdshader. UVs follow the local board, wear follows the world.
+        let p=v.uv*vec2f(.5,3.);
+        let seam=min(fract(p.y),1.-fract(p.y));
+        let board=fract(sin(floor(p.y)*35.21)*179.);
+        let grain=sin(77.*p.y+sin(p.x*8.+board)*1.6);
+        let post=1.-smoothstep(.032,.045,abs(fract(p.x+.5)-.5));
+        var wood=mix(vec3f(.47,.25,.19),vec3f(.8,.53,.31),board*.57+.3+grain*.07);
+        wood*=mix(.48,1.,smoothstep(.01,.07,seam));
+        wood=mix(wood,vec3f(.42,.23,.17),post);
+        let bolt=length(vec2f((fract(p.x+.5)-.5)*6.,fract(p.y)-.5));
+        if bolt<.066 {wood=vec3f(.85,.78,.61);}
+        wood=lay_paint(wood,brush(brush_uv,brush_dx,brush_dy),.06,.81);
+        return town_light(v.world,select(n,-n,front),v.tangent.xyz,wood,vec3f(0.),1.,
+                          vec3f(.5,1.,0.),u32(scene.eye.w),fog);
     }
     let haze=scene.atmosphere.rgb+select(vec3f(0.),vec3f(0.19,0.15,0.19),scene.atmosphere.w<0.008);
     if tile== -7. {
@@ -403,7 +432,7 @@ fn town_light(point:vec3f,n:vec3f,pigment:vec3f,emission:vec3f,ao:f32,
             let joint=1.-smoothstep(0.065,0.105,max(edge.x,edge.y));
             snow*=1.-fade*(0.135*grid+0.17*joint);
         }
-        return town_light(v.world,n,snow,vec3f(0.),1.,vec3f(0.),u32(scene.sun.w),fog);
+        return town_light(v.world,n,shadow_offset(n),snow,vec3f(0.),1.,vec3f(0.),u32(scene.sun.w),fog);
     }
     if tile>=100. {
         let p=textureSampleGrad(cloth,paint_sampler,v.uv,i32(tile)-100,uv_dx,uv_dy).rgb;
@@ -464,7 +493,7 @@ fn town_light(point:vec3f,n:vec3f,pigment:vec3f,emission:vec3f,ao:f32,
         let xy=bump.xy*2.-1.;
         let mapped=n*sqrt(max(0.,1.-dot(xy,xy)))+tangent*xy.x+binormal*xy.y;
         let normal=normalize(mix(n,mapped,detail*0.73));
-        return town_light(v.world,normal,pigment*shade,pigment*glow,orm.r,
+        return town_light(v.world,normal,shadow_offset(normal),pigment*shade,pigment*glow,orm.r,
                           vec3f(0.27,orm.g,orm.b*0.53),u32(scene.eye.w),fog);
     }
     let light=dot(n,normalize(vec3f(-0.44,0.75,0.49)));

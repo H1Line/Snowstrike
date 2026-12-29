@@ -34,22 +34,6 @@ fn tube(mesh: &mut Mesh, a: Vec3, b: Vec3, r: f32, color: u32) {
     }
 }
 
-// SurfaceTool smooths each vertex across all facets sharing its position.
-// Retain the face normal in the unused skin weights for the one-sided depth pass.
-fn finish(mut mesh: Mesh) -> Mesh {
-    let mut normals = std::collections::HashMap::new();
-    let key = |v: &Vertex| v.position.map(|x| if x == 0. { 0 } else { x.to_bits() });
-    for v in &mesh.vertices {
-        *normals.entry(key(v)).or_insert(Vec3::ZERO) += Vec3::from(v.normal);
-    }
-    for v in &mut mesh.vertices {
-        let n = Vec3::from(v.normal);
-        v.weights = n.extend(0.).to_array();
-        v.normal = normals[&key(v)].try_normalize().unwrap_or(n).to_array();
-    }
-    mesh
-}
-
 fn garland(length: f32, color: u32) -> Mesh {
     let mut mesh = Mesh::default();
     let mut prev = Vec3::ZERO;
@@ -66,7 +50,7 @@ fn garland(length: f32, color: u32) -> Mesh {
         );
         prev = next;
     }
-    finish(mesh)
+    mesh.smooth_facets()
 }
 
 fn radar(levels: usize) -> Mesh {
@@ -109,7 +93,7 @@ fn radar(levels: usize) -> Mesh {
         0.36,
         GOLD,
     );
-    finish(mesh)
+    mesh.smooth_facets()
 }
 
 pub(super) struct Scenery {

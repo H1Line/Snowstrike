@@ -135,6 +135,7 @@ pub fn ammo_order(specials: &[Kind]) -> Vec<Kind> {
 
 #[derive(Default, Debug, Clone, Copy)]
 pub struct Input {
+    pub build: Option<crate::arena::timber::Action>,
     pub movement: Movement,
     pub fire: Trigger,
     pub heal: bool,
@@ -630,6 +631,13 @@ impl Training {
     fn feedback(&mut self, event: Event) {
         let eye = self.view.camera.eye;
         match event {
+            Event::TimberDestroyed { owner, team } => {
+                if let Some(mega) = &mut self.rules.mega
+                    && let Some(p) = self.players.iter().find(|p| p.id == owner)
+                {
+                    mega.supply.destroyed(p, team);
+                }
+            }
             Event::Hurt {
                 owner,
                 target,
@@ -756,6 +764,9 @@ impl Training {
         if self.rules.waiting() {
             self.advance_round();
             return;
+        }
+        if let Some(action) = input.build {
+            self.build(0, action, self.players[0].yaw, self.players[0].pitch);
         }
         if let Some(level) = &mut self.arena.outskirts {
             // Front moves before this tick's deployment, movement and damage.

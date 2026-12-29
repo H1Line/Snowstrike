@@ -153,10 +153,10 @@ impl Arena {
         let fort = gadget == Gadget::Fort;
         let (radius, height) = if fort { (2.16, 2.8) } else { (0.48, 0.88) };
         let base = point + Vec3::Y * 0.16;
+        let margin = vec3(radius, 0., radius);
         if !self.supported(point, radius)
             || self
-                .blocks
-                .iter()
+                .candidates(base - margin, base + margin + Vec3::Y * height)
                 .any(|b| b.surface.is_some() && b.overlaps_probe(base, radius, height))
         {
             return false;
@@ -189,7 +189,9 @@ impl Simulation {
         if hit.normal.y < 0.94
             || !matches!(
                 hit.collider,
-                Collider::Terrain(Surface::Snow | Surface::Ice | Surface::Soft)
+                Collider::Terrain(
+                    Surface::Snow | Surface::Ice | Surface::Soft | Surface::Timber(_)
+                )
             )
         {
             return;

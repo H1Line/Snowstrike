@@ -1,5 +1,6 @@
 mod outskirts;
 mod supply;
+mod timber;
 
 use super::{
     mesh::{
@@ -329,6 +330,7 @@ pub struct Scene {
     signs: super::district::Regions,
     outskirts: outskirts::Scenery,
     supply: supply::Models,
+    timber: timber::Models,
     props: BTreeMap<PropKind, (Range<u32>, f32)>,
     frozen: Range<u32>,
     orbs: Vec<Range<u32>>,
@@ -445,6 +447,7 @@ impl Scene {
         let plane = library.add(&Mesh::plane());
         let outskirts = outskirts::Scenery::new(&mut library);
         let supply = supply::Models::new(&mut library);
+        let timber = timber::Models::new(&mut library);
         let town = Part::ALL
             .iter()
             .map(|&part| super::district::load(part).map(|m| library.add(&m)))
@@ -656,6 +659,7 @@ impl Scene {
             signs,
             outskirts,
             supply,
+            timber,
             props,
             frozen,
             orbs,
@@ -861,6 +865,9 @@ impl Scene {
             }
             let projection = Mat4::from_cols_array_2d(&frame.projection);
             let lights = frame.light.map(|m| Mat4::from_cols_array_2d(&m));
+            if let Some(level) = &game.arena.outskirts {
+                self.timber.stage(b, &level.timber, projection, &lights);
+            }
             let mut visible = Vec::new();
             let mut shadows = [const { Vec::new() }; 4];
             for piece in &game.arena.pieces {
@@ -1144,6 +1151,9 @@ impl Scene {
                     Instance::unlit(model, [0.87, 0.9, 1., 0.43]),
                 );
             }
+        }
+        if let Some(target) = overlay.selected_timber(game) {
+            self.timber.selection(b, target);
         }
         self.upload(device, queue, icons);
         frame

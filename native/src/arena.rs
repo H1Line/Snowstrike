@@ -4,6 +4,7 @@ mod hull;
 mod layout;
 pub mod outskirts;
 mod spatial;
+pub mod timber;
 mod town;
 pub use layout::{Light, Map, Prop, PropKind};
 pub use town::{Part, Piece};
@@ -17,6 +18,7 @@ pub enum Surface {
     Ice,
     Soft,
     Placed(u64),
+    Timber(timber::Key),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -75,7 +77,7 @@ impl Block {
 
     // Slab intersection in the box's own axes. As in the original ray query,
     // a ray starting inside a solid reports a hit at its origin, with no normal.
-    fn intersect(&self, from: Vec3, delta: Vec3) -> Option<(f32, Vec3)> {
+    pub(crate) fn intersect(&self, from: Vec3, delta: Vec3) -> Option<(f32, Vec3)> {
         if self.shape == Shape::Cylinder {
             return self.intersect_cylinder(from - self.center, delta);
         }

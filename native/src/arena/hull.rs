@@ -15,6 +15,10 @@ struct Face {
 }
 
 impl Hull {
+    pub(super) fn triangles(&self) -> impl Iterator<Item = [Vec3; 3]> + '_ {
+        self.faces.iter().map(|face| face.triangle)
+    }
+
     // All four authored hulls have at most eight points. Keep coplanar
     // triangles for the distance query so that the entire face is covered.
     pub fn new(points: &[Vec3]) -> Self {

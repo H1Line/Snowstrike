@@ -61,6 +61,7 @@ impl Storm {
 pub struct Outskirts {
     pub side: u8,
     pub storm: Storm,
+    pub timber: super::timber::Timber,
 }
 
 impl Default for Outskirts {
@@ -68,6 +69,7 @@ impl Default for Outskirts {
         Self {
             side: 0,
             storm: Storm::at(0.),
+            timber: super::timber::Timber::default(),
         }
     }
 }

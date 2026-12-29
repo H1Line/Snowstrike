@@ -1,5 +1,6 @@
 //! A flat hierarchy of bounds for the town's static collision shapes.
 //! Dynamic cover is appended after the indexed prefix and scanned separately.
+//! Edited wooden structures have a separate, smaller tree rebuilt on changes.
 use super::{Arena, Block};
 use glam::Vec3;
 
@@ -64,15 +65,19 @@ impl Spatial {
     }
 }
 
-impl Arena {
-    pub(crate) fn candidates(&self, lo: Vec3, hi: Vec3) -> impl Iterator<Item = &Block> {
-        let index = &self.index;
+impl Spatial {
+    pub(super) fn query<'a>(
+        &'a self,
+        blocks: &'a [Block],
+        lo: Vec3,
+        hi: Vec3,
+    ) -> impl Iterator<Item = &'a Block> {
         let mut n = 0;
         let mut next = 0;
         let mut end = 0;
         std::iter::from_fn(move || {
             while next == end {
-                let node = index.nodes.get(n)?;
+                let node = self.nodes.get(n)?;
                 if lo.cmpgt(node.hi).any() || hi.cmplt(node.lo).any() {
                     n = node.end;
                 } else {
@@ -81,11 +86,21 @@ impl Arena {
                     n += 1;
                 }
             }
-            let i = index.order[next];
+            let i = self.order[next];
             next += 1;
-            Some(&self.blocks[i])
+            Some(&blocks[i])
         })
-        .chain(&self.blocks[index.order.len()..])
+        .chain(&blocks[self.order.len()..])
+    }
+}
+
+impl Arena {
+    pub(crate) fn candidates(&self, lo: Vec3, hi: Vec3) -> impl Iterator<Item = &Block> {
+        self.index.query(&self.blocks, lo, hi).chain(
+            self.outskirts
+                .iter()
+                .flat_map(move |level| level.timber.candidates(lo, hi)),
+        )
     }
 }
 

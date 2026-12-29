@@ -598,7 +598,7 @@ pub fn incoming(c: &mut Canvas, g: &Training, ui: &Overlay) {
     let Some(warning) = g.sim.warning(local) else {
         return;
     };
-    let key = ui.response_key(warning.challenge).label();
+    let key = ui.response_key(warning.challenge, g.rules.mode).label();
     c.card([408., 418., 336., 52.], RED, SHADE, 8.);
     c.icon(
         warning.kind as usize,
@@ -727,6 +727,7 @@ pub fn draw(c: &mut Canvas, g: &Training, ui: &Overlay) {
         if !g.wheel.open()
             && let Some(mega) = &g.rules.mega
         {
+            super::mega::building(c, g, ui, mega);
             super::delivery::hud(c, g, ui, &mega.supply);
         }
     }
