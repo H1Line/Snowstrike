@@ -3,12 +3,12 @@ use anyhow::{Context, Result, bail, ensure};
 use snowstrike::{
     arena::Map,
     bots::Difficulty,
-    net::{DEFAULT_PORT, Leadership, Server},
+    net::{Leadership, Server},
     training::{Mode, Practice},
 };
 use std::{
     io::{self, Write},
-    net::{IpAddr, Ipv4Addr, SocketAddr},
+    net::{IpAddr, Ipv4Addr},
     sync::mpsc,
     time::{SystemTime, UNIX_EPOCH},
 };
@@ -105,20 +105,7 @@ impl Options {
     fn listen(&self) -> Result<Server> {
         let ip = self.bind.unwrap_or(Ipv4Addr::UNSPECIFIED.into());
         let seed = SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos() as u64;
-        let bind = |port| Server::bind(SocketAddr::new(ip, port), self.setup, seed, self.leader);
-        if let Some(port) = self.port {
-            return bind(port).with_context(|| format!("Не удалось открыть UDP {port}"));
-        }
-        for port in DEFAULT_PORT..DEFAULT_PORT + 10 {
-            match bind(port) {
-                Ok(server) => return Ok(server),
-                Err(e)
-                    if e.downcast_ref::<io::Error>()
-                        .is_some_and(|e| e.kind() == io::ErrorKind::AddrInUse) => {}
-                Err(e) => return Err(e),
-            }
-        }
-        bind(0)
+        Server::listen(ip, self.port, self.setup, seed, self.leader)
     }
 }
 

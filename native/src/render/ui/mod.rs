@@ -5,6 +5,7 @@ mod equipment;
 mod hud;
 mod mega;
 mod menus;
+mod network;
 mod objectives;
 mod tablet;
 
@@ -194,6 +195,7 @@ impl Ui {
             }
             hud::incoming(c, game, overlay);
             if !overlay.table
+                && !game.lobby
                 && let Some(s) = &game.rules.assault
             {
                 assault::panel(c, game, s);

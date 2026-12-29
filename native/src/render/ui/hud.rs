@@ -702,14 +702,18 @@ pub fn draw(c: &mut Canvas, g: &Training, ui: &Overlay) {
     if p.hp > 0 {
         tags(c, g);
     }
-    super::objectives::markers(c, g, ui);
+    if !g.lobby {
+        super::objectives::markers(c, g, ui);
+    }
     if local.hp > 0 {
         if p.guns.current() == Some(Gun::Polar) && g.view.aim > 0.96 {
             scope(c, g.view.scope_index);
         }
         feedback(c, g);
     }
-    if let Some(s) = &g.rules.assault {
+    if g.lobby {
+        super::network::status(c, g);
+    } else if let Some(s) = &g.rules.assault {
         if !g.wheel.open() {
             super::assault::notices(c, g, s);
         }
@@ -724,7 +728,8 @@ pub fn draw(c: &mut Canvas, g: &Training, ui: &Overlay) {
     health(c, p, (local.hp > 0).then_some(key.as_str()));
     if local.hp > 0 {
         slots(c, g);
-        if !g.wheel.open()
+        if !g.lobby
+            && !g.wheel.open()
             && let Some(mega) = &g.rules.mega
         {
             super::mega::building(c, g, ui, mega);

@@ -1,6 +1,7 @@
 //! Input and hit testing share the reference HUD's letterboxed 1152 × 648 space.
 pub mod delivery;
 pub mod equipment;
+pub mod network;
 use equipment::{Choice, Equipment, Kit};
 use glam::{Vec2, vec2, vec3};
 use snowstrike::{
@@ -158,6 +159,7 @@ pub enum Page {
     Settings,
     Controls,
     Practice,
+    Online,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -230,6 +232,7 @@ impl Page {
             Self::Settings => OPTIONS.len(),
             Self::Controls => ACTIONS.len() + 1,
             Self::Practice => PRACTICE.len(),
+            Self::Online => 0, // depends on the roster and leadership
         }
     }
 
@@ -250,12 +253,14 @@ impl Page {
                 8 => (533., 41.),
                 _ => (108. + i as f32 * 47., 40.),
             },
+            Self::Online => return [0.; 4],
         };
         [304., y, 540., h]
     }
 }
 
 pub struct Overlay {
+    pub network: network::Network,
     pub delivery: delivery::DeliveryUi,
     pub build_held: [bool; BUILD_KEYS.len()],
     pub table: bool,
@@ -287,6 +292,7 @@ pub struct Overlay {
 impl Default for Overlay {
     fn default() -> Self {
         Self {
+            network: network::Network::default(),
             delivery: delivery::DeliveryUi::default(),
             build_held: [false; BUILD_KEYS.len()],
             table: false,
@@ -353,7 +359,8 @@ impl Overlay {
 
     pub fn selected_timber(&self, g: &Training) -> Option<Selection> {
         let p = &g.players[0];
-        if !self.editing_timber()
+        if g.lobby
+            || !self.editing_timber()
             || self.delivery.open()
             || g.paused
             || g.finished()
@@ -365,7 +372,13 @@ impl Overlay {
         g.arena.aim_timber(p.eye(), p.direction())
     }
 
-    fn hit(&self) -> Option<usize> {
+    fn hit(&self, g: &Training) -> Option<usize> {
+        if self.page == Page::Online {
+            return network::Panel::new(g, self)
+                .rows
+                .iter()
+                .position(|row| contains(row.rect, self.cursor));
+        }
         (0..self.page.len()).find(|&i| contains(self.page.row(i), self.cursor))
     }
 
@@ -394,7 +407,7 @@ impl Overlay {
             editor.hover(&self.kit, cursor, delta);
         } else if self.dragging {
             self.drag(g);
-        } else if let Some(i) = self.hit() {
+        } else if let Some(i) = self.hit(g) {
             self.index = i;
         }
     }
@@ -445,6 +458,7 @@ impl Overlay {
     }
 
     fn leave(&mut self, g: &mut Training) {
+        self.network = Default::default();
         if self.from_setup {
             self.bots = Practice::default().bots;
             self.map = Map::default();
@@ -523,11 +537,21 @@ impl Overlay {
             self.reserved = false;
         } else if !g.paused {
             g.pause(true);
-            self.open(Page::Pause, 0);
+            self.open(
+                if g.online.is_some() {
+                    Page::Online
+                } else {
+                    Page::Pause
+                },
+                0,
+            );
         } else {
             match self.page {
+                Page::Online if g.online.is_none() => self.leave(g),
+                Page::Online => g.pause(false),
                 Page::Pause => g.pause(false),
                 Page::Settings if self.equipment.is_some() => self.open(Page::Practice, 7),
+                Page::Settings if g.online.is_some() => self.open(Page::Online, 0),
                 Page::Settings => self.open(Page::Pause, 0),
                 Page::Controls => self.open(Page::Settings, 0),
                 Page::Practice if self.equipment.is_some() => self.equipment = None,
@@ -537,11 +561,13 @@ impl Overlay {
     }
 
     fn choose(&mut self, g: &mut Training, dir: f32) {
+        self.network.error.clear();
         self.clicked = self.page != Page::Settings || self.index != 7;
         self.dragging = false;
         let s = &mut g.settings;
         let i = self.index;
         match self.page {
+            Page::Online => self.online_action(g, dir),
             Page::Pause => match i {
                 0 => g.pause(false),
                 1 => self.open(Page::Settings, 0),
@@ -614,11 +640,11 @@ impl Overlay {
         if self.rebinding || self.dragging || self.equipment().is_some() {
             return;
         }
-        if let Some(i) = self.hit()
-            && matches!(
+        if let Some(i) = self.hit(g)
+            && (matches!(
                 (self.page, i),
                 (Page::Settings, 0..=5) | (Page::Practice, 1..=5)
-            )
+            ) || (self.page == Page::Online && network::Panel::new(g, self).can_adjust(i)))
         {
             self.editing = false;
             self.index = i;
@@ -679,16 +705,23 @@ impl Overlay {
         }
         match b {
             Key(ArrowUp | ArrowDown) => {
-                let count = self.page.len();
+                let count = if self.page == Page::Online {
+                    network::Panel::new(g, self).rows.len()
+                } else {
+                    self.page.len()
+                };
                 let delta = if b == Key(ArrowDown) { 1 } else { count - 1 };
                 self.index = (self.index + delta) % count;
             }
             Key(ArrowLeft | ArrowRight) if self.page == Page::Settings && self.index == 7 => {}
+            Key(ArrowLeft | ArrowRight)
+                if self.page == Page::Online
+                    && !network::Panel::new(g, self).can_adjust(self.index) => {}
             Key(Enter | NumpadEnter | ArrowLeft | ArrowRight) => {
                 self.choose(g, if b == Key(ArrowLeft) { -1. } else { 1. })
             }
             LeftMouse => {
-                let Some(i) = self.hit() else { return };
+                let Some(i) = self.hit(g) else { return };
                 self.index = i;
                 if self.page == Page::Settings && i < SLIDERS.len() {
                     let [_, y, _, h] = self.page.row(i);
@@ -721,13 +754,17 @@ impl Controls {
         self.held.contains(&self.ui.bindings[a as usize])
     }
 
-    fn clear(&mut self) {
+    fn clear_gameplay(&mut self) {
         self.ui.build_held.fill(false);
         self.held.clear();
         self.pending = Input::default();
         self.altgr = false;
         self.ducking = false;
         self.ui.table = false;
+    }
+
+    fn clear(&mut self) {
+        self.clear_gameplay();
         self.ui.dragging = false;
         if let Some(editor) = &mut self.ui.equipment {
             editor.dragging = false;
@@ -847,6 +884,7 @@ impl Controls {
             return;
         }
         let building = !g.paused
+            && !g.lobby
             && !g.finished()
             && g.players[0].hp > 0
             && g.rules.mode == Mode::Mega
@@ -1001,7 +1039,9 @@ impl Controls {
             return Input::default();
         }
         if g.paused {
-            self.clear();
+            // Network clocks keep ticking while a menu is open. Leave the
+            // pointer interaction in that menu alone until release or blur.
+            self.clear_gameplay();
             return Input::default();
         }
         if g.players[0].hp == 0 {
@@ -1049,6 +1089,7 @@ impl Controls {
 #[cfg(test)]
 mod tests {
     mod construction;
+    mod network;
     use super::*;
     use snowstrike::throws::Kind;
 

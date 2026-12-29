@@ -228,6 +228,9 @@ impl DeliveryUi {
         used: bool,
         cursor: Vec2,
     ) -> bool {
+        if g.lobby {
+            return false;
+        }
         let Some(mega) = &g.rules.mega else {
             return false;
         };

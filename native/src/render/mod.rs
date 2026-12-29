@@ -524,6 +524,7 @@ mod tests {
     mod assault;
     mod construction;
     mod delivery;
+    mod network;
     mod outskirts;
     use super::*;
     use snowstrike::{

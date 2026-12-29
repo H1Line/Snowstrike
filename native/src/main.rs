@@ -2,6 +2,7 @@ mod audio;
 mod interface;
 mod preferences;
 mod render;
+mod session;
 
 use std::{
     path::PathBuf,
@@ -15,6 +16,7 @@ use snowstrike::{
     DT,
     arena::Map,
     bots::Difficulty,
+    net::{Address, DEFAULT_PORT},
     throws::Kind,
     training::{AUTO_TEAM, Input, Mode, Practice, SPECIAL, Settings, Training},
     weapons::{Arsenal, Gadget, Gun},
@@ -31,11 +33,15 @@ use winit::{
 use interface::{Button, Controls, Identity, Overlay, virtual_position};
 use preferences::Preferences;
 use render::Renderer;
+use session::{Launch, Session};
 
 const USAGE: &str = "Snowstrike
   Без параметров            Открыть меню тренировки
   --windowed                Открыть в окне 1280 × 720
   --volatile                Не загружать и не сохранять настройки
+  --host                    Создать сетевой матч на этом компьютере
+  --join АДРЕС              Присоединиться к матчу, например 127.0.0.1:28998
+  --port N                  UDP-порт для --host или --join, по умолчанию 28998
   --bots N                  Тренировка, 0–9 ботов, в Мегабитве 0–19 (по умолчанию 3)
   --map N                   0 — Courtyard, 1 — Frost Station, 2 — Snow Fortress, 3 — парк,
                             4 — Микрорайон, 5 — Окраина
@@ -53,6 +59,7 @@ const USAGE: &str = "Snowstrike
 
 #[derive(Default)]
 struct Options {
+    launch: Option<Launch>,
     shot: Option<PathBuf>,
     frame: Option<u32>,
     windowed: bool,
@@ -71,12 +78,18 @@ struct Options {
 impl Options {
     fn parse(mut args: impl Iterator<Item = String>) -> Result<Self> {
         let mut result = Self::default();
+        let mut host = false;
+        let mut join = None;
+        let mut port = None;
         while let Some(arg) = args.next() {
             let mut value = || {
                 args.next()
                     .with_context(|| format!("Для {arg} нужно значение"))
             };
             match arg.as_str() {
+                "--host" => host = true,
+                "--join" => join = Some(value()?),
+                "--port" => port = Some(value()?.parse::<u16>().context("UDP-порт")?),
                 "--windowed" => result.windowed = true,
                 "--volatile" => result.volatile = true,
                 "--bots" => {
@@ -195,11 +208,49 @@ impl Options {
             result.frame.is_none_or(|n| n <= 54000),
             "Кадр за пределами матча"
         );
+        ensure!(
+            port.is_none() || host || join.is_some(),
+            "Укажите --host или --join вместе с --port"
+        );
+        ensure!(port != Some(0), "Порт должен быть от 1 до 65535");
+        if host || join.is_some() {
+            ensure!(
+                !result.lane && !result.moving && result.shot.is_none(),
+                "Сетевой матч нельзя совместить с мишенью или контрольным кадром"
+            );
+            result.launch = Some(if let Some(raw) = join {
+                ensure!(
+                    !host
+                        && result.map.is_none()
+                        && result.mode.is_none()
+                        && result.bots.is_none()
+                        && result.difficulty.is_none(),
+                    "Параметры сетевого матча задаёт ведущий"
+                );
+                Launch::Join(Address::parse(&raw, port.unwrap_or(DEFAULT_PORT))?)
+            } else {
+                let mode = result.mode.unwrap_or(if result.map.is_some() {
+                    Mode::Deathmatch
+                } else {
+                    Mode::Assault
+                });
+                Launch::Host {
+                    port,
+                    setup: Practice {
+                        mode,
+                        map: mode.map_for(result.map.unwrap_or(Map::Courtyard)),
+                        bots: result.bots.unwrap_or_default(),
+                        difficulty: result.difficulty.unwrap_or_default(),
+                        team: AUTO_TEAM,
+                    },
+                }
+            });
+        }
         Ok(result)
     }
 
     fn start(&self, seed: u64, identity: &Identity) -> Training {
-        let mut game = if self.lane || self.moving {
+        let mut game = if self.lane || self.moving || self.launch.is_some() {
             Training::new(&self.ammo, self.moving)
         } else {
             let mut setup = Practice::default();
@@ -222,7 +273,8 @@ impl Options {
     }
 
     fn show_setup(&self) -> bool {
-        !self.lane
+        self.launch.is_none()
+            && !self.lane
             && !self.moving
             && self.shot.is_none()
             && self.bots.is_none()
@@ -298,10 +350,14 @@ fn main() -> Result<()> {
     opts.gadget = opts.gadget.or(controls.ui.kit.gadget);
     let mut game = opts.start(match_seed(), &controls.ui.identity);
     game.settings = settings;
-    if opts.show_setup() {
+    if let Some(launch) = opts.launch.take() {
+        controls.ui.show_practice(&mut game);
+        controls.ui.connect(&mut game, launch);
+    } else if opts.show_setup() {
         controls.ui.show_practice(&mut game);
     }
     let mut app = Client {
+        session: None,
         game,
         controls,
         preferences,
@@ -381,6 +437,7 @@ impl Screen {
 }
 
 struct Client {
+    session: Option<Session>,
     game: Training,
     controls: Controls,
     preferences: Preferences,
@@ -472,29 +529,56 @@ impl Client {
                 let elapsed = (now - self.last).as_secs_f64().min(DT * 8.);
                 self.last = now;
                 let size = screen.window.inner_size();
-                if size.width == 0 || size.height == 0 {
+                if let Some(launch) = controls.ui.network.launch.take() {
+                    match Session::open(launch, &mut controls.ui) {
+                        Ok(session) => self.session = Some(session),
+                        Err(error) => controls.disconnected(game, error.to_string()),
+                    }
+                }
+                let visible = size.width != 0 && size.height != 0;
+                if !visible && self.session.is_none() {
                     return Ok(());
                 }
-                if !game.paused {
+                if !game.paused || self.session.is_some() {
                     self.accumulated += elapsed;
                     while self.accumulated >= DT {
-                        game.step(controls.sample(game));
-                        if let Some(audio) = &mut screen.audio {
+                        if let Some(session) = &mut self.session {
+                            if let Err(error) = session.step(game, controls) {
+                                controls.disconnected(game, error.to_string());
+                                self.session = None;
+                                self.accumulated = 0.;
+                                break;
+                            }
+                        } else {
+                            game.step(controls.sample(game));
+                        }
+                        if let Some(audio) = &mut screen.audio
+                            && (self.session.is_none() || game.online.is_some())
+                        {
                             audio.tick(game);
                         }
                         self.accumulated -= DT;
                     }
-                    game.update_view(elapsed as f32);
+                    if let Some(session) = &mut self.session {
+                        session.update_view(game, elapsed as f32);
+                    } else {
+                        game.update_view(elapsed as f32);
+                    }
                     controls.ui.delivery.update(game);
                 }
-                screen.renderer.draw(game, &controls.ui)?;
-                if !game.paused {
+                if visible {
+                    screen.renderer.draw(game, &controls.ui)?;
+                }
+                if visible && (!game.paused || self.session.is_some()) {
                     screen.window.request_redraw();
                 }
             }
             _ => return Ok(()),
         }
         if !redraw {
+            if self.session.is_some() && !controls.ui.in_session(game) {
+                self.session = None;
+            }
             let click = std::mem::take(&mut controls.ui.clicked);
             if let Some(audio) = &screen.audio {
                 audio.settings(game.settings.volume, click);
@@ -518,6 +602,24 @@ impl Client {
 }
 
 impl ApplicationHandler for Client {
+    fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
+        // An occluded window may receive no redraw events on Windows. The
+        // client's ENet socket must still be serviced while minimised.
+        if self.session.is_some() {
+            if self.last.elapsed().as_secs_f64() >= DT
+                && let Err(error) = self.event(event_loop, WindowEvent::RedrawRequested)
+            {
+                self.fail(event_loop, error);
+                return;
+            }
+            event_loop.set_control_flow(winit::event_loop::ControlFlow::WaitUntil(
+                self.last + std::time::Duration::from_secs_f64(DT),
+            ));
+        } else {
+            event_loop.set_control_flow(winit::event_loop::ControlFlow::Wait);
+        }
+    }
+
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
         if self.screen.is_some() {
             return;
@@ -559,6 +661,58 @@ mod tests {
 
     fn parse(flags: &str) -> Result<Options> {
         Options::parse(flags.split_whitespace().map(str::to_owned))
+    }
+
+    #[test]
+    fn network_launch_selects_a_room_or_endpoint_and_rejects_conflicting_options() {
+        let launch = parse("--host --bots 19 --mode 5 --port 29001 --difficulty 2").unwrap();
+        assert!(!launch.show_setup());
+        assert_eq!(
+            launch.launch,
+            Some(Launch::Host {
+                port: Some(29001),
+                setup: Practice {
+                    map: Map::Outskirts,
+                    mode: Mode::Mega,
+                    bots: 19,
+                    difficulty: Difficulty::Expert,
+                    team: AUTO_TEAM
+                }
+            })
+        );
+        assert!(matches!(
+            parse("--host").unwrap().launch,
+            Some(Launch::Host {
+                port: None,
+                setup: Practice {
+                    map: Map::District,
+                    mode: Mode::Assault,
+                    bots: 0,
+                    ..
+                }
+            })
+        ));
+        let join = parse("--join [::1]:32000 --port 31999").unwrap();
+        assert!(!join.show_setup());
+        assert_eq!(
+            join.launch,
+            Some(Launch::Join(Address::parse("::1", 32000).unwrap()))
+        );
+        for args in [
+            "--port 1",
+            "--host --port 0",
+            "--host --shot net.png",
+            "--host --join localhost",
+            "--join localhost --map 3",
+            "--host --lane",
+            "--join localhost --difficulty 0",
+            "--join 127.0.0.1 --bots 0",
+            "--join 0.0.0.0",
+            "--join localhost --mode 3",
+            "--join 127.0.0.1:65536",
+        ] {
+            assert!(parse(args).is_err(), "{args}");
+        }
     }
 
     #[test]

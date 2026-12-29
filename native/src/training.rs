@@ -411,6 +411,12 @@ impl Training {
         self.cancel_input();
     }
 
+    pub fn is_leader(&self) -> bool {
+        self.online
+            .as_ref()
+            .is_some_and(|link| link.leader == Some(self.players[0].id))
+    }
+
     pub fn cancel_input(&mut self) {
         self.motion.transit.clear_input();
         self.view.cancel_aim();

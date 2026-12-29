@@ -15,11 +15,14 @@ default = ["client"]
 client = [
     "dep:ab_glyph", "dep:bytemuck", "dep:gltf", "dep:png",
     "dep:pollster", "dep:wgpu", "dep:winit", "dep:cpal", "dep:serde_json",
+    "dep:if-addrs", "dep:arboard",
 ]
 
 [dependencies]
 glam = { version = "0.32", features = ["serde"] }
 ab_glyph = { version = "0.2", optional = true }
+arboard = { version = "3", default-features = false, optional = true }
+if-addrs = { version = "0.15", optional = true }
 anyhow = "1"
 bytemuck = { version = "1", features = ["derive"], optional = true }
 gltf = { version = "1.4", default-features = false, features = ["names", "utils"], optional = true }

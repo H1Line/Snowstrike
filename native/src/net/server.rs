@@ -13,7 +13,7 @@ use crate::{
         room::{Room, Stage},
     },
 };
-use anyhow::Result;
+use anyhow::{Context, Result};
 use rusty_enet::{EventNoRef, Packet, PeerID};
 use std::{
     net::{IpAddr, SocketAddr},
@@ -59,6 +59,33 @@ pub struct Server {
 }
 
 impl Server {
+    /// Keep a requested port exact. Automatic hosting tries the ten ports
+    /// used by the original client before asking the OS for a free port.
+    pub fn listen(
+        ip: IpAddr,
+        port: Option<u16>,
+        setup: Practice,
+        seed: u64,
+        leadership: Leadership,
+    ) -> Result<Self> {
+        let bind = |port| Self::bind(SocketAddr::new(ip, port), setup, seed, leadership);
+        if let Some(port) = port {
+            return bind(port).with_context(|| format!("Не удалось открыть UDP {port}"));
+        }
+        for port in super::DEFAULT_PORT..super::DEFAULT_PORT + 10 {
+            match bind(port) {
+                Err(e)
+                    if e.downcast_ref::<std::io::Error>()
+                        .is_some_and(|e| e.kind() == std::io::ErrorKind::AddrInUse) =>
+                {
+                    continue;
+                }
+                result => return result,
+            }
+        }
+        bind(0)
+    }
+
     pub fn bind(
         address: SocketAddr,
         setup: Practice,

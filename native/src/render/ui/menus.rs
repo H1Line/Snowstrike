@@ -16,7 +16,7 @@ use crate::interface::{
 
 const TEAMS: [&str; 2] = ["Коралл", "Лазурь"];
 
-fn button(
+pub(super) fn button(
     c: &mut Canvas,
     r: [f32; 4],
     label: &str,
@@ -213,6 +213,9 @@ fn practice(c: &mut Canvas, ui: &Overlay) {
 
 pub fn options(c: &mut Canvas, g: &Training, ui: &Overlay) {
     c.panel([0., 0., 1152., 648.], color(0x090909).with_w(143. / 255.));
+    if ui.page == Page::Online {
+        return super::network::draw(c, g, ui);
+    }
     let h = if ui.page == Page::Pause { 372. } else { 608. };
     c.card([263., 20., 626., h], color(0x878787), INK, 19.);
     for (i, tint) in [BLUE, BLUE, RED].into_iter().enumerate() {
@@ -223,6 +226,7 @@ pub fn options(c: &mut Canvas, g: &Training, ui: &Overlay) {
         Page::Settings => "Настройки",
         Page::Controls => "Управление",
         Page::Practice => "Тренировка",
+        Page::Online => unreachable!(),
     };
     c.text(heading, vec2(302., 79.), 33, SNOW, true, Left);
     match ui.page {
@@ -236,6 +240,12 @@ pub fn options(c: &mut Canvas, g: &Training, ui: &Overlay) {
         Page::Settings => settings(c, g, ui),
         Page::Controls => controls(c, ui),
         Page::Practice => practice(c, ui),
+        Page::Online => unreachable!(),
+    }
+    if !ui.network.error.is_empty() {
+        let label = c.fit(&ui.network.error, 17, 580.);
+        c.plate([273., 2., 606., 36.], INK, 7.);
+        c.text(label, vec2(576., 26.), 17, GOLD, false, Mid);
     }
 }
 
