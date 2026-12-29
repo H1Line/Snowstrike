@@ -1,5 +1,6 @@
 //! Static data shared by Neighbourhood and Outskirts. Read only the authored
 //! nodes and numeric attributes we use. No scripts or external paths are loaded.
+mod geometry;
 use super::{Arena, Block, Light, Shape, Surface, hull::Hull};
 use glam::{Mat3, Mat4, Vec3, vec3};
 use std::sync::OnceLock;
@@ -19,8 +20,7 @@ macro_rules! parts {
                     DATA.get_or_init(||Template::read(include_str!(concat!("../../../Maps/District/",stringify!($part),".tscn"))))
                 },)*}
             }
-            #[cfg(feature="client")]
-            pub fn mesh(self)->&'static [u8] {
+            fn mesh(self)->&'static [u8] {
                 match self {$(Self::$part=>include_bytes!(concat!("../../../Maps/District/",stringify!($part),".res")),)*}
             }
         }
@@ -213,6 +213,7 @@ impl Placement {
 }
 
 struct Template {
+    bounds: OnceLock<(Vec3, Vec3)>,
     bodies: Vec<Body>,
     contact: Option<Mat4>,
     lights: Vec<Light>,
@@ -230,6 +231,7 @@ struct Body {
 impl Template {
     fn read(data: &'static str) -> Self {
         let mut template = Self {
+            bounds: OnceLock::new(),
             ice: data.contains("groups=[\"ice\"]"),
             bodies: Vec::new(),
             contact: None,

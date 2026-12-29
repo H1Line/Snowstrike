@@ -1,69 +1,8 @@
-//! The single-surface, indexed meshes in Maps/District are already palette
-//! coloured. Read their compressed vertex streams without running an importer.
+//! Read the original palette, surface finish and tangent frames for town props.
 use super::mesh::{Mesh, Vertex};
-use anyhow::{Context, Result, ensure};
+use anyhow::{Result, ensure};
 use glam::{Vec3, vec3};
-use ruzstd::decoding::FrameDecoder;
 use snowstrike::arena::Part;
-
-fn take<'a>(input: &mut &'a [u8], size: usize) -> Result<&'a [u8]> {
-    input.split_off(..size).context("truncated district mesh")
-}
-
-fn integer(input: &mut &[u8]) -> Result<usize> {
-    Ok(u32::from_le_bytes(take(input, 4)?.try_into()?) as usize)
-}
-
-fn decompress(mut bytes: &[u8]) -> Result<Vec<u8>> {
-    ensure!(
-        take(&mut bytes, 4)? == b"RSCC" && integer(&mut bytes)? == 2,
-        "expected Zstandard mesh"
-    );
-    let block = integer(&mut bytes)?;
-    let len = integer(&mut bytes)?;
-    ensure!(
-        block == 4096 && (1..=4 * 1024 * 1024).contains(&len),
-        "unexpected mesh length"
-    );
-    // All blocks are independent Zstandard frames. Validate the block table
-    // and feed the concatenated frames to one bounded decoder.
-    let mut compressed = 0usize;
-    for _ in 0..=len / block {
-        compressed = compressed
-            .checked_add(integer(&mut bytes)?)
-            .context("bad frame lengths")?;
-    }
-    let frames = take(&mut bytes, compressed)?;
-    ensure!(bytes == b"RSCC", "unexpected mesh footer");
-    let mut decoder = FrameDecoder::new();
-    decoder.set_max_window_size(1 << 20);
-    let mut buf = vec![0; len];
-    ensure!(
-        decoder.decode_all(frames, &mut buf)? == len,
-        "mesh size mismatch"
-    );
-    Ok(buf)
-}
-
-fn key(input: &mut &[u8], name: &[u8], kind: usize) -> Result<()> {
-    ensure!(
-        integer(input)? == 5
-            && integer(input)? == name.len() + 1
-            && take(input, name.len())? == name
-            && take(input, 1)? == [0]
-            && integer(input)? == kind,
-        "bad district surface field"
-    );
-    Ok(())
-}
-
-fn stream<'a>(input: &mut &'a [u8], name: &[u8]) -> Result<&'a [u8]> {
-    key(input, name, 31)?;
-    let len = integer(input)?;
-    let data = take(input, len)?;
-    take(input, (4 - len % 4) % 4)?;
-    Ok(data)
-}
 
 fn floats<const N: usize>(bytes: &[u8]) -> [f32; N] {
     let chunks = bytes.as_chunks::<4>().0;
@@ -86,71 +25,34 @@ fn tangent_frame(bytes: &[u8]) -> ([f32; 3], [f32; 4]) {
 }
 
 pub fn load(part: Part) -> Result<Mesh> {
-    let raw = decompress(part.mesh())?;
-    let header = raw.get(..512).context("missing ArrayMesh header")?;
-    let start = header
-        .windows(7)
-        .position(|k| k == b"format\0")
-        .context("missing format")?;
-    let mut cursor = &raw[start.checked_sub(8).context("bad format offset")?..];
-    key(&mut cursor, b"format", 40)?;
-    ensure!(
-        integer(&mut cursor)? == 0x103f && integer(&mut cursor)? == 8,
-        "unexpected vertex format"
-    );
-    key(&mut cursor, b"primitive", 3)?;
-    ensure!(integer(&mut cursor)? == 3, "expected triangles");
-    let data = stream(&mut cursor, b"vertex_data")?;
-    key(&mut cursor, b"vertex_count", 3)?;
-    let count = integer(&mut cursor)?;
-    let attrs = stream(&mut cursor, b"attribute_data")?;
-    ensure!(
-        (1..65536).contains(&count) && data.len() == count * 20 && attrs.len() == count * 20,
-        "bad vertex buffers"
-    );
-    key(&mut cursor, b"aabb", 15)?;
-    take(&mut cursor, 24)?;
-    key(&mut cursor, b"uv_scale", 50)?;
-    take(&mut cursor, 16)?;
-    let packed = stream(&mut cursor, b"index_data")?;
-    key(&mut cursor, b"index_count", 3)?;
-    let len = integer(&mut cursor)?;
-    ensure!(
-        len.is_multiple_of(3) && len * 2 == packed.len(),
-        "bad index buffer"
-    );
-    let indices: Vec<_> = packed
-        .as_chunks::<2>()
-        .0
-        .iter()
-        .map(|&pair| u16::from_le_bytes(pair) as u32)
-        .collect();
-    ensure!(
-        indices.iter().all(|&index| index < count as u32),
-        "bad triangle index"
-    );
-    let (positions, normals) = data.split_at(count * 12);
-    let mut vertices = Vec::with_capacity(count);
-    for (i, attr) in attrs.as_chunks::<20>().0.iter().enumerate() {
-        let (normal, tangent) = tangent_frame(&normals[8 * i..]);
-        let v = Vertex {
-            position: floats(&positions[12 * i..]),
-            normal,
-            uv: floats(&attr[4..]),
-            finish: floats(&attr[12..]),
-            color: std::array::from_fn(|j| f32::from(attr[j]) / 255.),
-            joints: [0; 4],
-            // Static district meshes share the skin weight slot with animated models.
-            weights: tangent,
-        };
-        ensure!(
-            Vec3::from_array(v.position).is_finite()
-                && v.uv.iter().chain(&v.finish).all(|n| n.is_finite()),
-            "non-finite vertex"
-        );
-        vertices.push(v);
-    }
-    Ok(Mesh { vertices, indices })
+    part.read_mesh(|data| {
+        let indices = data
+            .indices
+            .iter()
+            .map(|&pair| u32::from(u16::from_le_bytes(pair)))
+            .collect();
+        let mut vertices = Vec::with_capacity(data.positions.len());
+        for (i, attr) in data.attributes.iter().enumerate() {
+            let (normal, tangent) = tangent_frame(&data.frames[i]);
+            let v = Vertex {
+                position: floats(&data.positions[i]),
+                normal,
+                uv: floats(&attr[4..]),
+                finish: floats(&attr[12..]),
+                color: std::array::from_fn(|j| f32::from(attr[j]) / 255.),
+                joints: [0; 4],
+                // Static district meshes share the skin weight slot with animated models.
+                weights: tangent,
+            };
+            ensure!(
+                Vec3::from_array(v.position).is_finite()
+                    && v.uv.iter().chain(&v.finish).all(|n| n.is_finite()),
+                "non-finite vertex"
+            );
+            vertices.push(v);
+        }
+        Ok(Mesh { vertices, indices })
+    })
 }
 
 pub const LABEL_SIZE: u32 = 1024;
@@ -244,6 +146,7 @@ impl Signs {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use anyhow::Context;
     #[test]
     fn original_town_meshes_and_atlas_coordinates() -> Result<()> {
         let (mut vertices, mut indices) = (0, 0);
@@ -264,7 +167,11 @@ mod tests {
                 let v = mesh.vertices[2841];
                 assert_eq!(v.color, [1., 223. / 255., 138. / 255., 0.]);
             }
+            let (min, size) = part.bounds()?;
             for v in &mesh.vertices {
+                let position = Vec3::from_array(v.position);
+                assert!(position.cmpge(min - Vec3::splat(1e-4)).all());
+                assert!(position.cmple(min + size + Vec3::splat(1e-4)).all());
                 let tangent = glam::Vec4::from_array(v.weights);
                 assert_eq!(tangent.w.abs(), 1.);
                 assert!(tangent.truncate().is_normalized());
@@ -277,16 +184,5 @@ mod tests {
         }
         assert_eq!((vertices, indices), (227703, 356244));
         Ok(())
-    }
-
-    #[test]
-    fn malformed_mesh_containers_are_rejected() {
-        let mesh = Part::Gate.mesh();
-        for n in [0, 5, 16, 63, mesh.len() - 1] {
-            assert!(decompress(&mesh[..n]).is_err());
-        }
-        let mut bad = mesh.to_vec();
-        bad[12..16].fill(255);
-        assert!(decompress(&bad).is_err());
     }
 }
