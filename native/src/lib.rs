@@ -4,6 +4,7 @@ pub mod arena;
 pub mod bots;
 mod collision;
 pub mod movement;
+pub mod net;
 pub mod player;
 mod random;
 pub mod simulation;
