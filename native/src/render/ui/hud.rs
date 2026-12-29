@@ -177,6 +177,7 @@ fn events(c: &mut Canvas, g: &Training) {
             edge -= 48.;
         }
         let (text, tint) = match &row.message {
+            Message::Horn => ("Сигнал к атаке", GOLD),
             Message::Text(text) => (text.as_str(), BLUE.lerp(SNOW, 0.63)),
             Message::Elimination { owner, victim } => {
                 let victim = &g.players[*victim].nick;
@@ -191,7 +192,12 @@ fn events(c: &mut Canvas, g: &Training) {
                     Right,
                 );
                 edge -= w + 3.;
-                (owner.map_or("Снег", |i| g.players[i].nick.as_str()), BLUE)
+                let cause = if g.rules.mode == Mode::Assault {
+                    "За пределами сектора"
+                } else {
+                    "Снег"
+                };
+                (owner.map_or(cause, |i| g.players[i].nick.as_str()), BLUE)
             }
         };
         let w = c.width(text, 16, false).ceil() + 32.;

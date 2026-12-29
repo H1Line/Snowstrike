@@ -1,5 +1,8 @@
 //! Offline rules from GameModes/rules.gd. Run after all impacts for this tick.
-use super::{Message, Training, Wheel};
+use super::{
+    Message, Training, Wheel,
+    assault::{Assault, Phase},
+};
 use crate::{
     DT,
     arena::{Map, Surface},
@@ -16,6 +19,7 @@ pub enum Mode {
     Deathmatch = 0,
     Capture = 1,
     Freeze = 2,
+    Assault = 3,
     League = 4,
 }
 
@@ -27,12 +31,17 @@ impl Mode {
             Self::Deathmatch => "Снежное превосходство",
             Self::Capture => "Захват снеговика",
             Self::Freeze => "Заморозка",
+            Self::Assault => "Наступление и оборона",
             Self::League => "Лига 5×5",
         }
     }
 
     pub(super) fn duration(self) -> f64 {
-        if self == Self::League { 90. } else { 900. }
+        match self {
+            Self::Assault => 0.,
+            Self::League => 90.,
+            _ => 900.,
+        }
     }
 }
 
@@ -46,6 +55,7 @@ pub struct Rules {
     pub round: u32,
     pub intermission: f64,
     pub preparation: f64,
+    pub assault: Option<Assault>,
     freeze_result: Option<[u8; 2]>,
 }
 
@@ -64,7 +74,8 @@ impl Rules {
             zone: 0.,
             round: 1,
             intermission: 0.,
-            preparation: 0.,
+            preparation: if mode == Mode::Assault { 5. } else { 0. },
+            assault: (mode == Mode::Assault).then(Assault::default),
             freeze_result: None,
         }
     }
@@ -84,6 +95,7 @@ impl Rules {
                 scores[1 - p.team as usize] += 1;
                 3.
             }
+            Mode::Assault => 3.,
             Mode::Capture => {
                 let flag = &mut self.flags[1 - p.team as usize];
                 if *flag == Some(p.id) {
@@ -103,6 +115,13 @@ impl Training {
             Mode::Deathmatch => self.time <= 0. || best >= 25,
             Mode::Capture => self.time <= 0. || best >= 3,
             Mode::Freeze => return self.rules.freeze_result,
+            Mode::Assault => {
+                return match self.rules.assault.as_ref()?.phase {
+                    Phase::Finished(0) => Some([1, 0]),
+                    Phase::Finished(_) => Some([0, 1]),
+                    _ => None,
+                };
+            }
             Mode::League => best >= 3,
         };
         done.then_some(self.scores)
@@ -140,6 +159,9 @@ impl Training {
             self.rules.preparation -= DT;
             if self.rules.preparation < 1e-6 {
                 self.rules.preparation = 0.;
+                if let Some(assault) = &mut self.rules.assault {
+                    assault.phase = Phase::Normal;
+                }
             }
         }
     }
@@ -188,6 +210,10 @@ impl Training {
     }
 
     pub(super) fn advance_rules(&mut self, assist: bool) {
+        if self.rules.mode == Mode::Assault {
+            self.advance_assault();
+            return;
+        }
         self.time = (self.time - DT).max(0.);
         if self.rules.mode == Mode::Deathmatch {
             return;

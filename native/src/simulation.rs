@@ -8,6 +8,7 @@ pub use guided::{RESPONSE_COUNT, Warning};
 use crate::{
     DT,
     arena::{Arena, Surface},
+    movement::{Motion, Movement},
     player::{HULL_RADIUS, Player, Trigger},
     random::Random,
     throws::{Ball, Collider, Contact, Flight, Kind, LIFETIME, Launcher, Shot},
@@ -33,6 +34,7 @@ pub enum Event {
     },
     Warp(i32),
     RocketJump(i32),
+    Horn,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -189,7 +191,7 @@ impl Simulation {
         };
         let fits = |index: usize, at: Vec3, other: Option<usize>| {
             let height = players[index].pose().height;
-            if !arena.fits(at, height) {
+            if arena.district.as_ref().is_some_and(|d| !d.within(at)) || !arena.fits(at, height) {
                 return false;
             }
             players.iter().enumerate().all(|(j, p)| {
@@ -239,18 +241,40 @@ impl Simulation {
     pub fn step(&mut self, arena: &mut Arena, players: &mut [Player]) {
         self.events.clear();
         for p in &mut *players {
-            self.effects(p);
+            self.effects(p, arena);
         }
         self.fly(arena, players);
     }
 
-    pub(crate) fn effects(&mut self, p: &mut Player) {
+    pub(crate) fn move_player(
+        &mut self,
+        p: &mut Player,
+        motion: &mut Motion,
+        arena: &Arena,
+        input: Movement,
+    ) {
+        let prior = p.position;
+        motion.tick(p, arena, input);
+        if let Some(district) = &arena.district {
+            district.restrict(p, motion, prior);
+            if district.outside(p.position) {
+                if p.outside_ticks.is_multiple_of(crate::HZ) {
+                    self.hurt(p, 10, 0, false);
+                }
+                p.outside_ticks += 1;
+            } else {
+                p.outside_ticks = 0;
+            }
+        }
+    }
+
+    pub(crate) fn effects(&mut self, p: &mut Player, arena: &Arena) {
         if p.hp > 0
             && let Some(owner) = p.step_effects()
         {
             self.hurt(p, 3, owner, false);
         }
-        if p.position.y < -6. {
+        if arena.district.is_none() && p.position.y < -6. {
             self.hurt(p, 100, 0, false);
         }
     }

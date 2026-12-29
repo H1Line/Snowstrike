@@ -262,9 +262,9 @@ impl Command {
 }
 
 pub struct Coach {
-    grid: Grid,
+    pub(crate) grid: Grid,
     difficulty: Difficulty,
-    random: Random,
+    pub(crate) random: Random,
 }
 
 /// Shared state at the instant a bot makes its decision.
@@ -279,7 +279,7 @@ pub struct MatchView<'a> {
 fn objective(p: &Player, players: &[Player], rules: &Rules, pursuit: Vec3) -> Vec3 {
     let team = p.team as usize;
     match rules.mode {
-        Mode::Deathmatch => pursuit,
+        Mode::Deathmatch | Mode::Assault => pursuit,
         Mode::Capture if rules.flags[1 - team] == Some(p.id) => rules.bases[team],
         Mode::Capture => rules
             .carrier(team, players)

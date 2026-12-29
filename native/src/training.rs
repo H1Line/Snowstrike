@@ -1,4 +1,5 @@
 //! Offline team matches, plus the Tests/throws.gd reference lane.
+pub mod assault;
 mod ceremony;
 mod rules;
 use crate::{
@@ -31,6 +32,8 @@ const BOT_NAMES: [&str; 9] = [
     "Шишка",
 ];
 pub const MAX_BOTS: usize = BOT_NAMES.len();
+/// A selected side stays fixed across matches. In assault, Auto is drawn anew.
+pub const AUTO_TEAM: u8 = 2;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Practice {
@@ -63,6 +66,7 @@ struct Teams {
 #[derive(Debug, PartialEq, Eq)]
 pub enum Message {
     Elimination { owner: Option<usize>, victim: usize },
+    Horn,
     Text(String),
 }
 
@@ -225,15 +229,35 @@ impl Training {
         let local = Player::new(1, 0, LANE_ORIGIN, -FRAC_PI_2);
         let mut target = Player::new(2, 1, LANE_TARGET, FRAC_PI_2);
         target.nick = "Кедр".into();
-        let mut game = Self::start(specials, vec![local, target], Map::Park, Mode::Deathmatch);
+        let mut game = Self::start(
+            specials,
+            vec![local, target],
+            Arena::new(Map::Park),
+            Mode::Deathmatch,
+        );
         game.travel = if moving { 5. } else { 0. };
         game
     }
 
-    pub fn practice(specials: &[Kind], setup: Practice, seed: u64) -> Self {
+    pub fn practice(specials: &[Kind], mut setup: Practice, seed: u64) -> Self {
+        if setup.mode == Mode::Assault {
+            setup.map = Map::District;
+        } else if setup.map == Map::District {
+            setup.map = Map::Courtyard;
+        }
+        let arena = Arena::new(setup.map);
+        let mut coach = Coach::new(&arena, setup.difficulty, seed);
         let count = setup.bots.min(MAX_BOTS);
-        let team = setup.team.min(1);
-        let (at, yaw) = setup.map.start(team, 0);
+        let team = if setup.team == AUTO_TEAM {
+            if setup.mode == Mode::Assault {
+                coach.random.range(0, 1) as u8
+            } else {
+                0
+            }
+        } else {
+            setup.team.min(1)
+        };
+        let (at, yaw) = arena.spawn(team, 0);
         let mut players = vec![Player::new(1, team, at, yaw)];
         let mut totals = [0, 0];
         totals[team as usize] = 1;
@@ -241,25 +265,25 @@ impl Training {
             // joined() fills the smaller team, preferring Coral on ties.
             let team = u8::from(totals[1] < totals[0]);
             let rank = &mut totals[team as usize];
-            let (at, yaw) = setup.map.start(team, *rank);
+            let (at, yaw) = arena.spawn(team, *rank);
             *rank += 1;
             let mut bot = Player::new(-1 - i as i32, team, at, yaw);
             bot.nick = nick.into();
             bot.guns = loadout(i);
             players.push(bot);
         }
-        let mut game = Self::start(specials, players, setup.map, setup.mode);
+        let mut game = Self::start(specials, players, arena, setup.mode);
         game.sim = Simulation::new(seed);
         game.teams = Some(Teams {
             setup,
             seed,
-            coach: Coach::new(&game.arena, setup.difficulty, seed),
+            coach,
             bots: (0..count).map(|_| Bot::default()).collect(),
         });
         game
     }
 
-    fn start(specials: &[Kind], mut players: Vec<Player>, map: Map, mode: Mode) -> Self {
+    fn start(specials: &[Kind], mut players: Vec<Player>, arena: Arena, mode: Mode) -> Self {
         let p = &mut players[0];
         p.nick = "Иней".into();
         let kinds = ammo_order(specials);
@@ -267,8 +291,9 @@ impl Training {
             p.hand.bag[k as usize] = SUPPLY[k as usize];
         }
         let view = View::new(p);
+        let map = arena.map;
         Self {
-            arena: Arena::new(map),
+            arena,
             actors: (0..players.len()).map(|_| Actor::default()).collect(),
             players,
             motion: Motion::default(),
@@ -412,6 +437,13 @@ impl Training {
         if p.wait > 0. {
             return;
         }
+        if let Some(assault) = &mut self.rules.assault
+            && !assault.respawn(p.team)
+        {
+            // Retry next tick. Taking a new site can replenish an empty reserve.
+            p.wait = 0.001;
+            return;
+        }
         self.spawn(i);
     }
 
@@ -425,7 +457,7 @@ impl Training {
                 .iter()
                 .filter(|other| other.team == team)
                 .count();
-            self.arena.map.start(team, rank)
+            self.arena.spawn(team, rank)
         } else if i == 0 {
             (LANE_ORIGIN, -FRAC_PI_2)
         } else {
@@ -472,10 +504,11 @@ impl Training {
                 self.motion.transit.clear_input();
                 movement.grab_pressed = false;
             }
-            self.motion.tick(p, &self.arena, movement);
+            self.sim
+                .move_player(p, &mut self.motion, &self.arena, movement);
         }
 
-        self.sim.effects(p);
+        self.sim.effects(p, &self.arena);
         let fire = if self.wheel.open() {
             Trigger::Cancel
         } else {
@@ -493,7 +526,7 @@ impl Training {
     fn bot_tick(&mut self, i: usize) {
         let Some(teams) = &mut self.teams else {
             self.target_tick();
-            self.sim.effects(&mut self.players[i]);
+            self.sim.effects(&mut self.players[i], &self.arena);
             return;
         };
         let state = &mut teams.bots[i - 1];
@@ -510,8 +543,9 @@ impl Training {
         );
         let bot = &mut self.players[i];
         command.equip(bot);
-        state.motion.tick(bot, &self.arena, command.movement);
-        self.sim.effects(bot);
+        self.sim
+            .move_player(bot, &mut state.motion, &self.arena, command.movement);
+        self.sim.effects(bot, &self.arena);
         teams.coach.fire(bot, command.fire, &mut self.sim);
     }
 

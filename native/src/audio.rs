@@ -388,6 +388,9 @@ impl Cues {
         let mut eliminated = false;
         for event in &g.sim.events {
             match event {
+                Event::Horn => {
+                    let _ = self.tx.try_send(Voice::new(Clip::Start, 0., 0., 1.));
+                }
                 Event::Impact {
                     contact,
                     kind,

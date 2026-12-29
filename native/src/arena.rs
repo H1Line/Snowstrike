@@ -165,6 +165,13 @@ pub struct Arena {
 }
 
 impl Arena {
+    pub fn spawn(&self, team: u8, rank: usize) -> (Vec3, f32) {
+        match &self.district {
+            Some(district) => district.current().spawn(team, rank),
+            None => self.map.start(team, rank),
+        }
+    }
+
     pub fn ray(&self, from: Vec3, to: Vec3, pierce_soft: bool) -> Option<RayHit> {
         self.ray_ignoring(from, to, pierce_soft, None)
     }
